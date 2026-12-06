@@ -80,7 +80,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 <footer><div class="wrap">
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
-<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
+<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}
 </body></html>"""
@@ -239,11 +239,33 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>ご注意</h2><p>スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
     write("about/index.html", page(conf, "このサイトについて", about, 1, updated=updated))
 
+    # 運営者情報・プライバシーポリシー
+    s = conf["site"]
+    op = e(s.get("operator_name", "運営者"))
+    contact = s.get("contact_html", "")
+    operator = f"""<h1>運営者情報</h1>
+<table class="spec"><tr><th>サイト名</th><td>{e(s['title'])}</td></tr>
+<tr><th>運営者</th><td>{op}（個人）</td></tr>
+<tr><th>お問い合わせ</th><td>{contact}</td></tr>
+<tr><th>サイトの目的</th><td>SSD・microSD・モバイルバッテリーの価格推移と値下がり情報の提供</td></tr></table>
+<h2>広告・アフィリエイトについて</h2>
+<p>当サイトは、バリューコマース等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>
+<h2>免責事項</h2>
+<p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
+    write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated))
+    privacy = """<h1>プライバシーポリシー</h1>
+<h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
+<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。また、アフィリエイトプログラム（バリューコマース等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
+<h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>
+<h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
+<h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
+    write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated))
+
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = ["", "deals/", "about/"] + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = ["", "deals/", "about/", "operator/", "privacy/"] + [f"{c['id']}/" for c in conf["categories"]] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
