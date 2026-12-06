@@ -2,7 +2,7 @@
   "site": {
     "title": "ストレージ＆バッテリー最安ウォッチ",
     "description": "SSD・microSD・モバイルバッテリーの価格を毎日自動で記録し、値下がり・最安値をお知らせします。",
-    "base_url": "",
+    "base_url": "https://mimikaki256.github.io/deal-tracker",
     "show_days": 3
   },
   "sources": ["rakuten", "yahoo"],
