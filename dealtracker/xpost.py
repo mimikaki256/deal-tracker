@@ -1,14 +1,9 @@
 """X (Twitter) への投稿。X_POST_ENABLED=1 でなければログ出力のみ（ドライラン）"""
-import base64
-import hashlib
-import hmac
 import json
-import secrets
-import time
 import urllib.error
-import urllib.parse
 import urllib.request
 
+from . import xauth
 from .common import DATA_DIR, env, now_jst
 from .specs import capacity_label, unit_price
 
@@ -65,28 +60,6 @@ def compose(item, deal: dict, cat: dict, conf: dict, item_page_url: str = "") ->
     return text
 
 
-def _oauth_header(method: str, url: str) -> str:
-    ck, cs = env("X_API_KEY"), env("X_API_SECRET")
-    tk, ts = env("X_ACCESS_TOKEN"), env("X_ACCESS_TOKEN_SECRET")
-    if not all([ck, cs, tk, ts]):
-        raise RuntimeError("X の API キーが未設定です（X_API_KEY / X_API_SECRET / X_ACCESS_TOKEN / X_ACCESS_TOKEN_SECRET）")
-    params = {
-        "oauth_consumer_key": ck,
-        "oauth_nonce": secrets.token_hex(16),
-        "oauth_signature_method": "HMAC-SHA1",
-        "oauth_timestamp": str(int(time.time())),
-        "oauth_token": tk,
-        "oauth_version": "1.0",
-    }
-    q = lambda s: urllib.parse.quote(s, safe="~")
-    param_str = "&".join(f"{q(k)}={q(v)}" for k, v in sorted(params.items()))
-    base = "&".join([method.upper(), q(url), q(param_str)])
-    key = f"{q(cs)}&{q(ts)}"
-    sig = base64.b64encode(hmac.new(key.encode(), base.encode(), hashlib.sha1).digest()).decode()
-    params["oauth_signature"] = sig
-    return "OAuth " + ", ".join(f'{q(k)}="{q(v)}"' for k, v in sorted(params.items()))
-
-
 def post(text: str) -> tuple[bool, str]:
     """(実投稿したか, 投稿ID or メッセージ)"""
     log_path = DATA_DIR / "x_posts.log"
@@ -99,7 +72,7 @@ def post(text: str) -> tuple[bool, str]:
         return False, "dry-run"
     body = json.dumps({"text": text}).encode("utf-8")
     req = urllib.request.Request(TWEET_URL, data=body, method="POST", headers={
-        "Authorization": _oauth_header("POST", TWEET_URL),
+        "Authorization": "Bearer " + xauth.get_access_token(),
         "Content-Type": "application/json",
     })
     try:
