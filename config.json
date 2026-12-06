@@ -33,7 +33,7 @@
     "min_review_count": 3,
     "cooldown_days": 7,
     "repost_if_lower_pct": 5,
-    "max_posts_per_run": 2,
+    "max_posts_per_run": 1,
     "max_posts_per_day": 8
   },
   "x": {
