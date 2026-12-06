@@ -81,6 +81,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
+{site.get('footer_html', '')}
 </body></html>"""
 
 
