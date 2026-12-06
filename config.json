@@ -4,6 +4,7 @@
     "description": "SSD・microSD・モバイルバッテリーの価格を毎日自動で記録し、値下がり・最安値をお知らせします。",
     "base_url": "https://mimikaki256.github.io/deal-tracker",
     "show_days": 3,
+    "head_html": "<meta name=\"google-site-verification\" content=\"nQXgsAbJThZyTV0m5xg-Yz9X996NXwNi68cEclN-zkk\" />",
     "footer_html": "<script language=\"javascript\" src=\"//ad.jp.ap.valuecommerce.com/servlet/smartphonebanner?sid=3791800&pid=892768180&position=overlay\"></script>"
   },
   "sources": ["rakuten", "yahoo"],
