@@ -67,6 +67,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">
 <link rel="stylesheet" href="{r}assets/style.css">
+{site.get('head_html', '')}
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site['title'])}</a>
@@ -103,6 +104,11 @@ def build(con, conf, today: str, updated: str) -> int:
         shutil.rmtree(SITE_DIR)
     (SITE_DIR / "assets").mkdir(parents=True)
     (SITE_DIR / "assets" / "style.css").write_text(CSS, encoding="utf-8")
+    static = SITE_DIR.parent / "static"  # Search Console の確認ファイルなど、そのままルートに置くもの
+    if static.is_dir():
+        for f in static.iterdir():
+            if f.is_file():
+                shutil.copy2(f, SITE_DIR / f.name)
     window = conf["deals"]["window_days"]
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=conf["site"]["show_days"])).strftime("%Y-%m-%d")
     cats = {c["id"]: c for c in conf["categories"]}

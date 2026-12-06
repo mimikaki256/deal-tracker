@@ -11,7 +11,7 @@ import sys
 
 from dealtracker import db as dbm
 from dealtracker import deals as dealsm
-from dealtracker import site, xpost
+from dealtracker import bsky, site, xpost
 from dealtracker.common import DATA_DIR, load_config, load_env, now_jst, today_str
 
 sys.stdout.reconfigure(encoding="utf-8")
@@ -61,11 +61,19 @@ def do_post(con, conf, found: list[dict], today: str) -> None:
         item = con.execute("SELECT * FROM items WHERE item_code=?", (d["item_code"],)).fetchone()
         page_url = f"{base}/item/{site.slug(d['item_code'])}/" if base else ""
         text = xpost.compose(item, d, cats[item["category"]], conf, page_url)
+        real, pid = False, "dry-run"
         try:
             real, pid = xpost.post(text)
         except RuntimeError as e:
-            print(f"  ! {e}")
-            continue
+            print(f"  ! X: {e}")
+        if page_url:  # Bluesky はブログの商品ページURLを載せる（短くて、検索流入にもつながる）
+            try:
+                b_text = bsky.compose(item, d, cats[item["category"]], page_url)
+                b_real, b_id = bsky.post(b_text)
+                if b_real:
+                    real, pid = True, b_id
+            except RuntimeError as e:
+                print(f"  ! Bluesky: {e}")
         con.execute(
             "UPDATE deals SET posted=?, post_text=?, post_id=? WHERE id=(SELECT MAX(id) FROM deals WHERE item_code=?)",
             (1 if real else 2, text, pid, d["item_code"]))
