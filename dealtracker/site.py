@@ -1,0 +1,305 @@
+"""静的ブログの生成（site/ に出力）"""
+import hashlib
+import html
+import shutil
+from datetime import datetime, timedelta
+
+from . import db as dbm
+from .common import SITE_DIR
+from .deals import price_stats, verdict
+from .specs import capacity_label, unit_price
+from .xpost import shorten_name
+
+e = html.escape
+
+
+def slug(item_code: str) -> str:
+    return hashlib.sha1(item_code.encode()).hexdigest()[:12]
+
+
+def yen(v) -> str:
+    return f"{int(round(v)):,}円" if v is not None else "-"
+
+
+# ---------------------------------------------------------------- chart
+def chart_svg(rows, w=680, h=220) -> str:
+    if len(rows) < 2:
+        return '<p class="muted">価格推移グラフは2日分以上のデータが貯まると表示されます。</p>'
+    pad_l, pad_r, pad_t, pad_b = 64, 16, 16, 28
+    prices = [r["min_price"] for r in rows]
+    lo, hi = min(prices), max(prices)
+    if lo == hi:
+        lo, hi = lo * 0.95, hi * 1.05
+    span = hi - lo
+    lo, hi = lo - span * 0.08, hi + span * 0.08
+    n = len(rows)
+    x = lambda i: pad_l + (w - pad_l - pad_r) * i / (n - 1)
+    y = lambda p: pad_t + (h - pad_t - pad_b) * (1 - (p - lo) / (hi - lo))
+    pts = " ".join(f"{x(i):.1f},{y(p):.1f}" for i, p in enumerate(prices))
+    area = f"{x(0):.1f},{h - pad_b} " + pts + f" {x(n - 1):.1f},{h - pad_b}"
+    imin = prices.index(min(prices))
+    grid = ""
+    for k in range(4):
+        gp = lo + (hi - lo) * k / 3
+        gy = y(gp)
+        grid += (f'<line x1="{pad_l}" x2="{w - pad_r}" y1="{gy:.1f}" y2="{gy:.1f}" class="grid"/>'
+                 f'<text x="{pad_l - 6}" y="{gy + 4:.1f}" class="ax" text-anchor="end">{int(gp):,}</text>')
+    return f"""<svg viewBox="0 0 {w} {h}" class="chart" role="img" aria-label="価格推移">
+{grid}
+<polygon points="{area}" class="area"/>
+<polyline points="{pts}" class="line"/>
+<circle cx="{x(imin):.1f}" cy="{y(prices[imin]):.1f}" r="4" class="lowdot"/>
+<circle cx="{x(n - 1):.1f}" cy="{y(prices[-1]):.1f}" r="4" class="curdot"/>
+<text x="{pad_l}" y="{h - 8}" class="ax">{rows[0]['date'][5:]}</text>
+<text x="{w - pad_r}" y="{h - 8}" class="ax" text-anchor="end">{rows[-1]['date'][5:]}</text>
+</svg>"""
+
+
+# ---------------------------------------------------------------- layout
+def page(conf, title, body, depth, desc=None, updated=""):
+    r = "../" * depth
+    site = conf["site"]
+    cats = "".join(f'<a href="{r}{c["id"]}/index.html">{e(c["name"])}</a>' for c in conf["categories"])
+    full_title = f"{title} | {site['title']}" if title != site["title"] else title
+    return f"""<!DOCTYPE html>
+<html lang="ja"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{e(full_title)}</title>
+<meta name="description" content="{e(desc or site['description'])}">
+<link rel="stylesheet" href="{r}assets/style.css">
+</head><body>
+<header><div class="wrap">
+<a class="logo" href="{r}index.html">{e(site['title'])}</a>
+<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a></nav>
+</div></header>
+<div class="pr wrap">PR：当サイトはアフィリエイト広告（楽天アフィリエイト・バリューコマース等）を利用しています。</div>
+<main class="wrap">
+{body}
+</main>
+<footer><div class="wrap">
+<p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
+<p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
+<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
+</div></footer>
+</body></html>"""
+
+
+def buy_button(item, label=None):
+    label = label or ("Yahoo!ショッピングで見る" if item["item_code"].startswith("yahoo:") else "楽天市場で見る")
+    return (f'<a class="buy" href="{e(item["affiliate_url"])}" target="_blank" '
+            f'rel="sponsored noopener">{label} ›</a>')
+
+
+def thumb(item, depth, size=72):
+    if item["image_url"]:
+        return f'<img src="{e(item["image_url"])}" alt="" width="{size}" height="{size}" loading="lazy">'
+    return f'<div class="noimg" style="width:{size}px;height:{size}px"></div>'
+
+
+# ---------------------------------------------------------------- build
+def build(con, conf, today: str, updated: str) -> int:
+    if SITE_DIR.exists():
+        shutil.rmtree(SITE_DIR)
+    (SITE_DIR / "assets").mkdir(parents=True)
+    (SITE_DIR / "assets" / "style.css").write_text(CSS, encoding="utf-8")
+    window = conf["deals"]["window_days"]
+    since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=conf["site"]["show_days"])).strftime("%Y-%m-%d")
+    cats = {c["id"]: c for c in conf["categories"]}
+
+    items = con.execute("SELECT * FROM items WHERE substr(last_seen,1,10) >= ?", (since,)).fetchall()
+    enriched = []
+    for it in items:
+        cat = cats.get(it["category"])
+        if not cat:
+            continue
+        st = price_stats(con, it["item_code"], today, window, include_today=True)  # 今日も含める
+        enriched.append({
+            "it": it, "cat": cat,
+            "up": unit_price(cat["metric"], it["last_price"], it["capacity_gb"], it["mah"]),
+            "low30": st["min"] if st else None,
+            "verdict": verdict(con, it["item_code"], today, window),
+        })
+
+    write = lambda rel, html_: _write(rel, html_)
+    count = 0
+
+    # 商品ページ
+    for x in enriched:
+        it, cat = x["it"], x["cat"]
+        rows = dbm.history(con, it["item_code"],
+                           (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d"))
+        st = price_stats(con, it["item_code"], today, 90, include_today=True)
+        vlabel, vcls = x["verdict"]
+        specs = [("容量", capacity_label(it["capacity_gb"], it["mah"]))]
+        if it["speed"]:
+            specs.append(("速度（商品名より）", f"最大 {it['speed']:,}MB/s"))
+        if it["watts"]:
+            specs.append(("出力（商品名より）", f"最大 {it['watts']:g}W"))
+        specs += [("ショップ", it["shop"]), ("送料", "送料込" if it["postage_included"] else "送料別"),
+                  ("レビュー", f"★{it['review_avg']:.2f}（{it['review_count']:,}件）")]
+        spec_html = "".join(f"<tr><th>{e(k)}</th><td>{e(str(v))}</td></tr>" for k, v in specs)
+        stats_html = ""
+        if st:
+            stats_html = (f'<div class="stats"><div><span>現在</span><b>{yen(it["last_price"])}</b></div>'
+                          f'<div><span>90日最安</span><b>{yen(st["min"])}</b></div>'
+                          f'<div><span>90日中央値</span><b>{yen(st["median"])}</b></div>'
+                          f'<div><span>90日最高</span><b>{yen(st["max"])}</b></div></div>')
+        body = f"""
+<p class="crumb"><a href="../../index.html">トップ</a> › <a href="../../{cat['id']}/index.html">{e(cat['name'])}</a></p>
+<article class="item">
+<div class="itemhead">{thumb(it, 2, 120)}<div>
+<h1>{e(shorten_name(it['name'], 80))}</h1>
+<p class="price">{yen(it['last_price'])} <span class="unit">{f"{x['up']:,.0f}{cat['unit_label']}" if x['up'] else ""}</span></p>
+<p><span class="badge {vcls}">{e(vlabel)}</span></p>
+{buy_button(it)}
+</div></div>
+<h2>価格推移（最大90日・日ごとの最安値）</h2>
+{chart_svg(rows)}
+{stats_html}
+<h2>スペック</h2>
+<table class="spec">{spec_html}</table>
+<p class="muted small">商品名: {e(it['name'])}</p>
+<p class="muted small">※ スペックは商品名から自動抽出したものです。正確な仕様は販売ページでご確認ください。</p>
+</article>"""
+        write(f"item/{slug(it['item_code'])}/index.html",
+              page(conf, shorten_name(it["name"], 40) + " の価格推移", body, 2,
+                   f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated))
+        count += 1
+
+    # カテゴリページ
+    for cat in conf["categories"]:
+        xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
+        groups: dict[str, list] = {}
+        keyf = (lambda x: x["it"]["capacity_gb"]) if cat["metric"] == "capacity" else (lambda x: _mah_bucket(x["it"]["mah"]))
+        for x in xs:
+            groups.setdefault(keyf(x), []).append(x)
+        sections = ""
+        for k in sorted(groups):
+            label = capacity_label(k, None) if cat["metric"] == "capacity" else k
+            rows_html = ""
+            for x in sorted(groups[k], key=lambda x: x["up"] or 9e18)[:20]:
+                it = x["it"]
+                vlabel, vcls = x["verdict"]
+                rows_html += (f'<tr><td class="thumb">{thumb(it, 1, 48)}</td>'
+                              f'<td><a href="../item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
+                              f'<div class="muted small">{e(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
+                              f'<td class="num">{yen(it["last_price"])}</td>'
+                              f'<td class="num">{f"{x["up"]:,.0f}" if x["up"] else "-"}</td>'
+                              f'<td class="num">{yen(x["low30"])}</td>'
+                              f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
+            sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th></th><th>商品</th>'
+                         f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
+                         f'<tbody>{rows_html}</tbody></table></div>')
+        if not sections:
+            sections = '<p class="muted">まだデータがありません。</p>'
+        body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
+                f'<p>{e(cat["name"])}を{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとに、'
+                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています。価格は自動で毎日更新されます。</p>{sections}')
+        write(f"{cat['id']}/index.html",
+              page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
+                   f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated))
+
+    # 値下がり履歴
+    deal_rows = con.execute(
+        """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
+           FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
+    write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
+                                   "SSD・microSD・モバイルバッテリーの値下がり検知履歴。", updated))
+
+    # トップ
+    recent = [d for d in deal_rows if d["date"] >= since]
+    cards = ""
+    for cat in conf["categories"]:
+        xs = sorted([x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"]], key=lambda x: x["up"])
+        best = xs[0] if xs else None
+        best_html = (f'<p>最安単価: <b>{best["up"]:,.0f}{e(cat["unit_label"])}</b><br>'
+                     f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
+        cards += (f'<a class="card" href="{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
+                  f'<p class="muted small">{len([x for x in enriched if x["cat"]["id"] == cat["id"]])}商品を追跡中</p>{best_html}</a>')
+    body = (f'<section class="hero"><h1>{e(conf["site"]["title"])}</h1><p>{e(conf["site"]["description"])}</p>'
+            f'<p class="muted small">最終更新: {e(updated)}</p></section>'
+            f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
+            f'<h2>カテゴリ</h2><div class="cards">{cards}</div>')
+    write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated))
+
+    # About
+    about = """<h1>このサイトについて</h1>
+<p>当サイトは、楽天市場・Yahoo!ショッピングの公開APIから SSD・microSD・モバイルバッテリーの価格を定期的に自動取得し、価格推移・容量あたりの価格・値下がりを集計しています。</p>
+<h2>広告について</h2><p>当サイトは楽天アフィリエイトを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>
+<h2>判定の仕組み</h2><ul>
+<li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合</li>
+<li><b>平均より安い / 高い</b>: 過去30日の中央値との比較</li></ul>
+<h2>ご注意</h2><p>スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
+    write("about/index.html", page(conf, "このサイトについて", about, 1, updated=updated))
+
+    # robots / sitemap
+    base = conf["site"].get("base_url", "").rstrip("/")
+    _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
+    if base:
+        urls = ["", "deals/", "about/"] + [f"{c['id']}/" for c in conf["categories"]] + \
+               [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
+        sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
+        _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
+    return count
+
+
+def _mah_bucket(mah):
+    if mah is None:
+        return "その他"
+    for lim, lab in [(5999, "〜5,000mAh台"), (10999, "10,000mAh前後"), (15999, "15,000mAh前後"), (20999, "20,000mAh前後")]:
+        if mah <= lim:
+            return lab
+    return "25,000mAh以上"
+
+
+def _deal_list(rows, cats, depth) -> str:
+    r = "../" * depth
+    out = ""
+    for d in rows:
+        cat = cats.get(d["category"], {"name": "", "unit_label": "", "metric": ""})
+        kind = "30日最安値" if d["kind"] == "new_low" else "急な値下がり"
+        out += (f'<div class="deal"><span class="badge good">{kind}</span> '
+                f'<span class="muted small">{e(d["ts"][:16].replace("T", " "))} ・ {e(cat["name"])} '
+                f'{e(capacity_label(d["capacity_gb"], d["mah"]))}</span><br>'
+                f'<a href="{r}item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 70))}</a><br>'
+                f'<b class="price">{yen(d["price"])}</b> <span class="muted">中央値 {yen(d["ref_price"])} から '
+                f'<b class="down">-{d["drop_pct"]}%</b></span></div>')
+    return out or '<p class="muted">まだ検知はありません。</p>'
+
+
+def _write(rel: str, text: str) -> None:
+    p = SITE_DIR / rel
+    p.parent.mkdir(parents=True, exist_ok=True)
+    p.write_text(text, encoding="utf-8")
+
+
+CSS = """
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;color:#1f2328;background:#f6f7f9;line-height:1.65}
+a{color:#0b5cad}.wrap{max-width:980px;margin:0 auto;padding:0 16px}
+header{background:#fff;border-bottom:1px solid #e3e6ea}header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
+.logo{font-weight:700;color:#1f2328;text-decoration:none;font-size:1.05rem}nav a{margin-left:14px;text-decoration:none;font-size:.92rem}
+.pr{font-size:.78rem;color:#6a737d;padding-top:8px}
+main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2em;border-left:4px solid #0b5cad;padding-left:8px}
+.hero{background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:16px 20px;margin-top:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.card{display:block;background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}.card:hover{border-color:#0b5cad}.card h3{margin:0}
+.deal{background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:10px 14px;margin-bottom:8px}
+.badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#eef0f3;color:#444;white-space:nowrap}
+.badge.good{background:#e3f4e8;color:#116329}.badge.bad{background:#fde8e8;color:#a40e26}
+.price{font-size:1.25rem;font-weight:700;color:#b3261e;margin:.2em 0}.unit{font-size:.85rem;color:#57606a;font-weight:400}.down{color:#116329}
+.muted{color:#6a737d}.small{font-size:.8rem}.crumb{font-size:.85rem}
+.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
+.list th,.list td{border-bottom:1px solid #eceef1;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#57606a;font-weight:600;white-space:nowrap}
+.list{min-width:680px}.list td a{display:block;min-width:240px}
+.num{text-align:right;white-space:nowrap}.thumb{width:56px}
+.spec th,.spec td{border:1px solid #e3e6ea;padding:6px 10px;text-align:left;font-size:.9rem}.spec th{background:#f6f7f9;width:34%}
+.itemhead{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:16px}.itemhead h1{font-size:1.15rem;margin:0 0 .3em}
+img{border-radius:6px;object-fit:contain;background:#fff}.noimg{background:#eceef1;border-radius:6px}
+.buy{display:inline-block;margin-top:6px;background:#bf0000;color:#fff;text-decoration:none;padding:8px 18px;border-radius:6px;font-weight:700}
+.chart{width:100%;height:auto;background:#fff;border:1px solid #e3e6ea;border-radius:10px}
+.chart .grid{stroke:#eceef1}.chart .ax{font-size:11px;fill:#6a737d}.chart .line{fill:none;stroke:#0b5cad;stroke-width:2}.chart .area{fill:#0b5cad;opacity:.08}
+.chart .lowdot{fill:#116329}.chart .curdot{fill:#b3261e}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.stats div{background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:8px;text-align:center}.stats span{display:block;font-size:.75rem;color:#6a737d}
+footer{border-top:1px solid #e3e6ea;background:#fff;font-size:.8rem;color:#57606a;padding:12px 0}
+@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
+"""

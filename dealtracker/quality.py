@@ -1,0 +1,40 @@
+"""疑わしい商品（容量偽装・表示水増し・異常に安い）を取得直後に除外する"""
+import statistics
+
+from .specs import unit_price
+
+
+def filter_suspicious(items: list[dict], conf: dict, log=print) -> list[dict]:
+    qc = conf.get("quality", {})
+    ratio = qc.get("min_unit_price_ratio", 0.5)      # カテゴリ中央値の何割未満を異常とみなすか
+    blocked = [s.lower() for s in qc.get("seller_blocklist", [])]
+    cats = {c["id"]: c for c in conf["categories"]}
+
+    ups: dict[str, list[float]] = {}
+    for it in items:
+        cat = cats[it["category"]]
+        up = unit_price(cat["metric"], it["price"], it["capacity_gb"], it["mah"])
+        it["_up"] = up
+        if up:
+            ups.setdefault(it["category"], []).append(up)
+    medians = {k: statistics.median(v) for k, v in ups.items() if len(v) >= 8}
+
+    kept, dropped = [], {"seller": 0, "mah": 0, "cheap": 0}
+    for it in items:
+        cat = cats[it["category"]]
+        if any(b in (it["shop"] or "").lower() for b in blocked):
+            dropped["seller"] += 1
+            continue
+        if cat["metric"] == "mah" and it["mah"] and it["mah"] > qc.get("max_mah", 30000):
+            dropped["mah"] += 1
+            continue
+        med = medians.get(it["category"])
+        if med and it["_up"] and it["_up"] < med * ratio:
+            dropped["cheap"] += 1
+            continue
+        kept.append(it)
+    for it in kept:
+        it.pop("_up", None)
+    log(f"品質フィルタ: {len(items)}件 → {len(kept)}件 "
+        f"(出店者除外 {dropped['seller']} / 容量水増し {dropped['mah']} / 異常安値 {dropped['cheap']})")
+    return kept

@@ -1,0 +1,85 @@
+"""商品名からスペック（容量・mAh・出力・速度）を抽出し、フィルタする"""
+import re
+import unicodedata
+
+CAP_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(TB|GB)(?!/s|PS|ps|\s*/\s*s)")
+MAH_RE = re.compile(r"(\d{1,3}(?:,\d{3})+|\d{3,6})\s*mAh", re.IGNORECASE)
+WATT_RE = re.compile(r"(\d{2,3}(?:\.\d)?)\s*W(?![a-zA-Z])")
+SPEED_RE = re.compile(r"(\d{2,5}(?:,\d{3})?)\s*MB\s*/\s*[sS秒]")
+
+
+def normalize(text: str) -> str:
+    return unicodedata.normalize("NFKC", text or "")
+
+
+def parse_capacity_gb(name: str) -> float | None:
+    """容量(GB)。複数の異なる容量が書かれた商品（バリエーション混在）は None"""
+    caps = set()
+    for num, unit in CAP_RE.findall(name):
+        v = float(num) * (1000 if unit == "TB" else 1)
+        if 8 <= v <= 16000:
+            caps.add(v)
+    if len(caps) != 1:
+        return None
+    return caps.pop()
+
+
+def parse_mah(name: str) -> int | None:
+    vals = {int(v.replace(",", "")) for v in MAH_RE.findall(name)}
+    vals = {v for v in vals if 1000 <= v <= 60000}
+    if len(vals) != 1:
+        return None
+    return vals.pop()
+
+
+def parse_watts(name: str) -> float | None:
+    vals = [float(v) for v in WATT_RE.findall(name)]
+    vals = [v for v in vals if 5 <= v <= 300]
+    return max(vals) if vals else None
+
+
+def parse_speed(name: str) -> int | None:
+    vals = [int(v.replace(",", "")) for v in SPEED_RE.findall(name)]
+    vals = [v for v in vals if 10 <= v <= 15000]
+    return max(vals) if vals else None
+
+
+def extract(cat: dict, raw_name: str) -> dict | None:
+    """カテゴリ条件に合えばスペック dict、合わなければ None"""
+    name = normalize(raw_name)
+    upper = name.upper()
+    if not any(normalize(w).upper() in upper for w in cat.get("must_include_any", [])):
+        return None
+    if any(normalize(w).upper() in upper for w in cat.get("exclude", [])):
+        return None
+
+    spec = {"capacity_gb": None, "mah": None, "watts": parse_watts(name), "speed": parse_speed(name)}
+    if cat["metric"] == "capacity":
+        spec["capacity_gb"] = parse_capacity_gb(name)
+        if spec["capacity_gb"] is None:
+            return None
+    elif cat["metric"] == "mah":
+        spec["mah"] = parse_mah(name)
+        if spec["mah"] is None:
+            return None
+    return spec
+
+
+def unit_price(metric: str, price: int, capacity_gb: float | None, mah: int | None) -> float | None:
+    """円/TB または 円/1000mAh"""
+    if metric == "capacity" and capacity_gb:
+        return price / (capacity_gb / 1000)
+    if metric == "mah" and mah:
+        return price / (mah / 1000)
+    return None
+
+
+def capacity_label(capacity_gb: float | None, mah: int | None) -> str:
+    if capacity_gb:
+        if capacity_gb >= 1000:
+            tb = capacity_gb / 1000
+            return f"{tb:g}TB"
+        return f"{capacity_gb:g}GB"
+    if mah:
+        return f"{mah:,}mAh"
+    return "-"

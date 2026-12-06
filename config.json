@@ -1,0 +1,79 @@
+{
+  "site": {
+    "title": "ストレージ＆バッテリー最安ウォッチ",
+    "description": "SSD・microSD・モバイルバッテリーの価格を毎日自動で記録し、値下がり・最安値をお知らせします。",
+    "base_url": "",
+    "show_days": 3
+  },
+  "sources": ["rakuten", "yahoo"],
+  "quality": {
+    "min_unit_price_ratio": 0.5,
+    "max_mah": 30000,
+    "seller_blocklist": ["嘉年華"]
+  },
+  "yahoo": {
+    "hits": 30,
+    "pages": 1,
+    "sort": "-review_count",
+    "sleep_sec": 1.2
+  },
+  "rakuten": {
+    "hits": 30,
+    "pages": 1,
+    "sort": "-reviewCount",
+    "sleep_sec": 1.2
+  },
+  "deals": {
+    "window_days": 30,
+    "min_history_days": 7,
+    "drop_vs_median_pct": 12,
+    "drop_vs_prev_pct": 10,
+    "min_review_count": 3,
+    "cooldown_days": 7,
+    "repost_if_lower_pct": 5,
+    "max_posts_per_run": 2,
+    "max_posts_per_day": 8
+  },
+  "x": {
+    "link_target": "affiliate",
+    "hashtags": ["#PR"]
+  },
+  "categories": [
+    {
+      "id": "ssd",
+      "name": "SSD",
+      "metric": "capacity",
+      "unit_label": "円/TB",
+      "tags": ["#SSD"],
+      "searches": ["SSD 500GB", "SSD 1TB", "SSD 2TB", "SSD 4TB", "外付けSSD 1TB"],
+      "must_include_any": ["SSD", "NVMe"],
+      "exclude": ["ケース", "エンクロージャ", "中古", "ジャンク", "ヒートシンク", "クーラー", "Windows", "Core i", "Celeron", "Ryzen", "Office", "リファービッシュ", "再生品", "スタンド", "ドック", "保護フィルム"],
+      "min_price": 2500,
+      "max_price": 200000
+    },
+    {
+      "id": "microsd",
+      "name": "microSD",
+      "metric": "capacity",
+      "unit_label": "円/TB",
+      "tags": ["#microSD"],
+      "searches": ["microSDXC 128GB", "microSDXC 256GB", "microSDXC 512GB", "microSDXC 1TB"],
+      "must_include_any": ["microSD", "マイクロSD", "MICROSD"],
+      "exclude": ["カードリーダー", "リーダー", "ケース", "中古", "ジャンク", "収納", "変換アダプタのみ"],
+      "min_price": 500,
+      "max_price": 100000
+    },
+    {
+      "id": "battery",
+      "name": "モバイルバッテリー",
+      "metric": "mah",
+      "unit_label": "円/1000mAh",
+      "tags": ["#モバイルバッテリー"],
+      "searches": ["モバイルバッテリー 10000mAh", "モバイルバッテリー 20000mAh", "モバイルバッテリー 5000mAh", "モバイルバッテリー PD 急速充電"],
+      "must_include_any": ["モバイルバッテリー"],
+      "exclude": ["ケース", "ポーチ", "中古", "ジャンク", "交換用", "レンタル", "ソーラーパネル", "ポータブル電源", "カバー"],
+      "min_price": 800,
+      "max_price": 50000
+    }
+  ]
+}

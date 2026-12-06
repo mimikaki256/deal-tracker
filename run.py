@@ -1,0 +1,103 @@
+"""
+使い方:
+  python run.py all            取得 → 値下がり検知 → X投稿 → ブログ生成（本番）
+  python run.py all --dummy    ダミーデータで一通り動かす（APIキー不要）
+  python run.py fetch          取得と検知のみ
+  python run.py build          ブログ生成のみ
+X への実投稿は環境変数 X_POST_ENABLED=1 のときだけ。それ以外は data/x_posts.log に出力。
+"""
+import argparse
+import sys
+
+from dealtracker import db as dbm
+from dealtracker import deals as dealsm
+from dealtracker import site, xpost
+from dealtracker.common import DATA_DIR, load_config, load_env, now_jst, today_str
+
+sys.stdout.reconfigure(encoding="utf-8")
+
+
+def do_fetch(con, conf, dummy: bool, ts: str, today: str) -> set[str]:
+    if dummy:
+        from dealtracker.dummy import seed
+        if con.execute("SELECT COUNT(*) FROM daily").fetchone()[0] == 0:
+            print("ダミー履歴を生成中…")
+        observed = seed(con, today)
+    else:
+        from dealtracker import rakuten, yahoo
+        from dealtracker.common import env
+        sources = [
+            ("rakuten", "RAKUTEN_APP_ID", rakuten.fetch_category, conf["rakuten"]),
+            ("yahoo", "YAHOO_CLIENT_ID", yahoo.fetch_category, conf.get("yahoo", conf["rakuten"])),
+        ]
+        observed = []
+        for name, key, fetch, sconf in sources:
+            if name not in conf.get("sources", ["rakuten"]):
+                continue
+            if not env(key):
+                print(f"[{name}] {key} が未設定のためスキップ")
+                continue
+            for cat in conf["categories"]:
+                print(f"[{name}/{cat['name']}] 取得中…")
+                observed += fetch(cat, sconf)
+        from dealtracker.quality import filter_suspicious
+        observed = filter_suspicious(observed, conf)
+        if not observed:
+            raise SystemExit("取得できた商品が0件です。.env のID設定を確認してください。")
+    for item in observed:
+        dbm.upsert_observation(con, item, ts, today)
+    con.commit()
+    print(f"取得: {len(observed)}商品")
+    return {i["item_code"] for i in observed}
+
+
+def do_post(con, conf, found: list[dict], today: str) -> None:
+    dc = conf["deals"]
+    cats = {c["id"]: c for c in conf["categories"]}
+    posted_today = con.execute("SELECT COUNT(*) FROM deals WHERE date=? AND posted>0", (today,)).fetchone()[0]
+    budget = min(dc["max_posts_per_run"], dc["max_posts_per_day"] - posted_today)
+    base = conf["site"].get("base_url", "").rstrip("/")
+    for d in found[: max(budget, 0)]:
+        item = con.execute("SELECT * FROM items WHERE item_code=?", (d["item_code"],)).fetchone()
+        page_url = f"{base}/item/{site.slug(d['item_code'])}/" if base else ""
+        text = xpost.compose(item, d, cats[item["category"]], conf, page_url)
+        try:
+            real, pid = xpost.post(text)
+        except RuntimeError as e:
+            print(f"  ! {e}")
+            continue
+        con.execute(
+            "UPDATE deals SET posted=?, post_text=?, post_id=? WHERE id=(SELECT MAX(id) FROM deals WHERE item_code=?)",
+            (1 if real else 2, text, pid, d["item_code"]))
+        print(f"  {'投稿' if real else 'ドライラン'}: {item['name'][:40]} {d['price']:,}円 (-{d['drop_pct']}%)")
+    con.commit()
+    if len(found) > budget:
+        print(f"  （投稿上限のため {len(found) - max(budget, 0)} 件は投稿せずサイトのみ掲載）")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("cmd", choices=["all", "fetch", "build"])
+    ap.add_argument("--dummy", action="store_true", help="ダミーデータを使う（data/dummy.db）")
+    args = ap.parse_args()
+
+    load_env()
+    conf = load_config()
+    now = now_jst()
+    ts, today = now.isoformat(timespec="seconds"), today_str(now)
+    con = dbm.connect(DATA_DIR / ("dummy.db" if args.dummy else "prices.db"))
+
+    if args.cmd in ("all", "fetch"):
+        seen = do_fetch(con, conf, args.dummy, ts, today)
+        found = dealsm.detect(con, conf, today, ts, seen)
+        con.commit()
+        print(f"値下がり検知: {len(found)}件")
+        if args.cmd == "all":
+            do_post(con, conf, found, today)
+    if args.cmd in ("all", "build"):
+        n = site.build(con, conf, today, now.strftime("%Y-%m-%d %H:%M"))
+        print(f"サイト生成: 商品ページ {n}件 → site/index.html")
+
+
+if __name__ == "__main__":
+    main()
