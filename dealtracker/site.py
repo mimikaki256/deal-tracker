@@ -9,6 +9,7 @@ from . import db as dbm
 from .common import SITE_DIR
 from .deals import price_stats, verdict
 from .specs import capacity_label, unit_price
+from .uses import USES, use_match
 from .xpost import shorten_name
 
 e = html.escape
@@ -76,7 +77,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
-<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方</a></nav>
+<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}use/index.html">用途別</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（楽天アフィリエイト・バリューコマース等）を利用しています。</div>
 <main class="wrap">
@@ -181,33 +182,7 @@ def build(con, conf, today: str, updated: str) -> int:
     # カテゴリページ
     for cat in conf["categories"]:
         xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
-        groups: dict[str, list] = {}
-        keyf = (lambda x: x["it"]["capacity_gb"]) if cat["metric"] == "capacity" else (lambda x: _mah_bucket(x["it"]["mah"]))
-        for x in xs:
-            groups.setdefault(keyf(x), []).append(x)
-        sections = ""
-        for k in sorted(groups):
-            label = capacity_label(k, None) if cat["metric"] == "capacity" else k
-            rows_html = ""
-            rank = 0
-            for x in sorted(groups[k], key=lambda x: x["up"] or 9e18)[:20]:
-                it = x["it"]
-                vlabel, vcls = x["verdict"]
-                if x["up"]:
-                    rank += 1
-                    rank_html = f'<td class="rank r{min(rank, 4)}">{rank}</td>'
-                else:
-                    rank_html = '<td class="rank">-</td>'
-                rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, 1, 48)}</td>'
-                              f'<td><a href="../item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
-                              f'<div class="muted small">{e(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
-                              f'<td class="num">{yen(it["last_price"])}</td>'
-                              f'<td class="num">{f"{x["up"]:,.0f}" if x["up"] else "-"}</td>'
-                              f'<td class="num">{yen(x["low30"])}</td>'
-                              f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
-            sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
-                         f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
-                         f'<tbody>{rows_html}</tbody></table></div>')
+        sections = _grouped_tables(xs, cat, 1)
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
         body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
@@ -225,6 +200,7 @@ def build(con, conf, today: str, updated: str) -> int:
                                    "SSD・microSD・モバイルバッテリーの値下がり検知履歴。", updated))
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
+    uses = _uses(conf, cats, enriched, write, updated)
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
@@ -263,6 +239,10 @@ def build(con, conf, today: str, updated: str) -> int:
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             f'<h2>カテゴリ</h2><div class="cards">{cards}</div>'
+            + (f'<h2>用途別の最安値</h2><div class="cards">'
+               + "".join(f'<a class="card" href="use/{u["id"]}/index.html"><h3>{e(u["short"])}</h3>'
+                         f'<p class="muted small">{e(cats[u["category"]]["name"])}・{u["n"]}商品</p></a>' for u in uses)
+               + '</div>' if uses else "")
             + (f'<h2>週次まとめ</h2><ul class="guidelist">'
                + "".join(f'<li><a href="weekly/{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in weekly[:3])
                + '</ul>' if weekly else "")
@@ -307,7 +287,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
@@ -321,6 +301,75 @@ def _mah_bucket(mah):
         if mah <= lim:
             return lab
     return "25,000mAh以上"
+
+
+def _grouped_tables(xs, cat, depth, limit=20) -> str:
+    """容量（または容量帯）ごとに、単価が安い順のランキング表を作る"""
+    r = "../" * depth
+    groups: dict = {}
+    keyf = (lambda x: x["it"]["capacity_gb"]) if cat["metric"] == "capacity" else (lambda x: _mah_bucket(x["it"]["mah"]))
+    for x in xs:
+        groups.setdefault(keyf(x), []).append(x)
+    sections = ""
+    for k in sorted(groups, key=lambda k: (k is None, k)):
+        label = capacity_label(k, None) if cat["metric"] == "capacity" else k
+        rows_html = ""
+        rank = 0
+        for x in sorted(groups[k], key=lambda x: x["up"] or 9e18)[:limit]:
+            it = x["it"]
+            vlabel, vcls = x["verdict"]
+            if x["up"]:
+                rank += 1
+                rank_html = f'<td class="rank r{min(rank, 4)}">{rank}</td>'
+            else:
+                rank_html = '<td class="rank">-</td>'
+            rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
+                          f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
+                          f'<div class="muted small">{e(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
+                          f'<td class="num">{yen(it["last_price"])}</td>'
+                          f'<td class="num">{f"{x["up"]:,.0f}" if x["up"] else "-"}</td>'
+                          f'<td class="num">{yen(x["low30"])}</td>'
+                          f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
+        sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
+                     f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
+                     f'<tbody>{rows_html}</tbody></table></div>')
+    return sections
+
+
+def _uses(conf, cats, enriched, write, updated) -> list:
+    """用途別ページ（uses.py の条件に合う商品を、単価が安い順に並べる）"""
+    out = []
+    for u in USES:
+        cat = cats.get(u["category"])
+        if not cat:
+            continue
+        xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and use_match(u, x["it"])]
+        if len(xs) < u.get("min_items", 3):
+            continue  # 該当が少なすぎる用途は、ページを出さない
+        tables = _grouped_tables(xs, cat, 2, limit=10)
+        points = "".join(f"<li>{p}</li>" for p in u["points"])
+        body = (f'<article class="guide"><p class="muted small"><a href="../">用途別</a> ＞ {e(u["title"])}</p>'
+                f'<h1>{e(u["title"])}</h1><p>{u["lead"]}</p>'
+                f'<div class="summary"><b>選ぶときのポイント</b><ul>{points}</ul></div>'
+                f'<p class="note">このページは、商品名から条件に合うものを自動で選び、<b>{e(cat["unit_label"])}</b>が安い順に並べたものです。'
+                f'運営者が実際に使用して選んだものではありません。商品名からの自動判定のため、条件に合わない商品が含まれる場合があります。'
+                f'購入前に、販売ページで仕様をご確認ください。</p>'
+                f'<p class="muted small">対象：{e(u["criteria"])}（該当 {len(xs)} 商品・各区分の上位10件を表示）</p>'
+                f'</article>{tables}'
+                + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
+        write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated))
+        out.append({**u, "n": len(xs)})
+    by_cat = ""
+    for cat in conf["categories"]:
+        lis = "".join(f'<li><a href="{x["id"]}/index.html"><b>{e(x["title"])}</b></a>（{x["n"]}商品）<br>'
+                      f'<span class="muted small">{e(x["desc"])}</span></li>' for x in out if x["category"] == cat["id"])
+        if lis:
+            by_cat += f'<h2>{e(cat["name"])}</h2><ul class="guidelist">{lis}</ul>'
+    write("use/index.html", page(conf, "用途別の最安値",
+                                 f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
+                                 f'{by_cat or "<p class=muted>準備中です。</p>"}',
+                                 1, "ドラレコ用microSD、ノートPC対応モバイルバッテリーなど、用途別に最安値を比較できます。", updated))
+    return out
 
 
 def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
