@@ -326,6 +326,9 @@ def _deal_list(rows, cats, depth) -> str:
 def _write(rel: str, text: str) -> None:
     p = SITE_DIR / rel
     p.parent.mkdir(parents=True, exist_ok=True)
+    if rel.endswith(".html"):
+        # 内部リンクの「index.html」を省いて、URLをきれいにする（ssd/index.html → ssd/）
+        text = re.sub(r'href="((?:\.\./)*(?:[\w-]+/)*)index\.html"', lambda m: f'href="{m.group(1) or "./"}"', text)
     p.write_text(text, encoding="utf-8")
 
 
