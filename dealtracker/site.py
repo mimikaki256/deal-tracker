@@ -14,6 +14,10 @@ from .xpost import shorten_name
 e = html.escape
 
 
+def _css_ver() -> str:
+    return hashlib.sha1(CSS.encode()).hexdigest()[:8]
+
+
 def slug(item_code: str) -> str:
     return hashlib.sha1(item_code.encode()).hexdigest()[:12]
 
@@ -67,7 +71,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">
-<link rel="stylesheet" href="{r}assets/style.css">
+<link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
 {site.get('head_html', '')}
 </head><body>
 <header><div class="wrap">
@@ -368,3 +372,5 @@ img{border-radius:6px;object-fit:contain;background:#fff}.noimg{background:#ecee
 footer{border-top:1px solid #e3e6ea;background:#fff;font-size:.8rem;color:#57606a;padding:12px 0}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
 """
+
+CSS_VER = _css_ver()
