@@ -1,8 +1,8 @@
-{
+﻿{
   "site": {
     "title": "ストレージ＆バッテリー最安ウォッチ",
     "description": "SSD・microSD・モバイルバッテリーの価格を毎日自動で記録し、値下がり・最安値をお知らせします。",
-    "base_url": "https://mimikaki256.github.io/deal-tracker",
+    "base_url": "https://pricelog.jp",
     "operator_name": "ストレージ調査員Y",
     "contact_html": "<a href=\"https://bsky.app/profile/mimikaki256.bsky.social\" target=\"_blank\" rel=\"noopener\">Bluesky（@mimikaki256.bsky.social）</a>へのメッセージ・メンションでご連絡ください。",
     "show_days": 3,
