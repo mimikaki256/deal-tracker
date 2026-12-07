@@ -76,7 +76,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
-<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}guide/index.html">選び方</a></nav>
+<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（楽天アフィリエイト・バリューコマース等）を利用しています。</div>
 <main class="wrap">
@@ -224,6 +224,8 @@ def build(con, conf, today: str, updated: str) -> int:
     write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
                                    "SSD・microSD・モバイルバッテリーの値下がり検知履歴。", updated))
 
+    weekly = _weekly(con, conf, cats, deal_rows, write, updated)
+
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
     adir = SITE_DIR.parent / "articles"
@@ -261,6 +263,9 @@ def build(con, conf, today: str, updated: str) -> int:
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             f'<h2>カテゴリ</h2><div class="cards">{cards}</div>'
+            + (f'<h2>週次まとめ</h2><ul class="guidelist">'
+               + "".join(f'<li><a href="weekly/{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in weekly[:3])
+               + '</ul>' if weekly else "")
             + (f'<h2>選び方ガイド</h2><ul class="guidelist">'
                + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in guides)
                + '</ul>' if guides else ""))
@@ -302,7 +307,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
@@ -316,6 +321,91 @@ def _mah_bucket(mah):
         if mah <= lim:
             return lab
     return "25,000mAh以上"
+
+
+def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
+    """週次まとめ（データから機械的に生成。月〜日のISO週ごと）。生成したページの一覧を返す"""
+    dates = [r["date"] for r in con.execute("SELECT DISTINCT date FROM daily ORDER BY date")]
+    weeks: dict = {}
+    for d in dates:
+        y, w, _ = datetime.strptime(d, "%Y-%m-%d").isocalendar()
+        weeks.setdefault((y, w), []).append(d)
+    items = {r["item_code"]: r for r in con.execute("SELECT * FROM items")}
+    out = []
+    for (y, w), ds in sorted(weeks.items()):
+        if len(ds) < 2:
+            continue
+        d0, d1 = ds[0], ds[-1]
+        mon = datetime.strptime(d0, "%Y-%m-%d").date()
+        mon = mon - timedelta(days=mon.isocalendar()[2] - 1)
+        sun = mon + timedelta(days=6)
+        label = f"{y}年第{w}週（{mon.month}/{mon.day}〜{sun.month}/{sun.day}）"
+        per_item: dict = {}
+        for r in con.execute("SELECT item_code, date, min_price FROM daily WHERE date BETWEEN ? AND ?", (d0, d1)):
+            per_item.setdefault(r["item_code"], {})[r["date"]] = r["min_price"]
+        summary, sections = "", ""
+        for cat in conf["categories"]:
+            series = []
+            for d in ds:
+                best = None
+                for code, m in per_item.items():
+                    it = items.get(code)
+                    if not it or it["category"] != cat["id"] or d not in m:
+                        continue
+                    up = unit_price(cat["metric"], m[d], it["capacity_gb"], it["mah"])
+                    if up and (best is None or up < best):
+                        best = up
+                if best:
+                    series.append({"date": d, "min_price": best})
+            if len(series) < 2:
+                continue
+            a, b = series[0]["min_price"], series[-1]["min_price"]
+            diff = (b - a) / a * 100
+            summary += f'<li>{e(cat["name"])}の最安単価：{a:,.0f} → <b>{b:,.0f}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
+            sections += (f'<h3>{e(cat["name"])}の最安単価の推移（{e(cat["unit_label"])}）</h3>'
+                         f'<figure class="diagram">{chart_svg(series)}<figcaption>図：{e(cat["name"])}の追跡商品の中での最安単価（日ごと）</figcaption></figure>')
+        drops = []
+        for code, m in per_item.items():
+            it = items.get(code)
+            if not it or it["category"] not in cats or d0 not in m or d1 not in m:
+                continue
+            ch = (m[d1] - m[d0]) / m[d0] * 100
+            if ch <= -5:
+                drops.append((ch, it, m[d0], m[d1]))
+        drops.sort(key=lambda t: t[0])
+        if drops:
+            trs = "".join(
+                f'<tr><td><a href="../../item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 50))}</a>'
+                f'<div class="muted small">{e(cats[it["category"]]["name"])}</div></td>'
+                f'<td class="num">{yen(p0)}</td><td class="num">{yen(p1)}</td><td class="num"><b class="down">{ch:.1f}%</b></td></tr>'
+                for ch, it, p0, p1 in drops[:8])
+            sections += (f'<h2>週内の値下がり幅が大きかった商品</h2><div class="tablewrap"><table class="list"><thead><tr>'
+                         f'<th>商品</th><th>{d0[5:]}</th><th>{d1[5:]}</th><th>変化</th></tr></thead><tbody>{trs}</tbody></table></div>'
+                         f'<p class="muted small">各商品の最安価格を、週の最初と最後の観測日で比べています。</p>')
+            summary += f"<li>5%以上値下がりした商品：<b>{len(drops)}件</b></li>"
+        wdeals = [d for d in deal_rows if mon.isoformat() <= d["date"] <= sun.isoformat()]
+        if wdeals:
+            sections += f"<h2>検知した最安値・急な値下がり</h2>{_deal_list(wdeals[:12], cats, 2)}"
+            summary += f"<li>30日最安値などの検知：<b>{len(wdeals)}件</b></li>"
+        if not summary:
+            continue
+        in_progress = sun.isoformat() > d1 and d1 >= (datetime.now().date() - timedelta(days=1)).isoformat()
+        note = "<p class=\"muted small\">※この週は集計の途中です。</p>" if in_progress else ""
+        body = (f'<article class="guide"><p class="muted small"><a href="../">週次まとめ</a> ＞ {e(label)}</p>'
+                f'<h1>{e(label)} 値下がりまとめ</h1>{note}'
+                f'<div class="summary"><b>今週のポイント</b><ul>{summary}</ul></div>{sections}'
+                f'<p class="muted small">価格は楽天市場・Yahoo!ショッピングの公開情報から自動で記録したものです。購入前に販売ページで最新の価格をご確認ください。</p></article>')
+        slug_ = f"{y}-w{w:02d}"
+        write(f"weekly/{slug_}/index.html",
+              page(conf, f"{label} 値下がりまとめ", body, 2,
+                   f"{label}のSSD・microSD・モバイルバッテリーの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated))
+        out.append({"slug": slug_, "label": label, "summary": summary})
+    out.reverse()
+    lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
+    lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
+    write("weekly/index.html", page(conf, "週次まとめ", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
+                                    1, "SSD・microSD・モバイルバッテリーの週ごとの値下がりまとめ。", updated))
+    return out
 
 
 def _deal_list(rows, cats, depth) -> str:
