@@ -189,24 +189,30 @@ def build(con, conf, today: str, updated: str) -> int:
         for k in sorted(groups):
             label = capacity_label(k, None) if cat["metric"] == "capacity" else k
             rows_html = ""
+            rank = 0
             for x in sorted(groups[k], key=lambda x: x["up"] or 9e18)[:20]:
                 it = x["it"]
                 vlabel, vcls = x["verdict"]
-                rows_html += (f'<tr><td class="thumb">{thumb(it, 1, 48)}</td>'
+                if x["up"]:
+                    rank += 1
+                    rank_html = f'<td class="rank r{min(rank, 4)}">{rank}</td>'
+                else:
+                    rank_html = '<td class="rank">-</td>'
+                rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, 1, 48)}</td>'
                               f'<td><a href="../item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
                               f'<div class="muted small">{e(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
                               f'<td class="num">{yen(it["last_price"])}</td>'
                               f'<td class="num">{f"{x["up"]:,.0f}" if x["up"] else "-"}</td>'
                               f'<td class="num">{yen(x["low30"])}</td>'
                               f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
-            sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th></th><th>商品</th>'
+            sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                          f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
                          f'<tbody>{rows_html}</tbody></table></div>')
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
         body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
                 f'<p>{e(cat["name"])}を{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとに、'
-                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています。価格は自動で毎日更新されます。</p>{sections}')
+                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{sections}')
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
                    f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated))
@@ -337,6 +343,8 @@ def _write(rel: str, text: str) -> None:
 
 
 CSS = """
+.list .rank{width:2.6em;text-align:center;font-weight:700;color:#57606a;padding-left:6px;padding-right:6px}
+.list td.r1{color:#fff;background:#d4a017}.list td.r2{color:#fff;background:#8d99a6}.list td.r3{color:#fff;background:#b87333}
 .summary{background:#eef5fc;border:1px solid #c9dff3;border-radius:10px;padding:12px 16px;margin:1em 0}.summary ul{margin:.4em 0 0;padding-left:1.2em}
 .diagram{margin:1.2em 0}.diagram svg{width:100%;height:auto;max-width:680px;display:block}.diagram figcaption{font-size:.85rem;color:#57606a;margin-top:4px}
 .diagram .t{font-size:13px;fill:#1f2328}.diagram .s{font-size:11.5px;fill:#57606a}.diagram .b1{fill:#2b6cb0}.diagram .b2{fill:#68a7de}.diagram .b3{fill:#c9dff3}.diagram .ok{fill:#2f9e6e}.diagram .warn{fill:#e0a526}.diagram .ng{fill:#d1495b}
