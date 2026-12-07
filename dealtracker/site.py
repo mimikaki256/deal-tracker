@@ -1,6 +1,7 @@
 """静的ブログの生成（site/ に出力）"""
 import hashlib
 import html
+import re
 import shutil
 from datetime import datetime, timedelta
 
@@ -71,7 +72,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site['title'])}</a>
-<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a></nav>
+<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}guide/index.html">選び方</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（楽天アフィリエイト・バリューコマース等）を利用しています。</div>
 <main class="wrap">
@@ -213,6 +214,29 @@ def build(con, conf, today: str, updated: str) -> int:
     write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
                                    "SSD・microSD・モバイルバッテリーの値下がり検知履歴。", updated))
 
+    # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
+    guides = []
+    adir = SITE_DIR.parent / "articles"
+    if adir.is_dir():
+        for f in sorted(adir.glob("*.html")):
+            raw = f.read_text(encoding="utf-8")
+            mt, md = re.search(r"<!--\s*title:\s*(.*?)\s*-->", raw), re.search(r"<!--\s*desc:\s*(.*?)\s*-->", raw)
+            mdt = re.search(r"<!--\s*date:\s*(.*?)\s*-->", raw)
+            if not mt:
+                continue
+            body_html = re.sub(r"<!--.*?-->", "", raw, flags=re.S).strip()
+            g = {"slug": f.stem, "title": mt.group(1), "desc": md.group(1) if md else "", "date": mdt.group(1) if mdt else ""}
+            guides.append(g)
+            write(f"guide/{g['slug']}/index.html",
+                  page(conf, g["title"],
+                       f'<article class="guide"><p class="muted small"><a href="../index.html">選び方ガイド</a> ＞ {e(g["title"])}</p>'
+                       f'{body_html}<p class="muted small">公開日: {e(g["date"])}</p></article>', 2, g["desc"], updated))
+    guide_items = "".join(f'<li><a href="{g["slug"]}/index.html"><b>{e(g["title"])}</b></a><br><span class="muted small">{e(g["desc"])}</span></li>' for g in guides)
+    if guides:
+        write("guide/index.html", page(conf, "選び方ガイド",
+                                       f'<h1>選び方ガイド</h1><ul class="guidelist">{guide_items}</ul>', 1,
+                                       "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated))
+
     # トップ
     recent = [d for d in deal_rows if d["date"] >= since]
     cards = ""
@@ -226,7 +250,10 @@ def build(con, conf, today: str, updated: str) -> int:
     body = (f'<section class="hero"><h1>{e(conf["site"]["title"])}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
-            f'<h2>カテゴリ</h2><div class="cards">{cards}</div>')
+            f'<h2>カテゴリ</h2><div class="cards">{cards}</div>'
+            + (f'<h2>選び方ガイド</h2><ul class="guidelist">'
+               + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in guides)
+               + '</ul>' if guides else ""))
     write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated))
 
     # About
@@ -265,7 +292,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = ["", "deals/", "about/", "operator/", "privacy/"] + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + [f"{c['id']}/" for c in conf["categories"]] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
@@ -303,6 +330,9 @@ def _write(rel: str, text: str) -> None:
 
 
 CSS = """
+.guide{line-height:1.85;max-width:760px}.guide h1{font-size:1.5rem;line-height:1.4}.guide h2{font-size:1.2rem;margin-top:2em;border-left:4px solid #2b6cb0;padding-left:10px}
+.guide table{border-collapse:collapse;margin:1em 0;width:100%}.guide th,.guide td{border:1px solid #e3e6ea;padding:6px 10px;text-align:left;font-size:.92rem}.guide th{background:#f6f7f9}
+.guide .note{background:#f6f7f9;border-radius:8px;padding:10px 14px;font-size:.92rem}.guidelist{padding-left:1.2em;line-height:1.9}.guidelist li{margin-bottom:10px}
 *{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;color:#1f2328;background:#f6f7f9;line-height:1.65}
 a{color:#0b5cad}.wrap{max-width:980px;margin:0 auto;padding:0 16px}
 header{background:#fff;border-bottom:1px solid #e3e6ea}header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
