@@ -3,6 +3,8 @@
     "title": "プライスログ｜ガジェット・PC周辺機器の最安値＆値下がりチェック",
     "description": "SSD・microSD・モバイルバッテリーなど、ガジェットの価格を毎日自動で記録。30日最安値や値下がりをひと目で確認できます。",
     "base_url": "https://pricelog.jp",
+    "name": "プライスログ",
+    "tagline": "ガジェット・PC周辺機器の最安値＆値下がりチェック",
     "operator_name": "ストレージ調査員Y",
     "contact_html": "<a href=\"https://bsky.app/profile/mimikaki256.bsky.social\" target=\"_blank\" rel=\"noopener\">Bluesky（@mimikaki256.bsky.social）</a>へのメッセージ・メンションでご連絡ください。",
     "show_days": 3,

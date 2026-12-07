@@ -71,7 +71,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 {site.get('head_html', '')}
 </head><body>
 <header><div class="wrap">
-<a class="logo" href="{r}index.html">{e(site['title'])}</a>
+<a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
 <nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}guide/index.html">選び方</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（楽天アフィリエイト・バリューコマース等）を利用しています。</div>
@@ -247,7 +247,7 @@ def build(con, conf, today: str, updated: str) -> int:
                      f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
         cards += (f'<a class="card" href="{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
                   f'<p class="muted small">{len([x for x in enriched if x["cat"]["id"] == cat["id"]])}商品を追跡中</p>{best_html}</a>')
-    body = (f'<section class="hero"><h1>{e(conf["site"]["title"])}</h1><p>{e(conf["site"]["description"])}</p>'
+    body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             f'<h2>カテゴリ</h2><div class="cards">{cards}</div>'
@@ -333,6 +333,9 @@ def _write(rel: str, text: str) -> None:
 
 
 CSS = """
+.summary{background:#eef5fc;border:1px solid #c9dff3;border-radius:10px;padding:12px 16px;margin:1em 0}.summary ul{margin:.4em 0 0;padding-left:1.2em}
+.diagram{margin:1.2em 0}.diagram svg{width:100%;height:auto;max-width:680px;display:block}.diagram figcaption{font-size:.85rem;color:#57606a;margin-top:4px}
+.diagram .t{font-size:13px;fill:#1f2328}.diagram .s{font-size:11.5px;fill:#57606a}.diagram .b1{fill:#2b6cb0}.diagram .b2{fill:#68a7de}.diagram .b3{fill:#c9dff3}.diagram .ok{fill:#2f9e6e}.diagram .warn{fill:#e0a526}.diagram .ng{fill:#d1495b}
 .guide{line-height:1.85;max-width:760px}.guide h1{font-size:1.5rem;line-height:1.4}.guide h2{font-size:1.2rem;margin-top:2em;border-left:4px solid #2b6cb0;padding-left:10px}
 .guide table{border-collapse:collapse;margin:1em 0;width:100%}.guide th,.guide td{border:1px solid #e3e6ea;padding:6px 10px;text-align:left;font-size:.92rem}.guide th{background:#f6f7f9}
 .guide .note{background:#f6f7f9;border-radius:8px;padding:10px 14px;font-size:.92rem}.guidelist{padding-left:1.2em;line-height:1.9}.guidelist li{margin-bottom:10px}
