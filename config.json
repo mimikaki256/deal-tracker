@@ -7,7 +7,7 @@
     "contact_html": "<a href=\"https://bsky.app/profile/mimikaki256.bsky.social\" target=\"_blank\" rel=\"noopener\">Bluesky（@mimikaki256.bsky.social）</a>へのメッセージ・メンションでご連絡ください。",
     "show_days": 3,
     "head_html": "<meta name=\"google-site-verification\" content=\"nQXgsAbJThZyTV0m5xg-Yz9X996NXwNi68cEclN-zkk\" />",
-    "footer_html": "<script language=\"javascript\" src=\"//ad.jp.ap.valuecommerce.com/servlet/smartphonebanner?sid=3791800&pid=892768180&position=overlay\"></script>"
+    "footer_html": ""
   },
   "sources": ["rakuten", "yahoo"],
   "quality": {
