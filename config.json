@@ -5,6 +5,7 @@
     "base_url": "https://pricelog.jp",
     "name": "プライスログ",
     "tagline": "ガジェット・PC周辺機器の最安値＆値下がりチェック",
+    "amazon_tag": "pricelog-22",
     "operator_name": "ストレージ調査員Y",
     "contact_html": "<a href=\"https://bsky.app/profile/mimikaki256.bsky.social\" target=\"_blank\" rel=\"noopener\">Bluesky（@mimikaki256.bsky.social）</a>へのメッセージ・メンションでご連絡ください。",
     "show_days": 3,

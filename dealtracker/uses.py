@@ -8,6 +8,7 @@ import re
 USES = [
     {
         "id": "microsd-dashcam",
+        "amazon_kw": "microSD 高耐久 ドライブレコーダー",
         "category": "microsd",
         "short": "ドラレコ用 microSD",
         "title": "ドライブレコーダー向け microSD（高耐久）の最安値",
@@ -26,6 +27,7 @@ USES = [
     },
     {
         "id": "microsd-4k",
+        "amazon_kw": "microSDXC V30",
         "category": "microsd",
         "short": "4K動画撮影用 microSD",
         "title": "4K動画撮影向け microSD（V30・U3以上）の最安値",
@@ -43,6 +45,7 @@ USES = [
     },
     {
         "id": "microsd-apps",
+        "amazon_kw": "microSDXC A2",
         "category": "microsd",
         "short": "スマホ・ゲーム機用 microSD",
         "title": "スマホ・ゲーム機向け microSD（A1・A2対応）の最安値",
@@ -60,6 +63,7 @@ USES = [
     },
     {
         "id": "ssd-m2",
+        "amazon_kw": "M.2 NVMe SSD",
         "category": "ssd",
         "short": "PC増設用 M.2 SSD",
         "title": "PC増設・換装向け M.2 NVMe SSD の最安値",
@@ -77,6 +81,7 @@ USES = [
     },
     {
         "id": "ssd-portable",
+        "amazon_kw": "ポータブルSSD",
         "category": "ssd",
         "short": "持ち運び用 外付けSSD",
         "title": "持ち運び・バックアップ向け 外付けSSD の最安値",
@@ -93,6 +98,7 @@ USES = [
     },
     {
         "id": "battery-compact",
+        "amazon_kw": "モバイルバッテリー 10000mAh 小型",
         "category": "battery",
         "short": "毎日持ち歩く小型バッテリー",
         "title": "毎日持ち歩く小型モバイルバッテリー（10,000mAh以下）の最安値",
@@ -109,6 +115,7 @@ USES = [
     },
     {
         "id": "battery-laptop",
+        "amazon_kw": "モバイルバッテリー PD 65W",
         "category": "battery",
         "short": "ノートPC対応バッテリー",
         "title": "ノートPCも充電できるモバイルバッテリー（出力30W以上）の最安値",
@@ -125,6 +132,7 @@ USES = [
     },
     {
         "id": "battery-large",
+        "amazon_kw": "モバイルバッテリー 20000mAh",
         "category": "battery",
         "short": "大容量・防災用バッテリー",
         "title": "大容量・防災用モバイルバッテリー（20,000mAh以上）の最安値",

@@ -3,6 +3,7 @@ import hashlib
 import html
 import re
 import shutil
+import urllib.parse
 from datetime import datetime, timedelta
 
 from . import db as dbm
@@ -79,13 +80,14 @@ def page(conf, title, body, depth, desc=None, updated=""):
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
 <nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}use/index.html">用途別</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方</a></nav>
 </div></header>
-<div class="pr wrap">PR：当サイトはアフィリエイト広告（楽天アフィリエイト・バリューコマース等）を利用しています。</div>
+<div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}等）を利用しています。</div>
 <main class="wrap">
 {body}
 </main>
 <footer><div class="wrap">
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
+{f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}
@@ -252,9 +254,13 @@ def build(con, conf, today: str, updated: str) -> int:
     write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated))
 
     # About
-    about = """<h1>このサイトについて</h1>
-<p>当サイトは、楽天市場・Yahoo!ショッピングの公開APIから SSD・microSD・モバイルバッテリーの価格を定期的に自動取得し、価格推移・容量あたりの価格・値下がりを集計しています。</p>
-<h2>広告について</h2><p>当サイトは楽天アフィリエイトを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>
+    s = conf["site"]
+    amz_note = (f"<p>Amazonのアソシエイトとして、{e(s.get('name', s['title']))}は適格販売により収入を得ています。</p>"
+                if s.get("amazon_tag") else "")
+    about = f"""<h1>このサイトについて</h1>
+<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・microSD・モバイルバッテリーの価格を定期的に自動取得し、価格推移・容量あたりの価格・値下がりを集計しています。</p>
+<h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
+<p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。</p>
 <h2>判定の仕組み</h2><ul>
 <li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合</li>
 <li><b>平均より安い / 高い</b>: 過去30日の中央値との比較</li></ul>
@@ -262,7 +268,6 @@ def build(con, conf, today: str, updated: str) -> int:
     write("about/index.html", page(conf, "このサイトについて", about, 1, updated=updated))
 
     # 運営者情報・プライバシーポリシー
-    s = conf["site"]
     op = e(s.get("operator_name", "運営者"))
     contact = s.get("contact_html", "")
     operator = f"""<h1>運営者情報</h1>
@@ -271,13 +276,13 @@ def build(con, conf, today: str, updated: str) -> int:
 <tr><th>お問い合わせ</th><td>{contact}</td></tr>
 <tr><th>サイトの目的</th><td>SSD・microSD・モバイルバッテリーの価格推移と値下がり情報の提供</td></tr></table>
 <h2>広告・アフィリエイトについて</h2>
-<p>当サイトは、バリューコマース等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>
+<p>当サイトは、バリューコマース等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <h2>免責事項</h2>
 <p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
     write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated))
-    privacy = """<h1>プライバシーポリシー</h1>
+    privacy = f"""<h1>プライバシーポリシー</h1>
 <h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
-<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。また、アフィリエイトプログラム（バリューコマース等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
+<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
@@ -336,6 +341,17 @@ def _grouped_tables(xs, cat, depth, limit=20) -> str:
     return sections
 
 
+def _amazon_box(conf, kw) -> str:
+    """Amazonの検索結果へのリンク（価格は表示しない。規約上、APIなしでの価格表示・価格追跡は不可）"""
+    tag = conf["site"].get("amazon_tag")
+    if not tag or not kw:
+        return ""
+    url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
+    return (f'<div class="amz"><a class="buy" href="{e(url)}" target="_blank" rel="sponsored noopener">'
+            f'Amazonで「{e(kw)}」を探す ›</a>'
+            f'<p class="muted small">Amazonの商品は、当サイトでは価格を記録・比較していません。価格・仕様はAmazonの商品ページでご確認ください。</p></div>')
+
+
 def _uses(conf, cats, enriched, write, updated) -> list:
     """用途別ページ（uses.py の条件に合う商品を、単価が安い順に並べる）"""
     out = []
@@ -355,7 +371,8 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 f'運営者が実際に使用して選んだものではありません。商品名からの自動判定のため、条件に合わない商品が含まれる場合があります。'
                 f'購入前に、販売ページで仕様をご確認ください。</p>'
                 f'<p class="muted small">対象：{e(u["criteria"])}（該当 {len(xs)} 商品・各区分の上位10件を表示）</p>'
-                f'</article>{tables}'
+                + _amazon_box(conf, u.get("amazon_kw"))
+                + f'</article>{tables}'
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
         write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated))
         out.append({**u, "n": len(xs)})
@@ -482,6 +499,7 @@ def _write(rel: str, text: str) -> None:
 
 
 CSS = """
+.amz{border:1px dashed #d0d7de;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
 .list .rank{width:2.6em;text-align:center;font-weight:700;color:#57606a;padding-left:6px;padding-right:6px}
 .list td.r1{color:#fff;background:#d4a017}.list td.r2{color:#fff;background:#8d99a6}.list td.r3{color:#fff;background:#b87333}
 .summary{background:#eef5fc;border:1px solid #c9dff3;border-radius:10px;padding:12px 16px;margin:1em 0}.summary ul{margin:.4em 0 0;padding-left:1.2em}
