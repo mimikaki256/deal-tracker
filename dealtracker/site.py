@@ -167,6 +167,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <p class="price">{yen(it['last_price'])} <span class="unit">{f"{x['up']:,.0f}{cat['unit_label']}" if x['up'] else ""}</span></p>
 <p><span class="badge {vcls}">{e(vlabel)}</span></p>
 {buy_button(it)}
+{_amazon_item(conf, it)}
 </div></div>
 <h2>価格推移（最大90日・日ごとの最安値）</h2>
 {chart_svg(rows)}
@@ -352,6 +353,41 @@ def _amazon_box(conf, kw) -> str:
             f'<p class="muted small">Amazonの商品は、当サイトでは価格を記録・比較していません。価格・仕様はAmazonの商品ページでご確認ください。</p></div>')
 
 
+_JUNK = re.compile(r"【[^】]*】|［[^］]*］|\[[^\]]*\]|ポイント\d+倍|送料無料|あす楽|名入れ|返品種別\w|国内正規(保証)?品?")
+
+
+def amazon_kw(name: str) -> str:
+    """商品名から Amazon 検索用のキーワードを作る（型番があれば型番、なければ先頭の語）"""
+    s = _JUNK.sub(" ", name)
+    toks = [t for t in re.split(r"[\s　｜|()（）,，、/]+", s) if t]
+    for t in toks:
+        u = t.upper()
+        if (re.fullmatch(r"[A-Z0-9][A-Z0-9\-.]{6,}", u) and re.search(r"\d", u)
+                and len(re.findall(r"[A-Z]", u)) >= 2 and ("-" in u or len(u) >= 9)
+                and not re.search(r"GBPS|MB/S|MAH|^USB|^PCIE|^TYPE|^GEN|^PD\d", u)):
+            return t
+    seen, out = set(), []
+    for t in toks:
+        if t.lower() not in seen:
+            seen.add(t.lower())
+            out.append(t)
+        if len(out) == 5:
+            break
+    return " ".join(out)[:50]
+
+
+def _amazon_item(conf, it) -> str:
+    """商品ページ用の Amazon 検索リンク（価格は表示しない）"""
+    tag = conf["site"].get("amazon_tag")
+    kw = amazon_kw(it["name"])
+    if not tag or not kw:
+        return ""
+    url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
+    return (f'<p class="amzlink"><a href="{e(url)}" target="_blank" rel="sponsored noopener">'
+            f'Amazonで「{e(kw)}」を検索 ›</a><br><span class="muted small">'
+            f'※ Amazonの価格は当サイトでは記録・比較していません。検索結果が同じ商品とは限らないため、仕様をご確認ください。</span></p>')
+
+
 def _uses(conf, cats, enriched, write, updated) -> list:
     """用途別ページ（uses.py の条件に合う商品を、単価が安い順に並べる）"""
     out = []
@@ -500,6 +536,7 @@ def _write(rel: str, text: str) -> None:
 
 CSS = """
 .amz{border:1px dashed #d0d7de;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
+.amzlink{margin:.8em 0 0}.amzlink a{display:inline-block;border:1px solid #232f3e;color:#232f3e;text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:700;background:#fff}.amzlink a:hover{background:#f3f4f6}
 .list .rank{width:2.6em;text-align:center;font-weight:700;color:#57606a;padding-left:6px;padding-right:6px}
 .list td.r1{color:#fff;background:#d4a017}.list td.r2{color:#fff;background:#8d99a6}.list td.r3{color:#fff;background:#b87333}
 .summary{background:#eef5fc;border:1px solid #c9dff3;border-radius:10px;padding:12px 16px;margin:1em 0}.summary ul{margin:.4em 0 0;padding-left:1.2em}
