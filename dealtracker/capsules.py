@@ -13,9 +13,12 @@ catalogs/<id>.json の主な項目
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
+  amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
   months＝1単位（カートリッジ1個など）を使える月数の目安。カタログに month_label があると「1か月あたり」も出す,
-  skus: jan, count, units, official, note＝その JAN だけの注記）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
+  skus: jan, count, units, official, note＝その JAN だけの注記,
+  loose＝1本ごとの JAN（count=1, units=1本の量）。出品ごとの合計本数を商品名の「6本×2ケース」「48本」などから読む。
+  case_sizes＝1ケースの本数の候補（「48本(2ケース)」が合計か1ケースの本数かの判別だけに使う）), text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import html
 import json
@@ -108,6 +111,29 @@ def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str) -> bool:
     return True
 
 
+def loose_count(n: str, cases: int, case_sizes: list[int]) -> int:
+    """1本ごとの JAN の出品で、合計の本数を商品名から読む（読めなければ 0）
+
+    「6本×2ケース(12本)」「24本×2箱」「2ケース(12本)」「1セット(48本)」「2L×6個」など。
+    出てくる本数が「1ケースの本数」と「その×ケース数」で説明できるものだけ使う
+    """
+    nums = {int(m.group(1)) for m in re.finditer(r"(\d{1,3})(?:本|個)", n)} - {0}
+    if not nums:
+        return 0
+    per = min(nums)
+    if cases <= 1:
+        total = per if len(nums) == 1 else 0
+    elif len(nums) == 2:
+        total = per * cases if per * cases == max(nums) else 0
+    elif per in case_sizes:
+        total = per * cases
+    elif per % cases == 0 and per // cases in case_sizes:
+        total = per  # 「48本(2ケース)」は合計
+    else:
+        total = 0
+    return total if 2 <= total <= 150 else 0
+
+
 def expiry_ok(n: str, min_days: int, today: str) -> bool:
     """商品名の「賞味期限 2028年2月」「期限2027.8以降」「賞味期限:3ヵ月以上」などが、今日から min_days 日以上先か
 
@@ -152,9 +178,15 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         return None
     for pat, rep in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
         n = re.sub(pat, rep, n)
-    boxes = parse_boxes(n, cat.get("pack_regex"))
-    if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
-        return None
+    if sku.get("loose"):
+        bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []))
+        if not bottles:
+            return None
+        boxes, cups = 1, cups * bottles  # 出品1件＝1セット（本数は出品ごと）
+    else:
+        boxes = parse_boxes(n, cat.get("pack_regex"))
+        if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
+            return None
     single = flavor.get("sets_are_packs") and caps == 1  # 1個入りしかない品番では「N個セット」を N 箱と読む
     if boxes > 1 and not single:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
         stated = {int(m.group(1)) for m in re.finditer(qty_re, n)}
@@ -291,6 +323,13 @@ def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
     return f"普段どおり（30日の中央値 {med:.1f}円/{unit}）", ""
 
 
+def _qty(v, unit: str) -> str:
+    """0.55L は 550ml、2L は 2L と書く（1本の量の表示用）"""
+    if unit == "L" and v < 1:
+        return f"{round(v * 1000)}ml"
+    return f"{int(v) if float(v).is_integer() else v}{unit}"
+
+
 def _pack_word(cat: dict, fl: dict) -> str:
     """その商品の「1袋・1箱」の数え方（見出しの pack_word があればそれ、なければカタログの pack_word）"""
     g = next((g for g in cat["groups"] if g["id"] == fl["group"]), {})
@@ -298,6 +337,8 @@ def _pack_word(cat: dict, fl: dict) -> str:
 
 
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
+    if sku.get("loose"):  # 1本ごとの JAN（本数は出品ごと）
+        return f"1{cat['count_word']}{_qty(sku['units'], cat['unit'])}、本数は出品ごと" + sku.get("note", "")
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
         return f"{sku['count']}{cat['count_word']}入り" + sku.get("note", "") + fl.get("note", "")
     return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + sku.get("note", "") + fl.get("note", "")
@@ -333,13 +374,14 @@ def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
     """Amazon で現在の価格を見るボタン（価格は表示しない。規約上、Amazonの価格は記録・比較しない）"""
     if not conf["site"].get("amazon_tag"):
         return ""
-    base = cat["amazon_keyword"].format(name=fl["name"])
+    nm = fl.get("amazon_name", fl["name"])  # 商品名に「（本数で売られている出品）」などが付くときの、Amazon の検索語
+    base = cat["amazon_keyword"].format(name=nm)
     cw = cat["count_word"]
     sizes = sorted({s["count"] for s in fl["skus"]})
     size_links = " ".join(
         f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{c}{cw}入り</a>' for c in sizes)
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
-            f'Amazonで「{e(cat.get("amazon_item_name", "{name}").format(name=fl["name"]))}」の現在の価格を見る ›</a>'
+            f'Amazonで「{e(cat.get("amazon_item_name", "{name}").format(name=nm))}」の現在の価格を見る ›</a>'
             + (f'<p class="small">サイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
             + '<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません（上の最安値はYahoo!ショッピングの価格です）。'
               'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')
@@ -449,6 +491,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                     if m else '<td class="num muted">―</td>')
 
         def packs_short(fl):
+            if all(s.get("loose") for s in fl["skus"]):
+                return f"1{cw}{_qty(fl['skus'][0]['units'], u)}・本数は出品ごと"
             return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
