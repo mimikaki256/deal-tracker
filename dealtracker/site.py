@@ -392,7 +392,7 @@ def _catalog_card(cg, caps, pre="") -> str:
     cu, cpk = cg["unit"], cg["pack_word"]
     return (f'<a class="card" href="{pre}{cg["dir"]}/index.html"><h3>{e(cg["card_title"])}</h3>'
             f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p>'
-            f'<p>1{cpk}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
+            f'<p>1{cb.get("pk", cpk)}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
 
 
 def _mah_bucket(mah):

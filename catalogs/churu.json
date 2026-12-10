@@ -17,11 +17,12 @@
     ["(\\d{1,2})G[×X✕*](\\d{1,3})(?:P|本|個入)?(?!\\d)", "\\1G\\2本"]
   ],
   "pack_regex": [
-    "[×X✕*](\\d{1,2})(?:袋|個|セット|ケース|パック)",
+    "[×X✕*](\\d{1,2})(?:袋|個|セット|ケース|パック|箱)",
     "[×X✕*](\\d{1,2})(?![\\d本G.])",
-    "(\\d{1,2})(?:袋|個|ケース)セット",
+    "(\\d{1,2})(?:袋|個|ケース|箱)セット",
     "(\\d{1,2})セット",
     "(\\d{1,2})袋(?!入)",
+    "(\\d{1,2})箱(?!入)",
     "(\\d{1,2})個(?!入)"
   ],
   "max_packs": 48,
@@ -35,23 +36,23 @@
   "amazon_hub_label": "Amazonでいなば CIAO ちゅ～るを見る",
   "text": {
     "item_h1": "CIAO ちゅ～る {name} の最安値（1本あたり）",
-    "item_intro": "いなばペットフードの猫用おやつ「CIAO ちゅ～る {name}」を、<b>1本あたりの価格</b>で比べています。1袋の中身：<b>{packs}</b>（1本14g）。",
+    "item_intro": "いなばペットフードの猫用おやつ「CIAO ちゅ～る {name}」を、<b>1本あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>（1本14g）。",
     "item_title": "CIAO ちゅ～る {name} 最安値・1本あたりの価格",
-    "item_desc": "いなば CIAO ちゅ～る「{name}」の最安値を1本あたりで比較。1袋なら今日は{per}円/本から。何袋セットで買うと安いか、送料無料の最安もわかります。",
+    "item_desc": "いなば CIAO ちゅ～る「{name}」の最安値を1本あたりで比較。1{pack}なら今日は{per}円/本から。何{pack}セットで買うと安いか、送料無料の最安もわかります。",
     "item_notes": [
-      "※ 1袋の本数・内容量は、いなばペットフードの製品情報（JANコード・内容量）で確認しています。何袋セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの商品との詰め合わせ・選べるセットは除外しています。",
+      "※ 1袋（BOX は1箱）の本数・内容量は、いなばペットフードの製品情報（JANコード・内容量）で確認しています。何袋セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの商品との詰め合わせ・選べるセットは除外しています。",
       "※ 猫用の「CIAO ちゅ～る」の比較です。犬用の「Wanちゅ～る」や「ちゅ～るごはん」などは含めていません。与える量は、パッケージやメーカーの案内に従ってください。当サイトは、商品を実際に購入・使用していません。"
     ],
     "hub_h1": "CIAO ちゅ～るの最安値比較（1本あたり）",
-    "hub_intro": "いなばペットフードの猫用おやつ「CIAO ちゅ～る」を、商品ごとに<b>1本あたりの価格</b>で比べています。4本入り・20本入り・40本入り・60本入り・80本入りなど袋の大きさや、何袋セットで買うと安いかも、各ページでわかります。",
+    "hub_intro": "いなばペットフードの猫用おやつ「CIAO ちゅ～る」を、商品ごとに<b>1本あたりの価格</b>で比べています。4本入り・20本入り・40本入り・60本入り・80本入りなど袋の大きさや箱入り（BOX）、何袋セットで買うと安いかも、各ページでわかります。",
     "hub_points": [
       "同じ味でも、<b>4本入りと20本入り・40本入り以上では1本あたりの価格が大きく違う</b>ことがあります。袋の値段ではなく、本数で割って比べています。",
       "4本入りは「6個セット」「48個セット」などのまとめ売りが多く、送料無料かどうかで総額が変わります。",
       "このページの「1本あたり」は、本数で割った価格です。送料・ポイントは含みません。"
     ],
-    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1袋の本数は、いなばペットフードの製品情報で確認しています。犬用のちゅ～るは含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1袋（BOX は1箱）の本数は、いなばペットフードの製品情報で確認しています。犬用のちゅ～るは含めていません。当サイトは、商品を実際に購入・使用していません。",
     "hub_title": "CIAO ちゅ～る 最安値比較（1本あたり）",
-    "hub_desc": "いなば CIAO ちゅ～る（猫用）の最安値を、商品ごとに1本あたりで比較。4本入り・20本入り・40本入り・60本入り・80本入りの大袋や、まとめ買いのどれが安いかがわかります。"
+    "hub_desc": "いなば CIAO ちゅ～る（猫用）の最安値を、商品ごとに1本あたりで比較。4本入り・20本入り・40本入り・60本入り・80本入りの大袋や箱入り（BOX）、まとめ買いのどれが安いかがわかります。"
   },
   "groups": [
     {"id": "basic", "label": "CIAO ちゅ～る（4本入り・40本入り）"},
@@ -59,7 +60,8 @@
     {"id": "variety40", "label": "CIAO ちゅ～る バラエティ（40本・80本入り）"},
     {"id": "care", "label": "CIAO ちゅ～る 総合栄養食・健康配慮・子ねこ用"},
     {"id": "lactic", "label": "CIAO ちゅ～る 乳酸菌入り"},
-    {"id": "gourmet", "label": "CIAO ちゅ～るグルメ（60本入り）"}
+    {"id": "gourmet", "label": "CIAO ちゅ～るグルメ（60本入り）"},
+    {"id": "box", "label": "CIAO ちゅ～る BOX（箱入り 20本・40本・60本）", "pack_word": "箱"}
   ],
   "exclude": ["選り取り", "選べる", "よりどり", "アソート", "詰め合わせ", "詰合せ", "お試し", "バラ売り", "訳あり", "賞味期限", "中古", "互換", "並行輸入", "犬用", "WAN", "ワン", "ちゅ~るごはん", "+", "各"],
   "flavor_words": [],
@@ -92,6 +94,18 @@
     {"id": "gourmet-maguro", "name": "グルメ まぐろバラエティ", "group": "gourmet", "must": [], "not": [], "skus": [{"jan": "4901133718809", "count": 60, "units": 60, "official": true}]},
     {"id": "gourmet-torisasami", "name": "グルメ とりささみバラエティ", "group": "gourmet", "must": [], "not": [], "skus": [{"jan": "4901133718816", "count": 60, "units": 60, "official": true}]},
     {"id": "gourmet-katsuo", "name": "グルメ かつおバラエティ", "group": "gourmet", "must": [], "not": [], "skus": [{"jan": "4901133718878", "count": 60, "units": 60, "official": true}]},
-    {"id": "gourmet-maguro-katsuo", "name": "グルメ まぐろ・かつおバラエティ", "group": "gourmet", "must": [], "not": [], "skus": [{"jan": "4901133718885", "count": 60, "units": 60, "official": true}]}
+    {"id": "gourmet-maguro-katsuo", "name": "グルメ まぐろ・かつおバラエティ", "group": "gourmet", "must": [], "not": [], "skus": [{"jan": "4901133718885", "count": 60, "units": 60, "official": true}]},
+    {"id": "maguro-box", "name": "まぐろ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133579035", "count": 60, "units": 60, "official": true}]},
+    {"id": "torisasami-box", "name": "とりささみ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133579042", "count": 60, "units": 60, "official": true}]},
+    {"id": "maguro-variety-box", "name": "まぐろバラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133444562", "count": 20, "units": 20, "official": true}, {"jan": "4901133675294", "count": 40, "units": 40, "official": true}]},
+    {"id": "katsuo-variety-box", "name": "かつおバラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133444579", "count": 20, "units": 20, "official": true}]},
+    {"id": "torisasami-variety-box", "name": "とりささみバラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133444586", "count": 20, "units": 20, "official": true}, {"jan": "4901133550089", "count": 40, "units": 40, "official": true}]},
+    {"id": "zeitaku-variety-box", "name": "贅沢バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133444593", "count": 20, "units": 20, "official": true}, {"jan": "4901133675317", "count": 40, "units": 40, "official": true}]},
+    {"id": "maguro-katsuo-variety-box", "name": "まぐろ・かつおバラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133675300", "count": 40, "units": 40, "official": true}]},
+    {"id": "maguro-sasami-variety-box", "name": "まぐろ・ささみバラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550096", "count": 40, "units": 40, "official": true}]},
+    {"id": "kaisen-variety-box", "name": "海鮮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550102", "count": 40, "units": 40, "official": true}]},
+    {"id": "kedama-variety-box", "name": "毛玉配慮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550126", "count": 40, "units": 40, "official": true}]},
+    {"id": "kabu-jinzo-variety-box", "name": "下部尿路・腎臓の健康維持に配慮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550119", "count": 40, "units": 40, "official": true}]},
+    {"id": "sogo-variety-box", "name": "総合栄養食バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133675324", "count": 40, "units": 40, "official": true}]}
   ]
 }

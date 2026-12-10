@@ -10,7 +10,8 @@ catalogs/<id>.json の主な項目
   require_all（商品名に必ず含む言葉）, qty_regex（商品名の数量表記）, pack_regex（何パックセットかの表記。
   正規表現のリスト。省略時は箱・個・セット等）, qty_rewrite（[正規表現, 置換] のリスト。pack_regex の前に
   正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる）, max_packs, unit_price_range,
-  groups（id, label, require_any / forbid）, exclude, flavor_words, items（id, name, group, note, must, not,
+  groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
+  exclude, flavor_words, items（id, name, group, note, must, not,
   skus: jan, count, units, official）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import html
@@ -260,6 +261,12 @@ def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
     return f"普段どおり（30日の中央値 {med:.1f}円/{unit}）", ""
 
 
+def _pack_word(cat: dict, fl: dict) -> str:
+    """その商品の「1袋・1箱」の数え方（見出しの pack_word があればそれ、なければカタログの pack_word）"""
+    g = next((g for g in cat["groups"] if g["id"] == fl["group"]), {})
+    return g.get("pack_word") or cat["pack_word"]
+
+
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
         return f"{sku['count']}{cat['count_word']}入り" + fl.get("note", "")
@@ -336,6 +343,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         fl = fmap.get(fid)
         if not fl:  # カタログから外した商品
             continue
+        pk = _pack_word(cat, fl)
         best = offers[0]
         singles = [o for o in offers if o["boxes"] == 1]
         box = singles[0] if singles else best  # 1箱で買う場合の、1杯あたり最安
@@ -348,7 +356,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         free = [o for o in singles if o["shipping"] == 2] or [o for o in offers if o["shipping"] == 2]
         hist = _history(con, cid, fid, today)
         vlabel, vcls = _verdict(hist, u)
-        summary.append({"cat": cat, "fl": fl, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
+        summary.append({"cat": cat, "fl": fl, "pk": pk, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
                         "verdict": (vlabel, vcls)})
 
         packs = "、".join(_pack_label(cat, fl, s) for s in fl["skus"])
@@ -374,7 +382,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             for i, o in enumerate(offers[:25], 1))
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in tx["item_notes"])
         body = f"""<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1>
-<p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs))}</p>
+<p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
 {answer}
 {amz}
 <h2>買う量ごとの最安</h2>
@@ -388,7 +396,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {notes}"""
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
-                   tx["item_desc"].format(name=fl["name"], per=f"{box['per_cup']:.1f}"), updated,
+                   tx["item_desc"].format(name=fl["name"], per=f"{box['per_cup']:.1f}", pack=pk), updated,
                    [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")]))
 
     # 一覧ページ
@@ -397,6 +405,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         xs = sorted([s for s in summary if s["fl"]["group"] == g["id"]], key=lambda s: s["box"]["per_cup"])
         if not xs:
             continue
+        pk = g.get("pack_word") or cat["pack_word"]
 
         def packs_short(fl):
             return "・".join(str(s["count"]) for s in fl["skus"]) + f"{cw}入り" + fl.get("note", "")
