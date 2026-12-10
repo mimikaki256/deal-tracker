@@ -48,6 +48,14 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str) -> set[str]:
         dbm.upsert_observation(con, item, ts, today)
     con.commit()
     print(f"取得: {len(observed)}商品")
+    if not dummy and conf.get("capsules", {}).get("enabled"):
+        from dealtracker import capsules
+        print("[capsule] ドルチェ グスト カプセルを取得中…")
+        try:
+            n = capsules.fetch(con, ts, today)
+            print(f"[capsule] 取得: {n}出品")
+        except Exception as ex:  # カプセルの失敗で、既存カテゴリの更新を止めない
+            print(f"[capsule] エラー: {ex}")
     return {i["item_code"] for i in observed}
 
 

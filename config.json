@@ -82,5 +82,6 @@
       "min_price": 800,
       "max_price": 50000
     }
-  ]
+  ],
+  "capsules": {"enabled": true}
 }
