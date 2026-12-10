@@ -3,6 +3,7 @@
   "enabled": true,
   "dir": "capsule",
   "about_label": "ドルチェ グストのカプセル",
+  "about_unit_note": "カプセルは1杯あたり",
   "nav_label": "コーヒーカプセル",
   "hub_name": "ドルチェ グスト カプセル",
   "card_title": "ドルチェ グスト カプセル",

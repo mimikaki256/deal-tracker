@@ -7,7 +7,8 @@
 
 catalogs/<id>.json の主な項目
   id, enabled, dir（URL のフォルダ名）, unit（杯・本など）, count_word（個など）, pack_word（箱・袋など）,
-  require_all（商品名に必ず含む言葉）, qty_regex（商品名の数量表記）, max_packs, unit_price_range,
+  require_all（商品名に必ず含む言葉）, qty_regex（商品名の数量表記）, pack_regex（何パックセットかの表記。
+  正規表現のリスト。省略時は箱・個・セット等）, max_packs, unit_price_range,
   groups（id, label, require_any / forbid）, exclude, flavor_words, items（id, name, group, note, must, not,
   skus: jan, count, units, official）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
@@ -66,8 +67,18 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", "", s).upper()
 
 
-def parse_boxes(n: str) -> int:
-    """正規化済みの商品名から「何箱（何パック）か」を読む（書かれていなければ1）"""
+def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
+    """正規化済みの商品名から「何箱（何パック）か」を読む（書かれていなければ1）
+
+    patterns（catalogs/<id>.json の pack_regex）を指定すると、上から順に試し、最初に合ったものの
+    グループ1を使う。指定がなければ、箱・個・セット・ケース・パックの表記を読む（ドルチェ グスト向け）
+    """
+    if patterns:
+        for pat in patterns:
+            m = re.search(pat, n)
+            if m and int(m.group(1)) > 0:
+                return int(m.group(1))
+        return 1
     m = re.search(r"[×X✕*](\d{1,2})(?:箱|個|セット|ケース|パック)", n)
     if m:
         return int(m.group(1))
@@ -111,7 +122,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict) -> dict | None:
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
         return None
-    boxes = parse_boxes(n)
+    boxes = parse_boxes(n, cat.get("pack_regex"))
     if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
         return None
     if boxes > 1:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
@@ -247,6 +258,8 @@ def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
 
 
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
+    if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
+        return f"{sku['count']}{cat['count_word']}入り" + fl.get("note", "")
     return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + fl.get("note", "")
 
 
@@ -286,7 +299,7 @@ def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
     size_links = " ".join(
         f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{c}{cw}入り</a>' for c in sizes)
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
-            f'Amazonで「{e(fl["name"])}」の現在の価格を見る ›</a>'
+            f'Amazonで「{e(cat.get("amazon_item_name", "{name}").format(name=fl["name"]))}」の現在の価格を見る ›</a>'
             + (f'<p class="small">サイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
             + '<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません（上の最安値はYahoo!ショッピングの価格です）。'
               'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')

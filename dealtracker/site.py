@@ -274,7 +274,7 @@ def build(con, conf, today: str, updated: str) -> int:
     amz_note = (f"<p>Amazonのアソシエイトとして、{e(s.get('name', s['title']))}は適格販売により収入を得ています。</p>"
                 if s.get("amazon_tag") else "")
     about = f"""<h1>このサイトについて</h1>
-<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・モバイルバッテリー{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり（カプセルは1杯あたり）の価格・値下がりを集計しています。</p>
+<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・モバイルバッテリー{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
 <h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。</p>
 <h2>判定の仕組み</h2><ul>
