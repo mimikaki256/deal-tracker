@@ -11,7 +11,8 @@ catalogs/<id>.json の主な項目
   正規表現のリスト。省略時は箱・個・セット等）, qty_rewrite（[正規表現, 置換] のリスト。pack_regex の前に
   正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる）, max_packs, unit_price_range,
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
-  exclude, flavor_words, items（id, name, group, note, must, not,
+  exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
+  読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   skus: jan, count, units, official, note＝その JAN だけの注記）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import html
@@ -105,7 +106,28 @@ def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str) -> bool:
     return True
 
 
-def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict) -> dict | None:
+def expiry_ok(n: str, min_days: int, today: str) -> bool:
+    """商品名の「賞味期限 2028年2月」「期限2027.8以降」「賞味期限:3ヵ月以上」などが、今日から min_days 日以上先か
+
+    期限の表記が無ければ True。期限の言葉があって日付が読めないもの・近いもの（見切り販売など）は False
+    """
+    i = n.find("期限")
+    if i < 0:
+        return True
+    t = n[i + 2:i + 24]
+    limit = datetime.strptime(today, "%Y-%m-%d") + timedelta(days=min_days)
+    m = re.match(r"[:：]?(?:は|が)?(20\d\d)[年./\-](\d{1,2})", t)
+    if m and 1 <= int(m.group(2)) <= 12:
+        y, mo = int(m.group(1)), int(m.group(2))
+        end = datetime(y + mo // 12, mo % 12 + 1, 1) - timedelta(days=1)  # その月の末日まで有効とみなす
+        return end >= limit
+    m = re.match(r"[:：]?(?:残り)?(\d{1,2})[ヵヶカケか箇]?月以上", t)
+    if m:
+        return int(m.group(1)) * 30 >= min_days
+    return False
+
+
+def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None = None) -> dict | None:
     jan, caps, cups = sku["jan"], sku["count"], sku["units"]
     qty_re = cat["qty_regex"]
     name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name", "")))).strip()
@@ -120,6 +142,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict) -> dict | None:
     if not all(_norm(k) in n for k in flavor["must"]) or any(_norm(k) in n for k in flavor["not"]):
         return None
     if any(_norm(k) in n for k in cat.get("exclude", [])):
+        return None
+    if "expiry_min_days" in cat and not expiry_ok(n, cat["expiry_min_days"], today or datetime.now().strftime("%Y-%m-%d")):
         return None
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
@@ -191,7 +215,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     continue
                 found = {}
                 for raw in hits:
-                    o = match_offer(cat, fl, sku, raw)
+                    o = match_offer(cat, fl, sku, raw, today)
                     if o and o["offer_code"] != "yahoo::":
                         found[o["offer_code"]] = o
                 offers = _sane(list(found.values()), sku["units"])
