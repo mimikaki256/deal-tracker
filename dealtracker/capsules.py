@@ -314,7 +314,7 @@ def _amazon_hub(conf, cat: dict, e) -> str:
 
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
-    from .site import chart_svg, e, page, yen
+    from .site import chart_svg, e, group_crumb, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     cur = _current(con, cid, today)
     if not cur:
@@ -370,8 +370,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in tx["item_notes"])
-        body = f"""<p class="crumb"><a href="../../index.html">トップ</a> › <a href="../index.html">{e(cat["hub_name"])}</a></p>
-<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1>
+        body = f"""<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs))}</p>
 {answer}
 {amz}
@@ -386,7 +385,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {notes}"""
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
-                   tx["item_desc"].format(name=fl["name"], per=f"{box['per_cup']:.1f}"), updated))
+                   tx["item_desc"].format(name=fl["name"], per=f"{box['per_cup']:.1f}"), updated,
+                   [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")]))
 
     # 一覧ページ
     sections = ""
@@ -411,8 +411,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      f'<tbody>{rows}</tbody></table></div>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
-    hub = f"""<p class="crumb"><a href="../index.html">トップ</a></p>
-<h1>{tx["hub_h1"]}</h1>
+    hub = f"""<h1>{tx["hub_h1"]}</h1>
 <p>{tx["hub_intro"]}</p>
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
@@ -421,5 +420,6 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {sections}
 {_amazon_hub(conf, cat, e)}
 <p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>"""
-    write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated))
+    write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
+                                  [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/")]))
     return summary

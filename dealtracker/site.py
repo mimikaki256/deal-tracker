@@ -1,6 +1,7 @@
 """静的ブログの生成（site/ に出力）"""
 import hashlib
 import html
+import json
 import re
 import shutil
 import urllib.parse
@@ -78,9 +79,36 @@ def groups(conf) -> list[dict]:
             for g in conf.get("groups", [])]
 
 
-def page(conf, title, body, depth, desc=None, updated=""):
+def group_crumb(conf, gid) -> tuple:
+    """パンくずの大分類の段（名前, ルートからのパス）"""
+    g = next(g for g in conf["groups"] if g["id"] == gid)
+    return (g["name"], f"{g['id']}/")
+
+
+def _crumbs(conf, trail, r) -> tuple[str, str]:
+    """パンくず（表示用の HTML, BreadcrumbList の JSON-LD）
+
+    trail は [(名前, ルートからのパス "ssd/" など), ...]。先頭のホームは自動で付け、最後の段が今のページ
+    """
+    if not trail:
+        return "", ""
+    steps = [("ホーム", "")] + list(trail)
+    links = [f'<a href="{r}{path}index.html">{e(name)}</a>' for name, path in steps[:-1]]
+    vis = f'<nav class="crumb" aria-label="パンくずリスト">{" › ".join(links)} › <span aria-current="page">{e(steps[-1][0])}</span></nav>\n'
+    base = conf["site"].get("base_url", "").rstrip("/")
+    if not base:
+        return vis, ""
+    ld = {"@context": "https://schema.org", "@type": "BreadcrumbList",
+          "itemListElement": [{"@type": "ListItem", "position": i, "name": name, "item": f"{base}/{path}"}
+                              for i, (name, path) in enumerate(steps, 1)]}
+    js = json.dumps(ld, ensure_ascii=False).replace("</", "<\\/")
+    return vis, f'<script type="application/ld+json">{js}</script>\n'
+
+
+def page(conf, title, body, depth, desc=None, updated="", crumbs=None):
     r = "../" * depth
     site = conf["site"]
+    crumb_html, crumb_ld = _crumbs(conf, crumbs, r)
     cats = "".join(f'<a href="{r}{g["id"]}/index.html">{e(g["nav"])}</a>' for g in groups(conf))
     full_title = f"{title} | {site['title']}" if title != site["title"] else title
     return f"""<!DOCTYPE html>
@@ -89,7 +117,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
-{site.get('head_html', '')}
+{crumb_ld}{site.get('head_html', '')}
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
@@ -97,7 +125,7 @@ def page(conf, title, body, depth, desc=None, updated=""):
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}等）を利用しています。</div>
 <main class="wrap">
-{body}
+{crumb_html}{body}
 </main>
 <footer><div class="wrap">
 <p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a></p>
@@ -176,7 +204,6 @@ def build(con, conf, today: str, updated: str) -> int:
                           f'<div><span>90日中央値</span><b>{yen(st["median"])}</b></div>'
                           f'<div><span>90日最高</span><b>{yen(st["max"])}</b></div></div>')
         body = f"""
-<p class="crumb"><a href="../../index.html">トップ</a> › <a href="../../{cat['id']}/index.html">{e(cat['name'])}</a></p>
 <article class="item">
 <div class="itemhead">{thumb(it, 2, 120)}<div>
 <h1>{e(shorten_name(it['name'], 80))}</h1>
@@ -195,7 +222,9 @@ def build(con, conf, today: str, updated: str) -> int:
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
               page(conf, shorten_name(it["name"], 40) + " の価格推移", body, 2,
-                   f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated))
+                   f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
+                   [group_crumb(conf, cat["group"]), (cat["name"], f"{cat['id']}/"),
+                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")]))
         count += 1
 
     # カテゴリページ
@@ -209,14 +238,16 @@ def build(con, conf, today: str, updated: str) -> int:
                 f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{sections}')
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
-                   f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated))
+                   f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
+                   [group_crumb(conf, cat["group"]), (cat["name"], f"{cat['id']}/")]))
 
     # 値下がり履歴
     deal_rows = con.execute(
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
     write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
-                                   "SSD・HDD・USBメモリ・microSD・モバイルバッテリーの値下がり検知履歴。", updated))
+                                   "SSD・HDD・USBメモリ・microSD・モバイルバッテリーの値下がり検知履歴。", updated,
+                                   [("値下がり履歴", "deals/")]))
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
     uses = _uses(conf, cats, enriched, write, updated)
@@ -242,13 +273,14 @@ def build(con, conf, today: str, updated: str) -> int:
             guides.append(g)
             write(f"guide/{g['slug']}/index.html",
                   page(conf, g["title"],
-                       f'<article class="guide"><p class="muted small"><a href="../index.html">選び方ガイド</a> ＞ {e(g["title"])}</p>'
-                       f'{body_html}<p class="muted small">公開日: {e(g["date"])}</p></article>', 2, g["desc"], updated))
+                       f'<article class="guide">{body_html}<p class="muted small">公開日: {e(g["date"])}</p></article>', 2, g["desc"], updated,
+                       [("選び方ガイド", "guide/"), (g["title"], f"guide/{g['slug']}/")]))
     guide_items = "".join(f'<li><a href="{g["slug"]}/index.html"><b>{e(g["title"])}</b></a><br><span class="muted small">{e(g["desc"])}</span></li>' for g in guides)
     if guides:
         write("guide/index.html", page(conf, "選び方ガイド",
                                        f'<h1>選び方ガイド</h1><ul class="guidelist">{guide_items}</ul>', 1,
-                                       "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated))
+                                       "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated,
+                                       [("選び方ガイド", "guide/")]))
 
     recent = [d for d in deal_rows if d["date"] >= since]
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
@@ -266,8 +298,7 @@ def build(con, conf, today: str, updated: str) -> int:
         more = ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
             + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
-        body = (f'<p class="crumb"><a href="../index.html">トップ</a> › {e(g["name"])}</p>'
-                f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
+        body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
                 f'<div class="cards">{group_cards(g, "../") or "<p class=muted>準備中です。</p>"}</div>'
                 + (f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else "")
                 + (f'<h2>用途別の最安値</h2><ul class="guidelist">'
@@ -275,7 +306,7 @@ def build(con, conf, today: str, updated: str) -> int:
                    + '</ul>' if guse else "")
                 + (f'<h2>関連ページ</h2><ul class="guidelist">'
                    + "".join(f'<li><a href="{h}">{e(lbl)}</a></li>' for h, lbl in more) + '</ul>' if more else ""))
-        write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated))
+        write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated, [(g["name"], f"{g['id']}/")]))
 
     # トップ
     gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2><div class="cards">{group_cards(g, "")}</div>'
@@ -309,7 +340,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合</li>
 <li><b>平均より安い / 高い</b>: 過去30日の中央値との比較</li></ul>
 <h2>ご注意</h2><p>スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
-    write("about/index.html", page(conf, "このサイトについて", about, 1, updated=updated))
+    write("about/index.html", page(conf, "このサイトについて", about, 1, updated=updated, crumbs=[("このサイトについて", "about/")]))
 
     # 運営者情報・プライバシーポリシー
     op = e(s.get("operator_name", "運営者"))
@@ -323,14 +354,14 @@ def build(con, conf, today: str, updated: str) -> int:
 <p>当サイトは、バリューコマース等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <h2>免責事項</h2>
 <p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
-    write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated))
+    write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated, crumbs=[("運営者情報", "operator/")]))
     privacy = f"""<h1>プライバシーポリシー</h1>
 <h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
 <h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
-    write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated))
+    write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
 
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
@@ -464,8 +495,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
             continue  # 該当が少なすぎる用途は、ページを出さない
         tables = _grouped_tables(xs, cat, 2, limit=10)
         points = "".join(f"<li>{p}</li>" for p in u["points"])
-        body = (f'<article class="guide"><p class="muted small"><a href="../">用途別</a> ＞ {e(u["title"])}</p>'
-                f'<h1>{e(u["title"])}</h1><p>{u["lead"]}</p>'
+        body = (f'<article class="guide"><h1>{e(u["title"])}</h1><p>{u["lead"]}</p>'
                 f'<div class="summary"><b>選ぶときのポイント</b><ul>{points}</ul></div>'
                 f'<p class="note">このページは、商品名から条件に合うものを自動で選び、<b>{e(cat["unit_label"])}</b>が安い順に並べたものです。'
                 f'運営者が実際に使用して選んだものではありません。商品名からの自動判定のため、条件に合わない商品が含まれる場合があります。'
@@ -474,7 +504,8 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 + _amazon_box(conf, u.get("amazon_kw"))
                 + f'</article>{tables}'
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
-        write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated))
+        write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated,
+                                                    [group_crumb(conf, cat["group"]), (cat["name"], f"{cat['id']}/"), (u["title"], f"use/{u['id']}/")]))
         out.append({**u, "n": len(xs)})
     by_cat = ""
     for cat in conf["categories"]:
@@ -485,7 +516,8 @@ def _uses(conf, cats, enriched, write, updated) -> list:
     write("use/index.html", page(conf, "用途別の最安値",
                                  f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
                                  f'{by_cat or "<p class=muted>準備中です。</p>"}',
-                                 1, "ドラレコ用microSD、ノートPC対応モバイルバッテリーなど、用途別に最安値を比較できます。", updated))
+                                 1, "ドラレコ用microSD、ノートPC対応モバイルバッテリーなど、用途別に最安値を比較できます。", updated,
+                                 [("用途別の最安値", "use/")]))
     return out
 
 
@@ -557,20 +589,21 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
             continue
         in_progress = sun.isoformat() > d1 and d1 >= (datetime.now().date() - timedelta(days=1)).isoformat()
         note = "<p class=\"muted small\">※この週は集計の途中です。</p>" if in_progress else ""
-        body = (f'<article class="guide"><p class="muted small"><a href="../">週次まとめ</a> ＞ {e(label)}</p>'
-                f'<h1>{e(label)} 値下がりまとめ</h1>{note}'
+        body = (f'<article class="guide"><h1>{e(label)} 値下がりまとめ</h1>{note}'
                 f'<div class="summary"><b>今週のポイント</b><ul>{summary}</ul></div>{sections}'
                 f'<p class="muted small">価格は楽天市場・Yahoo!ショッピングの公開情報から自動で記録したものです。購入前に販売ページで最新の価格をご確認ください。</p></article>')
         slug_ = f"{y}-w{w:02d}"
         write(f"weekly/{slug_}/index.html",
               page(conf, f"{label} 値下がりまとめ", body, 2,
-                   f"{label}のSSD・HDD・USBメモリ・microSD・モバイルバッテリーの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated))
+                   f"{label}のSSD・HDD・USBメモリ・microSD・モバイルバッテリーの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
+                   [("週次まとめ", "weekly/"), (f"{label} 値下がりまとめ", f"weekly/{slug_}/")]))
         out.append({"slug": slug_, "label": label, "summary": summary})
     out.reverse()
     lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
     lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
     write("weekly/index.html", page(conf, "週次まとめ", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
-                                    1, "SSD・HDD・USBメモリ・microSD・モバイルバッテリーの週ごとの値下がりまとめ。", updated))
+                                    1, "SSD・HDD・USBメモリ・microSD・モバイルバッテリーの週ごとの値下がりまとめ。", updated,
+                                    [("週次まとめ", "weekly/")]))
     return out
 
 
@@ -626,7 +659,7 @@ main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2
 .badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#eef0f3;color:#444;white-space:nowrap}
 .badge.good{background:#e3f4e8;color:#116329}.badge.bad{background:#fde8e8;color:#a40e26}
 .price{font-size:1.25rem;font-weight:700;color:#b3261e;margin:.2em 0}.unit{font-size:.85rem;color:#57606a;font-weight:400}.down{color:#116329}
-.muted{color:#6a737d}.small{font-size:.8rem}.crumb{font-size:.85rem}
+.muted{color:#6a737d}.small{font-size:.8rem}.crumb{font-size:.85rem;margin:.8em 0;color:#6a737d}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
 .list th,.list td{border-bottom:1px solid #eceef1;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#57606a;font-weight:600;white-space:nowrap}
 .list{min-width:680px}.list td a{display:block;min-width:240px}
