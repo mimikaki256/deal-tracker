@@ -383,7 +383,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         summary.append({"cat": cat, "fl": fl, "pk": pk, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
                         "verdict": (vlabel, vcls)})
 
-        packs = "、".join(_pack_label(cat, fl, s) for s in fl["skus"])
+        packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
         def line(o):
             return f'{o["per_cup"]:.1f}円/{u}（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}'
@@ -432,7 +432,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         pk = g.get("pack_word") or cat["pack_word"]
 
         def packs_short(fl):
-            return "・".join(str(s["count"]) for s in fl["skus"]) + f"{cw}入り" + fl.get("note", "")
+            return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
             f'<div class="muted small">{e(packs_short(s["fl"]))}</div></td>'
