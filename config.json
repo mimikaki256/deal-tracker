@@ -81,7 +81,9 @@
       "exclude": ["ケース", "ポーチ", "中古", "ジャンク", "交換用", "レンタル", "ソーラーパネル", "ポータブル電源", "カバー"],
       "min_price": 800,
       "max_price": 50000
-    }
+    },
+    {"id": "hdd", "name": "HDD", "metric": "capacity", "unit_label": "円/TB", "tags": ["#HDD"], "searches": ["外付けHDD 2TB", "外付けHDD 4TB", "外付けHDD 8TB", "内蔵HDD 4TB", "内蔵HDD 8TB", "ポータブルHDD 2TB"], "must_include_any": ["HDD", "ハードディスク"], "exclude": ["SSD", "ケース", "スタンド", "ドック", "中古", "ジャンク", "レコーダー", "テレビ", "ノートパソコン", "デスクトップ", "Core i", "Ryzen", "Celeron", "再生品", "リファービッシュ", "カバー", "ポーチ", "フィルム", "NAS", "クレードル", "データ復旧", "カメラ", "録画機", "防犯"], "min_price": 3000, "max_price": 150000},
+    {"id": "usb", "name": "USBメモリ", "metric": "capacity", "unit_label": "円/TB", "tags": ["#USBメモリ"], "searches": ["USBメモリ 64GB", "USBメモリ 128GB", "USBメモリ 256GB", "USBメモリ 512GB", "USBメモリ Type-C"], "must_include_any": ["USBメモリ", "USBメモリー", "USBフラッシュ", "フラッシュメモリ", "フラッシュドライブ"], "exclude": ["SSD", "microSD", "マイクロSD", "カードリーダー", "中古", "ジャンク", "名入れ", "ケース", "ストラップ", "キャップのみ"], "min_price": 300, "max_price": 50000}
   ],
   "capsules": {"enabled": true}
 }

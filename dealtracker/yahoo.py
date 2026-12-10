@@ -15,13 +15,16 @@ class YahooError(RuntimeError):
     pass
 
 
-def _request(params: dict) -> dict:
+def _request(params: dict, retry: bool = True) -> dict:
     url = ENDPOINT + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "deal-tracker/0.1"})
     try:
         with urllib.request.urlopen(req, timeout=30) as res:
             return json.loads(res.read().decode("utf-8"))
     except urllib.error.HTTPError as e:
+        if e.code == 429 and retry:  # 短時間の回数制限。1分ほど待って1回だけやり直す
+            time.sleep(65)
+            return _request(params, retry=False)
         raise YahooError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}") from e
 
 
