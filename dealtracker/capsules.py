@@ -163,7 +163,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     price = int(raw.get("price") or 0)
     if price <= 0:
         return None
-    total = cups * boxes
+    total = round(cups * boxes, 3)  # 単位が L のとき（550ml×24本＝13.2L など）は小数になる
     lo, hi = cat["unit_price_range"]
     if not lo <= price / total <= hi:  # 1杯あたりがあり得ない価格の出品は除外
         return None
@@ -260,7 +260,10 @@ def _current(con, cid: str, today: str) -> dict:
     out: dict = {}
     for r in rows:
         if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit:
-            out.setdefault(r["flavor"], []).append({**dict(r), "per_cup": r["price"] / r["cups"]})
+            cups = r["cups"]
+            if isinstance(cups, float):  # 13.2L はそのまま、66.0L は 66L と表示する
+                cups = int(cups) if cups.is_integer() else round(cups, 3)
+            out.setdefault(r["flavor"], []).append({**dict(r), "cups": cups, "per_cup": r["price"] / cups})
     for v in out.values():
         v.sort(key=lambda o: (o["per_cup"], o["price"]))
     return out
