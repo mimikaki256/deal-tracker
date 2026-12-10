@@ -12,7 +12,7 @@ catalogs/<id>.json の主な項目
   正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる）, max_packs, unit_price_range,
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
   exclude, flavor_words, items（id, name, group, note, must, not,
-  skus: jan, count, units, official）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
+  skus: jan, count, units, official, note＝その JAN だけの注記）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import html
 import json
@@ -269,8 +269,8 @@ def _pack_word(cat: dict, fl: dict) -> str:
 
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
-        return f"{sku['count']}{cat['count_word']}入り" + fl.get("note", "")
-    return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + fl.get("note", "")
+        return f"{sku['count']}{cat['count_word']}入り" + sku.get("note", "") + fl.get("note", "")
+    return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + sku.get("note", "") + fl.get("note", "")
 
 
 # 一覧ページに載せる図（catalogs/<id>.json の hub_figure で名前を指定）

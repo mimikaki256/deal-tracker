@@ -85,7 +85,7 @@
     {"id": "sogo-variety", "name": "総合栄養食バラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133993664", "count": 20, "units": 20, "official": true}]},
     {"id": "sogo-maguro-variety", "name": "総合栄養食 まぐろバラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133719455", "count": 40, "units": 40, "official": true}]},
     {"id": "sogo-maguro-katsuo-variety", "name": "総合栄養食 まぐろ・かつおバラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133719462", "count": 40, "units": 40, "official": true}]},
-    {"id": "kitten-variety", "name": "1歳までの子ねこ用バラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133993718", "count": 20, "units": 20, "official": true}, {"jan": "4901133453274", "count": 40, "units": 40, "official": true}]},
+    {"id": "kitten-variety", "name": "1歳までの子ねこ用バラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133993718", "count": 20, "units": 20, "official": true}, {"jan": "4901133453274", "count": 40, "units": 40, "official": false, "note": "（40本入りの本数は、メーカー公式サイトで製品ページを確認できなかったため、販売ページの表記の多数一致で確認）"}]},
     {"id": "kedama-variety", "name": "毛玉配慮バラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133993671", "count": 20, "units": 20, "official": true}]},
     {"id": "kabu-variety", "name": "下部尿路配慮バラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133993688", "count": 20, "units": 20, "official": true}]},
     {"id": "jinzo-variety", "name": "腎臓の健康維持に配慮バラエティ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133993695", "count": 20, "units": 20, "official": true}]},
