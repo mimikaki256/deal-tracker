@@ -1,0 +1,87 @@
+{
+  "id": "dolce-gusto",
+  "enabled": true,
+  "dir": "capsule",
+  "about_label": "ドルチェ グストのカプセル",
+  "nav_label": "コーヒーカプセル",
+  "hub_name": "ドルチェ グスト カプセル",
+  "card_title": "ドルチェ グスト カプセル",
+  "unit": "杯",
+  "count_word": "個",
+  "pack_word": "箱",
+  "require_all": [
+    "ドルチェ"
+  ],
+  "qty_regex": "(\\d+)(?:P|杯|個(?!セット))",
+  "max_packs": 24,
+  "unit_price_range": [
+    20,
+    400
+  ],
+  "amazon_keyword": "ドルチェグスト {name}",
+  "amazon_hub_keyword": "ドルチェグスト カプセル",
+  "amazon_hub_label": "Amazonでドルチェ グストのカプセルを見る",
+  "hub_figure": "dolce-two-unit",
+  "text": {
+    "item_h1": "ドルチェ グスト {name} の最安値（1杯あたり）",
+    "item_intro": "ネスカフェ ドルチェ グスト専用カプセル「{name}」を、<b>1杯あたりの価格</b>で比べています。1箱の中身：<b>{packs}</b>。",
+    "item_title": "ドルチェグスト {name} 最安値・1杯あたりの価格",
+    "item_desc": "ドルチェグスト専用カプセル「{name}」の最安値を1杯あたりで比較。1箱なら今日は{per}円/杯から。何箱買うと安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 1箱の杯数は、ネスレ日本の製品情報で確認しています（公式サイトに載っていない大容量品は、商品名の表記で確認）。何箱セットかは商品名から自動で読み取っており、読み取れない出品は除外しています。",
+      "※ ネスカフェ ドルチェ グスト専用カプセルの比較です。「ドルチェ グスト ネオ」専用のポッドは別の商品なので、含めていません。お使いの機種で使えるかは、ネスレの公式情報でご確認ください。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "ドルチェ グスト カプセルの最安値比較（1杯あたり）",
+    "hub_intro": "ネスカフェ ドルチェ グスト専用カプセルを、味ごとに<b>1杯あたりの価格</b>で比べています。何箱セットで買うと安いか、少しだけ買うならどこが安いかも、各ページでわかります。",
+    "hub_points": [
+      "カプチーノ・ラテ マキアートなどは、<b>コーヒーとミルクのカプセル2個で1杯</b>です。同じ16個入りでも8杯分なので、箱の値段だけで比べると間違えます。",
+      "まとめ買い（30杯・60杯の大箱や、3箱セット）は1杯あたりが安くなりやすい一方、送料無料かどうかで総額が変わります。",
+      "このページの「1杯あたり」は、杯数で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1箱の杯数は、ネスレ日本の製品情報で確認しています。「ドルチェ グスト ネオ」専用のポッドは含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "ドルチェグスト カプセル最安値比較（1杯あたり）",
+    "hub_desc": "ドルチェグスト専用カプセルの最安値を、味ごとに1杯あたりで比較。カプチーノは16個で8杯分など、杯数をそろえて比べられます。"
+  },
+  "groups": [
+    {"id": "nb", "label": "ネスカフェ（ブラック）", "forbid": ["スターバックス", "STARBUCKS"]},
+    {"id": "nm", "label": "ネスカフェ（ミルク・その他）", "forbid": ["スターバックス", "STARBUCKS"]},
+    {"id": "sb", "label": "スターバックス（ブラック）", "require_any": ["スターバックス", "STARBUCKS"]},
+    {"id": "sm", "label": "スターバックス（ミルク）", "require_any": ["スターバックス", "STARBUCKS"]}
+  ],
+  "exclude": ["本体", "コーヒーメーカー", "ジェニオ", "ミニミー", "ピッコロ", "ルミオ", "エクリプス", "選り取り", "選べる", "よりどり", "アソート", "詰め合わせ", "詰合せ", "お試し", "バラ", "訳あり", "賞味期限", "中古", "互換カプセル", "ネオ専用", "NEO専用", "ポッド", "並行輸入"],
+  "flavor_words": ["リッチブレンド", "モカブレンド", "オリジナルブレンド", "レギュラーブレンド", "ローストブレンド", "インテンソ", "モーニング", "アイスコーヒーブレンド", "アイスコーヒーロースト", "カフェオレ", "フラットホワイト", "マキアート", "カプチーノ", "チョコチーノ", "キットカット", "ミルクティー", "ハウスブレンド", "パイク", "ライトノート", "コロンビア", "アメリカーノ", "カフェラテ", "ホワイトモカ", "ヘーゼル", "抹茶", "マッチャ", "トフィー"],
+  "items": [
+    {"id": "rich-blend", "name": "リッチブレンド", "group": "nb", "must": ["リッチ"], "not": [], "skus": [{"jan": "4902201402552", "count": 16, "units": 16, "official": true}, {"jan": "7613036129466", "count": 30, "units": 30, "official": true}, {"jan": "4902201438032", "count": 60, "units": 60, "official": true}]},
+    {"id": "mocha-blend", "name": "モカブレンド", "group": "nb", "must": ["モカ"], "not": ["ホワイト"], "skus": [{"jan": "4902201441889", "count": 12, "units": 12, "official": true}, {"jan": "4902201421317", "count": 16, "units": 16, "official": true}, {"jan": "4902201445627", "count": 30, "units": 30, "official": true}, {"jan": "4902201441841", "count": 60, "units": 60, "official": false}]},
+    {"id": "original-blend", "name": "オリジナルブレンド", "group": "nb", "must": ["オリジナルブレンド"], "not": [], "skus": [{"jan": "4902201421300", "count": 16, "units": 16, "official": true}]},
+    {"id": "regular-blend", "name": "レギュラーブレンド", "group": "nb", "must": ["レギュラー"], "not": ["カフェインレス", "カフィンレス"], "skus": [{"jan": "4902201070577", "count": 16, "units": 16, "official": true}, {"jan": "4902201429528", "count": 30, "units": 30, "official": true}, {"jan": "4902201441858", "count": 60, "units": 60, "official": false}]},
+    {"id": "regular-decaf", "name": "レギュラーブレンド カフェインレス", "group": "nb", "must": ["ンレス"], "not": [], "skus": [{"jan": "4902201416191", "count": 16, "units": 16, "official": true}]},
+    {"id": "roast-blend", "name": "ローストブレンド", "group": "nb", "must": ["ローストブレンド"], "not": [], "skus": [{"jan": "4902201415507", "count": 16, "units": 16, "official": true}]},
+    {"id": "espresso-intenso", "name": "エスプレッソ インテンソ", "group": "nb", "must": ["インテンソ"], "not": [], "skus": [{"jan": "4902201409070", "count": 16, "units": 16, "official": true}]},
+    {"id": "morning-xl", "name": "モーニングブレンド XL", "group": "nb", "must": ["モーニング"], "not": ["マイアミ", "ニューヨーク"], "skus": [{"jan": "4902201438025", "count": 16, "units": 16, "official": true}, {"jan": "4902201443210", "count": 60, "units": 60, "official": false}]},
+    {"id": "miami-xl", "name": "マイアミ モーニングブレンド XL", "group": "nb", "must": ["マイアミ"], "not": [], "skus": [{"jan": "4902201441810", "count": 18, "units": 18, "official": true}]},
+    {"id": "newyork-xl", "name": "ニューヨーク モーニングブレンド XL", "group": "nb", "must": ["ニューヨーク"], "not": [], "skus": [{"jan": "4902201441827", "count": 18, "units": 18, "official": true}]},
+    {"id": "iced-blend", "name": "アイスコーヒーブレンド", "group": "nb", "must": ["アイスコーヒーブレンド"], "not": [], "skus": [{"jan": "4902201444255", "count": 12, "units": 12, "official": true}, {"jan": "4902201401258", "count": 16, "units": 16, "official": true}, {"jan": "4902201443203", "count": 60, "units": 60, "official": false}]},
+    {"id": "iced-roast-xl", "name": "アイスコーヒーロースト XL", "group": "nb", "must": ["アイスコーヒーロースト"], "not": [], "skus": [{"jan": "4902201440714", "count": 16, "units": 16, "official": true}]},
+    {"id": "cafe-au-lait", "name": "カフェオレ", "group": "nm", "must": ["カフェオレ"], "not": [], "skus": [{"jan": "4902201441902", "count": 12, "units": 12, "official": true}, {"jan": "4902201418683", "count": 16, "units": 16, "official": true}, {"jan": "7613036129442", "count": 30, "units": 30, "official": true}, {"jan": "4902201437769", "count": 60, "units": 60, "official": true}]},
+    {"id": "flat-white", "name": "フラットホワイト", "group": "nm", "must": ["フラットホワイト"], "not": [], "skus": [{"jan": "4902201427531", "count": 16, "units": 16, "official": true}]},
+    {"id": "latte-macchiato", "name": "ラテ マキアート", "group": "nm", "note": "（2個で1杯）", "must": ["ラテ"], "not": ["キャラメル", "ヘーゼル"], "skus": [{"jan": "4902201070607", "count": 16, "units": 8, "official": true}]},
+    {"id": "cappuccino", "name": "カプチーノ", "group": "nm", "note": "（2個で1杯）", "must": ["カプチーノ"], "not": [], "skus": [{"jan": "4902201070591", "count": 16, "units": 8, "official": true}]},
+    {"id": "chococino", "name": "チョコチーノ", "group": "nm", "note": "（2個で1杯）", "must": ["チョコチーノ"], "not": [], "skus": [{"jan": "4902201078344", "count": 16, "units": 8, "official": true}]},
+    {"id": "kitkat", "name": "キットカット", "group": "nm", "must": ["キットカット"], "not": [], "skus": [{"jan": "4902201442497", "count": 16, "units": 16, "official": true}]},
+    {"id": "milk-tea", "name": "ミルクティー", "group": "nm", "must": ["ミルクティー"], "not": [], "skus": [{"jan": "4902201427562", "count": 16, "units": 16, "official": true}]},
+    {"id": "sb-house-blend", "name": "スターバックス ハウス ブレンド", "group": "sb", "must": ["ハウス"], "not": ["ディカフェ"], "skus": [{"jan": "4902201428965", "count": 12, "units": 12, "official": true}, {"jan": "4902201446235", "count": 30, "units": 30, "official": true}, {"jan": "4902201431217", "count": 60, "units": 60, "official": true}]},
+    {"id": "sb-pike-place", "name": "スターバックス パイク プレイス ロースト", "group": "sb", "must": ["パイク"], "not": [], "skus": [{"jan": "4902201434034", "count": 12, "units": 12, "official": true}]},
+    {"id": "sb-light-note", "name": "スターバックス ライトノート ブレンド", "group": "sb", "must": ["ライトノート"], "not": [], "skus": [{"jan": "4902201428958", "count": 12, "units": 12, "official": true}]},
+    {"id": "sb-colombia", "name": "スターバックス コロンビア", "group": "sb", "must": ["コロンビア"], "not": [], "skus": [{"jan": "4902201428941", "count": 12, "units": 12, "official": true}]},
+    {"id": "sb-iced-americano", "name": "スターバックス アイス アメリカーノ", "group": "sb", "must": ["アメリカーノ"], "not": [], "skus": [{"jan": "4902201436410", "count": 12, "units": 12, "official": true}]},
+    {"id": "sb-decaf-house", "name": "スターバックス ディカフェ ハウス ブレンド", "group": "sb", "must": ["ディカフェ"], "not": [], "skus": [{"jan": "4902201445122", "count": 12, "units": 12, "official": true}]},
+    {"id": "sb-caffe-latte", "name": "スターバックス カフェ ラテ", "group": "sm", "must": ["ラテ"], "not": ["マキアート", "抹茶", "マッチャ", "トフィー"], "skus": [{"jan": "4902201433952", "count": 12, "units": 12, "official": true}, {"jan": "4902201441865", "count": 60, "units": 60, "official": true}]},
+    {"id": "sb-cappuccino", "name": "スターバックス カプチーノ", "group": "sm", "note": "（2個で1杯）", "must": ["カプチーノ"], "not": [], "skus": [{"jan": "4902201428989", "count": 12, "units": 6, "official": true}]},
+    {"id": "sb-latte-macchiato", "name": "スターバックス ラテ マキアート", "group": "sm", "note": "（2個で1杯）", "must": ["ラテ"], "not": ["キャラメル", "ヘーゼル", "抹茶", "マッチャ"], "skus": [{"jan": "4902201428972", "count": 12, "units": 6, "official": true}]},
+    {"id": "sb-caramel-macchiato", "name": "スターバックス キャラメル マキアート", "group": "sm", "note": "（2個で1杯）", "must": ["キャラメル"], "not": [], "skus": [{"jan": "4902201428996", "count": 12, "units": 6, "official": true}]},
+    {"id": "sb-white-mocha", "name": "スターバックス ホワイト モカ", "group": "sm", "note": "（2個で1杯）", "must": ["ホワイト"], "not": [], "skus": [{"jan": "4902201439886", "count": 12, "units": 6, "official": true}]},
+    {"id": "sb-hazelnut", "name": "スターバックス ヘーゼルナッツ マキアート", "group": "sm", "note": "（2個で1杯）", "must": ["ヘーゼル"], "not": [], "skus": [{"jan": "4902201445115", "count": 12, "units": 6, "official": true}]},
+    {"id": "sb-matcha-latte", "name": "スターバックス 抹茶 ラテ", "group": "sm", "note": "（2個で1杯）", "must": ["抹茶"], "not": [], "skus": [{"jan": "4902201432917", "count": 12, "units": 6, "official": true}]}
+  ]
+}

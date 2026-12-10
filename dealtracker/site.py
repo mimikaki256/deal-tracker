@@ -67,8 +67,9 @@ def page(conf, title, body, depth, desc=None, updated=""):
     r = "../" * depth
     site = conf["site"]
     cats = "".join(f'<a href="{r}{c["id"]}/index.html">{e(c["name"])}</a>' for c in conf["categories"])
-    if conf.get("capsules", {}).get("enabled"):
-        cats += f'<a href="{r}capsule/index.html">コーヒーカプセル</a>'
+    from .capsules import load_catalogs
+    for cg in load_catalogs(conf):
+        cats += f'<a href="{r}{cg["dir"]}/index.html">{e(cg["nav_label"])}</a>'
     full_title = f"{title} | {site['title']}" if title != site["title"] else title
     return f"""<!DOCTYPE html>
 <html lang="ja"><head>
@@ -206,10 +207,12 @@ def build(con, conf, today: str, updated: str) -> int:
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
     uses = _uses(conf, cats, enriched, write, updated)
-    caps = []
-    if conf.get("capsules", {}).get("enabled"):
-        from . import capsules
-        caps = capsules.build_pages(con, conf, today, updated, write)
+    from . import capsules
+    catalogs = []  # (カタログ, 商品ごとのまとめ)。データがあるものだけ
+    for cg in capsules.load_catalogs(conf):
+        summ = capsules.build_pages(con, conf, cg, today, updated, write)
+        if summ:
+            catalogs.append((cg, summ))
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
@@ -244,11 +247,12 @@ def build(con, conf, today: str, updated: str) -> int:
                      f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
         cards += (f'<a class="card" href="{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
                   f'<p class="muted small">{len([x for x in enriched if x["cat"]["id"] == cat["id"]])}商品を追跡中</p>{best_html}</a>')
-    if caps:
+    for cg, caps in catalogs:
         cb = min(caps, key=lambda s: s["box"]["per_cup"])
-        cards += (f'<a class="card" href="capsule/index.html"><h3>ドルチェ グスト カプセル</h3>'
-                  f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1杯あたりで比較</p>'
-                  f'<p>1箱の最安: <b>{cb["box"]["per_cup"]:.1f}円/杯</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
+        cu, cpk = cg["unit"], cg["pack_word"]
+        cards += (f'<a class="card" href="{cg["dir"]}/index.html"><h3>{e(cg["card_title"])}</h3>'
+                  f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p>'
+                  f'<p>1{cpk}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
@@ -270,7 +274,7 @@ def build(con, conf, today: str, updated: str) -> int:
     amz_note = (f"<p>Amazonのアソシエイトとして、{e(s.get('name', s['title']))}は適格販売により収入を得ています。</p>"
                 if s.get("amazon_tag") else "")
     about = f"""<h1>このサイトについて</h1>
-<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・モバイルバッテリー{"・ドルチェ グストのカプセル" if caps else ""}の価格を定期的に自動取得し、価格推移・容量あたり（カプセルは1杯あたり）の価格・値下がりを集計しています。</p>
+<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・モバイルバッテリー{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり（カプセルは1杯あたり）の価格・値下がりを集計しています。</p>
 <h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。</p>
 <h2>判定の仕組み</h2><ul>
@@ -305,7 +309,7 @@ def build(con, conf, today: str, updated: str) -> int:
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
         urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
-               ((["capsule/"] + [f"capsule/{s['fl']['id']}/" for s in caps]) if caps else []) + \
+               [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps]] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
