@@ -549,6 +549,9 @@ def _write(rel: str, text: str) -> None:
 CSS = """
 .amz{border:1px dashed #d0d7de;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
 .buy.sm{padding:3px 10px;font-size:.8rem;margin-top:2px}.list td a.buy{display:inline-block;min-width:0;white-space:nowrap}.answer h2{margin:.2em 0 .3em;font-size:1.1rem}.answer li{margin-bottom:.45em}
+.amzcta{background:#fff8ec;border:1px solid #f3d9a4;border-radius:10px;padding:12px 16px;margin:1em 0}.amzcta p{margin:.5em 0 0}
+.amzbtn{display:inline-block;background:#232f3e;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:700}.amzbtn:hover{background:#37475a}
+.amzcta p.small a{margin-right:.8em}
 .amzlink{margin:.8em 0 0}.amzlink a{display:inline-block;border:1px solid #232f3e;color:#232f3e;text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:700;background:#fff}.amzlink a:hover{background:#f3f4f6}
 .list .rank{width:2.6em;text-align:center;font-weight:700;color:#57606a;padding-left:6px;padding-right:6px}
 .list td.r1{color:#fff;background:#d4a017}.list td.r2{color:#fff;background:#8d99a6}.list td.r3{color:#fff;background:#b87333}

@@ -11,6 +11,7 @@ import re
 import statistics
 import time
 import unicodedata
+import urllib.parse
 from datetime import datetime, timedelta
 
 from .common import env
@@ -310,8 +311,35 @@ def _diagram() -> str:
     return DIAGRAM.format(row1=row1, row2=row2)
 
 
+def _amazon_url(conf, kw: str) -> str:
+    return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": conf["site"]["amazon_tag"]})
+
+
+def _amazon_cta(conf, fl: dict, e) -> str:
+    """Amazon で現在の価格を見るボタン（価格は表示しない。規約上、Amazonの価格は記録・比較しない）"""
+    if not conf["site"].get("amazon_tag"):
+        return ""
+    base = "ドルチェグスト " + fl["name"]
+    sizes = sorted({c for _, c, _, _ in fl["skus"]})
+    size_links = " ".join(
+        f'<a href="{e(_amazon_url(conf, f"{base} {c}個"))}" target="_blank" rel="sponsored noopener">{c}個入り</a>' for c in sizes)
+    return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
+            f'Amazonで「{e(fl["name"])}」の現在の価格を見る ›</a>'
+            + (f'<p class="small">サイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
+            + '<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません（上の最安値はYahoo!ショッピングの価格です）。'
+              'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')
+
+
+def _amazon_hub(conf, e) -> str:
+    if not conf["site"].get("amazon_tag"):
+        return ""
+    return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, "ドルチェグスト カプセル"))}" target="_blank" rel="sponsored noopener">'
+            f'Amazonでドルチェ グストのカプセルを見る ›</a>'
+            f'<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません。下の表はYahoo!ショッピングの価格です。</p></div>')
+
+
 def build_pages(con, conf, today: str, updated: str, write) -> list[dict]:
-    from .site import _amazon_box, chart_svg, e, page, yen
+    from .site import chart_svg, e, page, yen
     cur = _current(con, today)
     if not cur:
         return []
@@ -336,7 +364,7 @@ def build_pages(con, conf, today: str, updated: str, write) -> list[dict]:
             if o["cups"] not in by_total or o["price"] < by_total[o["cups"]]["price"]:
                 by_total[o["cups"]] = o
         small = by_total[min(by_total)]
-        free = [o for o in offers if o["shipping"] == 2]
+        free = [o for o in singles if o["shipping"] == 2] or [o for o in offers if o["shipping"] == 2]
         hist = _history(con, fid, today)
         vlabel, vcls = _verdict(hist)
         summary.append({"fl": fl, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
@@ -353,6 +381,7 @@ def build_pages(con, conf, today: str, updated: str, write) -> list[dict]:
                      if small is not box else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
                   + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span></li></ul></div>')
+        amz = _amazon_cta(conf, fl, e)
         rows_total = "".join(
             f'<tr><td class="num"><b>{c}杯分</b><div class="muted small">{o["boxes"]}箱</div></td><td class="num">{yen(o["price"])}</td>'
             f'<td class="num">{o["per_cup"]:.1f}円</td><td>{e(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
@@ -366,13 +395,14 @@ def build_pages(con, conf, today: str, updated: str, write) -> list[dict]:
 <h1>ドルチェ グスト {e(fl["name"])} の最安値（1杯あたり）</h1>
 <p>ネスカフェ ドルチェ グスト専用カプセル「{e(fl["name"])}」を、<b>1杯あたりの価格</b>で比べています。1箱の中身：<b>{e(packs)}</b>。</p>
 {answer}
+{amz}
 <h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th>量</th><th>価格</th><th>1杯あたり</th><th>ショップ</th><th></th></tr></thead><tbody>{rows_total}</tbody></table></div>
 <h2>1杯あたりの最安値の推移</h2>
 {chart_svg(hist, dec=1)}
 <h2>すべての出品（1杯あたりが安い順）</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th><th>杯数</th><th>価格</th><th>1杯あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
-{_amazon_box(conf, "ドルチェグスト " + fl["name"])}
+{amz}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 <p class="muted small">※ 1箱の杯数は、ネスレ日本の製品情報で確認しています（公式サイトに載っていない大容量品は、商品名の表記で確認）。何箱セットかは商品名から自動で読み取っており、読み取れない出品は除外しています。</p>
 <p class="muted small">※ ネスカフェ ドルチェ グスト専用カプセルの比較です。「ドルチェ グスト ネオ」専用のポッドは別の商品なので、含めていません。お使いの機種で使えるかは、ネスレの公式情報でご確認ください。当サイトは、商品を実際に購入・使用していません。</p>"""
@@ -410,8 +440,9 @@ def build_pages(con, conf, today: str, updated: str, write) -> list[dict]:
 <li>まとめ買い（30杯・60杯の大箱や、3箱セット）は1杯あたりが安くなりやすい一方、送料無料かどうかで総額が変わります。</li>
 <li>このページの「1杯あたり」は、杯数で割った価格です。送料・ポイントは含みません。</li></ul></div>
 {_diagram()}
+{_amazon_hub(conf, e)}
 {sections}
-{_amazon_box(conf, "ドルチェグスト カプセル")}
+{_amazon_hub(conf, e)}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。1箱の杯数は、ネスレ日本の製品情報で確認しています。「ドルチェ グスト ネオ」専用のポッドは含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
     write("capsule/index.html",
           page(conf, "ドルチェグスト カプセル最安値比較（1杯あたり）", hub, 1,
