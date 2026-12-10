@@ -8,7 +8,8 @@
 catalogs/<id>.json の主な項目
   id, enabled, dir（URL のフォルダ名）, unit（杯・本など）, count_word（個など）, pack_word（箱・袋など）,
   require_all（商品名に必ず含む言葉）, qty_regex（商品名の数量表記）, pack_regex（何パックセットかの表記。
-  正規表現のリスト。省略時は箱・個・セット等）, max_packs, unit_price_range,
+  正規表現のリスト。省略時は箱・個・セット等）, qty_rewrite（[正規表現, 置換] のリスト。pack_regex の前に
+  正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる）, max_packs, unit_price_range,
   groups（id, label, require_any / forbid）, exclude, flavor_words, items（id, name, group, note, must, not,
   skus: jan, count, units, official）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
@@ -122,6 +123,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict) -> dict | None:
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
         return None
+    for pat, rep in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
+        n = re.sub(pat, rep, n)
     boxes = parse_boxes(n, cat.get("pack_regex"))
     if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
         return None
