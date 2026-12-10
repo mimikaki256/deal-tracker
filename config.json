@@ -1,10 +1,10 @@
 {
   "site": {
-    "title": "プライスログ｜ガジェット・PC周辺機器の最安値＆値下がりチェック",
-    "description": "SSD・microSD・モバイルバッテリーなど、ガジェットの価格を毎日自動で記録。30日最安値や値下がりをひと目で確認できます。",
+    "title": "プライスログ｜ガジェットから日用品まで、最安値と買い時がわかる価格比較",
+    "description": "SSD・microSD・モバイルバッテリーなどのガジェットや、コーヒーカプセルなどの日用品の価格を毎日自動で記録。容量あたり・1杯あたりの最安値や値下がりを、ひと目で確認できます。",
     "base_url": "https://pricelog.jp",
     "name": "プライスログ",
-    "tagline": "ガジェット・PC周辺機器の最安値＆値下がりチェック",
+    "tagline": "ガジェットから日用品まで、最安値と買い時がわかる",
     "amazon_tag": "pricelog-22",
     "operator_name": "ストレージ調査員Y",
     "contact_html": "<a href=\"https://bsky.app/profile/mimikaki256.bsky.social\" target=\"_blank\" rel=\"noopener\">Bluesky（@mimikaki256.bsky.social）</a>へのメッセージ・メンションでご連絡ください。",
