@@ -3,6 +3,14 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-11 07:00（JST）
+- やったこと：BACKLOG 3d「Actions の Node.js 20 非推奨の警告」。`.github/workflows/update.yml` のアクションを Node 24 の版へ更新した：actions/checkout v4→v7、actions/setup-python v5→v7、actions/configure-pages v5→v6、actions/upload-pages-artifact v3→v5（中で upload-artifact v7 を使う）、actions/deploy-pages v4→v5（再試行の2か所とも）。手順・設定・Secrets は変更なし
+- 確認したこと：各アクションの公式リポジトリの action.yml で、新しい版が node24（upload-pages-artifact は composite）であることを確認。リリースノートの破壊的変更を確認し、影響なしと判断：checkout v5〜v7 の pull_request_target・workflow_run での fork PR の取得制限（このワークフローは schedule と手動実行だけ）、setup-python v7 の pip-install 入力の削除と EOL 版の削除（使っておらず、3.12 はサポート内）、upload-pages-artifact v4 以降のドットファイル除外（site/ にドットファイルは 0 件）。変更後の実行（run 48655046797）は成功し、Node.js 20 の注記は 0 件、checkout v7 でもボットのデータのコミット（55b2e7a）の push ができた。本番トップ 200、/water-filter/ が 06:46 取得分に更新
+- 気づいた点：この実行でも 1 回目の deploy-pages が「No artifacts named github-pages」で失敗し、45 秒後の再試行で成功した（再試行の経路は 2 回目の実績）。deploy-pages v5 で punycode の DeprecationWarning が出るが、アクション内部のもので動作に影響なし。頻度の記録を BACKLOG 3g に追加
+- 公開：コミット dac822c
+- Yahoo API：0 リクエスト
+- 次：BACKLOG 3a（大分類の分割の検討）、4（ミネラルウォーター）。3 の残り (b)(c)・2f の (2)(3) は確認方法・判断材料がそろうまで保留
+
 ## 2026-12-11 06:00（JST）
 - やったこと：BACKLOG 3 (d)「対応表ページ（本体品番 → カートリッジ）」。カタログ型エンジンにカタログの `compat`（見出しごとに「本体の品番の並び → 使える交換品の id、初期搭載のタイプ、販売終了などの表示、注記」）と `build_compat()` を追加し、新しいページ https://pricelog.jp/water-filter/taiou/ を作った。各カートリッジには今日の「1箱で買う最安の1個あたり」と「1か月あたり」を添え、商品ページへリンク。一覧ページ（/water-filter/）の導入文の下に「本体の品番から交換カートリッジを探す（対応表）」のリンク、sitemap に URL を追加。パンくず（ホーム › 日用品・食品・ペット › 浄水器カートリッジ › 本体別の対応表）と BreadcrumbList 付き。スマホで表が切れないよう、対応表だけ表の最小幅を外す CSS（.list.compat）を追加。他のカタログは compat なしで出力は変わらない。既存 URL の変更なし
 - 載せた対応：クリンスイ MONO（MD301・MD111、生産終了 MD301i、販売終了 MD102・MD103・MD201 → MDC01S・MDC03S）、CSP（CSP501・CSP901・CSP811、販売終了 11 機種 → HGC9S）、CB（CB093・CB073・CB023・CB026、販売終了 CB013・CB073i → CBC03・CBC06。CB073・CB093 で CBC06 を使うときの3か月での液晶リセットの注記つき）、CG（CG104 → CGC4W）、トレビーノ カセッティ（MK207SLX・MK206SMX・MK309SMX・MK310MX・MK307MX・MK308T → 4 品番すべて、初期搭載のタイプに印）
