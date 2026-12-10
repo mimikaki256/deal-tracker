@@ -21,8 +21,8 @@ jobs:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url || steps.deploy_retry.outputs.page_url }}
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -57,8 +57,8 @@ jobs:
           git pull --rebase -X theirs origin main || true
           git push
 
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       # deploy-pages が直前にアップロードした成果物を見つけられず
@@ -67,10 +67,10 @@ jobs:
       # （同じ run の「再実行」は成果物が重複して失敗するため、ここで再試行する）。
       - id: deploy
         continue-on-error: true
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
       - name: Wait before retrying deploy
         if: steps.deploy.outcome == 'failure'
         run: sleep 45
       - id: deploy_retry
         if: steps.deploy.outcome == 'failure'
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@v5
