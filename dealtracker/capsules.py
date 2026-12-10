@@ -14,6 +14,7 @@ catalogs/<id>.json の主な項目
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
+  months＝1単位（カートリッジ1個など）を使える月数の目安。カタログに month_label があると「1か月あたり」も出す,
   skus: jan, count, units, official, note＝その JAN だけの注記）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import html
@@ -395,6 +396,9 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                   + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{small["per_cup"]:.1f}円/{u}・{e(small["shop"])}） {ship(small)} {buy(small)}</li>'
                      if small is not box else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
+                  + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
+                     f'（1{u}で約{fl["months"]}か月使える目安で、1{pk}で買う最安 {box["per_cup"]:.1f}円/{u} を月数で割った値）</li>'
+                     if fl.get("months") and cat.get("month_label") else "")
                   + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span></li></ul></div>')
         amz = _amazon_cta(conf, cat, fl, e)
         rows_total = "".join(
@@ -432,6 +436,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         if not xs:
             continue
         pk = g.get("pack_word") or cat["pack_word"]
+        monthly = bool(cat.get("month_label")) and any(s["fl"].get("months") for s in xs)
+
+        def month_td(s):
+            if not monthly:
+                return ""
+            m = s["fl"].get("months")
+            return (f'<td class="num">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{m}か月</div></td>'
+                    if m else '<td class="num muted">―</td>')
 
         def packs_short(fl):
             return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
@@ -441,11 +453,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td class="num"><b>{s["box"]["per_cup"]:.1f}円</b><div class="muted small">{s["box"]["cups"]}{u}分 {yen(s["box"]["price"])}</div></td>'
             + (f'<td class="num">{s["bulk"]["per_cup"]:.1f}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
                if s["bulk"] else '<td class="num muted">―</td>')
+            + month_td(s)
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
         sections += (f'<h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th>'
-                     f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th><th>少量で買う最安</th><th>出品数</th></tr></thead>'
+                     f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th>'
+                     + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
+                     + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
