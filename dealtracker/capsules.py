@@ -13,6 +13,7 @@ catalogs/<id>.json の主な項目
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
+  sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
   skus: jan, count, units, official, note＝その JAN だけの注記）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import html
@@ -153,7 +154,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     boxes = parse_boxes(n, cat.get("pack_regex"))
     if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
         return None
-    if boxes > 1:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
+    single = flavor.get("sets_are_packs") and caps == 1  # 1個入りしかない品番では「N個セット」を N 箱と読む
+    if boxes > 1 and not single:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
         stated = {int(m.group(1)) for m in re.finditer(qty_re, n)}
         if not stated & {caps, cups, caps * boxes, cups * boxes} - {1, boxes}:
             return None

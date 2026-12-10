@@ -204,6 +204,7 @@
       "not": [
         "増量"
       ],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4962752009655",
@@ -238,6 +239,7 @@
       "note": "（1個で約5か月・1500L）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4960685893846",
