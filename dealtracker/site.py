@@ -63,13 +63,25 @@ def chart_svg(rows, w=680, h=220, dec=0) -> str:
 
 
 # ---------------------------------------------------------------- layout
+def groups(conf) -> list[dict]:
+    """大分類（config.json の groups の順）と、それに属するカテゴリ（cats）・カタログ（catalogs）
+
+    カテゴリ・カタログは group（大分類 ID）を書くだけで、ナビ・大分類ページ・トップ・サイトマップに入る
+    """
+    from .capsules import load_catalogs
+    ids = {g["id"] for g in conf.get("groups", [])}
+    stray = [c["id"] for c in conf["categories"] + load_catalogs(conf) if c.get("group") not in ids]
+    if stray:
+        raise ValueError(f"group が未設定・不明なカテゴリ／カタログ: {stray}")
+    return [{**g, "cats": [c for c in conf["categories"] if c["group"] == g["id"]],
+             "catalogs": [cg for cg in load_catalogs(conf) if cg["group"] == g["id"]]}
+            for g in conf.get("groups", [])]
+
+
 def page(conf, title, body, depth, desc=None, updated=""):
     r = "../" * depth
     site = conf["site"]
-    cats = "".join(f'<a href="{r}{c["id"]}/index.html">{e(c["name"])}</a>' for c in conf["categories"])
-    from .capsules import load_catalogs
-    for cg in load_catalogs(conf):
-        cats += f'<a href="{r}{cg["dir"]}/index.html">{e(cg["nav_label"])}</a>'
+    cats = "".join(f'<a href="{r}{g["id"]}/index.html">{e(g["nav"])}</a>' for g in groups(conf))
     full_title = f"{title} | {site['title']}" if title != site["title"] else title
     return f"""<!DOCTYPE html>
 <html lang="ja"><head>
@@ -81,13 +93,14 @@ def page(conf, title, body, depth, desc=None, updated=""):
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
-<nav>{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}use/index.html">用途別</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方</a></nav>
+<nav>{cats}<a href="{r}deals/index.html">値下がり</a><a href="{r}guide/index.html">選び方ガイド</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}等）を利用しています。</div>
 <main class="wrap">
 {body}
 </main>
 <footer><div class="wrap">
+<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a></p>
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
@@ -237,26 +250,41 @@ def build(con, conf, today: str, updated: str) -> int:
                                        f'<h1>選び方ガイド</h1><ul class="guidelist">{guide_items}</ul>', 1,
                                        "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated))
 
-    # トップ
     recent = [d for d in deal_rows if d["date"] >= since]
-    cards = ""
-    for cat in conf["categories"]:
-        xs = sorted([x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"]], key=lambda x: x["up"])
-        best = xs[0] if xs else None
-        best_html = (f'<p>最安単価: <b>{best["up"]:,.0f}{e(cat["unit_label"])}</b><br>'
-                     f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
-        cards += (f'<a class="card" href="{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
-                  f'<p class="muted small">{len([x for x in enriched if x["cat"]["id"] == cat["id"]])}商品を追跡中</p>{best_html}</a>')
-    for cg, caps in catalogs:
-        cb = min(caps, key=lambda s: s["box"]["per_cup"])
-        cu, cpk = cg["unit"], cg["pack_word"]
-        cards += (f'<a class="card" href="{cg["dir"]}/index.html"><h3>{e(cg["card_title"])}</h3>'
-                  f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p>'
-                  f'<p>1{cpk}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
+    caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
+
+    def group_cards(g, pre):
+        return ("".join(_cat_card(cat, enriched, pre) for cat in g["cats"])
+                + "".join(_catalog_card(cg, caps_by_id[cg["id"]], pre) for cg in g["catalogs"] if cg["id"] in caps_by_id))
+
+    # 大分類ページ
+    glist = groups(conf)
+    for g in glist:
+        gids = {c["id"] for c in g["cats"]}
+        gdeals = [d for d in recent if d["category"] in gids][:8]
+        guse = [u for u in uses if u["category"] in gids]
+        more = ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
+            + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
+            + ([("../guide/index.html", "選び方ガイド")] if guides else [])
+        body = (f'<p class="crumb"><a href="../index.html">トップ</a> › {e(g["name"])}</p>'
+                f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
+                f'<div class="cards">{group_cards(g, "../") or "<p class=muted>準備中です。</p>"}</div>'
+                + (f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else "")
+                + (f'<h2>用途別の最安値</h2><ul class="guidelist">'
+                   + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["title"])}</b></a>（{u["n"]}商品）</li>' for u in guse)
+                   + '</ul>' if guse else "")
+                + (f'<h2>関連ページ</h2><ul class="guidelist">'
+                   + "".join(f'<li><a href="{h}">{e(lbl)}</a></li>' for h, lbl in more) + '</ul>' if more else ""))
+        write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated))
+
+    # トップ
+    gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2><div class="cards">{group_cards(g, "")}</div>'
+                        f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
+                        for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
-            f'<h2>カテゴリ</h2><div class="cards">{cards}</div>'
+            + gsections
             + (f'<h2>用途別の最安値</h2><div class="cards">'
                + "".join(f'<a class="card" href="use/{u["id"]}/index.html"><h3>{e(u["short"])}</h3>'
                          f'<p class="muted small">{e(cats[u["category"]]["name"])}・{u["n"]}商品</p></a>' for u in uses)
@@ -308,12 +336,32 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = ["", "deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps]] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     return count
+
+
+def _cat_card(cat, enriched, pre="") -> str:
+    """カテゴリのカード（最安単価と追跡数）。pre は href の前に付ける相対パス"""
+    xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
+    ups = sorted([x for x in xs if x["up"]], key=lambda x: x["up"])
+    best = ups[0] if ups else None
+    best_html = (f'<p>最安単価: <b>{best["up"]:,.0f}{e(cat["unit_label"])}</b><br>'
+                 f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
+    return (f'<a class="card" href="{pre}{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
+            f'<p class="muted small">{len(xs)}商品を追跡中</p>{best_html}</a>')
+
+
+def _catalog_card(cg, caps, pre="") -> str:
+    """カタログ（1杯・1本あたり比較）のカード"""
+    cb = min(caps, key=lambda s: s["box"]["per_cup"])
+    cu, cpk = cg["unit"], cg["pack_word"]
+    return (f'<a class="card" href="{pre}{cg["dir"]}/index.html"><h3>{e(cg["card_title"])}</h3>'
+            f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p>'
+            f'<p>1{cpk}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
 
 
 def _mah_bucket(mah):
@@ -591,7 +639,8 @@ img{border-radius:6px;object-fit:contain;background:#fff}.noimg{background:#ecee
 .chart .grid{stroke:#eceef1}.chart .ax{font-size:11px;fill:#6a737d}.chart .line{fill:none;stroke:#0b5cad;stroke-width:2}.chart .area{fill:#0b5cad;opacity:.08}
 .chart .lowdot{fill:#116329}.chart .curdot{fill:#b3261e}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.stats div{background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:8px;text-align:center}.stats span{display:block;font-size:.75rem;color:#6a737d}
-footer{border-top:1px solid #e3e6ea;background:#fff;font-size:.8rem;color:#57606a;padding:12px 0}
+footer{border-top:1px solid #e3e6ea;background:#fff;font-size:.8rem;color:#57606a;padding:12px 0}.fnav a{margin-right:14px;white-space:nowrap}
+h2 a{color:inherit;text-decoration:none}nav a{white-space:nowrap}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
 """
 

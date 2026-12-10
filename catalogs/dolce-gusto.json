@@ -1,6 +1,7 @@
 {
   "id": "dolce-gusto",
   "enabled": true,
+  "group": "daily",
   "dir": "capsule",
   "about_label": "ドルチェ グストのカプセル",
   "about_unit_note": "カプセルは1杯あたり",

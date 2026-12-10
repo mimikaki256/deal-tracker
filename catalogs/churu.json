@@ -1,6 +1,7 @@
 {
   "id": "churu",
   "enabled": true,
+  "group": "daily",
   "dir": "churu",
   "about_label": "いなば CIAO ちゅ～る",
   "about_unit_note": "ちゅ～るは1本あたり",
