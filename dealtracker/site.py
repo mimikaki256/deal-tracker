@@ -368,7 +368,7 @@ def build(con, conf, today: str, updated: str) -> int:
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
         urls = [""] + [f"{g['id']}/" for g in glist] + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
-               [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps]] + \
+               [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
@@ -657,6 +657,8 @@ main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2
 .card{display:block;background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}.card:hover{border-color:#0b5cad}.card h3{margin:0}
 .deal{background:#fff;border:1px solid #e3e6ea;border-radius:8px;padding:10px 14px;margin-bottom:8px}
 .badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#eef0f3;color:#444;white-space:nowrap}
+ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
+.list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}
 .badge.good{background:#e3f4e8;color:#116329}.badge.bad{background:#fde8e8;color:#a40e26}
 .price{font-size:1.25rem;font-weight:700;color:#b3261e;margin:.2em 0}.unit{font-size:.85rem;color:#57606a;font-weight:400}.down{color:#116329}
 .muted{color:#6a737d}.small{font-size:.8rem}.crumb{font-size:.85rem;margin:.8em 0;color:#6a737d}

@@ -464,8 +464,12 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      f'<tbody>{rows}</tbody></table></div>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
+    cp = cat.get("compat")
+    if cp:
+        build_compat(conf, cat, summary, updated, write)
+    compat_link = (f'<p><b><a href="{cp["dir"]}/index.html">{e(cp["link_label"])} ›</a></b></p>' if cp else "")
     hub = f"""<h1>{tx["hub_h1"]}</h1>
-<p>{tx["hub_intro"]}</p>
+<p>{tx["hub_intro"]}</p>{compat_link}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
 {fig}
@@ -476,3 +480,42 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
                                   [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/")]))
     return summary
+
+
+def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> None:
+    """本体の品番 → 使える交換品（カタログの compat）の対応表ページ。各交換品には今日の1単位あたり最安を添える"""
+    from .site import e, group_crumb, page
+    cp, d, u = cat["compat"], cat["dir"], cat["unit"]
+    fmap = {f["id"]: f for f in cat["items"]}
+    best = {s["fl"]["id"]: s for s in summary}
+
+    def cell(fid, first):
+        fl = fmap[fid]
+        s = best.get(fid)
+        price = (f'<div class="muted small">1{e(s["pk"])}で買う最安 {s["box"]["per_cup"]:.1f}円/{u}'
+                 + (f'・約{s["box"]["per_cup"] / fl["months"]:,.0f}円/月' if fl.get("months") and cat.get("month_label") else "")
+                 + '</div>') if s else '<div class="muted small">今日の出品なし</div>'
+        name = f'<a href="../{fid}/index.html">{e(fl["name"])}</a>' if s else e(fl["name"])
+        tag = f' <span class="badge">{e(cp["first_label"])}</span>' if fid == first else ""
+        return f'<li>{name}{tag}{price}</li>'
+
+    sections = ""
+    for sec in cp["sections"]:
+        rows = "".join(
+            f'<tr><td><b>{e("・".join(r["bodies"]))}</b>' + (f'<div class="muted small">{e(r["status"])}</div>' if r.get("status") else "")
+            + f'</td><td><ul class="plain">{"".join(cell(f, r.get("first")) for f in r["items"])}</ul>'
+            + (f'<div class="muted small">{e(r["note"])}</div>' if r.get("note") else "") + '</td></tr>'
+            for r in sec["rows"])
+        sections += (f'<h2>{e(sec["label"])}</h2>' + (f'<p class="muted small">{e(sec["note"])}</p>' if sec.get("note") else "")
+                     + f'<div class="tablewrap"><table class="list compat"><thead><tr><th>本体の品番</th><th>使える純正カートリッジ</th></tr></thead>'
+                     f'<tbody>{rows}</tbody></table></div>')
+    notes = "\n".join(f'<p class="muted small">{n}</p>' for n in cp["notes"])
+    body = f"""<h1>{e(cp["h1"])}</h1>
+<p>{cp["intro"]}</p>
+{sections}
+<p><a href="../index.html">{e(cat["hub_name"])}の最安値比較（一覧）へ ›</a></p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。</p>
+{notes}"""
+    write(f"{d}/{cp['dir']}/index.html",
+          page(conf, cp["title"], body, 2, cp["desc"], updated,
+               [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")]))
