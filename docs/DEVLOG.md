@@ -3,6 +3,13 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-11 15:40（JST）
+- やったこと：BACKLOG S2「価格取得の分担（ローテーション）」。`dealtracker/capsules.py` に表 `cap_fetch`（カタログ・JAN ごとの last_try・last_ok・件数）と `plan()` を追加。取得対象は「最後に取得できた時刻が古い順（一度も取れていない・前回エラーのものが先頭）」に `max_per_run` 件まで、`min_interval_hours` 以内に取得できた JAN は飛ばす。`fetch()` は `only`（今回の対象）と `deadline`（締め切り。過ぎたら残りは次回）を受け取る。run.py は全カタログをまとめて計画し、「今回の取得対象: n/全 JAN」をログに出す。config.json に `"catalog_fetch": {"max_per_run": 200, "min_interval_hours": 2.5, "max_minutes": 9}` を追加（今の 118 JAN なら定期実行では毎回全部取得で従来どおり。手動実行が 2.5 時間以内に重なったときは取得を省き、API を節約）。scripts/dbcheck.py の確認表に cap_fetch を追加。ページ・URL の変更なし
+- 確認したこと：DB のコピーで、空の状態では 118/118 が対象、max_per_run=5 で 5 件だけ取得（Yahoo 5 リクエスト）→ cap_fetch に記録→次の計画で 113 件・重なり 0、min_interval=0 でも取得済みが後回しになること、締め切りを過ぎると取得せずに止まることを確認。コピーからの生成（359 ページ）とローカル表示（/・/churu/・/capsule/・/daily/）OK
+- 公開：コミット 20cbfa4、ワークフロー（run 48727168969）成功。ログで「restored data/prices.db from release」（S1 のリリースからの復元、1 回目の成功）、「今回の取得対象: 118/118 JAN」、verify ok（cap_fetch 118 行）。本番トップの更新時刻 2026-12-11 15:17
+- Yahoo API：5 リクエスト（ワークフローの定期取得を除く）
+- 次：S1 第2段階は復元成功があと 2 回たまってから。それまでは S3（カタログ作りの道具）→ S4 → S5 → 残りを上から
+- ユーザーへの確認事項：なし（Yahoo API の 1 日の上限は公式の記載を未確認。JAN が千単位になる前に確認する）
 ## 2026-12-11 14:45（JST）
 - やったこと：BACKLOG S1「価格データベースを git の履歴から外す」の第1段階（二重保存）。.github/workflows/update.yml に 2 つのステップを追加：(1) 取得の前に、リリース（タグ `data`）に prices.db があればそれで data/prices.db を上書きし（無ければ git の DB を使う）、各表の行数を記録。(2) 実行後（失敗時も）、`scripts/dbcheck.py verify` で integrity_check と行数が減っていないこと（items・daily・deals・cap_offers・cap_daily。価格 DB は行を消さない）を確かめてから `gh release upload --clobber`、読み戻して cmp で一致確認、JST の日付で 1 日 1 回 `prices-YYYYMMDD.db` を追加し、14 日より古いものを削除。リリースは初回にワークフローが作成（タイトル「価格データ（自動更新）」）。git への data コミットは移行期間として続ける。サイトの生成・URL は変更なし
 - 確認したこと：ローカルで dbcheck の正常系と、行数が減ったときに失敗すること、バックアップ削除の日付判定（14 日より前だけ消す）を確認。手動実行（run 48723213416）成功：初回なので「no release asset yet」で git の DB を使い、実行後の行数（items 367→370、daily 1553→1557 など）で verify ok、リリースに prices.db と prices-20261211.db（各 4.7MB）。リリースの prices.db を落として、同じ実行が git にコミットした DB（ea49d0c）とバイト一致を確認。本番トップの更新時刻 2026-12-11 14:46。deploy-pages は1回目で成功
