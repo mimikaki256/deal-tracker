@@ -11,7 +11,7 @@ catalogs/<id>.json の主な項目
   正規表現のリスト。省略時は箱・個・セット等）, qty_rewrite（[正規表現, 置換] のリスト。pack_regex の前に
   正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる。3つ目に "mul" を書くと
   置換文字列の {p} が捕まえた数の積になる：「4種×10本」→「40本」）, max_packs, unit_price_range,
-  groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
+  groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える、item_notes＝その見出しの商品ページだけ text.item_notes の代わりに出す注記、note＝一覧ページのその見出しの表の下に出す注記）,
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
@@ -514,7 +514,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{o["per_cup"]:.1f}円</b></td>'
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
-        notes = "\n".join(f'<p class="muted small">{n}</p>' for n in tx["item_notes"])
+        g_item = next(g for g in cat["groups"] if g["id"] == fl["group"])
+        notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
         body = f"""<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
 {answer}
@@ -567,7 +568,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
-                     f'<tbody>{rows}</tbody></table></div>')
+                     f'<tbody>{rows}</tbody></table></div>'
+                     + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") else ""))
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
     cp = cat.get("compat")
