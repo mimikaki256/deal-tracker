@@ -10,6 +10,12 @@
       を当てる。採用分から無作為に --n 件（何パック・合計の数量つき）と、除外分から無作為に --n 件（除外の理由つき）
       を出す。読み取りルールの目視確認用
 
+  python scripts/catalog_tool.py official <カタログID または catalogs/xxx.json> <公式ページの URL か保存したファイル>...
+      公式ページ（製品詳細・一覧）の本文から JAN（13 桁・チェックディジットが正しいもの）を探し、カタログの JAN ごとに
+      「どのページに載っているか・JAN の前後の数量の表記・JAN の直前にいちばん近い『N<count_word>』がカタログの数量と同じか」
+      の照合表の下書きを出す。カタログに無い JAN が公式ページにあれば、追加候補として別に出す。
+      URL は 1 回に 12 件まで・2 秒間隔で取得（外部サイトに負担をかけない）。判定は下書きで、最後は人が公式ページを見て決める
+
 Yahoo API は 2.2 秒間隔（429 のときは 65 秒待って 1 回だけやり直す）。リクエスト数は最後に表示する。
 """
 import argparse
@@ -19,6 +25,7 @@ import random
 import re
 import sys
 import time
+import unicodedata
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
@@ -134,6 +141,114 @@ def sample(a) -> None:
         print(f"- {why}：{c} 件")
 
 
+JAN = re.compile(r"(?<!\d)(4[59]\d{11})(?!\d)")
+MAX_URLS = 12
+
+
+def jan_ok(j: str) -> bool:
+    """JAN（EAN-13）のチェックディジットが正しいか"""
+    d = [int(c) for c in j]
+    return (10 - sum(x * (3 if i % 2 else 1) for i, x in enumerate(d[:12])) % 10) % 10 == d[12]
+
+
+def _page_text(src: str) -> tuple[str, str]:
+    """公式ページ（URL か保存した HTML・テキスト）を、タイトルと本文のテキスト（NFKC で正規化）にする"""
+    if re.match(r"https?://", src):
+        import urllib.parse
+        import urllib.request
+        url = urllib.parse.quote(src, safe=":/?&=%#+~;,@!$'()*")  # 日本語を含む URL もそのまま渡せるように
+        req = urllib.request.Request(url, headers={"User-Agent": "Mozilla/5.0 (compatible; pricelog-catalog-tool)"})
+        with urllib.request.urlopen(req, timeout=20) as r:
+            raw = r.read(3_000_000)
+            cs = r.headers.get_content_charset()
+        time.sleep(2)
+    else:
+        raw, cs = Path(src).read_bytes(), None
+    if not cs:
+        m = re.search(rb"charset=[\"']?([\w-]+)", raw[:4000], re.I)
+        cs = m.group(1).decode() if m else "utf-8"
+    html = raw.decode(cs, errors="replace")
+    m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
+    import html as _h
+    title = _clean(_h.unescape(m.group(1))).rstrip(" <") if m else ""
+    html = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.I | re.S)
+    text = _clean(re.sub(r"<br\s*/?>|</(p|div|tr|td|th|li|dd|dt)>", " ", html, flags=re.I))
+    return title, unicodedata.normalize("NFKC", _h.unescape(text))
+
+
+def official(a) -> None:
+    if a.catalog.endswith(".json"):
+        cat = json.loads(Path(a.catalog).read_text(encoding="utf-8"))
+    else:
+        cat = next((c for c in capsules.load_catalogs(load_config()) if c["id"] == a.catalog), None)
+        if cat is None:
+            raise SystemExit(f"カタログ {a.catalog} が見つからない（catalogs/*.json の id・enabled を確認）")
+    urls = [s for s in a.sources if re.match(r"https?://", s)]
+    if len(urls) > MAX_URLS:
+        raise SystemExit(f"URL は 1 回に {MAX_URLS} 件まで（今 {len(urls)} 件）。ページを保存してファイルで渡すか、分けて実行する")
+    found = collections.defaultdict(list)  # JAN → [(ページ番号, 前後の文)]
+    pages = []
+    for src in a.sources:
+        try:
+            title, text = _page_text(src)
+        except Exception as e:  # noqa: BLE001  取れなかったページは表に出して続ける
+            pages.append((src, f"（取得できない：{e}）", 0))
+            continue
+        n, prev = 0, 0
+        for m in JAN.finditer(text):
+            if not jan_ok(m.group(1)):
+                continue
+            n += 1
+            # 前後の文は、ひとつ前の JAN の後ろから（一覧ページで隣の商品の数量を拾わないため）。後ろは数量の集計にだけ使う
+            nxt = JAN.search(text, m.end())
+            end = min(m.end() + a.width // 2, nxt.start() if nxt else len(text))
+            found[m.group(1)].append((len(pages) + 1, text[max(prev, m.start() - a.width):m.start()],
+                                      text[m.end():end]))
+            prev = m.end()
+        pages.append((src, title[:60], n))
+    print(f"# 公式の照合表（下書き）：{cat['id']}　ページ {len(pages)} 件")
+    for i, (src, title, n) in enumerate(pages, 1):
+        print(f"- p{i}：{title}（JAN {n} 件）{src}")
+    cw = cat.get("count_word", "")
+    print(f"\n## カタログの JAN（判定は下書き。「一致の候補」も公式ページを開いて目で確かめる）")
+    print("商品 / JAN / カタログの数量 / 載っているページ / 前後の数量の表記（多い順） / 下書きの判定")
+    known = set()
+    tally = collections.Counter()
+    for fl in cat["items"]:
+        for sku in fl["skus"]:
+            known.add(sku["jan"])
+            hits = found.get(sku["jan"], [])
+            want = f"{sku['count']}{cw}"
+            qty = collections.Counter()
+            near = set()  # JAN の直前にいちばん近い「N<count_word>」の N
+            for _, before, after in hits:
+                qty.update({"".join(m) for m in QTY.findall(capsules._norm(before + " " + after))})
+                ns = re.findall(rf"(?<![\d.])(\d+)\s*{re.escape(cw)}", before) if cw else []
+                if ns:
+                    near.add(int(ns[-1]))
+            if not hits:
+                verdict = "公式ページに無い"
+            elif near == {sku["count"]}:
+                verdict = "一致の候補"
+            elif near:
+                verdict = f"要確認（直前の表記は {'・'.join(f'{x}{cw}' for x in sorted(near))}）"
+            else:
+                verdict = "要確認（数量が前に無い）"
+            tally[verdict.split("（")[0] if verdict.startswith("要確認") else verdict] += 1
+            where = ",".join(sorted({f"p{p}" for p, _, _ in hits})) or "-"
+            top = " ".join(f"{k}×{v}" for k, v in qty.most_common(4)) or "-"
+            mark = "" if sku.get("official", True) else "（official=false）"
+            print(f"- {fl['name']} / {sku['jan']}{mark} / {want} / {where} / {top} / {verdict}")
+    print("\n## 判定の内訳")
+    for k, v in tally.most_common():
+        print(f"- {k}：{v} 件")
+    extra = {j: h for j, h in found.items() if j not in known}
+    print(f"\n## 公式ページにあってカタログに無い JAN（追加の候補）：{len(extra)} 件")
+    for j, hs in sorted(extra.items()):
+        p, before, after = hs[0]
+        print(f"- {j} / p{p} / …{before[-70:]}［JAN］{after[:30]}…")
+
+
 def main() -> None:
     load_env()
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
@@ -146,10 +261,17 @@ def main() -> None:
     s.add_argument("--jans", type=int, default=20)
     s.add_argument("--n", type=int, default=30)
     s.add_argument("--seed", type=int, default=1)
+    o = sub.add_parser("official")
+    o.add_argument("catalog")
+    o.add_argument("sources", nargs="+")
+    o.add_argument("--width", type=int, default=80, help="JAN の前の何文字を数量の表記の検索に使うか（後ろはその半分）")
     for x in (c, s):
         x.add_argument("--save")
         x.add_argument("--load")
     a = p.parse_args()
+    if a.cmd == "official":
+        official(a)
+        return
     if a.cmd == "candidates":
         a.pages = max(1, min(a.pages, 4))  # 1回の作業で Yahoo API を使いすぎない（作業全体で 80 リクエスト程度まで）
     else:
