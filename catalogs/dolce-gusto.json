@@ -10,6 +10,12 @@
   "hub_name": "ドルチェ グスト カプセル",
   "card_title": "ドルチェ グスト カプセル",
   "unit": "杯",
+  "calc": {
+    "label": "1日に飲む杯数",
+    "default": 2,
+    "step": 1,
+    "max": 20
+  },
   "count_word": "個",
   "pack_word": "箱",
   "require_all": [

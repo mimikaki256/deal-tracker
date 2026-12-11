@@ -10,6 +10,12 @@
   "hub_name": "CIAO ちゅ～る",
   "card_title": "いなば CIAO ちゅ～る（猫用）",
   "unit": "本",
+  "calc": {
+    "label": "1日にあげる本数",
+    "default": 2,
+    "step": 1,
+    "max": 20
+  },
   "count_word": "本",
   "pack_word": "袋",
   "require_all": [],

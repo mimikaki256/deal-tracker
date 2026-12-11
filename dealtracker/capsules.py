@@ -17,6 +17,7 @@ catalogs/<id>.json の主な項目
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
   months＝1単位（カートリッジ1個など）を使える月数の目安。カタログに month_label があると「1か月あたり」も出す,
+  calc（カタログ）＝一覧ページの「1か月の費用」の計算機 {label, default, step, max}。1日の量 × 30日 × 今日の1単位あたりの最安,
   skus: jan, count, units, official, note＝その JAN だけの注記,
   loose＝1本ごとの JAN（count=1, units=1本の量）。出品ごとの合計本数を商品名の「6本×2ケース」「48本」などから読む。
   case_sizes＝1ケースの本数の候補（「48本(2ケース)」が合計か1ケースの本数かの判別だけに使う）), text（ページの文言。{name} {packs} {per} {updated} を置き換える）
@@ -461,6 +462,33 @@ def _amazon_hub(conf, cat: dict, e) -> str:
             f'<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません。下の表はYahoo!ショッピングの価格です。</p></div>')
 
 
+def _calc_html(cat: dict, summary: list[dict], e) -> str:
+    """1か月の費用の計算機（カタログの calc があるときだけ）。今日の 1単位あたりの最安（まとめ買いを含む）を
+    ページに埋め込み、入力した1日の量 × 30日で計算する。JS が動かない環境では何も表示しない"""
+    c = cat.get("calc")
+    if not c or not summary:
+        return ""
+    u = cat["unit"]
+    rows = [{"n": s["fl"]["name"], "h": f'{s["fl"]["id"]}/index.html', "p": round(s["best"]["per_cup"], 2),
+             "c": s["best"]["cups"], "y": s["best"]["price"], "b": s["best"]["boxes"], "k": s["pk"]}
+            for s in sorted(summary, key=lambda s: s["best"]["per_cup"])]
+    data = json.dumps({"u": u, "r": rows}, ensure_ascii=False).replace("</", "<\\/")
+    opts = "".join(f'<option value="{i}">{e(r["n"])}</option>' for i, r in enumerate(rows))
+    return f"""<div class="summary" id="calc" hidden><b>1か月の費用を計算する（目安）</b>
+<p><label for="cq">{e(c["label"])}</label> <input id="cq" type="number" inputmode="decimal" min="{c["step"]}" max="{c["max"]}" step="{c["step"]}" value="{c["default"]}" style="width:6em;padding:4px;font-size:1rem"> {e(u)}
+<label for="cs" class="small">商品</label> <select id="cs" style="max-width:100%;padding:4px"><option value="">1か月が安い順（上位5件）</option>{opts}</select></p>
+<ul id="cr"></ul>
+<p class="muted small">※ 1か月＝30日、今日の1{e(u)}あたりの最安（まとめ買いを含む・送料は含まない）で計算した目安です。価格は毎日変わります。</p></div>
+<script type="application/json" id="cd">{data}</script>
+<script>(function(){{var b=document.getElementById("calc"),q=document.getElementById("cq"),s=document.getElementById("cs"),o=document.getElementById("cr"),D=JSON.parse(document.getElementById("cd").textContent),u=D.u;b.hidden=false;
+function y(v){{return Math.round(v).toLocaleString("ja-JP")+"円"}}
+function esc(t){{return t.replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
+function f(){{var d=parseFloat(q.value);o.innerHTML="";if(!(d>0))return;var rs=s.value===""?D.r.slice(0,5):[D.r[+s.value]];
+rs.forEach(function(r){{var li=document.createElement("li"),days=r.c/d;li.innerHTML='<a href="'+r.h+'">'+esc(r.n)+'</a>：<b>約'+y(r.p*d*30)+'/月</b>（'+r.p.toFixed(1)+'円/'+u+'。最安の買い方は '+r.b+esc(r.k)+'・'+r.c+u+'分 '+y(r.y)+'で、約'+(days<1?days.toFixed(1):Math.floor(days))+'日分）';o.appendChild(li)}})}}
+q.addEventListener("input",f);s.addEventListener("change",f);f()}})();</script>
+"""
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from .site import chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
@@ -579,6 +607,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") else ""))
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
+    fig += _calc_html(cat, summary, e)
     cp = cat.get("compat")
     if cp:
         build_compat(conf, cat, summary, updated, write)
