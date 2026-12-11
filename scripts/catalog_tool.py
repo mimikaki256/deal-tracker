@@ -5,8 +5,8 @@
       出品数・店舗数・最安・いちばん多い商品名・数量の表記（「20本」「14g」など）の多い順を出す。
       既にカタログにある JAN には印を付ける。--save で生の結果を保存（あとで --load で読み直せる。API を使わない）
 
-  python scripts/catalog_tool.py sample <カタログID> [--jans 20] [--n 30] [--seed 1] [--save raw.json | --load raw.json]
-      カタログの JAN を最大 --jans 件だけ Yahoo で取得し（1 JAN 1 リクエスト）、本番と同じ判定（match_offer・_sane）
+  python scripts/catalog_tool.py sample <カタログID> [--jans 20 | --only JAN,JAN,...] [--n 30] [--seed 1] [--save raw.json | --load raw.json]
+      カタログの JAN を無作為に最大 --jans 件（--only なら指定した JAN だけ。追加した JAN の目視用）を Yahoo で取得し（1 JAN 1 リクエスト）、本番と同じ判定（match_offer・_sane）
       を当てる。採用分から無作為に --n 件（何パック・合計の数量つき）と、除外分から無作為に --n 件（除外の理由つき）
       を出す。読み取りルールの目視確認用
 
@@ -100,11 +100,19 @@ def sample(a) -> None:
         raise SystemExit(f"カタログ {a.catalog} が見つからない（catalogs/*.json の id・enabled を確認）")
     pairs = [(fl, sku) for fl in cat["items"] for sku in fl["skus"]]
     rnd = random.Random(a.seed)
+    if a.only:
+        want = [j.strip() for j in a.only.split(",") if j.strip()]
+        known = {sku["jan"] for _, sku in pairs}
+        missing = [j for j in want if j not in known]
+        if missing:
+            raise SystemExit(f"カタログ {a.catalog} に無い JAN：{', '.join(missing)}")
+        pairs = [(fl, sku) for fl, sku in pairs if sku["jan"] in set(want)]
     if a.load:
         raw = json.loads(Path(a.load).read_text(encoding="utf-8"))
     else:
         raw = {}
-        for fl, sku in rnd.sample(pairs, min(a.jans, len(pairs))):
+        picked = pairs if a.only else rnd.sample(pairs, min(a.jans, len(pairs)))
+        for fl, sku in picked:
             raw[sku["jan"]] = _get({**_base(), "jan_code": sku["jan"], "results": 50, "sort": "+price"})
         if a.save:
             Path(a.save).write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
@@ -259,6 +267,7 @@ def main() -> None:
     s = sub.add_parser("sample")
     s.add_argument("catalog")
     s.add_argument("--jans", type=int, default=20)
+    s.add_argument("--only", help="取得する JAN をカンマ区切りで指定（無作為に選ばない。最大 40 件）")
     s.add_argument("--n", type=int, default=30)
     s.add_argument("--seed", type=int, default=1)
     o = sub.add_parser("official")
@@ -276,6 +285,8 @@ def main() -> None:
         a.pages = max(1, min(a.pages, 4))  # 1回の作業で Yahoo API を使いすぎない（作業全体で 80 リクエスト程度まで）
     else:
         a.jans = max(1, min(a.jans, 40))
+        if a.only and len([j for j in a.only.split(",") if j.strip()]) > 40:
+            raise SystemExit("--only は 40 件まで（1回の作業で Yahoo API を使いすぎない）")
     (candidates if a.cmd == "candidates" else sample)(a)
     if REQUESTS:
         print(f"\n（Yahoo API：{REQUESTS} リクエスト）")
