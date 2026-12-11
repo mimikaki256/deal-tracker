@@ -118,6 +118,8 @@
     {"id": "maguro-kaisen-variety", "name": "まぐろ海鮮バラエティ", "group": "variety40", "must": [], "not": [], "skus": [{"jan": "4901133993602", "count": 20, "units": 20, "official": true}, {"jan": "4901133644283", "count": 40, "units": 40, "official": true}]},
     {"id": "katsuo-kaisen-variety", "name": "かつお海鮮バラエティ", "group": "variety40", "must": [], "not": [], "skus": [{"jan": "4901133644290", "count": 40, "units": 40, "official": true}]},
     {"id": "torisasami-chicken-mix-variety", "name": "とりささみ・チキンミックスバラエティ", "group": "variety40", "must": [], "not": [], "skus": [{"jan": "4901133644306", "count": 40, "units": 40, "official": true}]},
+    {"id": "maguro-gourmet-variety80", "name": "まぐろグルメバラエティ（80本入り）", "group": "variety40", "must": [], "not": [], "skus": [{"jan": "4901133875618", "count": 80, "units": 80, "official": true}]},
+    {"id": "torisasami-gourmet-variety80", "name": "とりささみグルメバラエティ（80本入り）", "group": "variety40", "must": [], "not": [], "skus": [{"jan": "4901133875625", "count": 80, "units": 80, "official": true}]},
     {"id": "kitten-maguro", "name": "1歳までの子ねこ用 まぐろ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133718281", "count": 4, "units": 4, "official": true}]},
     {"id": "kitten-torisasami", "name": "1歳までの子ねこ用 とりささみ", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133719134", "count": 4, "units": 4, "official": true}]},
     {"id": "kitten20-maguro", "name": "子ねこ用 まぐろ（20本入り）", "group": "care", "must": [], "not": [], "skus": [{"jan": "4901133720291", "count": 20, "units": 20, "official": true}]},
@@ -166,6 +168,7 @@
     {"id": "kaisen-variety-box", "name": "海鮮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550102", "count": 40, "units": 40, "official": true}]},
     {"id": "kedama-variety-box", "name": "毛玉配慮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550126", "count": 40, "units": 40, "official": true}]},
     {"id": "kabu-jinzo-variety-box", "name": "下部尿路・腎臓の健康維持に配慮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550119", "count": 40, "units": 40, "official": true}]},
+    {"id": "kitten-variety-box", "name": "1歳までの子ねこ用バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133720734", "count": 40, "units": 40, "official": true}]},
     {"id": "sogo-variety-box", "name": "総合栄養食バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133675324", "count": 40, "units": 40, "official": true}]}
   ]
 }
