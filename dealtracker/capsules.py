@@ -470,7 +470,9 @@ def _calc_html(cat: dict, summary: list[dict], e) -> str:
         return ""
     u = cat["unit"]
     rows = [{"n": s["fl"]["name"], "h": f'{s["fl"]["id"]}/index.html', "p": round(s["best"]["per_cup"], 2),
-             "c": s["best"]["cups"], "y": s["best"]["price"], "b": s["best"]["boxes"], "k": s["pk"]}
+             "c": s["best"]["cups"], "y": s["best"]["price"], "b": s["best"]["boxes"], "k": s["pk"],
+             # 最安がまとめ買いのとき、1パックで買う場合の1単位あたり（並べて出す）
+             **({"q": round(s["box"]["per_cup"], 2)} if s["best"]["boxes"] > 1 and s["box"]["boxes"] == 1 else {})}
             for s in sorted(summary, key=lambda s: s["best"]["per_cup"])]
     data = json.dumps({"u": u, "r": rows}, ensure_ascii=False).replace("</", "<\\/")
     opts = "".join(f'<option value="{i}">{e(r["n"])}</option>' for i, r in enumerate(rows))
@@ -484,7 +486,7 @@ def _calc_html(cat: dict, summary: list[dict], e) -> str:
 function y(v){{return Math.round(v).toLocaleString("ja-JP")+"円"}}
 function esc(t){{return t.replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
 function f(){{var d=parseFloat(q.value);o.innerHTML="";if(!(d>0))return;var rs=s.value===""?D.r.slice(0,5):[D.r[+s.value]];
-rs.forEach(function(r){{var li=document.createElement("li"),days=r.c/d;li.innerHTML='<a href="'+r.h+'">'+esc(r.n)+'</a>：<b>約'+y(r.p*d*30)+'/月</b>（'+r.p.toFixed(1)+'円/'+u+'。最安の買い方は '+r.b+esc(r.k)+'・'+r.c+u+'分 '+y(r.y)+'で、約'+(days<1?days.toFixed(1):Math.floor(days))+'日分）';o.appendChild(li)}})}}
+rs.forEach(function(r){{var li=document.createElement("li"),days=r.c/d;li.innerHTML='<a href="'+r.h+'">'+esc(r.n)+'</a>：<b>約'+y(r.p*d*30)+'/月</b>（'+r.p.toFixed(1)+'円/'+u+'。最安の買い方は '+r.b+esc(r.k)+'・'+r.c+u+'分 '+y(r.y)+'で、約'+(days<1?days.toFixed(1):Math.floor(days))+'日分'+(r.q?'。1'+esc(r.k)+'ずつ買うなら約'+y(r.q*d*30)+'/月':'')+'）';o.appendChild(li)}})}}
 q.addEventListener("input",f);s.addEventListener("change",f);f()}})();</script>
 """
 
