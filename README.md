@@ -15,6 +15,22 @@ python -m http.server 8765 --directory site   # → http://localhost:8765
 - X 投稿は `X_POST_ENABLED=1` のときだけ実行。普段は `data/x_posts.log` に文面が出るだけ。
 - 価格履歴は `data/prices.db`（SQLite）に日ごとの最安値として蓄積。
 
+## 価格データ（data/prices.db）
+
+価格 DB は git では管理せず、GitHub Releases のタグ `data` に置いている（リポジトリの履歴が膨らむのを防ぐため）。
+ワークフローが毎回 `prices.db` をダウンロード → 取得・生成 → 壊れていない・行数が減っていないことを確かめて上書きアップロードする。
+`prices-YYYYMMDD.db` は日ごとのバックアップ（直近14日分）。2026-12-11 以前の DB は git の履歴に残っている。
+
+ローカルで最新の DB を使うとき（`gh` にログイン済みであること）：
+
+```powershell
+gh release download data -p prices.db -D data --clobber --repo mimikaki256/deal-tracker
+```
+
+- `data/prices.db` は `git pull` では更新されない。生成や確認の前に上のコマンドで取り直す。
+- 試しの取得・生成は DB のコピーで行い、ローカルの DB をリリースへアップロードしない（アップロードはワークフローだけが行う）。
+- 特定の日の DB が必要なら `-p prices-20261211.db` のように日付つきのものを取る。
+
 ## 仕組み
 
 | ファイル | 役割 |

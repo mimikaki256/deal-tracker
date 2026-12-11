@@ -29,18 +29,19 @@ jobs:
       - name: Install crypto (for encrypted X token storage)
         run: pip install cryptography
 
-      # 価格 DB は GitHub Releases（タグ data の prices.db）に置く（BACKLOG S1）。
-      # 移行期間は git にも保存する。リリースにまだ無ければ git の DB を使う。
+      # 価格 DB は GitHub Releases（タグ data の prices.db）だけに置く（BACKLOG S1。git では管理しない）。
+      # リリースから取れなければ、空の DB で上書きしないよう、ここで実行を止める。
       - name: Restore price DB from release
+        id: restore
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          if gh release view data --json assets --jq '.assets[].name' 2>/dev/null | grep -qx prices.db; then
-            gh release download data -p prices.db -D data --clobber
-            echo "restored data/prices.db from release"
-          else
-            echo "no release asset yet; using data/prices.db from git"
+          if ! gh release view data --json assets --jq '.assets[].name' | grep -qx prices.db; then
+            echo "::error::release 'data' has no prices.db; refusing to run with an empty DB"
+            exit 1
           fi
+          gh release download data -p prices.db -D data --clobber
+          echo "restored data/prices.db from release"
           python scripts/dbcheck.py count data/prices.db "$RUNNER_TEMP/db_before.json"
 
       - name: Fetch, detect, post, build
@@ -63,7 +64,7 @@ jobs:
       # 壊れていない・行数が減っていないことを確かめてからリリースへ上書きアップロードし、
       # 読み戻して一致を確認する。1日1回、日付つきのバックアップを残す（直近14日分）。
       - name: Upload price DB to release
-        if: always()
+        if: always() && steps.restore.outcome == 'success'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -88,7 +89,8 @@ jobs:
           done
 
       # 投稿に失敗しても、更新された X のトークンは必ず保存する（失われると再認証が必要になる）
-      - name: Save price history and X token
+      # data/prices.db は .gitignore 済み（リリースに保存）なので、ここではコミットされない
+      - name: Save X token
         if: always()
         run: |
           git config user.name "github-actions[bot]"

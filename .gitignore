@@ -3,3 +3,5 @@ __pycache__/
 site/
 data/dummy.db
 data/x_token.local.json
+# 価格 DB は GitHub Releases（タグ data）に保存（docs: README「価格データ」）
+data/prices.db
