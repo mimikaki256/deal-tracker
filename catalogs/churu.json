@@ -64,6 +64,7 @@
     {"id": "care", "label": "CIAO ちゅ～る 総合栄養食・健康配慮・子ねこ用"},
     {"id": "lactic", "label": "CIAO ちゅ～る 乳酸菌入り"},
     {"id": "gourmet", "label": "CIAO ちゅ～るグルメ（60本入り）"},
+    {"id": "kan", "label": "CIAO缶ちゅ～る（4本入り・40本入り）"},
     {"id": "box", "label": "CIAO ちゅ～る BOX（箱入り 20本・40本・60本）", "pack_word": "箱"}
   ],
   "exclude": ["選り取り", "選べる", "よりどり", "アソート", "詰め合わせ", "詰合せ", "お試し", "バラ売り", "訳あり", "期限間近", "期限切れ", "見切り", "中古", "互換", "並行輸入", "犬用", "WAN", "ワン", "ちゅ~るごはん", "+", "各"],
@@ -170,6 +171,10 @@
     {"id": "kedama-variety-box", "name": "毛玉配慮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550126", "count": 40, "units": 40, "official": true}]},
     {"id": "kabu-jinzo-variety-box", "name": "下部尿路・腎臓の健康維持に配慮バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133550119", "count": 40, "units": 40, "official": true}]},
     {"id": "kitten-variety-box", "name": "1歳までの子ねこ用バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133720734", "count": 40, "units": 40, "official": true}]},
-    {"id": "sogo-variety-box", "name": "総合栄養食バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133675324", "count": 40, "units": 40, "official": true}]}
+    {"id": "sogo-variety-box", "name": "総合栄養食バラエティ BOX", "group": "box", "must": [], "not": [], "skus": [{"jan": "4901133675324", "count": 40, "units": 40, "official": true}]},
+    {"id": "kan-maguro-shirasu", "name": "缶ちゅ～る まぐろ白身 しらす入り", "group": "kan", "must": [], "not": [], "skus": [{"jan": "4901133549861", "count": 4, "units": 4, "official": true}]},
+    {"id": "kan-katsuo-okaka", "name": "缶ちゅ～る かつお＆おかか", "group": "kan", "must": [], "not": [], "skus": [{"jan": "4901133549878", "count": 4, "units": 4, "official": true}]},
+    {"id": "kan-torisasami-hotate", "name": "缶ちゅ～る とりささみ＆ほたて貝柱", "group": "kan", "must": [], "not": [], "skus": [{"jan": "4901133549908", "count": 4, "units": 4, "official": true}]},
+    {"id": "kan-maguro-katsuo-variety", "name": "缶ちゅ～る まぐろ・かつおバラエティ", "group": "kan", "must": [], "not": [], "skus": [{"jan": "4901133550065", "count": 40, "units": 40, "official": true}]}
   ]
 }
