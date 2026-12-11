@@ -7,6 +7,7 @@
 - やったこと：BACKLOG 4(a)。カタログの見出し（groups）に `item_notes`（その見出しの商品ページだけ注記を差し替え）と `note`（一覧の表の下の注記）を追加し、catalogs/water.json にアサヒ「おいしい水 天然水」2L の見出しを追加（loose・official=true）：六甲 2L 4514603244915（case_sizes 6）・富士山 2L 4514603244717（6）・2L(9本入) 4514603456318（9）。一覧の説明文・タイトル・hub_note をサントリーとアサヒの両方を書く形に直した（URL は変えていない）。サントリーの商品ページの注記はそのまま
 - 確認したこと：アサヒ飲料の公式詳細ページ oishiimizu_rokkou/2CMA0・oishiimizu_fuji/2CLZ9・oishiimizu_tennensui/2CMJ5 で JAN（45-14603-24491-5 など）と容器・容量 PET2L／PET2L(9本入) を確認（Shift_JIS のページ）。Yahoo candidates で出品 19・2・5 件。sample --only で採用 28・除外 32（本数を読めない 20＝「1本 (単品) N個セット」など、「天然水」の語なし 10、外れ値 2）、採用 28 件は全件の本数・L 数（6本→12L、6本×2ケース→24L、9本→18L）が正しいことを目視。Releases の prices.db のコピーに取得（28 件採用）、生成 439 ページ・site_check links でリンク切れ 0（649 ページ）。ローカルの /water/ と /water/asahi-rokko-2l/ で表示崩れなし、注記の出し分けを確認
 - Yahoo API：8 リクエスト（candidates 2・sample 3・DB のコピーへの取得 3）。アサヒ飲料公式 8 ページ
+- 公開：コミット 115811d・0f24197。ワークフロー run 48823544127 成功。本番 /water/ の見出し「アサヒ おいしい水 天然水（2L・本数は出品ごと）」、新ページ asahi-rokko-2l・asahi-fujisan-2l・asahi-2l-9 とアサヒ用の注記、サントリーの商品ページの注記が変わっていないことを確認
 - 次：4b（catalog_tool official の Shift_JIS 対応）、富士山のバナジウム天然水 2L の追加、または 7a/7b
 - ユーザーへの確認事項：なし（BACKLOG 3i のブリタの件は引き続き回答待ち）
 ## 2026-12-12 00:50（JST）
