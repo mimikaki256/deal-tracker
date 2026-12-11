@@ -159,50 +159,58 @@ def expiry_ok(n: str, min_days: int, today: str) -> bool:
     return False
 
 
-def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None = None) -> dict | None:
+def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None = None,
+                why: list | None = None) -> dict | None:
+    """出品1件をカタログの品番に当てる。合わなければ None。why（リスト）を渡すと、除外の理由を1つ追加する
+    （scripts/catalog_tool.py の目視確認用。結果は変わらない）"""
+    def no(reason: str):
+        if why is not None:
+            why.append(reason)
+        return None
+
     jan, caps, cups = sku["jan"], sku["count"], sku["units"]
     qty_re = cat["qty_regex"]
     name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name", "")))).strip()
     n = _norm(name)
     if (raw.get("janCode") or "") != jan or not all(_norm(k) in n for k in cat.get("require_all", [])):
-        return None
+        return no("JAN違い・必須語なし")
     group = next(g for g in cat["groups"] if g["id"] == flavor["group"])
     if group.get("require_any") and not any(_norm(k) in n for k in group["require_any"]):
-        return None
+        return no("見出しの必須語なし")
     if any(_norm(k) in n for k in group.get("forbid", [])):
-        return None
+        return no("見出しの禁止語")
     if not all(_norm(k) in n for k in flavor["must"]) or any(_norm(k) in n for k in flavor["not"]):
-        return None
+        return no("商品の必須語なし・禁止語")
     if any(_norm(k) in n for k in cat.get("exclude", [])):
-        return None
+        return no("除外語")
     if "expiry_min_days" in cat and not expiry_ok(n, cat["expiry_min_days"], today or datetime.now().strftime("%Y-%m-%d")):
-        return None
+        return no("賞味期限の表記")
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
-        return None
+        return no("ほかの味の名前")
     for pat, rep in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
         n = re.sub(pat, rep, n)
     if sku.get("loose"):
         bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []))
         if not bottles:
-            return None
+            return no("本数を読めない")
         boxes, cups = 1, cups * bottles  # 出品1件＝1セット（本数は出品ごと）
     else:
         boxes = parse_boxes(n, cat.get("pack_regex"))
         if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
-            return None
+            return no("セット数が範囲外・数量の表記が合わない")
     single = flavor.get("sets_are_packs") and caps == 1  # 1個入りしかない品番では「N個セット」を N 箱と読む
     if boxes > 1 and not single:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
         stated = {int(m.group(1)) for m in re.finditer(qty_re, n)}
         if not stated & {caps, cups, caps * boxes, cups * boxes} - {1, boxes}:
-            return None
+            return no("まとめ売りで1パックの数量の表記なし")
     price = int(raw.get("price") or 0)
     if price <= 0:
-        return None
+        return no("価格なし")
     total = round(cups * boxes, 3)  # 単位が L のとき（550ml×24本＝13.2L など）は小数になる
     lo, hi = cat["unit_price_range"]
     if not lo <= price / total <= hi:  # 1杯あたりがあり得ない価格の出品は除外
-        return None
+        return no("単位あたりの価格が範囲外")
     seller = raw.get("seller") or {}
     return {
         "offer_code": f"yahoo:{seller.get('sellerId', '')}:{raw.get('code', '')}",

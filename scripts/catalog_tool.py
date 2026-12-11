@@ -1,0 +1,163 @@
+"""カタログ作りの補助（BACKLOG S3）。出すのは下書きと確認用の一覧だけで、公式の確認と目視は人（作業者）が行う。
+
+  python scripts/catalog_tool.py candidates "<検索語>" [--pages 2] [--save raw.json]
+      Yahoo!ショッピングのキーワード検索（1ページ 50 件・1 リクエスト）の結果を JAN ごとに集計する。
+      出品数・店舗数・最安・いちばん多い商品名・数量の表記（「20本」「14g」など）の多い順を出す。
+      既にカタログにある JAN には印を付ける。--save で生の結果を保存（あとで --load で読み直せる。API を使わない）
+
+  python scripts/catalog_tool.py sample <カタログID> [--jans 20] [--n 30] [--seed 1] [--save raw.json | --load raw.json]
+      カタログの JAN を最大 --jans 件だけ Yahoo で取得し（1 JAN 1 リクエスト）、本番と同じ判定（match_offer・_sane）
+      を当てる。採用分から無作為に --n 件（何パック・合計の数量つき）と、除外分から無作為に --n 件（除外の理由つき）
+      を出す。読み取りルールの目視確認用
+
+Yahoo API は 2.2 秒間隔（429 のときは 65 秒待って 1 回だけやり直す）。リクエスト数は最後に表示する。
+"""
+import argparse
+import collections
+import json
+import random
+import re
+import sys
+import time
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from dealtracker import capsules, yahoo  # noqa: E402
+from dealtracker.common import env, load_config, load_env, today_str  # noqa: E402
+
+sys.stdout.reconfigure(encoding="utf-8")
+QTY = re.compile(r"(\d+(?:\.\d+)?)(本|個|袋|枚|杯|錠|包|粒|食|缶|箱|P|G|KG|ML|L|M|CM|入)(?![A-Z])")
+REQUESTS = 0
+
+
+def _get(params: dict) -> list[dict]:
+    """Yahoo に 1 回問い合わせる（間隔 2.2 秒）"""
+    global REQUESTS
+    REQUESTS += 1
+    try:
+        return yahoo._request(params).get("hits", [])
+    finally:
+        time.sleep(2.2)
+
+
+def _base() -> dict:
+    appid = env("YAHOO_CLIENT_ID")
+    if not appid:
+        raise SystemExit("YAHOO_CLIENT_ID が未設定です（.env を確認）")
+    return {"appid": appid, "in_stock": "true", "condition": "new", "image_size": 146}
+
+
+def _clean(name: str) -> str:
+    return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", name or "")).strip()
+
+
+def candidates(a) -> None:
+    if a.load:
+        hits = json.loads(Path(a.load).read_text(encoding="utf-8"))
+    else:
+        hits = []
+        for page in range(1, a.pages + 1):
+            got = _get({**_base(), "query": a.keyword, "results": 50, "start": (page - 1) * 50 + 1,
+                        "sort": "-review_count"})
+            hits += got
+            if len(got) < 50:
+                break
+        if a.save:
+            Path(a.save).write_text(json.dumps(hits, ensure_ascii=False), encoding="utf-8")
+    known = {}
+    for cat in capsules.load_catalogs(load_config()):
+        for fl in cat["items"]:
+            for sku in fl["skus"]:
+                known[sku["jan"]] = f"{cat['id']}:{fl['id']}"
+    by = collections.defaultdict(list)
+    for h in hits:
+        by[h.get("janCode") or "(JANなし)"].append(h)
+    print(f"# 「{a.keyword}」 {len(hits)} 件・JAN {len(by)} 種（出品数の多い順）")
+    print("JAN\t出品\t店舗\t最安\t数量の表記（多い順）\t既存\t商品名の例")
+    for jan, hs in sorted(by.items(), key=lambda kv: -len(kv[1])):
+        names = [_clean(h.get("name", "")) for h in hs]
+        qty = collections.Counter()
+        for n in names:
+            qty.update({"".join(m) for m in QTY.findall(capsules._norm(n))})
+        shops = {(h.get("seller") or {}).get("sellerId") for h in hs}
+        low = min(int(h.get("price") or 0) for h in hs)
+        top = " ".join(f"{k}×{v}" for k, v in qty.most_common(5))
+        ex = min(names, key=len)[:80]
+        print(f"{jan}\t{len(hs)}\t{len(shops)}\t{low}\t{top}\t{known.get(jan, '')}\t{ex}")
+
+
+def sample(a) -> None:
+    conf = load_config()
+    cat = next((c for c in capsules.load_catalogs(conf) if c["id"] == a.catalog), None)
+    if cat is None:
+        raise SystemExit(f"カタログ {a.catalog} が見つからない（catalogs/*.json の id・enabled を確認）")
+    pairs = [(fl, sku) for fl in cat["items"] for sku in fl["skus"]]
+    rnd = random.Random(a.seed)
+    if a.load:
+        raw = json.loads(Path(a.load).read_text(encoding="utf-8"))
+    else:
+        raw = {}
+        for fl, sku in rnd.sample(pairs, min(a.jans, len(pairs))):
+            raw[sku["jan"]] = _get({**_base(), "jan_code": sku["jan"], "results": 50, "sort": "+price"})
+        if a.save:
+            Path(a.save).write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+    today = today_str()
+    ok, ng = [], []
+    for fl, sku in pairs:
+        if sku["jan"] not in raw:
+            continue
+        found = {}
+        for h in raw[sku["jan"]]:
+            why = []
+            o = capsules.match_offer(cat, fl, sku, h, today, why)
+            if o:
+                found[o["offer_code"]] = o
+            else:
+                ng.append((fl["name"], sku, why[0] if why else "?", _clean(h.get("name", ""))))
+        kept = capsules._sane(list(found.values()), sku["units"])
+        codes = {o["offer_code"] for o in kept}
+        for o in found.values():
+            if o["offer_code"] in codes:
+                ok.append((fl["name"], sku, o))
+            else:
+                ng.append((fl["name"], sku, "1パックあたりが中央値から外れる", o["name"]))
+    print(f"# {cat['id']}：JAN {len(raw)} 件を判定。採用 {len(ok)} 件・除外 {len(ng)} 件")
+    print(f"\n## 採用（無作為 {min(a.n, len(ok))} 件）：商品 / JAN（1{cat['pack_word']}の数量） → 何パック・合計 / 価格 / 商品名")
+    for name, sku, o in rnd.sample(ok, min(a.n, len(ok))):
+        print(f"- {name} / {sku['jan']}（{sku['count']}{cat['count_word']}） → {o['boxes']}{cat['pack_word']}・"
+              f"{o['cups']}{cat['unit']} / {o['price']}円 / {o['name'][:90]}")
+    print(f"\n## 除外（無作為 {min(a.n, len(ng))} 件）：商品 / JAN / 理由 / 商品名")
+    for name, sku, why, n in rnd.sample(ng, min(a.n, len(ng))):
+        print(f"- {name} / {sku['jan']} / {why} / {n[:90]}")
+    print("\n## 除外の理由の内訳")
+    for why, c in collections.Counter(w for _, _, w, _ in ng).most_common():
+        print(f"- {why}：{c} 件")
+
+
+def main() -> None:
+    load_env()
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = p.add_subparsers(dest="cmd", required=True)
+    c = sub.add_parser("candidates")
+    c.add_argument("keyword")
+    c.add_argument("--pages", type=int, default=1)
+    s = sub.add_parser("sample")
+    s.add_argument("catalog")
+    s.add_argument("--jans", type=int, default=20)
+    s.add_argument("--n", type=int, default=30)
+    s.add_argument("--seed", type=int, default=1)
+    for x in (c, s):
+        x.add_argument("--save")
+        x.add_argument("--load")
+    a = p.parse_args()
+    if a.cmd == "candidates":
+        a.pages = max(1, min(a.pages, 4))  # 1回の作業で Yahoo API を使いすぎない（作業全体で 80 リクエスト程度まで）
+    else:
+        a.jans = max(1, min(a.jans, 40))
+    (candidates if a.cmd == "candidates" else sample)(a)
+    if REQUESTS:
+        print(f"\n（Yahoo API：{REQUESTS} リクエスト）")
+
+
+if __name__ == "__main__":
+    main()
