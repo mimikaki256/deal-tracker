@@ -9,7 +9,8 @@ catalogs/<id>.json の主な項目
   id, enabled, dir（URL のフォルダ名）, unit（杯・本など）, count_word（個など）, pack_word（箱・袋など）,
   require_all（商品名に必ず含む言葉）, qty_regex（商品名の数量表記）, pack_regex（何パックセットかの表記。
   正規表現のリスト。省略時は箱・個・セット等）, qty_rewrite（[正規表現, 置換] のリスト。pack_regex の前に
-  正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる）, max_packs, unit_price_range,
+  正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる。3つ目に "mul" を書くと
+  置換文字列の {p} が捕まえた数の積になる：「4種×10本」→「40本」）, max_packs, unit_price_range,
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える）,
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
@@ -22,6 +23,7 @@ catalogs/<id>.json の主な項目
 """
 import html
 import json
+import math
 import re
 import statistics
 import time
@@ -106,6 +108,15 @@ def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
     return 1
 
 
+def _rewrite(n: str, rule: list) -> str:
+    """qty_rewrite の1件を当てる。3つ目が "mul" なら、置換文字列の {p} を捕まえた数の積にする
+    （「4種×10本」→「40本」のように、中身の合計を出すとき）"""
+    pat, rep = rule[0], rule[1]
+    if len(rule) > 2 and rule[2] == "mul":
+        return re.sub(pat, lambda m: rep.replace("{p}", str(math.prod(int(g) for g in m.groups() if g))), n)
+    return re.sub(pat, rep, n)
+
+
 def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str) -> bool:
     """商品名に出てくる個数・杯数が、カタログの値と箱数で説明できるか"""
     allowed = {1, boxes, caps, cups, caps * boxes, cups * boxes}
@@ -188,8 +199,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
         return no("ほかの味の名前")
-    for pat, rep in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
-        n = re.sub(pat, rep, n)
+    for rule in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
+        n = _rewrite(n, rule)
     if sku.get("loose"):
         bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []))
         if not bottles:
