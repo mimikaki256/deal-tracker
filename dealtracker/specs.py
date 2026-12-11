@@ -44,13 +44,18 @@ def parse_speed(name: str) -> int | None:
     return max(vals) if vals else None
 
 
+def name_ok(cat: dict, raw_name: str) -> bool:
+    """商品名がカテゴリの must_include_any・exclude の条件に合うか（生成時にも使い、除外語の追加をすぐ反映する）"""
+    upper = normalize(raw_name).upper()
+    if not any(normalize(w).upper() in upper for w in cat.get("must_include_any", [])):
+        return False
+    return not any(normalize(w).upper() in upper for w in cat.get("exclude", []))
+
+
 def extract(cat: dict, raw_name: str) -> dict | None:
     """カテゴリ条件に合えばスペック dict、合わなければ None"""
     name = normalize(raw_name)
-    upper = name.upper()
-    if not any(normalize(w).upper() in upper for w in cat.get("must_include_any", [])):
-        return None
-    if any(normalize(w).upper() in upper for w in cat.get("exclude", [])):
+    if not name_ok(cat, raw_name):
         return None
 
     spec = {"capacity_gb": None, "mah": None, "watts": parse_watts(name), "speed": parse_speed(name)}

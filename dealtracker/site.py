@@ -10,7 +10,7 @@ from datetime import datetime, timedelta
 from . import db as dbm
 from .common import SITE_DIR
 from .deals import price_stats, verdict
-from .specs import capacity_label, unit_price
+from .specs import capacity_label, name_ok, unit_price
 from .uses import USES, use_match
 from .xpost import shorten_name
 
@@ -177,7 +177,7 @@ def build(con, conf, today: str, updated: str) -> int:
     enriched = []
     for it in items:
         cat = cats.get(it["category"])
-        if not cat:
+        if not cat or not name_ok(cat, it["name"]):  # 除外語を後から足したとき、記録済みの出品もすぐ外す
             continue
         st = price_stats(con, it["item_code"], today, window, include_today=True)  # 今日も含める
         enriched.append({
