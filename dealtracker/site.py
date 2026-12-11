@@ -74,6 +74,12 @@ def groups(conf) -> list[dict]:
     stray = [c["id"] for c in conf["categories"] + load_catalogs(conf) if c.get("group") not in ids]
     if stray:
         raise ValueError(f"group が未設定・不明なカテゴリ／カタログ: {stray}")
+    # 大分類に sections（小見出し）があるときは、その大分類のカテゴリ・カタログに section の指定を必須にする
+    secs = {g["id"]: {s["id"] for s in g["sections"]} for g in conf.get("groups", []) if g.get("sections")}
+    stray = [c["id"] for c in conf["categories"] + load_catalogs(conf)
+             if c["group"] in secs and c.get("section") not in secs[c["group"]]]
+    if stray:
+        raise ValueError(f"section が未設定・不明なカテゴリ／カタログ: {stray}")
     return [{**g, "cats": [c for c in conf["categories"] if c["group"] == g["id"]],
              "catalogs": [cg for cg in load_catalogs(conf) if cg["group"] == g["id"]]}
             for g in conf.get("groups", [])]
@@ -285,9 +291,22 @@ def build(con, conf, today: str, updated: str) -> int:
     recent = [d for d in deal_rows if d["date"] >= since]
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
 
-    def group_cards(g, pre):
-        return ("".join(_cat_card(cat, enriched, pre) for cat in g["cats"])
-                + "".join(_catalog_card(cg, caps_by_id[cg["id"]], pre) for cg in g["catalogs"] if cg["id"] in caps_by_id))
+    def group_cards(g, pre, section=None):
+        return ("".join(_cat_card(cat, enriched, pre) for cat in g["cats"] if section in (None, cat.get("section")))
+                + "".join(_catalog_card(cg, caps_by_id[cg["id"]], pre) for cg in g["catalogs"]
+                          if cg["id"] in caps_by_id and section in (None, cg.get("section"))))
+
+    def group_body_cards(g):
+        """大分類ページのカード。sections があれば小見出し（食品・飲料 / ペット など）ごとに分け、先頭に目次を付ける"""
+        if not g.get("sections"):
+            return f'<div class="cards">{group_cards(g, "../") or "<p class=muted>準備中です。</p>"}</div>'
+        parts = [(s, group_cards(g, "../", s["id"])) for s in g["sections"]]
+        parts = [(s, html) for s, html in parts if html]
+        if not parts:
+            return '<p class="muted">準備中です。</p>'
+        toc = " ・ ".join(f'<a href="#{s["id"]}">{e(s["name"])}</a>' for s, _ in parts)
+        return (f'<p class="small">{toc}</p>'
+                + "".join(f'<h2 id="{s["id"]}">{e(s["name"])}</h2><div class="cards">{html}</div>' for s, html in parts))
 
     # 大分類ページ
     glist = groups(conf)
@@ -299,7 +318,7 @@ def build(con, conf, today: str, updated: str) -> int:
             + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
         body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
-                f'<div class="cards">{group_cards(g, "../") or "<p class=muted>準備中です。</p>"}</div>'
+                + group_body_cards(g)
                 + (f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else "")
                 + (f'<h2>用途別の最安値</h2><ul class="guidelist">'
                    + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["title"])}</b></a>（{u["n"]}商品）</li>' for u in guse)

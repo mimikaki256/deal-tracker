@@ -2,6 +2,7 @@
   "id": "water-filter",
   "enabled": true,
   "group": "daily",
+  "section": "home",
   "dir": "water-filter",
   "about_label": "浄水器の交換カートリッジ（クリンスイ・トレビーノ）",
   "about_unit_note": "浄水器カートリッジは1個あたり",

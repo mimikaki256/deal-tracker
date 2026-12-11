@@ -2,6 +2,7 @@
   "id": "churu",
   "enabled": true,
   "group": "daily",
+  "section": "pet",
   "dir": "churu",
   "about_label": "いなば CIAO ちゅ～る",
   "about_unit_note": "ちゅ～るは1本あたり",

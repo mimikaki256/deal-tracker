@@ -2,6 +2,7 @@
   "id": "water",
   "enabled": true,
   "group": "daily",
+  "section": "food",
   "dir": "water",
   "about_label": "ミネラルウォーターのケース（サントリー天然水）",
   "about_unit_note": "ミネラルウォーターは1Lあたり",
