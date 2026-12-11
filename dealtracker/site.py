@@ -4,6 +4,7 @@ import html
 import json
 import re
 import shutil
+import unicodedata
 import urllib.parse
 from datetime import datetime, timedelta
 
@@ -275,6 +276,7 @@ def build(con, conf, today: str, updated: str) -> int:
         summ = capsules.build_pages(con, conf, cg, today, updated, write)
         if summ:
             catalogs.append((cg, summ))
+    taiou = _taiou(conf, catalogs, write, updated)
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
@@ -352,7 +354,9 @@ def build(con, conf, today: str, updated: str) -> int:
         gids = {c["id"] for c in g["cats"]}
         gdeals = [d for d in recent if d["category"] in gids][:8]
         guse = [u for u in uses if u["category"] in gids]
-        more = ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
+        more = ([("../taiou/index.html", "本体の型番から消耗品を探す（対応表）")]
+                if taiou and any(cg.get("compat") and cg["id"] in caps_by_id for cg in g["catalogs"]) else []) \
+            + ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
             + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
         body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
@@ -424,7 +428,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -662,6 +666,64 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
                                     1, "SSD・HDD・USBメモリ・microSD・モバイルバッテリーの週ごとの値下がりまとめ。", updated,
                                     [("週次まとめ", "weekly/")]))
     return out
+
+
+def _taiou(conf, catalogs, write, updated) -> int:
+    """全カタログ横断の「本体の型番で探す」ページ（/taiou/）。カタログの compat を型番ごとに 1 行にする
+
+    型番は各カタログの対応表（メーカー公式で確認したもの）だけ。返り値は載せた型番の数（0 ならページを作らない）
+    """
+    from . import capsules
+    rows = [x for cg, summ in catalogs for x in capsules.compat_index(cg, summ)]
+    if not rows:
+        return 0
+
+    def nat(b):
+        return [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", b.upper())]
+    rows.sort(key=lambda x: (nat(x["body"]), x["cat"]["id"]))
+
+    def key(b):
+        return re.sub(r"[\s\-‐－ー・]", "", unicodedata.normalize("NFKC", b)).upper()
+
+    def per(v):
+        return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
+
+    def link(d, fl):
+        return f'<a href="../{d}/{fl["id"]}/index.html">{e(fl["name"])}</a>'
+
+    def tr(x):
+        cg, cp = x["cat"], x["cat"]["compat"]
+        d, u = cg["dir"], cg["unit"]
+        items = "".join(
+            f'<li>{link(d, fl) if sm else e(fl["name"])}'
+            + (f' <span class="badge">{e(cp["first_label"])}</span>' if x["first"] == fl["id"] and cp.get("first_label") else "")
+            + (f'<div class="muted small">1{e(sm["pk"])}で買う最安 {per(sm["box"]["per_cup"])}円/{e(u)}</div>' if sm
+               else '<div class="muted small">今日の出品なし</div>') + '</li>'
+            for fl, sm in x["items"])
+        return (f'<tr data-k="{e(key(x["body"]))}"><td><b>{e(x["body"])}</b><div class="muted small">{e(x["series"])}</div>'
+                + (f'<div class="muted small">{e(x["status"])}</div>' if x["status"] else "")
+                + f'</td><td><div class="small">{e(cp.get("kind", cg["hub_name"]))}</div><ul class="plain">{items}</ul>'
+                f'<div class="small"><a href="../{d}/{cp["dir"]}/index.html#{capsules.body_anchor(x["body"])}">{e(cp["crumb"])}で見る ›</a></div></td></tr>')
+    kinds = list(dict.fromkeys(x["cat"]["compat"].get("kind", x["cat"]["hub_name"]) for x in rows))
+    lists = "".join(f'<li><a href="../{cg["dir"]}/{cg["compat"]["dir"]}/index.html">{e(cg["compat"]["h1"])}</a></li>'
+                    for cg, _ in catalogs if cg.get("compat"))
+    desc = f'お手元の本体の型番から、使えるメーカー純正の消耗品（{"・".join(kinds)}）と今日の最安値を探せます。'
+    body = f"""<h1>本体の型番から消耗品を探す</h1>
+<p>{e(desc)}本体の型番は、本体の側面・底面や取扱説明書で確かめてください。いまは{len(rows)}型番を載せています。</p>
+<p id="tf" hidden><label for="tq"><b>型番で絞り込む</b></label><br><input id="tq" type="search" placeholder="例：MD301、CSP、MK207" autocomplete="off" style="width:100%;max-width:22em;padding:6px;font-size:1rem"> <span id="tn" class="muted small"></span></p>
+<div class="tablewrap"><table class="list compat"><thead><tr><th>本体の型番</th><th>使える純正の消耗品（今日の最安）</th></tr></thead>
+<tbody id="tb">{"".join(tr(x) for x in rows)}</tbody></table></div>
+<p id="t0" class="muted" hidden>その型番は、まだ載せていません。型番の一部（例：「MD」「CSP」）でも探せます。</p>
+<h2>メーカー・種類ごとの対応表</h2><ul class="guidelist">{lists}</ul>
+<p class="muted small">※ 対応する本体は、各メーカーの公式の製品情報で確認したものだけを載せています。載っていない本体や、ご不明な点は、各メーカーにお問い合わせください。メーカー純正品だけを載せています（互換品は含みません）。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>
+<script>(function(){{var f=document.getElementById("tf"),q=document.getElementById("tq"),n=document.getElementById("tn"),z=document.getElementById("t0"),rs=document.querySelectorAll("#tb tr");f.hidden=false;
+function k(s){{return(s.normalize?s.normalize("NFKC"):s).replace(/[\\s\\-‐－ー・]/g,"").toUpperCase()}}
+function go(){{var v=k(q.value),c=0;rs.forEach(function(r){{var h=v&&r.getAttribute("data-k").indexOf(v)<0;r.hidden=h;if(!h)c++}});n.textContent=v?c+"件":"";z.hidden=c>0}}
+q.addEventListener("input",go);}})();</script>"""
+    write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
+                                   desc + "対応する本体はメーカー公式の情報で確認しています。", updated, [("本体の型番で探す", "taiou/")]))
+    return len(rows)
 
 
 def _deal_list(rows, cats, depth) -> str:

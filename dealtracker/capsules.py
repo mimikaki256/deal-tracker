@@ -594,23 +594,51 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
         tag = f' <span class="badge">{e(cp["first_label"])}</span>' if fid == first else ""
         return f'<li>{name}{tag}{price}</li>'
 
+    def bodies_html(bodies):
+        return "・".join(f'<span id="{body_anchor(b)}">{e(b)}</span>' for b in bodies)
+
     sections = ""
     for sec in cp["sections"]:
         rows = "".join(
-            f'<tr><td><b>{e("・".join(r["bodies"]))}</b>' + (f'<div class="muted small">{e(r["status"])}</div>' if r.get("status") else "")
+            f'<tr><td><b>{bodies_html(r["bodies"])}</b>' + (f'<div class="muted small">{e(r["status"])}</div>' if r.get("status") else "")
             + f'</td><td><ul class="plain">{"".join(cell(f, r.get("first")) for f in r["items"])}</ul>'
             + (f'<div class="muted small">{e(r["note"])}</div>' if r.get("note") else "") + '</td></tr>'
             for r in sec["rows"])
         sections += (f'<h2>{e(sec["label"])}</h2>' + (f'<p class="muted small">{e(sec["note"])}</p>' if sec.get("note") else "")
-                     + f'<div class="tablewrap"><table class="list compat"><thead><tr><th>本体の品番</th><th>使える純正カートリッジ</th></tr></thead>'
+                     + f'<div class="tablewrap"><table class="list compat"><thead><tr><th>{e(cp.get("body_th", "本体の品番"))}</th><th>{e(cp.get("item_th", "使える純正の交換品"))}</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>')
     notes = "\n".join(f'<p class="muted small">{n}</p>' for n in cp["notes"])
     body = f"""<h1>{e(cp["h1"])}</h1>
 <p>{cp["intro"]}</p>
 {sections}
 <p><a href="../index.html">{e(cat["hub_name"])}の最安値比較（一覧）へ ›</a></p>
+<p><a href="../../taiou/index.html">ほかの消耗品も、本体の型番から探す ›</a></p>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。</p>
 {notes}"""
     write(f"{d}/{cp['dir']}/index.html",
           page(conf, cp["title"], body, 2, cp["desc"], updated,
                [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")]))
+
+
+def body_anchor(body: str) -> str:
+    """対応表ページで本体の型番に付けるアンカー（/<カタログ>/<compat.dir>/#m-MD301 など）"""
+    return "m-" + re.sub(r"[^A-Za-z0-9]+", "-", body).strip("-")
+
+
+def compat_index(cat: dict, summary: list[dict]) -> list[dict]:
+    """カタログの compat を本体の型番ごとに展開する（全カタログ横断の「本体の型番で探す」ページ用）
+
+    返す要素：body（型番）・status・series（compat の見出し）・cat・items（[(交換品, 今日のまとめ or None)]）・first
+    """
+    cp = cat.get("compat")
+    if not cp:
+        return []
+    fmap = {f["id"]: f for f in cat["items"]}
+    best = {s["fl"]["id"]: s for s in summary}
+    out = []
+    for sec in cp["sections"]:
+        for r in sec["rows"]:
+            for b in r["bodies"]:
+                out.append({"body": b, "status": r.get("status", ""), "series": sec["label"], "cat": cat,
+                            "first": r.get("first"), "items": [(fmap[f], best.get(f)) for f in r["items"]]})
+    return out
