@@ -173,15 +173,30 @@ def _page_text(src: str) -> tuple[str, str]:
     else:
         raw, cs = Path(src).read_bytes(), None
     if not cs:
-        m = re.search(rb"charset=[\"']?([\w-]+)", raw[:4000], re.I)
+        # <script charset="UTF-8"> などに惑わされないよう、<meta> の charset だけを見る
+        m = re.search(rb"<meta[^>]*charset=[\"']?([\w-]+)", raw[:6000], re.I)
         cs = m.group(1).decode() if m else "utf-8"
-    html = raw.decode(cs, errors="replace")
+    cs = cs.lower()
+    if cs in ("shift_jis", "shift-jis", "sjis", "x-sjis", "windows-31j", "ms932"):
+        cs = "cp932"  # Shift_JIS 表記のページも機種依存文字（①など）を含むことが多い
+    html = None
+    for c in dict.fromkeys((cs, "utf-8", "cp932")):  # 宣言どおりに読めなければ、ほかの候補を試す
+        try:
+            html = raw.decode(c)
+            break
+        except (UnicodeDecodeError, LookupError):
+            pass
+    if html is None:
+        html = raw.decode("utf-8", errors="replace")
     m = re.search(r"<title[^>]*>(.*?)</title>", html, re.I | re.S)
     import html as _h
     title = _clean(_h.unescape(m.group(1))).rstrip(" <") if m else ""
     html = re.sub(r"<(script|style)[^>]*>.*?</\1>", " ", html, flags=re.I | re.S)
     text = _clean(re.sub(r"<br\s*/?>|</(p|div|tr|td|th|li|dd|dt)>", " ", html, flags=re.I))
-    return title, unicodedata.normalize("NFKC", _h.unescape(text))
+    text = unicodedata.normalize("NFKC", _h.unescape(text))
+    # 「45-14603-24471-7」のようにハイフンで区切った JAN（アサヒ飲料など）を 13 桁につなぐ
+    text = re.sub(r"(?<![\d-])(\d{2})-(\d{5})-(\d{5})-(\d)(?![\d-])", r"\1\2\3\4", text)
+    return title, text
 
 
 def official(a) -> None:

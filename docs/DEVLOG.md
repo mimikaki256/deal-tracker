@@ -3,6 +3,11 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-12 01:55（JST）
+- やったこと：BACKLOG 4b。scripts/catalog_tool.py の公式ページの読み込みを直した：(1) 文字コードは HTTP ヘッダー→ <meta> の charset の順に見る（アサヒ飲料のページは OneTrust の `<script charset="UTF-8">` を先に拾い、Shift_JIS を UTF-8 として読んでいた）、(2) Shift_JIS 系は cp932 で読む、(3) 宣言どおりに読めなければ utf-8・cp932 を試す、(4) 「45-14603-24471-7」のハイフン区切りの JAN を 13 桁につなぐ
+- 確認したこと：アサヒ飲料の公式 3 ページ（富士山 2L・600ml、六甲 2L）でタイトルが正しく読め、JAN 4514603244717・4514603244915・4514603326512 を検出。UTF-8 の <meta> と Shift_JIS の <script charset> が混ざった手作りの HTML、Shift_JIS の http-equiv の HTML でも正しく読めることを確認
+- 外部アクセス：アサヒ飲料公式 4 ページ、いなば公式 1 ページ（URL 違いで 404）。Yahoo API 0
+- 次：富士山のバナジウム天然水 2L の追加（4）、7a/7b
 ## 2026-12-12 01:40（JST）
 - やったこと：BACKLOG 4(a)。カタログの見出し（groups）に `item_notes`（その見出しの商品ページだけ注記を差し替え）と `note`（一覧の表の下の注記）を追加し、catalogs/water.json にアサヒ「おいしい水 天然水」2L の見出しを追加（loose・official=true）：六甲 2L 4514603244915（case_sizes 6）・富士山 2L 4514603244717（6）・2L(9本入) 4514603456318（9）。一覧の説明文・タイトル・hub_note をサントリーとアサヒの両方を書く形に直した（URL は変えていない）。サントリーの商品ページの注記はそのまま
 - 確認したこと：アサヒ飲料の公式詳細ページ oishiimizu_rokkou/2CMA0・oishiimizu_fuji/2CLZ9・oishiimizu_tennensui/2CMJ5 で JAN（45-14603-24491-5 など）と容器・容量 PET2L／PET2L(9本入) を確認（Shift_JIS のページ）。Yahoo candidates で出品 19・2・5 件。sample --only で採用 28・除外 32（本数を読めない 20＝「1本 (単品) N個セット」など、「天然水」の語なし 10、外れ値 2）、採用 28 件は全件の本数・L 数（6本→12L、6本×2ケース→24L、9本→18L）が正しいことを目視。Releases の prices.db のコピーに取得（28 件採用）、生成 439 ページ・site_check links でリンク切れ 0（649 ページ）。ローカルの /water/ と /water/asahi-rokko-2l/ で表示崩れなし、注記の出し分けを確認
