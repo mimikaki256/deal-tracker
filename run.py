@@ -49,11 +49,18 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str) -> set[str]:
     con.commit()
     print(f"取得: {len(observed)}商品")
     if not dummy:
+        import time
         from dealtracker import capsules
-        for cg in capsules.load_catalogs(conf):  # catalogs/*.json（ドルチェ グストなど、JAN で固定した比較）
+        cats = capsules.load_catalogs(conf)
+        fc = conf.get("catalog_fetch", {})
+        only = capsules.plan(con, cats, ts, fc.get("max_per_run", 200), fc.get("min_interval_hours", 0))
+        total_jans = sum(len(fl["skus"]) for cg in cats for fl in cg["items"])
+        print(f"[catalog] 今回の取得対象: {len(only)}/{total_jans} JAN")
+        deadline = time.monotonic() + fc.get("max_minutes", 9) * 60
+        for cg in cats:  # catalogs/*.json（ドルチェ グストなど、JAN で固定した比較）
             print(f"[catalog:{cg['id']}] 取得中…")
             try:
-                n = capsules.fetch(con, ts, today, catalogs=[cg])
+                n = capsules.fetch(con, ts, today, catalogs=[cg], only=only, deadline=deadline)
                 print(f"[catalog:{cg['id']}] 取得: {n}出品")
             except Exception as ex:  # カタログの失敗で、既存カテゴリや他のカタログの更新を止めない
                 print(f"[catalog:{cg['id']}] エラー: {ex}")

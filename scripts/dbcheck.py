@@ -10,7 +10,7 @@ import json
 import sqlite3
 import sys
 
-TABLES = ("items", "daily", "deals", "cap_offers", "cap_daily")
+TABLES = ("items", "daily", "deals", "cap_offers", "cap_daily", "cap_fetch")
 
 
 def counts(path: str) -> dict:

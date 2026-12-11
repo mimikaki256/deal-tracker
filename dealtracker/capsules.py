@@ -43,6 +43,10 @@ CREATE TABLE IF NOT EXISTS cap_daily (
     offer_code TEXT NOT NULL, date TEXT NOT NULL, flavor TEXT, cups INTEGER, min_price INTEGER,
     PRIMARY KEY (offer_code, date)
 );
+CREATE TABLE IF NOT EXISTS cap_fetch (
+    catalog TEXT NOT NULL, jan TEXT NOT NULL, last_try TEXT, last_ok TEXT, hits INTEGER,
+    PRIMARY KEY (catalog, jan)
+);
 """
 
 
@@ -218,7 +222,32 @@ def _sane(offers: list[dict], per_box_cups: int) -> list[dict]:
     return [o for o in offers if 0.55 * med <= o["price"] * per_box_cups / o["cups"] <= 1.8 * med]
 
 
-def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = None) -> int:
+def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interval_hours: float = 0) -> set:
+    """今回取得する (カタログID, JAN) を選ぶ（BACKLOG S2：取得の分担）。
+    最後に取得できた時刻が古いもの（一度も取れていない・前回失敗したものが先頭）から max_per_run 件。
+    min_interval_hours 以内に取得できたものは今回は取らない。JAN が増えても1回の取得時間が伸びず、
+    3時間ごとの実行で順番に回る（1日8回 × max_per_run ≥ JAN 数なら、全 JAN が24時間以内に1回は取れる）"""
+    _schema(con)
+    rec = {(r["catalog"], r["jan"]): r for r in con.execute("SELECT * FROM cap_fetch")}
+    now = datetime.fromisoformat(ts)
+    cand = []
+    for cat in catalogs:
+        for fl in cat["items"]:
+            for sku in fl["skus"]:
+                key = (cat["id"], sku["jan"])
+                r = rec.get(key)
+                ok = r["last_ok"] if r and r["last_ok"] else ""
+                if ok and min_interval_hours and now - datetime.fromisoformat(ok) < timedelta(hours=min_interval_hours):
+                    continue
+                cand.append((ok, (r["last_try"] or "") if r else "", key))
+    cand.sort(key=lambda c: (c[0], c[1]))
+    return {c[2] for c in cand[:max(max_per_run, 0)]}
+
+
+def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = None,
+          only: set | None = None, deadline: float | None = None) -> int:
+    """only：取得する (カタログID, JAN) の集合（plan() の結果。None なら全部）。
+    deadline：time.monotonic() の締め切り。過ぎたら残りは次回（cap_fetch が古い順に拾う）"""
     from . import yahoo
     _schema(con)
     appid = env("YAHOO_CLIENT_ID")
@@ -229,6 +258,12 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
     for cat in catalogs or []:
         for fl in cat["items"]:
             for sku in fl["skus"]:
+                if only is not None and (cat["id"], sku["jan"]) not in only:
+                    continue
+                if deadline is not None and time.monotonic() > deadline:
+                    log(f"  [{cat['id']}] 時間切れのため {sku['jan']} 以降は次回に回す")
+                    con.commit()
+                    return total
                 params = {"appid": appid, "jan_code": sku["jan"], "results": 50, "sort": "+price",
                           "in_stock": "true", "condition": "new", "image_size": 146}
                 if env("YAHOO_VC_AFFILIATE_ID"):
@@ -246,6 +281,11 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                         log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
                         break
                 time.sleep(2.2)
+                con.execute(
+                    """INSERT INTO cap_fetch (catalog, jan, last_try, last_ok, hits) VALUES (?, ?, ?, ?, ?)
+                       ON CONFLICT(catalog, jan) DO UPDATE SET last_try=excluded.last_try,
+                           last_ok=COALESCE(excluded.last_ok, cap_fetch.last_ok), hits=COALESCE(excluded.hits, cap_fetch.hits)""",
+                    (cat["id"], sku["jan"], ts, ts if hits is not None else None, len(hits) if hits is not None else None))
                 if hits is None:
                     continue
                 found = {}
