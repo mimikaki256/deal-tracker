@@ -8,6 +8,7 @@
 - 確認したこと：いなば公式の詳細 7748・7749・7752・8262 を catalog_tool official で照合し、4 JAN と内容量（14g×4本／14g×40本）・背番号 SC-352・353・356・421 を確認。Yahoo candidates で出品 37・24・17・11 件、数量表記も多数一致。sample --only で採用 191・除外 9（1個の値段表記の外れ値 4・まとめ売りで1パックの数量なし 3・単価範囲外 2）、採用は全 191 件の判定を確認（まとめ売り 3 件は「2個セット」「2袋」で正しい）。Releases の prices.db のコピーに取得（41〜50 件採用）。site_check diff（0c0aee6 比）：増 4 ページ・変更 6（churu・daily・daily/pet・トップ・検索データ・sitemap）、リンク切れ 0（646 ページ）。ローカルで /churu/kan-maguro-katsuo-variety/（40.3円/本）と /churu/ の新しい見出しの表示崩れなし
 - 調査（未実装）：BACKLOG 4(a) のアサヒ「おいしい水 天然水」。公式ページに 1本ごとの JAN はあるがケース入数の欄が無く、Yahoo の出品も少なめ。入れるには、サントリー専用の注記文を見出しごとに出し分けるエンジンの変更が先に必要（中）。時間内に検証まで終わらないため、BACKLOG にメモして見送り
 - Yahoo API：12 リクエスト（candidates 4・sample 4・DB のコピーへの取得 4）。いなば公式 4 ページ、アサヒ飲料公式 6 ページ
+- 公開：コミット 017e574（catalogs/churu.json）。ワークフロー run 48817966198 成功。本番 /churu/ の見出し「CIAO缶ちゅ～る（4本入り・40本入り）」、新ページ kan-maguro-shirasu（46.0円/本）・kan-katsuo-okaka（46.0円/本）・kan-torisasami-hotate（43.5円/本）・kan-maguro-katsuo-variety（40.3円/本）を確認
 - 次：4(a) の文言の出し分け（グループごとの notes）→ アサヒのボトル JAN を loose で追加、または 7a/7b
 - ユーザーへの確認事項：なし（BACKLOG 3i のブリタの件は引き続き回答待ち）
 ## 2026-12-12 00:30（JST）
