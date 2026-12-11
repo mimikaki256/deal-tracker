@@ -81,12 +81,19 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", "", s).upper()
 
 
+# 購入数の制限の表記（「お1人様2箱限り」「お一人様3個まで」「1注文につき2ケースまで」など）
+LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき)?|1回(?:の注文)?(?:につき)?)(?:につき)?\d{1,2}"
+                      r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)")
+
+
 def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
     """正規化済みの商品名から「何箱（何パック）か」を読む（書かれていなければ1）
 
     patterns（catalogs/<id>.json の pack_regex）を指定すると、上から順に試し、最初に合ったものの
     グループ1を使う。指定がなければ、箱・個・セット・ケース・パックの表記を読む（ドルチェ グスト向け）
+    「お1人様2箱限り」「1注文3個まで」のような購入数の制限は、何箱かの表記ではないので先に取り除く
     """
+    n = LIMIT_RE.sub(" ", n)
     if patterns:
         for pat in patterns:
             m = re.search(pat, n)
