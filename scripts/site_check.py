@@ -57,6 +57,8 @@ def _build(tree: Path, db: Path, work: Path, today: str, updated: str, label: st
         print(r.stdout, r.stderr, sep="\n")
         raise SystemExit(f"{label} の生成に失敗しました")
     out = work / label
+    if out.exists():  # 同じ --out を 2 回使ったとき：前回この関数が作ったコピーだけを作り直す
+        shutil.rmtree(out)
     shutil.copytree(tree / "site", out)
     print(f"{label}: 商品ページ {r.stdout.strip().splitlines()[-1]} 件 → {out}")
     return out
@@ -187,6 +189,9 @@ def main():
     work.mkdir(parents=True, exist_ok=True)
     rev = _git("rev-parse", "--short", a.rev)
     wt = work / f"wt-{rev}"
+    if wt.exists():  # 前回が途中で止まって worktree が残っているとき
+        _git("worktree", "remove", "--force", str(wt))
+    _git("worktree", "prune")
     _git("worktree", "add", "--detach", str(wt), rev)
     try:
         before = _build(wt, db, work, today, updated, f"before-{rev}")
