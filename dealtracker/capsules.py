@@ -444,7 +444,7 @@ def _amazon_hub(conf, cat: dict, e) -> str:
 
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
-    from .site import chart_svg, e, group_crumb, page, yen
+    from .site import chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     cur = _current(con, cid, today)
     if not cur:
@@ -520,7 +520,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
                    tx["item_desc"].format(name=fl["name"], per=f"{box['per_cup']:.1f}", pack=pk), updated,
-                   [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")]))
+                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")]))
 
     # 一覧ページ
     sections = ""
@@ -573,13 +573,13 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {_amazon_hub(conf, cat, e)}
 <p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
-                                  [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/")]))
+                                  [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")]))
     return summary
 
 
 def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> None:
     """本体の品番 → 使える交換品（カタログの compat）の対応表ページ。各交換品には今日の1単位あたり最安を添える"""
-    from .site import e, group_crumb, page
+    from .site import e, group_trail, page
     cp, d, u = cat["compat"], cat["dir"], cat["unit"]
     fmap = {f["id"]: f for f in cat["items"]}
     best = {s["fl"]["id"]: s for s in summary}
@@ -613,4 +613,4 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
 {notes}"""
     write(f"{d}/{cp['dir']}/index.html",
           page(conf, cp["title"], body, 2, cp["desc"], updated,
-               [group_crumb(conf, cat["group"]), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")]))
+               [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")]))

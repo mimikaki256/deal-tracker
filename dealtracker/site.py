@@ -91,6 +91,16 @@ def group_crumb(conf, gid) -> tuple:
     return (g["name"], f"{g['id']}/")
 
 
+def group_trail(conf, x) -> list[tuple]:
+    """カテゴリ／カタログ x の、パンくずの大分類〜中分類の段
+
+    大分類に sections（中分類）があれば「大分類 › 中分類（/<大分類>/<中分類>/）」、なければ大分類だけ
+    """
+    g = next(g for g in conf["groups"] if g["id"] == x["group"])
+    s = next((s for s in g.get("sections", []) if s["id"] == x.get("section")), None)
+    return [group_crumb(conf, g["id"])] + ([(s["name"], f"{g['id']}/{s['id']}/")] if s else [])
+
+
 def _crumbs(conf, trail, r) -> tuple[str, str]:
     """パンくず（表示用の HTML, BreadcrumbList の JSON-LD）
 
@@ -231,7 +241,7 @@ def build(con, conf, today: str, updated: str) -> int:
         write(f"item/{slug(it['item_code'])}/index.html",
               page(conf, shorten_name(it["name"], 40) + " の価格推移", body, 2,
                    f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
-                   [group_crumb(conf, cat["group"]), (cat["name"], f"{cat['id']}/"),
+                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")]))
         count += 1
 
@@ -247,7 +257,7 @@ def build(con, conf, today: str, updated: str) -> int:
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
                    f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
-                   [group_crumb(conf, cat["group"]), (cat["name"], f"{cat['id']}/")]))
+                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")]))
 
     # 値下がり履歴
     deal_rows = con.execute(
@@ -308,11 +318,37 @@ def build(con, conf, today: str, updated: str) -> int:
             return '<p class="muted">準備中です。</p>'
         toc = " ・ ".join(f'<a href="#{s["id"]}">{e(s["name"])}</a>' for s, _ in parts)
         return (f'<p class="small">{toc}</p>'
-                + "".join(f'<h2 id="{s["id"]}">{e(s["name"])}</h2><div class="cards">{html}</div>' for s, html in parts))
+                + "".join(f'<h2 id="{s["id"]}"><a href="{s["id"]}/index.html">{e(s["name"])}</a></h2><div class="cards">{html}</div>'
+                          f'<p class="small"><a href="{s["id"]}/index.html">{e(s["name"])}をすべて見る ›</a></p>' for s, html in parts))
+
+    def section_pages(g):
+        """中分類ページ（/<大分類>/<中分類>/）。カードのある中分類だけ作り、作ったページのパスを返す"""
+        parts = [(s, group_cards(g, "../../", s["id"])) for s in g.get("sections", [])]
+        parts = [(s, html) for s, html in parts if html]
+        out = []
+        for s, html in parts:
+            items = [c for c in g["cats"] if c.get("section") == s["id"]] + \
+                    [cg for cg in g["catalogs"] if cg.get("section") == s["id"] and cg["id"] in caps_by_id]
+            names = "・".join(c.get("hub_name") or c["name"] for c in items)
+            units = "・".join(dict.fromkeys(f'1{cg["unit"]}' for cg in items if cg.get("unit")))
+            desc = f'{g["name"]}のうち{s["name"]}（{names}）の価格を{units + "あたりで" if units else ""}比較します。'
+            others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
+            body = (f'<h1>{e(s["name"])}の価格比較</h1><p>{e(desc)}</p><div class="cards">{html}</div>'
+                    + (f'<h2>{e(g["name"])}のほかの分類</h2><ul class="guidelist">'
+                       + "".join(f'<li><a href="../{o["id"]}/index.html">{e(o["name"])}</a></li>' for o, _ in others)
+                       + '</ul>' if others else "")
+                    + f'<p class="small"><a href="../index.html">{e(g["name"])}をすべて見る ›</a></p>')
+            write(f"{g['id']}/{s['id']}/index.html",
+                  page(conf, f"{s['name']}の価格比較・最安値（{g['name']}）", body, 2, desc, updated,
+                       [group_crumb(conf, g["id"]), (s["name"], f"{g['id']}/{s['id']}/")]))
+            out.append(f"{g['id']}/{s['id']}/")
+        return out
 
     # 大分類ページ
     glist = groups(conf)
+    sec_urls = []
     for g in glist:
+        sec_urls += section_pages(g)
         gids = {c["id"] for c in g["cats"]}
         gdeals = [d for d in recent if d["category"] in gids][:8]
         guse = [u for u in uses if u["category"] in gids]
@@ -388,7 +424,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -526,7 +562,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 + f'</article>{tables}'
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
         write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated,
-                                                    [group_crumb(conf, cat["group"]), (cat["name"], f"{cat['id']}/"), (u["title"], f"use/{u['id']}/")]))
+                                                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (u["title"], f"use/{u['id']}/")]))
         out.append({**u, "n": len(xs)})
     by_cat = ""
     for cat in conf["categories"]:
