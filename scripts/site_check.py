@@ -1,0 +1,201 @@
+"""生成結果の確認（BACKLOG S3 (d)）。本物の data/prices.db は書き換えない（毎回コピーを使う）。
+
+  python scripts/site_check.py diff [--rev HEAD] [--db data/prices.db] [--out <dir>] [--show 40]
+      比較元（--rev のコミット。既定は HEAD）と今の作業ツリーで、同じ DB のコピー・同じ日付と更新時刻を使って
+      サイトを生成し、増えたページ・消えたページ・中身が変わったページを出す。変わったページは、行の差分を
+      --show 行まで表示する。比較元は一時的な git worktree で生成し、終わったら片付ける。
+      続けて、今の作業ツリーで生成した側のリンク切れも確認する。
+      ※ 今の作業ツリー側の生成は site/ に書く（ふだんの `python run.py build` と同じ。site/ は git 管理外）
+
+  python scripts/site_check.py links [<dir>]
+      生成済みのサイト（既定 site/）の全 HTML の内部リンク（href・src）と sitemap.xml の URL が、
+      実在するファイルを指しているかを確かめる。見つからないものを、リンク元のページ（最大 3 件）つきで出す。
+
+終了コード：リンク切れがあれば 1、無ければ 0。
+"""
+import argparse
+import difflib
+import html.parser
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import urllib.parse
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.stdout.reconfigure(encoding="utf-8")
+
+# 各ツリーの中で実行する生成スクリプト（そのツリーの dealtracker を使う）
+BUILD_SNIPPET = """
+import sys
+sys.path.insert(0, '.')
+from dealtracker import db as dbm, site
+from dealtracker.common import load_config
+con = dbm.connect(__import__('pathlib').Path(sys.argv[1]))
+n = site.build(con, load_config(), sys.argv[2], sys.argv[3])
+print(n)
+"""
+
+
+def _git(*args, cwd=ROOT) -> str:
+    return subprocess.run(["git", *args], cwd=cwd, check=True, capture_output=True,
+                          text=True, encoding="utf-8").stdout.strip()
+
+
+def _build(tree: Path, db: Path, work: Path, today: str, updated: str, label: str) -> Path:
+    """tree で site/ を生成し、work/label にコピーして返す（DB は毎回コピー）"""
+    dbcopy = work / f"{label}.db"
+    shutil.copy2(db, dbcopy)
+    r = subprocess.run([sys.executable, "-c", BUILD_SNIPPET, str(dbcopy), today, updated], cwd=tree,
+                       capture_output=True, text=True, encoding="utf-8",
+                       env={**os.environ, "PYTHONIOENCODING": "utf-8"})
+    if r.returncode != 0:
+        print(r.stdout, r.stderr, sep="\n")
+        raise SystemExit(f"{label} の生成に失敗しました")
+    out = work / label
+    shutil.copytree(tree / "site", out)
+    print(f"{label}: 商品ページ {r.stdout.strip().splitlines()[-1]} 件 → {out}")
+    return out
+
+
+def _files(d: Path) -> dict[str, Path]:
+    return {p.relative_to(d).as_posix(): p for p in d.rglob("*") if p.is_file()}
+
+
+def diff_dirs(a: Path, b: Path, show: int) -> None:
+    fa, fb = _files(a), _files(b)
+    added = sorted(set(fb) - set(fa))
+    removed = sorted(set(fa) - set(fb))
+    changed = [k for k in sorted(set(fa) & set(fb)) if fa[k].read_bytes() != fb[k].read_bytes()]
+    print(f"\n== 差分：ファイル {len(fa)} → {len(fb)}（増 {len(added)}・減 {len(removed)}・変更 {len(changed)}）")
+    for title, lst in (("増えた", added), ("消えた", removed), ("変わった", changed)):
+        if lst:
+            print(f"-- {title}ページ（{len(lst)}）")
+            for k in lst[:50]:
+                print("  ", k)
+            if len(lst) > 50:
+                print(f"   …ほか {len(lst) - 50} 件")
+    left = show
+    for k in changed:
+        if left <= 0:
+            print("（差分の表示は --show 行までで省略）")
+            break
+        try:
+            # 1 行が長い HTML なので、タグの区切り（>）ごとに行を分けてから比べる
+            la = fa[k].read_text(encoding="utf-8").replace(">", ">\n").splitlines()
+            lb = fb[k].read_text(encoding="utf-8").replace(">", ">\n").splitlines()
+        except UnicodeDecodeError:
+            continue
+        lines = [ln for ln in difflib.unified_diff(la, lb, k, k, n=0, lineterm="")]
+        print(f"\n## {k}")
+        for ln in lines[: left]:
+            print(ln if len(ln) <= 300 else ln[:300] + " …")
+        left -= len(lines)
+
+
+class _Links(html.parser.HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.urls: list[str] = []
+
+    def handle_starttag(self, tag, attrs):
+        for k, v in attrs:
+            if k in ("href", "src") and v:
+                self.urls.append(v)
+
+
+def _target(site: Path, path: str) -> bool:
+    path = urllib.parse.unquote(path)
+    p = site / path.lstrip("/")
+    if path.endswith("/"):
+        return (p / "index.html").is_file()
+    return p.is_file() or (p / "index.html").is_file()
+
+
+def check_links(site: Path, base_url: str) -> int:
+    broken: dict[str, list[str]] = {}
+    pages = sorted(site.rglob("*.html"))
+    nlinks = 0
+    for page in pages:
+        rel = "/" + page.relative_to(site).as_posix()
+        p = _Links()
+        p.feed(page.read_text(encoding="utf-8"))
+        for u in p.urls:
+            if u.startswith(base_url):
+                u = u[len(base_url):] or "/"
+            sp = urllib.parse.urlsplit(u)
+            if sp.scheme or sp.netloc or not sp.path:  # 外部・mailto・"#…" だけのリンク
+                continue
+            path = sp.path if sp.path.startswith("/") else urllib.parse.urljoin(rel, sp.path)
+            nlinks += 1
+            if not _target(site, path):
+                broken.setdefault(path, []).append(rel)
+    sm = site / "sitemap.xml"
+    nsm = 0
+    if sm.is_file():
+        for loc in re.findall(r"<loc>([^<]+)</loc>", sm.read_text(encoding="utf-8")):
+            nsm += 1
+            path = loc[len(base_url):] if loc.startswith(base_url) else None
+            if path is None or not _target(site, path or "/"):
+                broken.setdefault(path or loc, []).append("/sitemap.xml")
+    print(f"\n== リンク確認：{site}（HTML {len(pages)} ページ・内部リンク {nlinks}・サイトマップ {nsm} URL）")
+    if not broken:
+        print("リンク切れ 0")
+        return 0
+    print(f"リンク切れ {len(broken)} 件")
+    for path, srcs in sorted(broken.items()):
+        print(f"  {path}  ← {', '.join(sorted(set(srcs))[:3])}{' …' if len(set(srcs)) > 3 else ''}")
+    return 1
+
+
+def _base_url() -> str:
+    return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["site"]["base_url"].rstrip("/")
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    sub = ap.add_subparsers(dest="cmd", required=True)
+    d = sub.add_parser("diff")
+    d.add_argument("--rev", default="HEAD")
+    d.add_argument("--db", default=str(ROOT / "data" / "prices.db"))
+    d.add_argument("--out", help="生成結果を置くフォルダ（既定は一時フォルダ。終わっても消さない）")
+    d.add_argument("--today", help="生成に使う日付（既定は DB の最新の記録日）")
+    d.add_argument("--show", type=int, default=40)
+    lk = sub.add_parser("links")
+    lk.add_argument("dir", nargs="?", default=str(ROOT / "site"))
+    a = ap.parse_args()
+
+    base_url = _base_url()
+    if a.cmd == "links":
+        raise SystemExit(check_links(Path(a.dir), base_url))
+
+    db = Path(a.db)
+    if not db.is_file():
+        raise SystemExit(f"DB がありません: {db}")
+    today = a.today
+    if not today:
+        import sqlite3
+        c = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+        today = (c.execute("SELECT max(substr(last_seen,1,10)) FROM items").fetchone()[0])
+        c.close()
+    updated = f"{today} 00:00"  # 両方で同じ更新時刻にして、時刻だけの差分を出さない
+    work = Path(a.out) if a.out else Path(tempfile.mkdtemp(prefix="site_check_"))
+    work.mkdir(parents=True, exist_ok=True)
+    rev = _git("rev-parse", "--short", a.rev)
+    wt = work / f"wt-{rev}"
+    _git("worktree", "add", "--detach", str(wt), rev)
+    try:
+        before = _build(wt, db, work, today, updated, f"before-{rev}")
+    finally:
+        _git("worktree", "remove", "--force", str(wt))
+    after = _build(ROOT, db, work, today, updated, "after")
+    diff_dirs(before, after, a.show)
+    raise SystemExit(check_links(after, base_url))
+
+
+if __name__ == "__main__":
+    main()
