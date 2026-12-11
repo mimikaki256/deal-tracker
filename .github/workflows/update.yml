@@ -29,6 +29,20 @@ jobs:
       - name: Install crypto (for encrypted X token storage)
         run: pip install cryptography
 
+      # 価格 DB は GitHub Releases（タグ data の prices.db）に置く（BACKLOG S1）。
+      # 移行期間は git にも保存する。リリースにまだ無ければ git の DB を使う。
+      - name: Restore price DB from release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view data --json assets --jq '.assets[].name' 2>/dev/null | grep -qx prices.db; then
+            gh release download data -p prices.db -D data --clobber
+            echo "restored data/prices.db from release"
+          else
+            echo "no release asset yet; using data/prices.db from git"
+          fi
+          python scripts/dbcheck.py count data/prices.db "$RUNNER_TEMP/db_before.json"
+
       - name: Fetch, detect, post, build
         env:
           RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
@@ -45,6 +59,33 @@ jobs:
           X_CLIENT_SECRET: ${{ secrets.X_CLIENT_SECRET }}
           X_TOKEN_KEY: ${{ secrets.X_TOKEN_KEY }}
         run: python run.py all
+
+      # 壊れていない・行数が減っていないことを確かめてからリリースへ上書きアップロードし、
+      # 読み戻して一致を確認する。1日1回、日付つきのバックアップを残す（直近14日分）。
+      - name: Upload price DB to release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/dbcheck.py verify data/prices.db "$RUNNER_TEMP/db_before.json"
+          gh release view data >/dev/null 2>&1 || gh release create data --target main --latest=false \
+            --title "価格データ（自動更新）" \
+            --notes "ワークフローが毎回 prices.db を上書きします。prices-YYYYMMDD.db は日ごとのバックアップ（直近14日分）。"
+          gh release upload data data/prices.db --clobber
+          mkdir -p "$RUNNER_TEMP/check"
+          gh release download data -p prices.db -D "$RUNNER_TEMP/check" --clobber
+          cmp data/prices.db "$RUNNER_TEMP/check/prices.db"
+          day=$(TZ=Asia/Tokyo date +%Y%m%d)
+          assets=$(gh release view data --json assets --jq '.assets[].name')
+          if ! echo "$assets" | grep -qx "prices-$day.db"; then
+            cp data/prices.db "$RUNNER_TEMP/prices-$day.db"
+            gh release upload data "$RUNNER_TEMP/prices-$day.db"
+          fi
+          cutoff=$(TZ=Asia/Tokyo date -d '14 days ago' +%Y%m%d)
+          echo "$assets" | grep -E '^prices-[0-9]{8}\.db$' | while read -r a; do
+            d=${a#prices-}; d=${d%.db}
+            if [ "$d" -le "$cutoff" ]; then gh release delete-asset data "$a" -y; fi
+          done
 
       # 投稿に失敗しても、更新された X のトークンは必ず保存する（失われると再認証が必要になる）
       - name: Save price history and X token
