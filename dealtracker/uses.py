@@ -200,6 +200,22 @@ USES = [
         "name_regex": r"内蔵 ?HDD|3\.5インチ ?内蔵|内蔵ハードディスク|3\.5インチ ?SATA|SATA ?600",
         "name_none": ["外付"],
     },
+    {
+        "id": "usb-typec",
+        "amazon_kw": "USBメモリ Type-C",
+        "category": "usb",
+        "short": "スマホにも挿せる Type-C USBメモリ",
+        "title": "Type-C 端子つき USBメモリ（スマホ・タブレット用）の最安値",
+        "desc": "USB Type-C 端子つき（Type-A との両端子を含む）のUSBメモリを、容量ごとに1TBあたりの価格が安い順に比較できます。",
+        "lead": "スマホの写真のバックアップや、パソコンとスマホのデータの受け渡しに使える、<b>USB Type-C 端子つき</b>のUSBメモリを、容量ごとに安い順に並べました。",
+        "points": [
+            "Type-C 端子つきなら、Type-C 端子のスマホ・タブレット・パソコンに<b>変換アダプターなしで</b>挿せます。使う機器の端子の形を確認してください",
+            "<b>Type-A と Type-C の両方</b>の端子があるタイプは、Type-A 端子しかないパソコンとスマホの両方で使えます",
+            "スマホでの読み書きは、iPhone・iPad なら「ファイル」アプリ、Android なら機種のファイル管理アプリで行うのが一般的です。<b>専用アプリが必要な商品</b>もあるので、商品の説明を確認してください",
+        ],
+        "criteria": "商品名に「Type-C」「TypeC」「Type C」「USB-C」「USB C」「タイプC」のいずれかを含むUSBメモリ",
+        "name_any": ["TYPE-C", "TYPEC", "TYPE C", "USB-C", "USB C", "タイプC"],
+    },
 ]
 
 
