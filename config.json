@@ -59,7 +59,7 @@
       "tags": ["#SSD"],
       "searches": ["SSD 500GB", "SSD 1TB", "SSD 2TB", "SSD 4TB", "外付けSSD 1TB", "M.2 NVMe SSD 1TB", "M.2 NVMe SSD 2TB", "ポータブルSSD 2TB"],
       "must_include_any": ["SSD", "NVMe"],
-      "exclude": ["ケース", "エンクロージャ", "中古", "ジャンク", "ヒートシンク", "クーラー", "Windows", "Core i", "Celeron", "Ryzen", "Office", "リファービッシュ", "再生品", "スタンド", "ドック", "保護フィルム"],
+      "exclude": ["ケース", "エンクロージャ", "中古", "ジャンク", "ヒートシンク", "クーラー", "Windows", "Core i", "Celeron", "Ryzen", "Office", "リファービッシュ", "再生品", "スタンド", "ドック", "保護フィルム", "個セット", "台セット"],
       "min_price": 2500,
       "max_price": 200000
     },
@@ -72,7 +72,7 @@
       "tags": ["#microSD"],
       "searches": ["microSDXC 128GB", "microSDXC 256GB", "microSDXC 512GB", "microSDXC 1TB", "microSD 高耐久 ドライブレコーダー", "microSDXC V30 A2"],
       "must_include_any": ["microSD", "マイクロSD", "MICROSD"],
-      "exclude": ["カードリーダー", "リーダー", "ケース", "中古", "ジャンク", "収納", "変換アダプタのみ"],
+      "exclude": ["カードリーダー", "リーダー", "ケース", "中古", "ジャンク", "収納", "変換アダプタのみ", "枚セット", "枚組", "個セット"],
       "min_price": 500,
       "max_price": 100000
     },
@@ -85,11 +85,11 @@
       "tags": ["#モバイルバッテリー"],
       "searches": ["モバイルバッテリー 10000mAh", "モバイルバッテリー 20000mAh", "モバイルバッテリー 5000mAh", "モバイルバッテリー PD 急速充電", "モバイルバッテリー 65W ノートPC", "モバイルバッテリー 45W PD"],
       "must_include_any": ["モバイルバッテリー"],
-      "exclude": ["ケース", "ポーチ", "中古", "ジャンク", "交換用", "レンタル", "ソーラーパネル", "ポータブル電源", "カバー"],
+      "exclude": ["ケース", "ポーチ", "中古", "ジャンク", "交換用", "レンタル", "ソーラーパネル", "ポータブル電源", "カバー", "個セット", "台セット"],
       "min_price": 800,
       "max_price": 50000
     },
-    {"id": "hdd", "group": "gadget", "name": "HDD", "metric": "capacity", "unit_label": "円/TB", "tags": ["#HDD"], "searches": ["外付けHDD 2TB", "外付けHDD 4TB", "外付けHDD 8TB", "内蔵HDD 4TB", "内蔵HDD 8TB", "ポータブルHDD 2TB"], "must_include_any": ["HDD", "ハードディスク"], "exclude": ["SSD", "ケース", "スタンド", "ドック", "中古", "ジャンク", "ブルーレイ", "DVDレコーダー", "HDDレコーダー", "nasne", "ナスネ", "DVR", "NVR", "XVR", "液晶テレビ", "有機ELテレビ", "ノートパソコン", "デスクトップ", "Core i", "Ryzen", "Celeron", "再生品", "リファービッシュ", "カバー", "ポーチ", "フィルム", "NAS", "クレードル", "データ復旧", "カメラ", "録画機", "防犯", "ネットワーク", "リンクステーション", "LinkStation", "テラステーション", "TeraStation", "RECBOX", "LAN DISK", "LANDISK"], "min_price": 3000, "max_price": 150000},
+    {"id": "hdd", "group": "gadget", "name": "HDD", "metric": "capacity", "unit_label": "円/TB", "tags": ["#HDD"], "searches": ["外付けHDD 2TB", "外付けHDD 4TB", "外付けHDD 8TB", "内蔵HDD 4TB", "内蔵HDD 8TB", "ポータブルHDD 2TB"], "must_include_any": ["HDD", "ハードディスク"], "exclude": ["SSD", "ケース", "スタンド", "ドック", "中古", "ジャンク", "ブルーレイ", "DVDレコーダー", "HDDレコーダー", "nasne", "ナスネ", "DVR", "NVR", "XVR", "液晶テレビ", "有機ELテレビ", "ノートパソコン", "デスクトップ", "Core i", "Ryzen", "Celeron", "再生品", "リファービッシュ", "カバー", "ポーチ", "フィルム", "NAS", "クレードル", "データ復旧", "カメラ", "録画機", "防犯", "ネットワーク", "リンクステーション", "LinkStation", "テラステーション", "TeraStation", "RECBOX", "LAN DISK", "LANDISK", "個セット", "台セット"], "min_price": 3000, "max_price": 150000},
     {"id": "usb", "group": "gadget", "name": "USBメモリ", "metric": "capacity", "unit_label": "円/TB", "tags": ["#USBメモリ"], "searches": ["USBメモリ 64GB", "USBメモリ 128GB", "USBメモリ サンディスク", "USBメモリ キオクシア", "USBメモリ バッファロー", "USBメモリ Type-C 128GB"], "must_include_any": ["USBメモリ", "USBメモリー", "USBフラッシュ", "フラッシュメモリ", "フラッシュドライブ"], "exclude": ["SSD", "microSD", "マイクロSD", "カードリーダー", "中古", "ジャンク", "名入れ", "名前入り", "刻印", "ケース", "ストラップ", "キャップのみ", "個セット", "本セット", "ウイルスチェック"], "min_price": 300, "max_price": 50000}
   ],
   "capsules": {"enabled": true},

@@ -1,4 +1,5 @@
 """Yahoo!ショッピング 商品検索API v3 から商品を取得（レート制限: 1クエリ/秒）"""
+import html
 import json
 import time
 import urllib.error
@@ -52,7 +53,9 @@ def search(keyword: str, cat: dict, yconf: dict, page: int = 1) -> list[dict]:
 
 
 def to_item(raw: dict, cat: dict) -> dict | None:
-    spec = extract(cat, raw.get("name", ""))
+    # Yahoo の商品名には「&amp;」などの文字参照がそのまま入っていることがある（表示時に二重に escape されないよう、ここで戻す）
+    name = html.unescape(raw.get("name", ""))
+    spec = extract(cat, name)
     if spec is None:
         return None
     seller = raw.get("seller") or {}
@@ -62,11 +65,11 @@ def to_item(raw: dict, cat: dict) -> dict | None:
     return {
         "item_code": f"yahoo:{seller.get('sellerId', '')}:{raw.get('code', '')}",
         "category": cat["id"],
-        "name": raw.get("name", "")[:200],
+        "name": name[:200],
         "url": raw.get("url", ""),
         "affiliate_url": raw.get("url", ""),
         "image_url": image.get("medium") or (raw.get("exImage") or {}).get("url", ""),
-        "shop": seller.get("name", ""),
+        "shop": html.unescape(seller.get("name", "")),
         "price": price,
         "review_avg": float(review.get("rate") or 0),
         "review_count": int(review.get("count") or 0),
