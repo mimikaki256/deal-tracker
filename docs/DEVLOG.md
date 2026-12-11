@@ -3,12 +3,17 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
-## 2026-12-12 02:05（JST）
+## 2026-12-12 01:55（JST）
+- やったこと：(1) BACKLOG 4。catalogs/water.json にアサヒ おいしい水の 600ml 3 品番を追加（loose・official=true・units 0.6・case_sizes 24）：天然水 富士山 600ml 4514603326512・六甲 600ml 4514603326611・富士山のバナジウム天然水 600ml 4514603346619。見出し・注記・一覧の説明文を「2L・600ml」に直した。(2) カタログのエンジン（dealtracker/capsules.py の parse_boxes）で、「お1人様2箱限り」「おひとり様1セット限り」「1注文につき2ケースまで」などの購入数の制限の表記を、何箱かを読む前に取り除くようにした（ローカル確認で「『お1人様2箱限り』… 600ml 24本」が 2 ケース＝28.8L と読まれ、バナジウム 600ml の最安が 106.2円/L と誤って出ていた）
+- 確認したこと：公式の 3 ページ（oishiimizu_fuji/・oishiimizu_rokkou/ はタイトル PET600ml、oishiimizu_hujivanadium/2CPB5.html）で 3 JAN を catalog_tool official で検出。Yahoo candidates で出品 17・19・47 件、数量表記は「600ml」「24本」が多数。sample --only（--n 80）で採用 76・除外 10（「天然水」の語なし 8、「48本 (24本入×2 まとめ買い)」の本数を読めない 2）。採用 76 件は全件を目視し、24本→14.4L・48本／24本×2ケース→28.8L・6本→3.6L で正しく、誤りは上の「2箱限り」の 1 件だけ（修正後は 1 ケース・14.4L・boxes 1 を DB のコピーで確認）。DB のコピーの全カタログの出品 5,540 件のうち、制限の表記に当たるのはこの 1 件と churu の「おひとり様1セット限り…×6個」（結果は 6 のまま）だけ。site_check diff（a58d310 比）：増 4 ページ・変更 9（water・daily・daily/food・トップ・検索データ・sitemap のみ）、リンク切れ 0（653 ページ）。ローカルで /water/ の見出しと表を表示確認
+- Yahoo API：累計 13 リクエスト（この項目で candidates 3・sample 3・DB のコピーへの取得 4）。アサヒ飲料公式 1 ページ
+- 次：公開。その後 7a/7b
+## 2026-12-12 01:48（JST）
 - やったこと：BACKLOG 4。catalogs/water.json に「アサヒ おいしい水 富士山のバナジウム天然水 2L」4514603326710（loose・official=true・case_sizes 6、must「バナジウム」）を追加し、見出しを「アサヒ おいしい水（天然水・富士山のバナジウム天然水、2L・本数は出品ごと）」、見出しの商品ページの注記を「アサヒ おいしい水」の出品は…、一覧の説明文を両方の名前に直した（URL は変えていない。新ページ /water/asahi-fujisan-vanadium-2l/）
 - 確認したこと：アサヒ飲料の公式詳細 oishiimizu_hujivanadium/2CPB6.html（タイトル PET2L）で JAN 4514603326710 を catalog_tool official（4b で直した版）で検出。Yahoo candidates で出品 29 件・数量表記は「6本」が最多。sample --only で採用 24・除外 5（本数を読めない 4＝「12本 (6本入×2 まとめ買い)」など、外れ値 1）。採用 24 件は全件、6本→12L・12本／6本×2ケース→24L で正しいことを目視。Releases の prices.db のコピーに取得（24 件採用）・生成 439 ページ、site_check links でリンク切れ 0（650 ページ）。ローカルで新ページと /water/ の一覧・注記の表示を確認
 - Yahoo API：3 リクエスト（candidates 1・sample 1・DB のコピーへの取得 1）。アサヒ飲料公式 5 ページ
 - 次：アサヒの 600ml などの小容量、7a/7b
-## 2026-12-12 01:55（JST）
+## 2026-12-12 01:47（JST）
 - やったこと：BACKLOG 4b。scripts/catalog_tool.py の公式ページの読み込みを直した：(1) 文字コードは HTTP ヘッダー→ <meta> の charset の順に見る（アサヒ飲料のページは OneTrust の `<script charset="UTF-8">` を先に拾い、Shift_JIS を UTF-8 として読んでいた）、(2) Shift_JIS 系は cp932 で読む、(3) 宣言どおりに読めなければ utf-8・cp932 を試す、(4) 「45-14603-24471-7」のハイフン区切りの JAN を 13 桁につなぐ
 - 確認したこと：アサヒ飲料の公式 3 ページ（富士山 2L・600ml、六甲 2L）でタイトルが正しく読め、JAN 4514603244717・4514603244915・4514603326512 を検出。UTF-8 の <meta> と Shift_JIS の <script charset> が混ざった手作りの HTML、Shift_JIS の http-equiv の HTML でも正しく読めることを確認
 - 外部アクセス：アサヒ飲料公式 4 ページ、いなば公式 1 ページ（URL 違いで 404）。Yahoo API 0
