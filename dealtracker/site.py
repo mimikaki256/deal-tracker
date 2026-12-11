@@ -140,7 +140,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None):
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
-<nav>{cats}<a href="{r}deals/index.html">値下がり</a><a href="{r}guide/index.html">選び方ガイド</a></nav>
+<nav>{cats}<a href="{r}deals/index.html">値下がり</a><a href="{r}guide/index.html">選び方ガイド</a><a href="{r}search/index.html">検索</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}等）を利用しています。</div>
 <main class="wrap">
@@ -374,6 +374,7 @@ def build(con, conf, today: str, updated: str) -> int:
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
                         for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
+            f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             + gsections
@@ -423,6 +424,8 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
     write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
+
+    _search(conf, glist, enriched, catalogs, guides, uses, write, updated)
 
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
@@ -726,6 +729,77 @@ q.addEventListener("input",go);}})();</script>"""
     return len(rows)
 
 
+def _search(conf, glist, enriched, catalogs, guides, uses, write, updated) -> int:
+    """サイト内検索（/search/）。全ページの見出し・型番・味の名前・JAN を search/data.json に書き、ブラウザ側の JS で探す
+
+    data.json の 1 件：t 見出し・u ルートからのパス・c 種類・s 補足・p 価格の表示・x 検索だけに使う語・o 並び順（小さいほど上）
+    """
+    from . import capsules
+    cats = {c["id"]: c for c in conf["categories"]}
+    out = []
+
+    def add(t, u, c, s="", p="", x="", o=5):
+        out.append({k: v for k, v in {"t": t, "u": u, "c": c, "s": s, "p": p, "x": x, "o": o}.items() if v != ""})
+
+    def per(v):
+        return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
+
+    for g in glist:
+        add(g["name"], f'{g["id"]}/', "分類", g.get("desc", ""), x=g.get("nav", ""), o=0)
+        for s in g.get("sections", []):
+            add(s["name"], f'{g["id"]}/{s["id"]}/', "分類", g["name"], o=0)
+    for c in conf["categories"]:
+        add(f'{c["name"]} 価格比較', f'{c["id"]}/', "カテゴリ", f'{c["unit_label"]}で比較', o=0)
+    for cg, summ in catalogs:
+        d, u = cg["dir"], cg["unit"]
+        add(cg.get("card_title") or cg["hub_name"], f"{d}/", "カテゴリ", f"1{u}あたりで比較",
+            x=f'{cg["hub_name"]} {cg.get("nav_label", "")} {cg.get("about_label", "")}', o=0)
+        glabel = {gr["id"]: gr["label"] for gr in cg.get("groups", [])}
+        for sm in sorted(summ, key=lambda s: s["box"]["per_cup"]):
+            fl = sm["fl"]
+            add(f'{cg["hub_name"]} {fl["name"]}', f'{d}/{fl["id"]}/', cg["hub_name"], glabel.get(fl.get("group"), ""),
+                f'1{sm["pk"]}で買う最安 {per(sm["box"]["per_cup"])}円/{u}',
+                " ".join([cg.get("about_label", "")] + [s["jan"] for s in fl["skus"]]), o=1)
+        if cg.get("compat"):
+            cp = cg["compat"]
+            add(cp["h1"], f'{d}/{cp["dir"]}/', "対応表", cg["hub_name"], o=1)
+            for x in capsules.compat_index(cg, summ):
+                add(f'{x["body"]}（本体）', f'{d}/{cp["dir"]}/#{capsules.body_anchor(x["body"])}',
+                    "型番", f'{x["series"]}{"・" + x["status"] if x["status"] else ""}　使える{cp.get("kind", cg["hub_name"])}：'
+                    + "、".join(fl["name"] for fl, _ in x["items"]), o=2)
+    for gd in guides:
+        add(gd["title"], f'guide/{gd["slug"]}/', "選び方ガイド", gd["desc"], o=1)
+    for us in uses:
+        add(us["title"], f'use/{us["id"]}/', "用途別", f'{cats[us["category"]]["name"]}・{us["n"]}商品', o=1)
+    for x in sorted(enriched, key=lambda x: (x["cat"]["id"], x["up"] or 0)):
+        it, cat = x["it"], x["cat"]
+        add(shorten_name(it["name"], 70), f'item/{slug(it["item_code"])}/', cat["name"],
+            capacity_label(it["capacity_gb"], it["mah"]), yen(it["last_price"]), it["name"], o=3)
+    write("search/data.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+
+    desc = "商品名・味の名前・本体の型番・JAN コードで、プライスログの全ページから探せます。"
+    body = f"""<h1>サイト内検索</h1>
+<p>{e(desc)}複数の語を空白で区切ると、すべてを含むものを探します（例：「ちゅ～る まぐろ」「SSD 2TB」「MD301」）。</p>
+<form id="sf" class="sbox" action="./" method="get" role="search" hidden><input id="sq" name="q" type="search" placeholder="例：まぐろ、ラテマキアート、MD301、1TB" autocomplete="off" aria-label="検索する語"> <button type="submit">検索</button></form>
+<p id="sn" class="muted small"></p>
+<ul id="sr" class="guidelist"></ul>
+<noscript><p>検索には JavaScript を使います。次の分類のページからたどってください。</p></noscript>
+<h2>分類から探す</h2><ul class="guidelist">{"".join(f'<li><a href="../{g["id"]}/index.html">{e(g["name"])}</a></li>' for g in glist)}<li><a href="../taiou/index.html">本体の型番から消耗品を探す</a></li><li><a href="../guide/index.html">選び方ガイド</a></li></ul>
+<p class="muted small">※ 価格は取得時点（{e(updated)}）のものです。当サイトは、商品を実際に購入・使用していません。</p>
+<script>(function(){{var f=document.getElementById("sf"),q=document.getElementById("sq"),n=document.getElementById("sn"),r=document.getElementById("sr"),D=null;f.hidden=false;
+function k(s){{s=(s||"");s=s.normalize?s.normalize("NFKC"):s;s=s.toUpperCase().replace(/[\\u30a1-\\u30f6]/g,function(c){{return String.fromCharCode(c.charCodeAt(0)-96)}});return s.replace(/[\\s\\-‐－ー～〜~・()（）「」]/g,"")}}
+function h(s){{return String(s).replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
+function go(){{var v=q.value.trim();if(history.replaceState)history.replaceState(null,"",v?"?q="+encodeURIComponent(v):"./");r.innerHTML="";if(!v){{n.textContent="";return}}if(!D){{n.textContent="読み込み中…";return}}
+var ws=v.split(/[\\s　]+/).map(k).filter(Boolean),hit=[];D.forEach(function(d){{if(ws.every(function(w){{return d.K.indexOf(w)>=0}}))hit.push([ws.every(function(w){{return d.T.indexOf(w)>=0}})?0:1,d.o||5,d])}});
+hit.sort(function(a,b){{return a[0]-b[0]||a[1]-b[1]}});n.textContent=hit.length?hit.length+"件"+(hit.length>60?"（上位60件を表示）":""):"見つかりませんでした。語を短くするか、別の言い方（例：「マグロ」→「まぐろ」、型番の一部）でお試しください。";
+r.innerHTML=hit.slice(0,60).map(function(x){{var d=x[2];return'<li><span class="badge">'+h(d.c)+'</span> <a href="../'+h(d.u)+'"><b>'+h(d.t)+'</b></a>'+(d.p?' <span class="price small">'+h(d.p)+'</span>':'')+(d.s?'<br><span class="muted small">'+h(d.s)+'</span>':'')+'</li>'}}).join("")}}
+q.addEventListener("input",go);f.addEventListener("submit",function(ev){{ev.preventDefault();go()}});
+var m=/[?&]q=([^&]*)/.exec(location.search);if(m){{try{{q.value=decodeURIComponent(m[1].replace(/\\+/g," "))}}catch(_){{}}}}
+fetch("data.json?v={e(updated[:16]).replace(" ", "T")}").then(function(x){{return x.json()}}).then(function(a){{a.forEach(function(d){{d.T=k(d.t);d.K=k(d.t+" "+(d.c||"")+" "+(d.s||"")+" "+(d.x||""))}});D=a;go()}}).catch(function(){{n.textContent="検索データを読み込めませんでした。時間をおいてお試しください。"}});}})();</script>"""
+    write("search/index.html", page(conf, "サイト内検索", body, 1, desc, updated, [("サイト内検索", "search/")]))
+    return len(out)
+
+
 def _deal_list(rows, cats, depth) -> str:
     r = "../" * depth
     out = ""
@@ -794,6 +868,7 @@ img{border-radius:6px;object-fit:contain;background:#fff}.noimg{background:#efeb
 .chart .lowdot{fill:#1e7b3c}.chart .curdot{fill:#c0392b}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px}.stats div{background:#fff;border:1px solid #e7e2d8;border-radius:8px;padding:8px;text-align:center}.stats span{display:block;font-size:.75rem;color:#6e685f}
 footer{border-top:1px solid #e7e2d8;background:#fff;font-size:.8rem;color:#5f5a52;padding:12px 0}.fnav a{margin-right:14px;white-space:nowrap}
+.sbox{display:flex;gap:6px;max-width:30em;margin:.6em 0}.sbox input{flex:1;min-width:0;padding:8px;font-size:1rem;border:1px solid #cfc8bb;border-radius:6px}.sbox[hidden]{display:none}.sbox button{padding:8px 14px;font-size:1rem;border:0;border-radius:6px;background:#0f5f73;color:#fff}
 h2 a{color:inherit;text-decoration:none}nav a{white-space:nowrap}
 @media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
 """
