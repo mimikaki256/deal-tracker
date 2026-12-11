@@ -3,6 +3,14 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-11 16:45（JST）
+- やったこと：BACKLOG S1「価格データベースを git の履歴から外す」の第2段階。`git rm --cached data/prices.db`（ファイルと過去の履歴は残す）、.gitignore に data/prices.db を追加。.github/workflows/update.yml：復元ステップに id を付け、リリース `data` に prices.db が無ければ「空の DB では動かさない」とエラーで止める（git の DB へのフォールバックを削除）。アップロードは `always() && steps.restore.outcome == 'success'` のときだけ（復元に失敗した回に空や古い DB を上書きしないため）。最後のステップ名を「Save X token」にし、DB はコミットされないことをコメントに明記。README に「価格データ」の節（`gh release download data -p prices.db -D data --clobber --repo mimikaki256/deal-tracker`、git pull では更新されないこと、ローカルからはアップロードしないこと、日付つきバックアップ）を追加。サイトの生成内容・URL の変更なし
+- 確認したこと：変更前に、リリースの prices.db と git の HEAD の prices.db がバイト一致・行数一致（items 370・daily 1557・cap_offers 4653・cap_daily 8410・cap_fetch 118）。git check-ignore で無視されること、ローカルの data/prices.db は残っていること
+- 公開：コミット e7d8c28。ワークフロー run 48739087197 成功（全ステップ success、deploy-pages は1回目で成功）。ログで「restored data/prices.db from release」、before/after の行数一致で verify ok、`data:` のコミットが作られないこと（origin/main の先頭は e7d8c28 のまま）を確認。本番トップの更新時刻 2026-12-11 16:46、/churu/ 200
+- 注意：ローカルの data/prices.db は今後 git pull で更新されない。最新が必要なときは README の手順で取り直す（スケジュールタスク pricelog-week1-review は data/ の DB を読むので、実行前に取り直すと正確）
+- Yahoo API：0 リクエスト（ワークフローの定期取得を除く）
+- 次：S1 は移行後 3 回の成功を見届けたら完了（次回以降の実行ログを見るだけ）。工程としては S3 (b)（公式の照合表の下書き）→ S4 → S5
+- ユーザーへの確認事項：なし（pricelog-week1-review タスクが data/ の DB を読む場合、ローカルの DB が古くなる点だけ把握しておいてください）
 ## 2026-12-11 16:30（JST）
 - やったこと：BACKLOG S3「カタログ作りの道具」の (d)。`scripts/site_check.py` を追加。`diff [--rev HEAD] [--db] [--out] [--show N]`：比較元のコミットを一時的な git worktree に出し（終わったら片付ける）、今の作業ツリーと、同じ DB のコピー・同じ日付と更新時刻でそれぞれ生成して、増えた・消えた・変わったページと、タグの区切りごとに分けた行の差分を出す。続けて生成結果のリンク切れも確認する。`links [dir]`：全 HTML の内部リンク（href・src）とサイトマップの URL が実在するファイルを指すか確かめ、切れていれば終了コード 1。本物の data/prices.db は読むだけ（生成は毎回コピー）。サイトの生成内容・URL の変更なし
 - 確認したこと：HEAD との比較で差分 0（生成が決まった結果になる＝時刻以外の揺れが無いこと）、483 ページ・内部リンク 9,404・サイトマップ 482 URL でリンク切れ 0。わざと /churu/index.html を消したコピーで「/churu/ ← リンク元 3 件…」と終了コード 1。HDD のネットワーク型除外（6c）より前のコミット d151a83 と比べ、消えたページ 3（RECBOX・リンクステーションの商品ページ）、/gadget/ の「91→88商品」、/hdd/ の該当行の削除、トップ・サイトマップの変更を正しく検出。実行後に worktree が残っていないことも確認
