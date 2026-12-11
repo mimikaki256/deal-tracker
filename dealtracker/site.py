@@ -122,6 +122,8 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None):
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
 {crumb_ld}{site.get('head_html', '')}
 </head><body>
@@ -376,7 +378,7 @@ def build(con, conf, today: str, updated: str) -> int:
     write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated, crumbs=[("運営者情報", "operator/")]))
     privacy = f"""<h1>プライバシーポリシー</h1>
 <h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
-<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
+<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。文字の表示に Google Fonts（Google LLC が提供）を使用しており、ページを開くと、フォントを読み込むためにブラウザから Google のサーバーへ IP アドレス等が送信されます。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
@@ -665,7 +667,7 @@ CSS = """
 .guide{line-height:1.85;max-width:760px}.guide h1{font-size:1.5rem;line-height:1.4}.guide h2{font-size:1.2rem;margin-top:2em;border-left:4px solid #2b6cb0;padding-left:10px}
 .guide table{border-collapse:collapse;margin:1em 0;width:100%}.guide th,.guide td{border:1px solid #e3e6ea;padding:6px 10px;text-align:left;font-size:.92rem}.guide th{background:#f6f7f9}
 .guide .note{background:#f6f7f9;border-radius:8px;padding:10px 14px;font-size:.92rem}.guidelist{padding-left:1.2em;line-height:1.9}.guidelist li{margin-bottom:10px}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;color:#1f2328;background:#f6f7f9;line-height:1.65}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans JP",system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;color:#1f2328;background:#f6f7f9;line-height:1.65}
 a{color:#0b5cad}.wrap{max-width:980px;margin:0 auto;padding:0 16px}
 header{background:#fff;border-bottom:1px solid #e3e6ea}header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
 .logo{font-weight:700;color:#1f2328;text-decoration:none;font-size:1.05rem}nav a{margin-left:14px;text-decoration:none;font-size:.92rem}
@@ -684,7 +686,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
 .list th,.list td{border-bottom:1px solid #eceef1;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#57606a;font-weight:600;white-space:nowrap}
 .list{min-width:680px}.list td a{display:block;min-width:240px}
-.num{text-align:right;white-space:nowrap}.thumb{width:56px}
+.num{text-align:right;white-space:nowrap}table{font-variant-numeric:tabular-nums}h1,h2,h3,.logo,nav,.summary b{font-feature-settings:"palt"}.thumb{width:56px}
 .spec th,.spec td{border:1px solid #e3e6ea;padding:6px 10px;text-align:left;font-size:.9rem}.spec th{background:#f6f7f9;width:34%}
 .itemhead{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e3e6ea;border-radius:10px;padding:16px}.itemhead h1{font-size:1.15rem;margin:0 0 .3em}
 img{border-radius:6px;object-fit:contain;background:#fff}.noimg{background:#eceef1;border-radius:6px}
