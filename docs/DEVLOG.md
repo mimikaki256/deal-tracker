@@ -3,6 +3,12 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-11 14:45（JST）
+- やったこと：BACKLOG S1「価格データベースを git の履歴から外す」の第1段階（二重保存）。.github/workflows/update.yml に 2 つのステップを追加：(1) 取得の前に、リリース（タグ `data`）に prices.db があればそれで data/prices.db を上書きし（無ければ git の DB を使う）、各表の行数を記録。(2) 実行後（失敗時も）、`scripts/dbcheck.py verify` で integrity_check と行数が減っていないこと（items・daily・deals・cap_offers・cap_daily。価格 DB は行を消さない）を確かめてから `gh release upload --clobber`、読み戻して cmp で一致確認、JST の日付で 1 日 1 回 `prices-YYYYMMDD.db` を追加し、14 日より古いものを削除。リリースは初回にワークフローが作成（タイトル「価格データ（自動更新）」）。git への data コミットは移行期間として続ける。サイトの生成・URL は変更なし
+- 確認したこと：ローカルで dbcheck の正常系と、行数が減ったときに失敗すること、バックアップ削除の日付判定（14 日より前だけ消す）を確認。手動実行（run 48723213416）成功：初回なので「no release asset yet」で git の DB を使い、実行後の行数（items 367→370、daily 1553→1557 など）で verify ok、リリースに prices.db と prices-20261211.db（各 4.7MB）。リリースの prices.db を落として、同じ実行が git にコミットした DB（ea49d0c）とバイト一致を確認。本番トップの更新時刻 2026-12-11 14:46。deploy-pages は1回目で成功
+- 気づいた点：リリースは 1 つだけなので GitHub 上は「Latest」表示になる（--latest=false でも唯一のリリースのため）。害はない
+- Yahoo API：0 リクエスト（ワークフローの定期取得を除く）
+- 次：S1 第2段階。次回以降の定期実行（3 時間ごと）のログで「restored data/prices.db from release」が 3 回続けて成功したら、data/prices.db を git の管理から外す。その前に S2（取得の分担）の設計に着手してよい
 ## 2026-12-11 14:10（JST）
 - やったこと：BACKLOG 6c「HDD カテゴリにネットワーク型が混ざる」。config.json の hdd の exclude に「ネットワーク」「リンクステーション」「LinkStation」「テラステーション」「TeraStation」「RECBOX」「LAN DISK」「LANDISK」を追加（「ステーション」だけにするとバッファローのポータブル HDD「ミニステーション」に当たるため、名前を指定した）。あわせて `dealtracker/specs.py` に `name_ok()`（must_include_any・exclude の判定）を切り出し、`site.build` でも記録済みの出品に当てるようにした。これまでは除外語を足しても、記録済みの出品は show_days の間ページに残っていた。この変更で外れたのは /hdd/ の 3 件（LS220D0802G 1 件・HVL-RS8 2 件）と、その商品ページ 3 つ（/item/ の個別ページ。どの出品も、検索から消えたときと同じ扱いで期間がたてば消えるもので、カテゴリ・用途別などの URL は変更なし）
 - 確認したこと：記録中の全 358 件に生成時の判定を当て、外れるのは上の 3 件だけ（他カテゴリへの影響なし）。HDD の記録中 90 件の商品名を全件目視し、ネットワーク型は上の 3 件だけ、「ミニステーション」は残ることを確認。HEAD の worktree と変更後で同じ DB のコピーから生成し、差分は /hdd/・/gadget/（HDD 90→87 商品）・トップ・sitemap・商品ページ 3 つの削除だけ。全 479 ページの内部リンク切れ 0。ローカルで /hdd/ の表示 OK
