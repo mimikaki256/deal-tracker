@@ -542,6 +542,32 @@ q.addEventListener("input",f);s.addEventListener("change",f);f()}})();</script>
 """
 
 
+def _compare_html(u: str, summary: list[dict], e) -> str:
+    """「近所の値段と比べる」欄。入力した値段と量から1単位あたりを出し、今日の最安（全出品・送料無料の出品）と比べる。
+    計算はページ内の JS だけで行い、入力はどこにも送らず保存もしない。JS が動かない環境では何も表示しない"""
+    if not summary:
+        return ""
+    rows = [{"n": s["fl"]["name"], "p": round(s["best"]["per_cup"], 2),
+             **({"f": round(s["free"]["per_cup"], 2)} if s.get("free") else {})} for s in summary]
+    data = json.dumps({"u": u, "r": rows}, ensure_ascii=False).replace("</", "<\\/")
+    sel = ("" if len(rows) == 1 else
+           '<p><label for="ns" class="small">比べる商品</label> <select id="ns" style="max-width:100%;padding:4px">'
+           + "".join(f'<option value="{i}">{e(r["n"])}</option>' for i, r in enumerate(rows)) + '</select></p>')
+    ex = "（例：2L×6本なら 12）" if u == "L" else ""
+    return f"""<div class="summary" id="near" hidden><b>近所のお店の値段と比べる</b>
+{sel}<p><label for="np">値段</label> <input id="np" type="number" inputmode="numeric" min="1" step="1" placeholder="例：1000" style="width:7em;padding:4px;font-size:1rem"> 円
+<label for="nq">量</label> <input id="nq" type="number" inputmode="decimal" min="0.1" step="any" style="width:6em;padding:4px;font-size:1rem"> {e(u)}<span class="muted small">{ex}</span></p>
+<ul id="nr"></ul>
+<p class="muted small">※ 入力した値段は、このページの中で計算するだけで、どこにも送信・保存しません。比べる相手は今日のYahoo!ショッピングの1{e(u)}あたりの最安（まとめ買いを含む）です。「送料別」の出品は送料を含まないため、送料無料の出品の最安も並べています。</p></div>
+<script type="application/json" id="nd">{data}</script>
+<script>(function(){{var b=document.getElementById("near"),p=document.getElementById("np"),q=document.getElementById("nq"),s=document.getElementById("ns"),o=document.getElementById("nr"),D=JSON.parse(document.getElementById("nd").textContent),u=D.u;b.hidden=false;
+function c(mine,v,lab){{var d=mine-v,r=Math.round(Math.abs(d)/v*100);return '<li>'+lab+' '+v.toFixed(1)+'円/'+u+'より、<b>'+(Math.abs(d)<0.05?'ほぼ同じ':(d>0?'1'+u+'あたり'+Math.abs(d).toFixed(1)+'円高い（'+r+'%高い）':'1'+u+'あたり'+Math.abs(d).toFixed(1)+'円安い（'+r+'%安い）'))+'</b></li>'}}
+function f(){{var y=parseFloat(p.value),n=parseFloat(q.value);o.innerHTML="";if(!(y>0&&n>0))return;var r=D.r[s?+s.value:0],m=y/n,h='<li>近所のお店：<b>1'+u+'あたり'+m.toFixed(1)+'円</b></li>'+c(m,r.p,'今日のネットの最安');
+if(r.f!=null&&r.f!==r.p)h+=c(m,r.f,'送料無料の出品の最安');o.innerHTML=h}}
+p.addEventListener("input",f);q.addEventListener("input",f);if(s)s.addEventListener("change",f);f()}})();</script>
+"""
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from .site import chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
@@ -576,7 +602,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         hist = _history(con, cid, fid, today)
         vlabel, vcls = _verdict(hist, u)
         summary.append({"cat": cat, "fl": fl, "pk": pk, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
-                        "verdict": (vlabel, vcls)})
+                        "verdict": (vlabel, vcls), "free": next((o for o in offers if o["shipping"] == 2), None)})
 
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
@@ -607,6 +633,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         body = f"""<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
 {answer}
+{_compare_html(u, [summary[-1]], e)}
 {amz}
 <h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th>量</th><th>価格</th><th>1{u}あたり</th><th>ショップ</th><th></th></tr></thead><tbody>{rows_total}</tbody></table></div>
@@ -661,6 +688,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
     fig += _calc_html(cat, summary, e)
+    fig += _compare_html(u, sorted(summary, key=lambda s: s["best"]["per_cup"]), e)
     cp = cat.get("compat")
     if cp:
         build_compat(conf, cat, summary, updated, write)
