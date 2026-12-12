@@ -139,6 +139,15 @@
       "note": "※ 1本の JAN コードと容量（PET 2L・1L・600ml・350ml）は、伊藤園の商品情報サイトで確認しています。合計の本数は商品名の表記から読み取っています。"
     },
     {
+      "id": "itoen-oolong",
+      "label": "伊藤園 ウーロン茶・茶の間 2L・500ml（本数は出品ごと）",
+      "pack_word": "セット",
+      "require_any": [
+        "茶"
+      ],
+      "note": "※ 1本の JAN コードと容量（PET 2L・500ml）は、伊藤園の商品情報サイトで確認しています。合計の本数は商品名の表記から読み取っています。"
+    },
+    {
       "id": "kirin-namacha-525ml",
       "label": "キリン 生茶 525ml（本数は出品ごと）",
       "pack_word": "セット",
@@ -1754,6 +1763,112 @@
           "loose": true,
           "case_sizes": [
             24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itoen-oolong-2l",
+      "name": "伊藤園 ウーロン茶 2L",
+      "amazon_name": "伊藤園 ウーロン茶 2L",
+      "group": "itoen-oolong",
+      "note": "（2L・本数は出品ごと）",
+      "must": [],
+      "not": [
+        "500ML",
+        "600ML",
+        "275ML",
+        "350ML",
+        "1L×",
+        "ティーバッグ",
+        "缶",
+        "黄金",
+        "カテキン",
+        "トクホ",
+        "特保",
+        "特定保健",
+        "茶の間",
+        "ジャスミン",
+        "緑茶"
+      ],
+      "skus": [
+        {
+          "jan": "4901085630402",
+          "count": 1,
+          "units": 2,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itoen-oolong-500ml",
+      "name": "伊藤園 ウーロン茶 500ml",
+      "amazon_name": "伊藤園 ウーロン茶 500ml",
+      "group": "itoen-oolong",
+      "unit_price_range": [
+        80,
+        800
+      ],
+      "note": "（500ml・本数は出品ごと）",
+      "must": [
+        "500ML"
+      ],
+      "not": [
+        "2L",
+        "600ML",
+        "275ML",
+        "350ML",
+        "ティーバッグ",
+        "缶",
+        "黄金",
+        "カテキン",
+        "トクホ",
+        "特保",
+        "特定保健"
+      ],
+      "skus": [
+        {
+          "jan": "4901085065372",
+          "count": 1,
+          "units": 0.5,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itoen-chanoma-2l",
+      "name": "伊藤園 茶の間 2L",
+      "amazon_name": "伊藤園 茶の間 2L",
+      "group": "itoen-oolong",
+      "note": "（2L・本数は出品ごと）",
+      "must": [
+        "茶の間"
+      ],
+      "not": [
+        "500ML",
+        "600ML",
+        "350ML",
+        "1L×",
+        "ティーバッグ",
+        "缶"
+      ],
+      "skus": [
+        {
+          "jan": "4901085630808",
+          "count": 1,
+          "units": 2,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            6
           ]
         }
       ]
