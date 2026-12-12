@@ -151,7 +151,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 {crumb_html}{body}
 </main>
 <footer><div class="wrap">
-<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a></p>
+<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a></p>
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
@@ -354,13 +354,15 @@ def build(con, conf, today: str, updated: str) -> int:
 
     # 大分類ページ
     glist = groups(conf)
+    ranking = _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today, write, updated)
     sec_urls = []
     for g in glist:
         sec_urls += section_pages(g)
         gids = {c["id"] for c in g["cats"]}
         gdeals = [d for d in recent if d["category"] in gids][:8]
         guse = [u for u in uses if u["category"] in gids]
-        more = ([("../taiou/index.html", "本体の型番から消耗品を探す（対応表）")]
+        more = ([("../ranking/index.html", "ランキング（今週の値下げ額・単位あたりが安い順）")] if ranking else []) \
+            + ([("../taiou/index.html", "本体の型番から消耗品を探す（対応表）")]
                 if taiou and any(cg.get("compat") and cg["id"] in caps_by_id for cg in g["catalogs"]) else []) \
             + ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
             + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
@@ -383,6 +385,7 @@ def build(con, conf, today: str, updated: str) -> int:
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
+            + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1TB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
             + gsections
             + (f'<h2>用途別の最安値</h2><div class="cards">'
                + "".join(f'<a class="card" href="use/{u["id"]}/index.html"><h3>{e(u["short"])}</h3>'
@@ -437,7 +440,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + (["ranking/"] if ranking else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -858,6 +861,86 @@ var m=/[?&]q=([^&]*)/.exec(location.search);if(m){{try{{q.value=decodeURICompone
 fetch("data.json?v={e(updated[:16]).replace(" ", "T")}").then(function(x){{return x.json()}}).then(function(a){{a.forEach(function(d){{d.T=k(d.t);d.K=k(d.t+" "+(d.c||"")+" "+(d.s||"")+" "+(d.x||""))}});D=a;go()}}).catch(function(){{n.textContent="検索データを読み込めませんでした。時間をおいてお試しください。"}});}})();</script>"""
     write("search/index.html", page(conf, "サイト内検索", body, 1, desc, updated, [("サイト内検索", "search/")]))
     return len(out)
+
+
+def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write, updated) -> bool:
+    """ランキングページ（/ranking/）：今週の値下げ額の大きい順（値下がり検知と同じ基準の検知だけ）と、
+    カテゴリの容量ごとの単価1位・カタログの1単位あたりが安い順。データから毎回作る"""
+    since7 = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=6)).strftime("%Y-%m-%d")
+    seen: dict = {}
+    for d in deal_rows:
+        if d["date"] >= since7 and d["ref_price"] and d["ref_price"] > d["price"]:
+            o = seen.get(d["item_code"])
+            if not o or d["ref_price"] - d["price"] > o["ref_price"] - o["price"]:
+                seen[d["item_code"]] = d
+    drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
+    drop_html = "".join(
+        f'<tr><td class="rank r{min(i, 4)}">{i}</td><td><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
+        f'<div class="muted small">{e(cats.get(d["category"], {}).get("name", ""))} {e(capacity_label(d["capacity_gb"], d["mah"]))}・{e(d["date"])}</div></td>'
+        f'<td class="num"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
+        f'<td class="num">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
+    sections = ""
+    caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
+    for g in glist:
+        part = ""
+        for cat in g["cats"]:
+            xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"]]
+            if not xs:
+                continue
+            cap = cat["metric"] == "capacity"
+            keyf = (lambda x: x["it"]["capacity_gb"]) if cap else (lambda x: _mah_bucket(x["it"]["mah"]))
+            top: dict = {}
+            cnt: dict = {}
+            for x in xs:
+                k = keyf(x)
+                cnt[k] = cnt.get(k, 0) + 1
+                if k not in top or x["up"] < top[k]["up"]:
+                    top[k] = x
+            top = {k: x for k, x in top.items() if cnt[k] >= 3}  # 出品が少ない区分は、誤った単価が1位になりやすいので出さない
+            if not top:
+                continue
+            kl = "容量" if cap else "容量帯"
+            rows = "".join(
+                f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
+                f'<td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
+                f'<div class="muted small">{e(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
+                f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{x["up"]:,.0f}</b></td></tr>'
+                for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or 9e9))))
+            part += (f'<h3>{e(cat["name"])}（{kl}ごとの1位）</h3>'
+                     f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th>商品</th><th>価格</th>'
+                     f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                     f'<p class="small"><a href="../{cat["id"]}/index.html">{e(cat["name"])}のランキングをすべて見る ›</a></p>')
+        for cg in g["catalogs"]:
+            caps = caps_by_id.get(cg["id"])
+            if not caps:
+                continue
+            u = cg["unit"]
+            xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:10]
+            rows = "".join(
+                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></td>'
+                f'<td class="num"><b>{s["best"]["per_cup"]:,.1f}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
+                f'<td class="num">{s["box"]["per_cup"]:,.1f}円</td></tr>' for i, s in enumerate(xs, 1))
+            part += (f'<h3>{e(cg["hub_name"])}（1{u}あたりが安い順）</h3>'
+                     f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th><th>最安の買い方<br>（1{u}あたり）</th>'
+                     f'<th>1つで買う場合<br>（1{u}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>')
+        if part:
+            sections += f'<h2>{e(g["name"])}</h2>{part}'
+    if not sections:
+        return False
+    body = (f'<h1>ランキング（今週の値下げ額・単位あたりの安さ）</h1>'
+            f'<p>毎日の価格データから自動で作っています。「今週の値下げ額」は、値下がり検知（30日最安値・急な値下がり）で見つかった出品を、'
+            f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1TB・1杯・1本・1Lあたりが安い順です。</p>'
+            f'<h2>今週の値下げ額ランキング</h2>'
+            + (f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
+               f'<tbody>{drop_html}</tbody></table></div>' if drops else '<p class="muted">この7日間の値下がり検知はありません。</p>')
+            + sections
+            + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。送料・ポイントは含みません。'
+              f'Amazonの価格は記録・比較していません。</p>')
+    write("ranking/index.html", page(conf, "ランキング（今週の値下げ額・1TB・1杯・1本あたりが安い順）", body, 1,
+                                     "今週の値下げ額が大きい商品と、SSD・HDDの1TBあたり、コーヒーカプセルの1杯あたり、ちゅ～るの1本あたりなどが安い商品のランキング。毎日自動更新。",
+                                     updated, [("ランキング", "ranking/")]))
+    return True
 
 
 def _deal_list(rows, cats, depth) -> str:
