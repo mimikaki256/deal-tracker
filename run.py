@@ -57,7 +57,7 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str) -> set[str]:
         total_jans = sum(len(fl["skus"]) for cg in cats for fl in cg["items"])
         print(f"[catalog] 今回の取得対象: {len(only)}/{total_jans} JAN")
         deadline = time.monotonic() + fc.get("max_minutes", 9) * 60
-        for cg in cats:  # catalogs/*.json（ドルチェ グストなど、JAN で固定した比較）
+        for cg in capsules.order(con, cats, only):  # catalogs/*.json（ドルチェ グストなど、JAN で固定した比較）
             print(f"[catalog:{cg['id']}] 取得中…")
             try:
                 n = capsules.fetch(con, ts, today, catalogs=[cg], only=only, deadline=deadline)

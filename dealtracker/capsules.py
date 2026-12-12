@@ -278,6 +278,20 @@ def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interva
     return {c[2] for c in cand[:max(max_per_run, 0)]}
 
 
+def order(con, catalogs: list[dict], only: set | None) -> list[dict]:
+    """取得するカタログの順番。今回の対象（only）のうち、最後に取得できた時刻が一番古い JAN を持つカタログから
+    （一度も取れていない JAN＝新しく足したカタログが先頭）。締め切りで打ち切られても、新しいカタログが
+    後回しにならないようにする。同じなら元の順（config の並び）のまま"""
+    _schema(con)
+    ok = {(r["catalog"], r["jan"]): r["last_ok"] or "" for r in con.execute("SELECT * FROM cap_fetch")}
+
+    def key(cat):
+        ks = [ok.get((cat["id"], sku["jan"]), "") for fl in cat["items"] for sku in fl["skus"]
+              if only is None or (cat["id"], sku["jan"]) in only]
+        return (0, min(ks)) if ks else (1, "")
+    return sorted(catalogs, key=key)
+
+
 def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = None,
           only: set | None = None, deadline: float | None = None) -> int:
     """only：取得する (カタログID, JAN) の集合（plan() の結果。None なら全部）。
