@@ -138,8 +138,7 @@
       ],
       "forbid": [
         "付き",
-        "付属",
-        "ホットドリンク"
+        "付属"
       ]
     }
   ],
@@ -428,6 +427,27 @@
           "official": true
         }
       ]
+    },
+    {
+      "id": "brita-maxtra-hot",
+      "name": "ブリタ マクストラプロ ホットドリンク（ポット型用）",
+      "group": "brita-maxtra",
+      "note": "（1個で約4週間・150L）",
+      "months": 0.92,
+      "months_text": "4週間",
+      "must": [
+        "ホットドリンク"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4006387132859",
+          "count": 3,
+          "units": 3,
+          "official": true
+        }
+      ]
     }
+
   ]
 }
