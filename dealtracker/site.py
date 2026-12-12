@@ -381,9 +381,19 @@ def build(con, conf, today: str, updated: str) -> int:
     gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2><div class="cards">{group_cards(g, "")}</div>'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
                         for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
+    calcs = [cg for cg, _ in catalogs if cg.get("calc")]
+    entry = ('<nav class="entry" aria-label="目的から選ぶ">'
+             '<div class="card"><h3>いま安いもの</h3><p class="small">'
+             + ('<a href="ranking/index.html">ランキング</a> ・ ' if ranking else "") + '<a href="deals/index.html">値下がり履歴</a></p></div>'
+             '<div class="card"><h3>得な量で買う</h3><p class="small"><a href="daily/index.html">1杯・1本・1Lあたりで比べる</a>'
+             + (' ・ <a href="taiou/index.html">型番から消耗品を探す</a>' if taiou else "") + '</p></div>'
+             + ('<div class="card"><h3>選び方を知る</h3><p class="small"><a href="guide/index.html">選び方ガイド</a></p></div>' if guides else "")
+             + ('<div class="card"><h3>計算する</h3><p class="small">1か月の費用：'
+                + " ・ ".join(f'<a href="{cg["dir"]}/index.html#calc">{e(cg["hub_name"])}</a>' for cg in calcs) + '</p></div>' if calcs else "")
+             + '</nav>')
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
-            f'<p class="muted small">最終更新: {e(updated)}</p></section>'
+            f'<p class="muted small">最終更新: {e(updated)}</p></section>{entry}'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1TB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
             + gsections
@@ -990,6 +1000,7 @@ header{background:#fff;border-top:3px solid #0f5f73;border-bottom:1px solid #e7e
 main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2em;border-left:4px solid #0f5f73;padding-left:8px}
 .hero{background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:16px 20px;margin-top:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+.entry{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.entry .card{padding:10px 14px}.entry .card h3{font-size:1rem}.entry .card p{margin:.3em 0 0}
 .card{display:block;background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}.card:hover{border-color:#0f5f73}.card h3{margin:0}
 .deal{background:#fff;border:1px solid #e7e2d8;border-radius:8px;padding:10px 14px;margin-bottom:8px}
 .badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#f1ede5;color:#4a453d;white-space:nowrap}
@@ -1013,7 +1024,7 @@ img{border-radius:6px;object-fit:contain;background:#fff}.noimg{background:#efeb
 footer{border-top:1px solid #e7e2d8;background:#fff;font-size:.8rem;color:#5f5a52;padding:12px 0}.fnav a{margin-right:14px;white-space:nowrap}
 .sbox{display:flex;gap:6px;max-width:30em;margin:.6em 0}.sbox input{flex:1;min-width:0;padding:8px;font-size:1rem;border:1px solid #cfc8bb;border-radius:6px}.sbox[hidden]{display:none}.sbox button{padding:8px 14px;font-size:1rem;border:0;border-radius:6px;background:#0f5f73;color:#fff}
 h2 a{color:inherit;text-decoration:none}nav a{white-space:nowrap}
-@media(max-width:600px){.stats{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
+@media(max-width:600px){.stats,.entry{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
 """
 
 CSS_VER = _css_ver()
