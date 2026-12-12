@@ -16,6 +16,7 @@ catalogs/<id>.json の主な項目
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
+  name_strip（カタログ）＝正規化済みの商品名から判定の前に取り除く正規表現のリスト（店が後ろに並べる検索用の語。数量の表記を含まないものだけ）,
   one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
   unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
   months＝1単位（カートリッジ1個など）を使える月数の目安（months_text があれば表示はそれ。例：「4週間」）。カタログに month_label があると「1か月あたり」も出す,
@@ -198,6 +199,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     qty_re = cat["qty_regex"]
     name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name", "")))).strip()
     n = _norm(name)
+    for pat in cat.get("name_strip", []):  # 店が商品名の後ろに並べる検索用の語（「(アイスコーヒー カプセル DP3 DP2)」など）を、判定の前に取り除く
+        n = re.sub(pat, "", n)
     if (raw.get("janCode") or "") != jan or not all(_norm(k) in n for k in cat.get("require_all", [])):
         return no("JAN違い・必須語なし")
     group = next(g for g in cat["groups"] if g["id"] == flavor["group"])
