@@ -254,7 +254,8 @@ def build(con, conf, today: str, updated: str) -> int:
             sections = '<p class="muted">まだデータがありません。</p>'
         body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
                 f'<p>{e(cat["name"])}を{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとに、'
-                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{sections}')
+                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{sections}'
+                f'{_cat_trend(con, cat, today)}')
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
                    f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
@@ -457,6 +458,53 @@ def _catalog_card(cg, caps, pre="") -> str:
     return (f'<a class="card" href="{pre}{cg["dir"]}/index.html"><h3>{e(cg["card_title"])}</h3>'
             f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p>'
             f'<p>1{cb.get("pk", cpk)}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
+
+
+def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
+    """カテゴリ一覧ページの「最安単価の推移」：容量（容量帯）ごとに、記録した出品の中での最安単価を日ごとに集計する。
+    出品数の多い区分はグラフ、すべての区分は表（最初の日→最新の日）で見せる"""
+    since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
+    keyf = (lambda r: r["capacity_gb"]) if cat["metric"] == "capacity" else (lambda r: _mah_bucket(r["mah"]))
+    best: dict = {}
+    count: dict = {}
+    for r in con.execute("SELECT d.item_code, d.date, d.min_price, i.name, i.capacity_gb, i.mah FROM daily d "
+                         "JOIN items i USING(item_code) WHERE i.category=? AND d.date BETWEEN ? AND ?", (cat["id"], since, today)):
+        if not name_ok(cat, r["name"]):
+            continue
+        up = unit_price(cat["metric"], r["min_price"], r["capacity_gb"], r["mah"])
+        if not up:
+            continue
+        k = keyf(r)
+        m = best.setdefault(k, {})
+        if r["date"] not in m or up < m[r["date"]]:
+            m[r["date"]] = up
+        count.setdefault(k, set()).add(r["item_code"])
+    recent = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=3)).strftime("%Y-%m-%d")  # 最近記録が無い区分は出さない
+    groups = {k: [{"date": d, "min_price": v} for d, v in sorted(m.items())] for k, m in best.items()}
+    groups = {k: s for k, s in groups.items() if len(s) >= 2 and s[-1]["date"] >= recent and len(count[k]) >= 3}
+    if not groups:
+        return ""
+    first = min(s[0]["date"] for s in groups.values())
+    ndays = len({x["date"] for s in groups.values() for x in s})
+    label = lambda k: capacity_label(k, None) if cat["metric"] == "capacity" else k
+    md = lambda d: d[5:].replace("-", "/")
+    order = sorted(groups, key=lambda k: (k is None, k))
+    rows = ""
+    for k in order:
+        s = groups[k]
+        a, b = s[0]["min_price"], s[-1]["min_price"]
+        rows += (f'<tr><td>{e(str(label(k)))}</td><td class="num">{a:,.0f}<div class="muted small">{md(s[0]["date"])}</div></td>'
+                 f'<td class="num"><b>{b:,.0f}</b><div class="muted small">{md(s[-1]["date"])}</div></td>'
+                 f'<td class="num">{(b - a) / a * 100:+.1f}%</td><td class="num">{len(count[k])}</td></tr>')
+    figs = ""
+    for k in sorted(groups, key=lambda k: -len(count[k]))[:charts]:
+        figs += (f'<h3>{e(str(label(k)))}</h3><figure class="diagram">{chart_svg(groups[k], h=160)}'
+                 f'<figcaption>図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat["unit_label"])}・日ごと）</figcaption></figure>')
+    return (f'<h2 id="trend">{e(cat["unit_label"])}の最安の推移</h2>'
+            f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとの最安です。'
+            f'記録開始（{md(first)}）から{ndays}日分。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
+            f'<div class="tablewrap"><table class="list"><thead><tr><th>{"容量" if cat["metric"] == "capacity" else "容量帯"}</th>'
+            f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th>記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
 
 
 def _mah_bucket(mah):
