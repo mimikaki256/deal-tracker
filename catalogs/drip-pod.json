@@ -21,6 +21,7 @@
   "require_all": [],
   "qty_regex": "(\\d+)(?:P|杯|個(?!セット))",
   "max_packs": 24,
+  "one_size": true,
   "unit_price_range": [
     30,
     300

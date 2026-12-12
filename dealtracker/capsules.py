@@ -16,6 +16,7 @@ catalogs/<id>.json の主な項目
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
+  one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
   unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
   months＝1単位（カートリッジ1個など）を使える月数の目安（months_text があれば表示はそれ。例：「4週間」）。カタログに month_label があると「1か月あたり」も出す,
   calc（カタログ）＝一覧ページの「1か月の費用」の計算機 {label, default, step, max}。1日の量 × 30日 × 今日の1単位あたりの最安,
@@ -225,7 +226,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         boxes = parse_boxes(n, cat.get("pack_regex"))
         if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
             return no("セット数が範囲外・数量の表記が合わない")
-    single = flavor.get("sets_are_packs") and caps == 1  # 1個入りしかない品番では「N個セット」を N 箱と読む
+    # 1個入りしかない品番では「N個セット」を N 箱と読む。one_size のカタログ（全品が同じ入り数）では「N箱」だけでも N 箱と読む
+    single = (flavor.get("sets_are_packs") and caps == 1) or cat.get("one_size")
     if boxes > 1 and not single:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
         stated = {int(m.group(1)) for m in re.finditer(qty_re, n)}
         if not stated & {caps, cups, caps * boxes, cups * boxes} - {1, boxes}:
