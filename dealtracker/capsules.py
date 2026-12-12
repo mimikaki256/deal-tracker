@@ -16,6 +16,7 @@ catalogs/<id>.json の主な項目
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
+  unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
   months＝1単位（カートリッジ1個など）を使える月数の目安（months_text があれば表示はそれ。例：「4週間」）。カタログに month_label があると「1か月あたり」も出す,
   calc（カタログ）＝一覧ページの「1か月の費用」の計算機 {label, default, step, max}。1日の量 × 30日 × 今日の1単位あたりの最安,
   skus: jan, count, units, official, note＝その JAN だけの注記,
@@ -233,7 +234,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     if price <= 0:
         return no("価格なし")
     total = round(cups * boxes, 3)  # 単位が L のとき（550ml×24本＝13.2L など）は小数になる
-    lo, hi = cat["unit_price_range"]
+    lo, hi = flavor.get("unit_price_range") or cat["unit_price_range"]  # 単1形など、1単位の値段が大きく違う商品は品番ごとに上書きできる
     if not lo <= price / total <= hi:  # 1杯あたりがあり得ない価格の出品は除外
         return no("単位あたりの価格が範囲外")
     seller = raw.get("seller") or {}
