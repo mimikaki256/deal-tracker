@@ -1,0 +1,394 @@
+{
+  "id": "detergent",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "detergent",
+  "about_label": "洗濯洗剤（花王 アタックZERO の本体・つめかえ用）",
+  "about_unit_note": "洗濯洗剤は1kgあたり",
+  "nav_label": "洗濯洗剤",
+  "hub_name": "洗濯洗剤（アタックZERO）",
+  "card_title": "洗濯洗剤（アタックZERO 本体・つめかえ用）",
+  "unit": "kg",
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:個|袋)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|袋|パック|セット|箱)",
+    "(\\d{1,2})(?:個|袋|パック|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|袋)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    250,
+    2500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "アタックZERO つめかえ",
+  "amazon_hub_label": "AmazonでアタックZEROのつめかえ用を見る",
+  "text": {
+    "item_h1": "花王 {name} の最安値（1kgあたり）",
+    "item_intro": "花王の洗濯洗剤「{name}」を、<b>1kgあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1kgあたりの価格",
+    "item_desc": "花王の洗濯洗剤「{name}」の最安値を1kgあたりで比較。今日は{per}円/kgから。1個で買うのと何個セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 容量とJANコードは、花王公式通販（My Kao Mall）の商品ページの「サイズ・JANコード等」で確認しています。何個セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの商品との詰め合わせ・選べるセット・ギフトは除外しています。",
+      "※ 洗浄力や香りの比較はしていません（このページは価格の比較です）。使用量は洗たく機・水量で変わるため、1回あたりではなく1kgあたりで比べています。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "洗濯洗剤 アタックZERO の最安値比較（1kgあたり）",
+    "hub_intro": "花王の洗濯洗剤「アタックZERO」（通常・部屋干し・ドラム式専用）の本体（380g・570g）と、つめかえ用（760g・1070g・1460g）を、<b>1kgあたりの価格</b>で比べています。本体とつめかえ用、小さい袋と大きい袋、1個と何個セットのどれが安いかが、容量で割った価格でわかります。",
+    "hub_points": [
+      "同じアタックZEROでも、<b>本体とつめかえ用、760gと1460gでは1kgあたりの価格が違う</b>ことがあります。袋の値段ではなく、容量の合計（1460g×4個＝5.84kg）で割って比べています。",
+      "通常・部屋干し・ドラム式専用は中身が違う商品なので、見出しを分けています。お使いの洗たく機に合うものを選んでください。",
+      "このページの「1kgあたり」は、容量の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。容量とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。2300g・2900g などの大容量のつめかえ用は、公式で JAN を確認できないため載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "アタックZERO 最安値比較（1kgあたり）本体・つめかえ用",
+    "hub_desc": "花王の洗濯洗剤 アタックZERO（通常・部屋干し・ドラム式専用）の本体とつめかえ用 760g・1070g・1460g の最安値を1kgあたりで比較。何個セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "regular",
+      "label": "アタックZERO（通常）",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "個",
+      "forbid": [
+        "部屋干し",
+        "ドラム"
+      ]
+    },
+    {
+      "id": "heyaboshi",
+      "label": "アタックZERO 部屋干し",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "部屋干し"
+      ],
+      "forbid": [
+        "ドラム"
+      ]
+    },
+    {
+      "id": "drum",
+      "label": "アタックZERO ドラム式専用",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "ドラム"
+      ],
+      "forbid": [
+        "部屋干し"
+      ]
+    }
+  ],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "柔軟",
+    "ハミング",
+    "ワイドハイター",
+    "ニュービーズ",
+    "エマール",
+    "パーフェクトスティック",
+    "お試し",
+    "サンプル"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "items": [
+    {
+      "id": "attack-zero-reg-380g",
+      "name": "アタックZERO ワンハンドタイプ 本体 380g",
+      "amazon_name": "アタックZERO 本体 380g",
+      "group": "regular",
+      "note": "（1個380g）",
+      "must": [
+        "380"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466341",
+          "count": 1,
+          "units": 0.38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-reg-570g",
+      "name": "アタックZERO 大サイズ 本体 570g",
+      "amazon_name": "アタックZERO 本体 570g",
+      "group": "regular",
+      "note": "（1個570g）",
+      "must": [
+        "570"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466358",
+          "count": 1,
+          "units": 0.57,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-reg-760g",
+      "name": "アタックZERO つめかえ用 760g",
+      "amazon_name": "アタックZERO つめかえ 760g",
+      "group": "regular",
+      "note": "（1個760g）",
+      "must": [
+        "760"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466334",
+          "count": 1,
+          "units": 0.76,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-reg-1070g",
+      "name": "アタックZERO つめかえ用 1070g",
+      "amazon_name": "アタックZERO つめかえ 1070g",
+      "group": "regular",
+      "note": "（1個1070g）",
+      "must": [
+        "1070"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466310",
+          "count": 1,
+          "units": 1.07,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-reg-1460g",
+      "name": "アタックZERO つめかえ用 1460g",
+      "amazon_name": "アタックZERO つめかえ 1460g",
+      "group": "regular",
+      "note": "（1個1460g）",
+      "must": [
+        "1460"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466303",
+          "count": 1,
+          "units": 1.46,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-heya-570g",
+      "name": "アタックZERO 部屋干し 大サイズ 本体 570g",
+      "amazon_name": "アタックZERO 部屋干し 本体 570g",
+      "group": "heyaboshi",
+      "note": "（1個570g）",
+      "must": [
+        "570"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466464",
+          "count": 1,
+          "units": 0.57,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-heya-760g",
+      "name": "アタックZERO 部屋干し つめかえ用 760g",
+      "amazon_name": "アタックZERO 部屋干し つめかえ 760g",
+      "group": "heyaboshi",
+      "note": "（1個760g）",
+      "must": [
+        "760"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466440",
+          "count": 1,
+          "units": 0.76,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-heya-1070g",
+      "name": "アタックZERO 部屋干し つめかえ用 1070g",
+      "amazon_name": "アタックZERO 部屋干し つめかえ 1070g",
+      "group": "heyaboshi",
+      "note": "（1個1070g）",
+      "must": [
+        "1070"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466433",
+          "count": 1,
+          "units": 1.07,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-heya-1460g",
+      "name": "アタックZERO 部屋干し つめかえ用 1460g",
+      "amazon_name": "アタックZERO 部屋干し つめかえ 1460g",
+      "group": "heyaboshi",
+      "note": "（1個1460g）",
+      "must": [
+        "1460"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466426",
+          "count": 1,
+          "units": 1.46,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-drum-380g",
+      "name": "アタックZERO ドラム式専用 ワンハンドタイプ 本体 380g",
+      "amazon_name": "アタックZERO ドラム式専用 本体 380g",
+      "group": "drum",
+      "note": "（1個380g）",
+      "must": [
+        "380"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466365",
+          "count": 1,
+          "units": 0.38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-drum-570g",
+      "name": "アタックZERO ドラム式専用 大サイズ 本体 570g",
+      "amazon_name": "アタックZERO ドラム式専用 本体 570g",
+      "group": "drum",
+      "note": "（1個570g）",
+      "must": [
+        "570"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466396",
+          "count": 1,
+          "units": 0.57,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-drum-760g",
+      "name": "アタックZERO ドラム式専用 つめかえ用 760g",
+      "amazon_name": "アタックZERO ドラム式専用 つめかえ 760g",
+      "group": "drum",
+      "note": "（1個760g）",
+      "must": [
+        "760"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466327",
+          "count": 1,
+          "units": 0.76,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-drum-1070g",
+      "name": "アタックZERO ドラム式専用 つめかえ用 1070g",
+      "amazon_name": "アタックZERO ドラム式専用 つめかえ 1070g",
+      "group": "drum",
+      "note": "（1個1070g）",
+      "must": [
+        "1070"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466297",
+          "count": 1,
+          "units": 1.07,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "attack-zero-drum-1460g",
+      "name": "アタックZERO ドラム式専用 つめかえ用 1460g",
+      "amazon_name": "アタックZERO ドラム式専用 つめかえ 1460g",
+      "group": "drum",
+      "note": "（1個1460g）",
+      "must": [
+        "1460"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301466280",
+          "count": 1,
+          "units": 1.46,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
