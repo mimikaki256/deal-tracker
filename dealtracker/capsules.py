@@ -375,6 +375,51 @@ def _history(con, cid: str, fid: str, today: str, days=90) -> list[dict]:
     return [{"date": r["date"], "min_price": round(r["v"], 1)} for r in rows]
 
 
+def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
+    """一覧ページの「最安の推移」：見出し（groups）ごとに、その見出しの全商品の中での 1単位あたりの最安を日ごとに描く。
+    交換目安（months）がある見出しは 1か月あたりで描く（カートリッジごとに使える期間が違うため）"""
+    since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
+    rows = con.execute("SELECT date, flavor, MIN(1.0 * min_price / cups) AS v FROM cap_daily WHERE catalog=? AND date>=? "
+                       "AND date<=? GROUP BY date, flavor", (cat["id"], since, today)).fetchall()
+    if not rows:
+        return ""
+    fmap = {f["id"]: f for f in cat["items"]}
+    u = cat["unit"]
+    first = min(r["date"] for r in rows)
+    out = ""
+    for g in cat["groups"]:
+        fls = [f for f in cat["items"] if f["group"] == g["id"]]
+        if not fls:
+            continue
+        monthly = bool(cat.get("month_label")) and all(f.get("months") for f in fls)
+        best: dict = {}
+        for r in rows:
+            fl = fmap.get(r["flavor"])
+            if not fl or fl["group"] != g["id"]:
+                continue
+            v = r["v"] / fl["months"] if monthly else r["v"]
+            if r["date"] not in best or v < best[r["date"]]:
+                best[r["date"]] = v
+        series = [{"date": dt, "min_price": round(best[dt], 1)} for dt in sorted(best)]
+        if not series:
+            continue
+        ul = "1か月" if monthly else f"1{u}"
+        head = f'<h3>{e(g["label"])}</h3>'
+        if len(series) < 2:
+            out += head + f'<p class="muted small">記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分。2日分以上たまるとグラフを表示します。</p>'
+            continue
+        a, b = series[0]["min_price"], series[-1]["min_price"]
+        out += (head + f'<p class="small">{ul}あたりの最安：{series[0]["date"][5:].replace("-", "/")} {a:,.1f}円 → '
+                f'<b>{series[-1]["date"][5:].replace("-", "/")} {b:,.1f}円</b>（{(b - a) / a * 100:+.1f}%）</p>'
+                f'<figure class="diagram">{chart_svg(series, h=160, dec=1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
+                f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
+    if not out:
+        return ""
+    return (f'<h2 id="trend">{"1か月" if cat.get("month_label") else "1" + u}あたりの最安の推移</h2>'
+            f'<p class="muted small">毎日の取得で記録した、見出しごとの最安（品質の確認を通った出品だけ）の推移です。'
+            f'商品ごとの推移は、各商品のページにあります。</p>{out}')
+
+
 def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
     if len(hist) < 7:
         return f"記録{len(hist)}日目（7日分たまると、普段の価格と比べます）", ""
@@ -621,6 +666,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {fig}
 {_amazon_hub(conf, cat, e)}
 {sections}
+{_trend_html(con, cat, today, chart_svg, e)}
 {_amazon_hub(conf, cat, e)}
 <p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
