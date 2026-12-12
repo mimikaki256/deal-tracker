@@ -94,5 +94,6 @@
   ],
   "capsules": {"enabled": true},
   "bundle_shops": ["LOHACO by アスクル", "イオンスタイルオンラインHOME", "マルエツ ふれあいショッピング", "食品のネットスーパー・さんきん"],
-  "catalog_fetch": {"max_per_run": 200, "min_interval_hours": 2.5, "max_minutes": 9}
+  "catalog_fetch": {"max_per_run": 200, "min_interval_hours": 2.5, "max_minutes": 9},
+  "cross_pages": [{"id": "denchi", "group": "daily", "section": "home", "catalogs": ["alkaline", "impulse", "voltage", "evolta", "drycell"], "items": [["aa", "単3形"], ["aaa", "単4形"], ["d", "単1形"], ["c", "単2形"]], "unit": "本", "label": "乾電池のメーカー比較（1本あたり）", "title": "乾電池 1本あたりの最安値 メーカー比較（単1〜単4形）", "h1": "乾電池の1本あたりの最安値をメーカーで比べる（単1〜単4形）", "intro": "パナソニック・東芝・マクセルのアルカリ乾電池を、サイズ（単3形・単4形・単1形・単2形）ごとに<b>1本あたりの最安値</b>で並べました。各シリーズの中で、いちばん安い本数のパックと、まとめ買いの最安を出しています。くわしい本数ごとの比較は、各シリーズのページで見られます。", "desc": "パナソニック（アルカリ乾電池・エボルタ・エボルタネオ）・東芝（インパルス）・マクセル（ボルテージ）の乾電池を、単3形・単4形・単1形・単2形ごとに1本あたりの最安値で比較。"}]
 }

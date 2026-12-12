@@ -85,6 +85,7 @@ def groups(conf) -> list[dict]:
     # カテゴリ（/<id>/）・カタログ（/<dir>/）・大分類・固定ページの URL が重なると、あとから書いたページで上書きされる
     tops = ([c["id"] for c in conf["categories"]] + [cg["dir"] for cg in load_catalogs(conf)]
             + [g["id"] for g in conf.get("groups", [])]
+            + [x["id"] for x in conf.get("cross_pages", [])]
             + ["about", "assets", "deals", "guide", "item", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
     dup = sorted({t for t in tops if tops.count(t) > 1})
     if dup:
@@ -290,6 +291,7 @@ def build(con, conf, today: str, updated: str) -> int:
         if summ:
             catalogs.append((cg, summ))
     taiou = _taiou(conf, catalogs, write, updated)
+    cross = _cross(conf, catalogs, write, updated)
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
@@ -348,7 +350,10 @@ def build(con, conf, today: str, updated: str) -> int:
             units = "・".join(dict.fromkeys(f'1{cg["unit"]}' for cg in items if cg.get("unit")))
             desc = f'{g["name"]}のうち{s["name"]}（{names}）の価格を{units + "あたりで" if units else ""}比較します。'
             others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
-            body = (f'<h1>{e(s["name"])}の価格比較</h1><p>{e(desc)}</p><div class="cards">{html}</div>'
+            xs = [x for x in cross if x["group"] == g["id"] and x.get("section") == s["id"]]
+            body = (f'<h1>{e(s["name"])}の価格比較</h1><p>{e(desc)}</p>'
+                    + "".join(f'<p><b><a href="../../{x["id"]}/index.html">{e(x["label"])} ›</a></b></p>' for x in xs)
+                    + f'<div class="cards">{html}</div>'
                     + (f'<h2>{e(g["name"])}のほかの分類</h2><ul class="guidelist">'
                        + "".join(f'<li><a href="../{o["id"]}/index.html">{e(o["name"])}</a></li>' for o, _ in others)
                        + '</ul>' if others else "")
@@ -369,6 +374,7 @@ def build(con, conf, today: str, updated: str) -> int:
         gdeals = [d for d in recent if d["category"] in gids][:8]
         guse = [u for u in uses if u["category"] in gids]
         more = ([("../ranking/index.html", "ランキング（今週の値下げ額・単位あたりが安い順）")] if ranking else []) \
+            + [(f"../{x['id']}/index.html", x["label"]) for x in cross if x["group"] == g["id"]] \
             + ([("../taiou/index.html", "本体の型番から消耗品を探す（対応表）")]
                 if taiou and any(cg.get("compat") and cg["id"] in caps_by_id for cg in g["catalogs"]) else []) \
             + ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
@@ -465,7 +471,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + (["ranking/"] if ranking else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -815,6 +821,60 @@ q.addEventListener("input",go);}})();</script>"""
     write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
                                    desc + "対応する本体はメーカー公式の情報で確認しています。", updated, [("本体の型番で探す", "taiou/")]))
     return len(rows)
+
+
+def _cross(conf, catalogs, write, updated) -> list[dict]:
+    """カタログ横断の比較ページ（config の cross_pages。例 /denchi/：乾電池のサイズごとに、シリーズ別の1本あたり最安を並べる）
+
+    行は各カタログの商品（items の ID が同じもの）のまとめ（build_pages の返り値）から作る。今日のデータがある
+    カタログが 2 つ未満なら、そのページは作らない。返り値は作ったページの設定
+    """
+    caps = {cg["id"]: (cg, summ) for cg, summ in catalogs}
+    made = []
+    for x in conf.get("cross_pages", []):
+        have = [caps[c] for c in x["catalogs"] if c in caps]
+        if len(have) < 2:
+            continue
+        u = x["unit"]
+
+        def per(v):
+            return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
+        sections, n_rows = "", 0
+        for fid, fname in x["items"]:
+            rows = [(cg, s) for cg, summ in have for s in summ if s["fl"]["id"] == fid]
+            if not rows:
+                continue
+            rows.sort(key=lambda r: r[1]["box"]["per_cup"])
+            n_rows += len(rows)
+            trs = ""
+            for i, (cg, s) in enumerate(rows, 1):
+                box, bulk = s["box"], s["bulk"]
+                href = f'../{cg["dir"]}/{fid}/index.html'
+                trs += (f'<tr><td class="num">{i}</td><td><a href="{href}"><b>{e(cg["hub_name"])}</b></a>'
+                        f'<div class="muted small">{e(fname)}</div></td>'
+                        f'<td class="num"><b>{per(box["per_cup"])}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>'
+                        f'<td class="num">' + (f'{per(bulk["per_cup"])}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
+                        + f'</td><td class="num">{s["n"]}</td></tr>')
+            sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th>シリーズ</th>'
+                         f'<th>1パックで買う最安<br>（1{e(u)}あたり）</th><th>まとめ買いの最安<br>（1{e(u)}あたり）</th><th>出品数</th></tr></thead>'
+                         f'<tbody>{trs}</tbody></table></div>')
+        if not n_rows:
+            continue
+        toc = " ・ ".join(f'<a href="#{e(fid)}">{e(fn)}</a>' for fid, fn in x["items"] if f'id="{fid}"' in sections)
+        lists = "".join(f'<li><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
+        body = f"""<h1>{e(x["h1"])}</h1>
+<p>{x["intro"]}</p>
+<p class="small">{toc}</p>
+<div class="summary"><b>見かた</b><ul>
+<li>「1パックで買う最安」は、そのシリーズで1パックだけ買うときに、1{e(u)}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）。</li>
+<li>「まとめ買いの最安」は、同じパックを何パックかまとめて売る出品のほうが安いときだけ出しています。</li>
+<li>1{e(u)}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。</li></ul></div>
+{sections}
+<h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
+        write(f'{x["id"]}/index.html', page(conf, x["title"], body, 1, x["desc"], updated, [*group_trail(conf, x), (x["label"], f'{x["id"]}/')]))
+        made.append(x)
+    return made
 
 
 def _search(conf, glist, enriched, catalogs, guides, uses, write, updated) -> int:
