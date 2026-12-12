@@ -4,6 +4,7 @@ import html
 import json
 import re
 import shutil
+import statistics
 import unicodedata
 import urllib.parse
 from datetime import datetime, timedelta
@@ -467,6 +468,7 @@ def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
     keyf = (lambda r: r["capacity_gb"]) if cat["metric"] == "capacity" else (lambda r: _mah_bucket(r["mah"]))
     best: dict = {}
     count: dict = {}
+    per_day: dict = {}
     for r in con.execute("SELECT d.item_code, d.date, d.min_price, i.name, i.capacity_gb, i.mah FROM daily d "
                          "JOIN items i USING(item_code) WHERE i.category=? AND d.date BETWEEN ? AND ?", (cat["id"], since, today)):
         if not name_ok(cat, r["name"]):
@@ -479,6 +481,12 @@ def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
         if r["date"] not in m or up < m[r["date"]]:
             m[r["date"]] = up
         count.setdefault(k, set()).add(r["item_code"])
+        per_day.setdefault(k, {}).setdefault(r["date"], set()).add(r["item_code"])
+    for k, m in best.items():  # 記録を始めたばかりで取得件数が少ない日は、変化率の起点にしない
+        nd = per_day[k]
+        med = statistics.median(len(v) for v in nd.values())
+        start = min((d for d in nd if len(nd[d]) >= med / 2), default=None)
+        best[k] = {d: v for d, v in m.items() if start and d >= start}
     recent = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=3)).strftime("%Y-%m-%d")  # 最近記録が無い区分は出さない
     groups = {k: [{"date": d, "min_price": v} for d, v in sorted(m.items())] for k, m in best.items()}
     groups = {k: s for k, s in groups.items() if len(s) >= 2 and s[-1]["date"] >= recent and len(count[k]) >= 3}
@@ -502,7 +510,7 @@ def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
                  f'<figcaption>図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat["unit_label"])}・日ごと）</figcaption></figure>')
     return (f'<h2 id="trend">{e(cat["unit_label"])}の最安の推移</h2>'
             f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとの最安です。'
-            f'記録開始（{md(first)}）から{ndays}日分。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
+            f'記録開始（{md(first)}）から{ndays}日分（取得件数がまだ少なかった最初の日は除く）。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
             f'<div class="tablewrap"><table class="list"><thead><tr><th>{"容量" if cat["metric"] == "capacity" else "容量帯"}</th>'
             f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th>記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
 
