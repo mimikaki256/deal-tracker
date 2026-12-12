@@ -148,6 +148,15 @@
       "note": "※ 1本の JAN コードと容量（PET 2L・500ml）は、伊藤園の商品情報サイトで確認しています。合計の本数は商品名の表記から読み取っています。"
     },
     {
+      "id": "asahi-16cha",
+      "label": "アサヒ 十六茶・十六茶麦茶 2L・660ml・275ml（本数は出品ごと）",
+      "pack_word": "セット",
+      "require_any": [
+        "茶"
+      ],
+      "note": "※ 1本の JAN コードと容量（PET 2L・660ml・275ml）は、アサヒ飲料の商品情報サイト（商品ページと JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。"
+    },
+    {
       "id": "kirin-namacha-525ml",
       "label": "キリン 生茶 525ml（本数は出品ごと）",
       "pack_word": "セット",
@@ -1869,6 +1878,200 @@
           "loose": true,
           "case_sizes": [
             6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-2l",
+      "name": "アサヒ 十六茶 2L",
+      "amazon_name": "アサヒ 十六茶 2L",
+      "group": "asahi-16cha",
+      "note": "（2L・本数は出品ごと）",
+      "must": [],
+      "not": [
+        "660ML",
+        "600ML",
+        "630ML",
+        "275ML",
+        "500ML",
+        "麦茶",
+        "1L×",
+        "ぎゅっと",
+        "ほっと",
+        "ルイボス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603405712",
+          "count": 1,
+          "units": 2,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-660ml",
+      "name": "アサヒ 十六茶 660ml",
+      "amazon_name": "アサヒ 十六茶 660ml",
+      "group": "asahi-16cha",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（660ml・本数は出品ごと）",
+      "must": [
+        "660ML"
+      ],
+      "not": [
+        "2L",
+        "600ML",
+        "630ML",
+        "275ML",
+        "500ML",
+        "麦茶",
+        "2L",
+        "ぎゅっと",
+        "ほっと",
+        "ルイボス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603461213",
+          "count": 1,
+          "units": 0.66,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-275ml",
+      "name": "アサヒ 十六茶 275ml",
+      "amazon_name": "アサヒ 十六茶 275ml",
+      "group": "asahi-16cha",
+      "unit_price_range": [
+        80,
+        800
+      ],
+      "note": "（275ml・本数は出品ごと）",
+      "must": [
+        "275ML"
+      ],
+      "not": [
+        "2L",
+        "660ML",
+        "600ML",
+        "630ML",
+        "500ML",
+        "麦茶",
+        "2L",
+        "ぎゅっと",
+        "ほっと",
+        "ルイボス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603405811",
+          "count": 1,
+          "units": 0.275,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-mugicha-2l",
+      "name": "アサヒ 十六茶麦茶 2L",
+      "amazon_name": "アサヒ 十六茶麦茶 2L",
+      "group": "asahi-16cha",
+      "note": "（2L・本数は出品ごと）",
+      "must": [
+        "麦茶"
+      ],
+      "not": [
+        "660ML",
+        "600ML",
+        "630ML",
+        "275ML",
+        "500ML",
+        "1L×",
+        "ぎゅっと",
+        "ほっと",
+        "ルイボス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603392517",
+          "count": 1,
+          "units": 2,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-mugicha-660ml",
+      "name": "アサヒ 十六茶麦茶 660ml",
+      "amazon_name": "アサヒ 十六茶麦茶 660ml",
+      "group": "asahi-16cha",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（660ml・本数は出品ごと）",
+      "must": [
+        "660ML",
+        "麦茶"
+      ],
+      "not": [
+        "2L",
+        "600ML",
+        "630ML",
+        "275ML",
+        "500ML",
+        "2L",
+        "ぎゅっと",
+        "ほっと",
+        "ルイボス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603461916",
+          "count": 1,
+          "units": 0.66,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
           ]
         }
       ]
