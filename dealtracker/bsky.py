@@ -10,7 +10,7 @@ import urllib.request
 from datetime import datetime, timezone
 
 from .common import DATA_DIR, env, now_jst
-from .specs import capacity_label, unit_price
+from .specs import capacity_label, unit_fmt, unit_price
 from .xpost import shorten_name
 
 PDS = "https://bsky.social/xrpc"
@@ -20,7 +20,7 @@ def compose(item, deal: dict, cat: dict, page_url: str) -> str:
     head = "【30日最安値】" if deal["kind"] == "new_low" else "【急な値下がり】"
     cap = capacity_label(item["capacity_gb"], item["mah"])
     up = unit_price(cat["metric"], deal["price"], item["capacity_gb"], item["mah"])
-    up_txt = f"（{up:,.0f}{cat['unit_label']}）" if up else ""
+    up_txt = f"（{unit_fmt(up)}{cat['unit_label']}）" if up else ""
     postage = "" if item["postage_included"] else "※送料別\n"
     for limit in (60, 40, 25, 15):
         text = (

@@ -46,7 +46,7 @@
     "hashtags": ["#PR"]
   },
   "groups": [
-    {"id": "gadget", "name": "ガジェット・PC周辺", "nav": "ガジェット", "desc": "SSD・microSD・モバイルバッテリー・HDD・USBメモリの価格を毎日記録し、1TBあたり・1000mAhあたりの単価で比較します。"},
+    {"id": "gadget", "name": "ガジェット・PC周辺", "nav": "ガジェット", "desc": "SSD・microSD・モバイルバッテリー・HDD・USBメモリの価格を毎日記録し、1GBあたり・1000mAhあたりの単価で比較します。"},
     {"id": "daily", "name": "日用品・食品・ペット", "nav": "日用品・食品・ペット", "desc": "コーヒーカプセル・ミネラルウォーター・猫のおやつ・浄水器カートリッジなど、いつもの消耗品を1杯・1L・1本・1個あたりの価格で比較します。", "sections": [{"id": "food", "name": "食品・飲料"}, {"id": "pet", "name": "ペット"}, {"id": "home", "name": "日用品"}]}
   ],
   "categories": [
@@ -55,7 +55,7 @@
       "group": "gadget",
       "name": "SSD",
       "metric": "capacity",
-      "unit_label": "円/TB",
+      "unit_label": "円/GB",
       "tags": ["#SSD"],
       "searches": ["SSD 500GB", "SSD 1TB", "SSD 2TB", "SSD 4TB", "外付けSSD 1TB", "M.2 NVMe SSD 1TB", "M.2 NVMe SSD 2TB", "ポータブルSSD 2TB"],
       "must_include_any": ["SSD", "NVMe"],
@@ -68,7 +68,7 @@
       "group": "gadget",
       "name": "microSD",
       "metric": "capacity",
-      "unit_label": "円/TB",
+      "unit_label": "円/GB",
       "tags": ["#microSD"],
       "searches": ["microSDXC 128GB", "microSDXC 256GB", "microSDXC 512GB", "microSDXC 1TB", "microSD 高耐久 ドライブレコーダー", "microSDXC V30 A2"],
       "must_include_any": ["microSD", "マイクロSD", "MICROSD"],
@@ -89,8 +89,8 @@
       "min_price": 800,
       "max_price": 50000
     },
-    {"id": "hdd", "group": "gadget", "name": "HDD", "metric": "capacity", "unit_label": "円/TB", "tags": ["#HDD"], "searches": ["外付けHDD 2TB", "外付けHDD 4TB", "外付けHDD 8TB", "内蔵HDD 4TB", "内蔵HDD 8TB", "ポータブルHDD 2TB"], "must_include_any": ["HDD", "ハードディスク"], "exclude": ["SSD", "ケース", "スタンド", "ドック", "中古", "ジャンク", "ブルーレイ", "DVDレコーダー", "HDDレコーダー", "nasne", "ナスネ", "DVR", "NVR", "XVR", "液晶テレビ", "有機ELテレビ", "ノートパソコン", "デスクトップ", "Core i", "Ryzen", "Celeron", "再生品", "リファービッシュ", "カバー", "ポーチ", "フィルム", "NAS", "クレードル", "データ復旧", "カメラ", "録画機", "防犯", "ネットワーク", "リンクステーション", "LinkStation", "テラステーション", "TeraStation", "RECBOX", "LAN DISK", "LANDISK", "個セット", "台セット"], "min_price": 3000, "max_price": 150000},
-    {"id": "usb", "group": "gadget", "name": "USBメモリ", "metric": "capacity", "unit_label": "円/TB", "tags": ["#USBメモリ"], "searches": ["USBメモリ 64GB", "USBメモリ 128GB", "USBメモリ サンディスク", "USBメモリ キオクシア", "USBメモリ バッファロー", "USBメモリ Type-C 128GB"], "must_include_any": ["USBメモリ", "USBメモリー", "USBフラッシュ", "フラッシュメモリ", "フラッシュドライブ"], "exclude": ["SSD", "microSD", "マイクロSD", "カードリーダー", "中古", "ジャンク", "名入れ", "名前入り", "刻印", "ケース", "ストラップ", "キャップのみ", "個セット", "本セット", "ウイルスチェック"], "min_price": 300, "max_price": 50000}
+    {"id": "hdd", "group": "gadget", "name": "HDD", "metric": "capacity", "unit_label": "円/GB", "tags": ["#HDD"], "searches": ["外付けHDD 2TB", "外付けHDD 4TB", "外付けHDD 8TB", "内蔵HDD 4TB", "内蔵HDD 8TB", "ポータブルHDD 2TB"], "must_include_any": ["HDD", "ハードディスク"], "exclude": ["SSD", "ケース", "スタンド", "ドック", "中古", "ジャンク", "ブルーレイ", "DVDレコーダー", "HDDレコーダー", "nasne", "ナスネ", "DVR", "NVR", "XVR", "液晶テレビ", "有機ELテレビ", "ノートパソコン", "デスクトップ", "Core i", "Ryzen", "Celeron", "再生品", "リファービッシュ", "カバー", "ポーチ", "フィルム", "NAS", "クレードル", "データ復旧", "カメラ", "録画機", "防犯", "ネットワーク", "リンクステーション", "LinkStation", "テラステーション", "TeraStation", "RECBOX", "LAN DISK", "LANDISK", "個セット", "台セット"], "min_price": 3000, "max_price": 150000},
+    {"id": "usb", "group": "gadget", "name": "USBメモリ", "metric": "capacity", "unit_label": "円/GB", "tags": ["#USBメモリ"], "searches": ["USBメモリ 64GB", "USBメモリ 128GB", "USBメモリ サンディスク", "USBメモリ キオクシア", "USBメモリ バッファロー", "USBメモリ Type-C 128GB"], "must_include_any": ["USBメモリ", "USBメモリー", "USBフラッシュ", "フラッシュメモリ", "フラッシュドライブ"], "exclude": ["SSD", "microSD", "マイクロSD", "カードリーダー", "中古", "ジャンク", "名入れ", "名前入り", "刻印", "ケース", "ストラップ", "キャップのみ", "個セット", "本セット", "ウイルスチェック"], "min_price": 300, "max_price": 50000}
   ],
   "capsules": {"enabled": true},
   "catalog_fetch": {"max_per_run": 200, "min_interval_hours": 2.5, "max_minutes": 9}

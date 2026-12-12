@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from . import db as dbm
 from .common import SITE_DIR
 from .deals import price_stats, verdict
-from .specs import capacity_label, name_ok, unit_price
+from .specs import capacity_label, name_ok, unit_fmt, unit_price
 from .uses import USES, use_match
 from .xpost import shorten_name
 
@@ -231,7 +231,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <article class="item">
 <div class="itemhead">{thumb(it, 2, 120)}<div>
 <h1>{e(shorten_name(it['name'], 80))}</h1>
-<p class="price">{yen(it['last_price'])} <span class="unit">{f"{x['up']:,.0f}{cat['unit_label']}" if x['up'] else ""}</span></p>
+<p class="price">{yen(it['last_price'])} <span class="unit">{f"{unit_fmt(x['up'])}{cat['unit_label']}" if x['up'] else ""}</span></p>
 <p><span class="badge {vcls}">{e(vlabel)}</span></p>
 {buy_button(it)}
 {_amazon_item(conf, it)}
@@ -395,7 +395,7 @@ def build(con, conf, today: str, updated: str) -> int:
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>{entry}'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
-            + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1TB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
+            + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
             + gsections
             + (f'<h2>用途別の最安値</h2><div class="cards">'
                + "".join(f'<a class="card" href="use/{u["id"]}/index.html"><h3>{e(u["short"])}</h3>'
@@ -463,7 +463,7 @@ def _cat_card(cat, enriched, pre="") -> str:
     xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
     ups = sorted([x for x in xs if x["up"]], key=lambda x: x["up"])
     best = ups[0] if ups else None
-    best_html = (f'<p>最安単価: <b>{best["up"]:,.0f}{e(cat["unit_label"])}</b><br>'
+    best_html = (f'<p>最安単価: <b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b><br>'
                  f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
     return (f'<a class="card" href="{pre}{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
             f'<p class="muted small">{len(xs)}商品を追跡中</p>{best_html}</a>')
@@ -518,12 +518,12 @@ def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
     for k in order:
         s = groups[k]
         a, b = s[0]["min_price"], s[-1]["min_price"]
-        rows += (f'<tr><td>{e(str(label(k)))}</td><td class="num">{a:,.0f}<div class="muted small">{md(s[0]["date"])}</div></td>'
-                 f'<td class="num"><b>{b:,.0f}</b><div class="muted small">{md(s[-1]["date"])}</div></td>'
+        rows += (f'<tr><td>{e(str(label(k)))}</td><td class="num">{unit_fmt(a)}<div class="muted small">{md(s[0]["date"])}</div></td>'
+                 f'<td class="num"><b>{unit_fmt(b)}</b><div class="muted small">{md(s[-1]["date"])}</div></td>'
                  f'<td class="num">{(b - a) / a * 100:+.1f}%</td><td class="num">{len(count[k])}</td></tr>')
     figs = ""
     for k in sorted(groups, key=lambda k: -len(count[k]))[:charts]:
-        figs += (f'<h3>{e(str(label(k)))}</h3><figure class="diagram">{chart_svg(groups[k], h=160)}'
+        figs += (f'<h3>{e(str(label(k)))}</h3><figure class="diagram">{chart_svg(groups[k], h=160, dec=2 if cat["metric"] == "capacity" else 0)}'
                  f'<figcaption>図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat["unit_label"])}・日ごと）</figcaption></figure>')
     return (f'<h2 id="trend">{e(cat["unit_label"])}の最安の推移</h2>'
             f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとの最安です。'
@@ -565,7 +565,7 @@ def _grouped_tables(xs, cat, depth, limit=20) -> str:
                           f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
                           f'<div class="muted small">{e(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
                           f'<td class="num">{yen(it["last_price"])}</td>'
-                          f'<td class="num">{f"{x["up"]:,.0f}" if x["up"] else "-"}</td>'
+                          f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
                           f'<td class="num">{yen(x["low30"])}</td>'
                           f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
         sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
@@ -696,7 +696,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
                 continue
             a, b = series[0]["min_price"], series[-1]["min_price"]
             diff = (b - a) / a * 100
-            summary += f'<li>{e(cat["name"])}の最安単価：{a:,.0f} → <b>{b:,.0f}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
+            summary += f'<li>{e(cat["name"])}の最安単価：{unit_fmt(a)} → <b>{unit_fmt(b)}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
             sections += (f'<h3>{e(cat["name"])}の最安単価の推移（{e(cat["unit_label"])}）</h3>'
                          f'<figure class="diagram">{chart_svg(series)}<figcaption>図：{e(cat["name"])}の追跡商品の中での最安単価（日ごと）</figcaption></figure>')
         drops = []
@@ -914,7 +914,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
                 f'<td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
                 f'<div class="muted small">{e(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
-                f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{x["up"]:,.0f}</b></td></tr>'
+                f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or 9e9))))
             part += (f'<h3>{e(cat["name"])}（{kl}ごとの1位）</h3>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th>商品</th><th>価格</th>'
@@ -940,15 +940,15 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
         return False
     body = (f'<h1>ランキング（今週の値下げ額・単位あたりの安さ）</h1>'
             f'<p>毎日の価格データから自動で作っています。「今週の値下げ額」は、値下がり検知（30日最安値・急な値下がり）で見つかった出品を、'
-            f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1TB・1杯・1本・1Lあたりが安い順です。</p>'
+            f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1GB・1杯・1本・1Lあたりが安い順です。</p>'
             f'<h2>今週の値下げ額ランキング</h2>'
             + (f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
                f'<tbody>{drop_html}</tbody></table></div>' if drops else '<p class="muted">この7日間の値下がり検知はありません。</p>')
             + sections
             + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。送料・ポイントは含みません。'
               f'Amazonの価格は記録・比較していません。</p>')
-    write("ranking/index.html", page(conf, "ランキング（今週の値下げ額・1TB・1杯・1本あたりが安い順）", body, 1,
-                                     "今週の値下げ額が大きい商品と、SSD・HDDの1TBあたり、コーヒーカプセルの1杯あたり、ちゅ～るの1本あたりなどが安い商品のランキング。毎日自動更新。",
+    write("ranking/index.html", page(conf, "ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）", body, 1,
+                                     "今週の値下げ額が大きい商品と、SSD・HDDの1GBあたり、コーヒーカプセルの1杯あたり、ちゅ～るの1本あたりなどが安い商品のランキング。毎日自動更新。",
                                      updated, [("ランキング", "ranking/")]))
     return True
 

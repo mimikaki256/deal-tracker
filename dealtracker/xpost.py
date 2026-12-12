@@ -5,7 +5,7 @@ import urllib.request
 
 from . import xauth
 from .common import DATA_DIR, env, now_jst
-from .specs import capacity_label, unit_price
+from .specs import capacity_label, unit_fmt, unit_price
 
 TWEET_URL = "https://api.x.com/2/tweets"
 URL_WEIGHT = 23
@@ -40,7 +40,7 @@ def compose(item, deal: dict, cat: dict, conf: dict, item_page_url: str = "") ->
     head = "【30日最安値】" if deal["kind"] == "new_low" else "【急な値下がり】"
     cap = capacity_label(item["capacity_gb"], item["mah"])
     up = unit_price(cat["metric"], deal["price"], item["capacity_gb"], item["mah"])
-    up_txt = f"（{up:,.0f}{cat['unit_label']}）" if up else ""
+    up_txt = f"（{unit_fmt(up)}{cat['unit_label']}）" if up else ""
     link = item_page_url if conf["x"].get("link_target") == "blog" and item_page_url else item["affiliate_url"]
     tags = " ".join(conf["x"].get("hashtags", []) + cat.get("tags", []))
     postage = "" if item["postage_included"] else "※送料別\n"

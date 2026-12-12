@@ -71,12 +71,21 @@ def extract(cat: dict, raw_name: str) -> dict | None:
 
 
 def unit_price(metric: str, price: int, capacity_gb: float | None, mah: int | None) -> float | None:
-    """円/TB または 円/1000mAh"""
+    """円/GB または 円/1000mAh"""
     if metric == "capacity" and capacity_gb:
-        return price / (capacity_gb / 1000)
+        return price / capacity_gb
     if metric == "mah" and mah:
         return price / (mah / 1000)
     return None
+
+
+def unit_fmt(v: float) -> str:
+    """単価の表示：円/GB は 1 桁台なので小数を出す（100 以上は整数）"""
+    if v >= 100:
+        return f"{v:,.0f}"
+    if v >= 10:
+        return f"{v:.1f}"
+    return f"{v:.2f}"
 
 
 def capacity_label(capacity_gb: float | None, mah: int | None) -> str:
