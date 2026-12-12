@@ -16,7 +16,7 @@ catalogs/<id>.json の主な項目
   読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
-  months＝1単位（カートリッジ1個など）を使える月数の目安。カタログに month_label があると「1か月あたり」も出す,
+  months＝1単位（カートリッジ1個など）を使える月数の目安（months_text があれば表示はそれ。例：「4週間」）。カタログに month_label があると「1か月あたり」も出す,
   calc（カタログ）＝一覧ページの「1か月の費用」の計算機 {label, default, step, max}。1日の量 × 30日 × 今日の1単位あたりの最安,
   skus: jan, count, units, official, note＝その JAN だけの注記,
   loose＝1本ごとの JAN（count=1, units=1本の量）。出品ごとの合計本数を商品名の「6本×2ケース」「48本」などから読む。
@@ -178,6 +178,11 @@ def expiry_ok(n: str, min_days: int, today: str) -> bool:
     return False
 
 
+def _mlabel(fl: dict) -> str:
+    """交換目安の表示（months_text があればそれ。例：「4週間」。無ければ「N か月」）"""
+    return fl.get("months_text") or f"{fl['months']}か月"
+
+
 def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None = None,
                 why: list | None = None) -> dict | None:
     """出品1件をカタログの品番に当てる。合わなければ None。why（リスト）を渡すと、除外の理由を1つ追加する
@@ -200,7 +205,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         return no("見出しの禁止語")
     if not all(_norm(k) in n for k in flavor["must"]) or any(_norm(k) in n for k in flavor["not"]):
         return no("商品の必須語なし・禁止語")
-    if any(_norm(k) in n for k in cat.get("exclude", [])):
+    skip = set(group.get("exclude_skip", []))  # 見出しごとに外す除外語（ポット型浄水器のカートリッジの「ポット型」など）
+    if any(_norm(k) in n for k in cat.get("exclude", []) if k not in skip):
         return no("除外語")
     if "expiry_min_days" in cat and not expiry_ok(n, cat["expiry_min_days"], today or datetime.now().strftime("%Y-%m-%d")):
         return no("賞味期限の表記")
@@ -583,7 +589,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      if small is not box else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
                   + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
-                     f'（1{u}で約{fl["months"]}か月使える目安で、1{pk}で買う最安 {box["per_cup"]:.1f}円/{u} を月数で割った値）</li>'
+                     f'（1{u}で約{_mlabel(fl)}使える目安で、1{pk}で買う最安 {box["per_cup"]:.1f}円/{u} を月数で割った値）</li>'
                      if fl.get("months") and cat.get("month_label") else "")
                   + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span></li></ul></div>')
         amz = _amazon_cta(conf, cat, fl, e)
@@ -629,7 +635,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             if not monthly:
                 return ""
             m = s["fl"].get("months")
-            return (f'<td class="num">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{m}か月</div></td>'
+            return (f'<td class="num">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{_mlabel(s["fl"])}</div></td>'
                     if m else '<td class="num muted">―</td>')
 
         def packs_short(fl):
