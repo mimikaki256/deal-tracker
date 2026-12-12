@@ -725,13 +725,16 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
         tag = f' <span class="badge">{e(cp["first_label"])}</span>' if fid == first else ""
         return f'<li>{name}{tag}{price}</li>'
 
-    def bodies_html(bodies):
-        return "・".join(f'<span id="{body_anchor(b)}">{e(b)}</span>' for b in bodies)
+    def bodies_html(r):
+        # series_text：型番ではなく「全モデル」などの説明（アンカーを付けず、横断の /taiou/ にも載せない）
+        if r.get("series_text"):
+            return "・".join(e(b) for b in r["bodies"])
+        return "・".join(f'<span id="{body_anchor(b)}">{e(b)}</span>' for b in r["bodies"])
 
     sections = ""
     for sec in cp["sections"]:
         rows = "".join(
-            f'<tr><td><b>{bodies_html(r["bodies"])}</b>' + (f'<div class="muted small">{e(r["status"])}</div>' if r.get("status") else "")
+            f'<tr><td><b>{bodies_html(r)}</b>' + (f'<div class="muted small">{e(r["status"])}</div>' if r.get("status") else "")
             + f'</td><td><ul class="plain">{"".join(cell(f, r.get("first")) for f in r["items"])}</ul>'
             + (f'<div class="muted small">{e(r["note"])}</div>' if r.get("note") else "") + '</td></tr>'
             for r in sec["rows"])
@@ -769,6 +772,8 @@ def compat_index(cat: dict, summary: list[dict]) -> list[dict]:
     out = []
     for sec in cp["sections"]:
         for r in sec["rows"]:
+            if r.get("series_text"):
+                continue
             for b in r["bodies"]:
                 out.append({"body": b, "status": r.get("status", ""), "series": sec["label"], "cat": cat,
                             "first": r.get("first"), "items": [(fmap[f], best.get(f)) for f in r["items"]]})
