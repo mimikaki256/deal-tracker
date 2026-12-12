@@ -82,6 +82,13 @@ def groups(conf) -> list[dict]:
              if c["group"] in secs and c.get("section") not in secs[c["group"]]]
     if stray:
         raise ValueError(f"section が未設定・不明なカテゴリ／カタログ: {stray}")
+    # カテゴリ（/<id>/）・カタログ（/<dir>/）・大分類・固定ページの URL が重なると、あとから書いたページで上書きされる
+    tops = ([c["id"] for c in conf["categories"]] + [cg["dir"] for cg in load_catalogs(conf)]
+            + [g["id"] for g in conf.get("groups", [])]
+            + ["about", "assets", "deals", "guide", "item", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
+    dup = sorted({t for t in tops if tops.count(t) > 1})
+    if dup:
+        raise ValueError(f"URL（最上位のフォルダ）が重なるカテゴリ／カタログ: {dup}")
     return [{**g, "cats": [c for c in conf["categories"] if c["group"] == g["id"]],
              "catalogs": [cg for cg in load_catalogs(conf) if cg["group"] == g["id"]]}
             for g in conf.get("groups", [])]
