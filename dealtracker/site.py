@@ -385,7 +385,15 @@ def build(con, conf, today: str, updated: str) -> int:
         write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated, [(g["name"], f"{g['id']}/")]))
 
     # トップ
-    gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2><div class="cards">{group_cards(g, "")}</div>'
+    def top_cards(g):
+        """トップのカード。sections のある大分類（日用品・食品・ペット）は、小見出し（中分類ページへのリンク）ごとに分ける"""
+        if not g.get("sections"):
+            return f'<div class="cards">{group_cards(g, "")}</div>'
+        parts = [(sec, group_cards(g, "", sec["id"])) for sec in g["sections"]]
+        return "".join(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{h}</div>'
+                       for sec, h in parts if h)
+
+    gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_cards(g)}'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
                         for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     calcs = [cg for cg, _ in catalogs if cg.get("calc")]
@@ -1004,7 +1012,7 @@ a{color:#0f5f73}.wrap{max-width:980px;margin:0 auto;padding:0 16px}
 header{background:#fff;border-top:3px solid #0f5f73;border-bottom:1px solid #e7e2d8}header .wrap{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding-top:12px;padding-bottom:12px}
 .logo{font-weight:700;color:#0f5f73;text-decoration:none;font-size:1.05rem}nav a{margin-left:14px;text-decoration:none;font-size:.92rem}
 .pr{font-size:.78rem;color:#6e685f;padding-top:8px}
-main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2em;border-left:4px solid #0f5f73;padding-left:8px}
+main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2{font-size:1.15rem;margin-top:2em;border-left:4px solid #0f5f73;padding-left:8px}.subh{font-size:1rem;margin:1.1em 0 .5em}.subh a{color:inherit}
 .hero{background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:16px 20px;margin-top:12px}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
 .entry{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}.entry .card{padding:10px 14px}.entry .card h3{font-size:1rem}.entry .card p{margin:.3em 0 0}
