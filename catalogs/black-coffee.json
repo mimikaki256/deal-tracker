@@ -1,0 +1,383 @@
+{
+ "id": "black-coffee",
+ "enabled": true,
+ "group": "daily",
+ "section": "food",
+ "dir": "black-coffee",
+ "about_label": "ブラックコーヒーのペットボトル（ファイア ワンデイ・UCC・ワンダ・ドトール）",
+ "about_unit_note": "ブラックコーヒーは1Lあたり",
+ "nav_label": "ブラックコーヒー",
+ "hub_name": "ブラックコーヒー（ペットボトル）",
+ "card_title": "ブラックコーヒー（ペットボトル・無糖）",
+ "unit": "L",
+ "calc": {
+  "label": "1日に飲む量",
+  "default": 0.5,
+  "step": 0.1,
+  "max": 5
+ },
+ "count_word": "本",
+ "pack_word": "セット",
+ "require_all": [],
+ "qty_regex": "(\\d{1,3})本",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:ケース|箱|セット|CS)",
+  "(\\d{1,2})(?:ケース|箱|CS)(?:セット)?(?!入|以上)",
+  "(\\d{1,2})セット",
+  "本入り?[×X✕*](\\d{1,2})(?=まとめ|[)）])"
+ ],
+ "max_packs": 10,
+ "unit_price_range": [
+  60,
+  800
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "ブラックコーヒー ペットボトル 無糖 ケース",
+ "amazon_hub_label": "Amazonでブラックコーヒーのペットボトル（ケース）を見る",
+ "text": {
+  "item_h1": "{name} の最安値（1Lあたり）",
+  "item_intro": "無糖のブラックコーヒー「{name}」を、<b>1Lあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+  "item_title": "{name} 最安値・1Lあたりの価格",
+  "item_desc": "ブラックコーヒー「{name}」の最安値を1Lあたりで比較。1{pack}なら今日は{per}円/Lから。何本・何ケースで買うと安いか、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ ペットボトルのケースは重く、送料で総額が大きく変わります。送料は販売ページでご確認ください。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "ブラックコーヒー（ペットボトル）の最安値比較（1Lあたり）",
+  "hub_intro": "無糖のブラックコーヒーのペットボトル（キリン ファイア ワンデイ ブラック 600ml、UCC Cold Brew BLACK 500ml・職人の珈琲 無糖 900ml・おいしいカフェインレスコーヒー 無糖 900ml、アサヒ ワンダ モーニングアメリカーノ ブラック 500ml・ドトール ブラック 480ml）を、商品ごとに<b>1Lあたりの価格</b>で比べています。何本・何ケースで買うと安いかも、各ページでわかります。お茶は<a href=\"/ocha/\">お茶のケースの比較</a>、カプセル式のコーヒーは<a href=\"/drip-pod/\">UCC ドリップポッドの比較</a>へ。",
+  "hub_points": [
+   "600ml・500ml・900ml とボトルの大きさが違うため、<b>1本の値段ではなく、容量の合計（600ml×24本＝14.4L、900ml×12本＝10.8L）で割って</b>比べています。",
+   "ケースが重いため、<b>送料で総額が大きく変わります</b>。「送料無料」の印と、販売ページの送料を確かめてください。",
+   "載せているのは、メーカーの公式情報で無糖のブラックと確認できたペットボトルだけです（微糖・ラテ・缶・紙パック・機能性表示食品は載せていません）。「1Lあたり」は容量の合計で割った価格で、送料・ポイントは含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1本（またはケース）の JAN コードと容量は、キリンの商品・品質情報サイト、UCC 上島珈琲の商品情報ページ、アサヒ飲料の商品情報サイト（JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "ブラックコーヒー ペットボトル最安値比較（ファイア ワンデイ・UCC 職人の珈琲・Cold Brew・ワンダ・1Lあたり）",
+  "hub_desc": "無糖のブラックコーヒーのペットボトル（キリン ファイア ワンデイ ブラック、UCC 職人の珈琲 無糖・Cold Brew BLACK、ワンダ モーニングアメリカーノ、ドトール ブラック）の最安値を1Lあたりで比較。1ケース・まとめ買いのどれが安いか、送料無料の最安がわかります。"
+ },
+ "groups": [
+  {
+   "id": "kirin-fire",
+   "label": "キリン ファイア ワンデイ ブラック 600ml（本数は出品ごと）",
+   "pack_word": "セット",
+   "note": "※ 1本（またはケース）の JAN コードと容量は、キリンの商品・品質情報サイトで確認しています。合計の本数は商品名の表記から読み取っています。",
+   "require_any": [
+    "ファイア",
+    "FIRE",
+    "ワンデイ"
+   ]
+  },
+  {
+   "id": "ucc-coldbrew",
+   "label": "UCC Cold Brew BLACK 500ml（本数は出品ごと）",
+   "pack_word": "セット",
+   "note": "※ 1本（またはケース）の JAN コードと容量は、UCC 上島珈琲の商品情報ページで確認しています。合計の本数は商品名の表記から読み取っています。",
+   "require_any": [
+    "COLD BREW",
+    "コールドブリュー",
+    "ColdBrew"
+   ]
+  },
+  {
+   "id": "ucc-900ml",
+   "label": "UCC 職人の珈琲 無糖・おいしいカフェインレスコーヒー 無糖 900ml（本数は出品ごと）",
+   "pack_word": "セット",
+   "note": "※ 1本（またはケース）の JAN コードと容量は、UCC 上島珈琲の商品情報ページで確認しています。合計の本数は商品名の表記から読み取っています。",
+   "require_any": [
+    "職人の珈琲",
+    "カフェインレス"
+   ]
+  },
+  {
+   "id": "asahi",
+   "label": "アサヒ ワンダ モーニングアメリカーノ ブラック 500ml・ドトール ブラック 480ml（本数は出品ごと）",
+   "pack_word": "セット",
+   "note": "※ 1本（またはケース）の JAN コードと容量は、アサヒ飲料の商品情報サイト（JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。",
+   "require_any": [
+    "ワンダ",
+    "WONDA",
+    "ドトール"
+   ]
+  }
+ ],
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "選べる",
+  "よりどり",
+  "選り取り",
+  "詰め合わせ",
+  "詰合せ",
+  "アソート",
+  "ギフト",
+  "微糖",
+  "低糖",
+  "加糖",
+  "甘さ",
+  "ラテ",
+  "ミルク",
+  "カフェオレ",
+  "カフェ・オ・レ",
+  "缶",
+  "紙パック",
+  "トリゴネリン",
+  "TOTONOU",
+  "お歳暮",
+  "お年賀"
+ ],
+ "name_strip": [
+  "(?:のし[・･/]?)?ギフト(?:包装)?(?:対応)?不可",
+  "のし各種対応不可(?:商品です)?"
+ ],
+ "flavor_words": [
+  "ラベルレス",
+  "カフェインレス"
+ ],
+ "items": [
+  {
+   "id": "kirin-fire-oneday-black-600ml",
+   "name": "キリン ファイア ワンデイ ブラック 600ml",
+   "amazon_name": "キリン ファイア ワンデイ ブラック 600ml",
+   "group": "kirin-fire",
+   "note": "（600ml・本数は出品ごと）",
+   "must": [
+    "600"
+   ],
+   "not": [
+    "ラベルレス",
+    "1L",
+    "350ML",
+    "500ML"
+   ],
+   "skus": [
+    {
+     "jan": "4909411089368",
+     "count": 1,
+     "units": 0.6,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    },
+    {
+     "jan": "4909411089375",
+     "count": 1,
+     "units": 0.6,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "kirin-fire-oneday-black-600ml-labelless",
+   "name": "キリン ファイア ワンデイ ブラック 600ml ラベルレス",
+   "amazon_name": "キリン ファイア ワンデイ ブラック ラベルレス 600ml",
+   "group": "kirin-fire",
+   "note": "（600ml・本数は出品ごと）",
+   "must": [
+    "600"
+   ],
+   "not": [
+    "1L",
+    "350ML",
+    "500ML"
+   ],
+   "skus": [
+    {
+     "jan": "4909411088965",
+     "count": 1,
+     "units": 0.6,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ucc-cold-brew-black-500ml",
+   "name": "UCC Cold Brew BLACK 500ml",
+   "amazon_name": "UCC COLD BREW BLACK 500ml",
+   "group": "ucc-coldbrew",
+   "note": "（500ml・本数は出品ごと）",
+   "must": [
+    "500"
+   ],
+   "not": [
+    "ラベルレス",
+    "900ML"
+   ],
+   "skus": [
+    {
+     "jan": "4901201156731",
+     "count": 1,
+     "units": 0.5,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ucc-cold-brew-black-500ml-labelless",
+   "name": "UCC Cold Brew BLACK 500ml ラベルレス",
+   "amazon_name": "UCC COLD BREW BLACK ラベルレス 500ml",
+   "group": "ucc-coldbrew",
+   "note": "（500ml・本数は出品ごと）",
+   "must": [
+    "500"
+   ],
+   "not": [
+    "900ML"
+   ],
+   "skus": [
+    {
+     "jan": "4901201146329",
+     "count": 1,
+     "units": 0.5,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ucc-shokunin-mutou-900ml",
+   "name": "UCC 職人の珈琲 無糖 900ml",
+   "amazon_name": "UCC 職人の珈琲 無糖 900ml",
+   "group": "ucc-900ml",
+   "note": "（900ml・本数は出品ごと）",
+   "must": [
+    "900"
+   ],
+   "not": [
+    "ラベルレス",
+    "カフェインレス",
+    "500ML"
+   ],
+   "skus": [
+    {
+     "jan": "4901201146596",
+     "count": 1,
+     "units": 0.9,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ucc-shokunin-mutou-900ml-labelless",
+   "name": "UCC 職人の珈琲 無糖 900ml ラベルレス",
+   "amazon_name": "UCC 職人の珈琲 無糖 ラベルレス 900ml",
+   "group": "ucc-900ml",
+   "note": "（900ml・本数は出品ごと）",
+   "must": [
+    "900"
+   ],
+   "not": [
+    "カフェインレス",
+    "500ML"
+   ],
+   "skus": [
+    {
+     "jan": "4901201146893",
+     "count": 1,
+     "units": 0.9,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "ucc-caffeineless-mutou-900ml",
+   "name": "UCC おいしいカフェインレスコーヒー 無糖 900ml",
+   "amazon_name": "UCC おいしいカフェインレスコーヒー 無糖 900ml",
+   "group": "ucc-900ml",
+   "note": "（900ml・本数は出品ごと）",
+   "must": [
+    "900"
+   ],
+   "not": [
+    "ラベルレス",
+    "500ML"
+   ],
+   "skus": [
+    {
+     "jan": "4901201150197",
+     "count": 1,
+     "units": 0.9,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      12
+     ]
+    }
+   ]
+  },
+  {
+   "id": "wonda-morning-americano-black-500ml",
+   "name": "アサヒ ワンダ モーニングアメリカーノ ブラック 500ml",
+   "amazon_name": "ワンダ モーニングアメリカーノ ブラック 500ml",
+   "group": "asahi",
+   "note": "（500ml・本数は出品ごと）",
+   "must": [
+    "500"
+   ],
+   "not": [
+    "ラベルレス"
+   ],
+   "skus": [
+    {
+     "jan": "4514603491111",
+     "count": 1,
+     "units": 0.5,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    }
+   ]
+  },
+  {
+   "id": "doutor-black-480ml",
+   "name": "アサヒ ドトール ブラック 480ml",
+   "amazon_name": "ドトール ブラック 480ml",
+   "group": "asahi",
+   "note": "（480ml・本数は出品ごと）",
+   "must": [
+    "480"
+   ],
+   "not": [
+    "ラベルレス"
+   ],
+   "skus": [
+    {
+     "jan": "4514603467017",
+     "count": 1,
+     "units": 0.48,
+     "official": true,
+     "loose": true,
+     "case_sizes": [
+      24
+     ]
+    }
+   ]
+  }
+ ]
+}
