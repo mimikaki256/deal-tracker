@@ -123,7 +123,10 @@ def _crumbs(conf, trail, r) -> tuple[str, str]:
     return vis, f'<script type="application/ld+json">{js}</script>\n'
 
 
-def page(conf, title, body, depth, desc=None, updated="", crumbs=None):
+THIN_DAYS = 3  # 価格の記録がこの日数未満の商品ページは noindex（BACKLOG 9）
+
+
+def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=False):
     r = "../" * depth
     site = conf["site"]
     crumb_html, crumb_ld = _crumbs(conf, crumbs, r)
@@ -133,7 +136,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None):
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title>
-<meta name="description" content="{e(desc or site['description'])}">
+<meta name="description" content="{e(desc or site['description'])}">{'<meta name="robots" content="noindex,follow">' if noindex else ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
@@ -208,6 +211,7 @@ def build(con, conf, today: str, updated: str) -> int:
         rows = dbm.history(con, it["item_code"],
                            (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d"))
         st = price_stats(con, it["item_code"], today, 90, include_today=True)
+        x["thin"] = len(rows) < THIN_DAYS  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
         vlabel, vcls = x["verdict"]
         specs = [("容量", capacity_label(it["capacity_gb"], it["mah"]))]
         if it["speed"]:
@@ -244,7 +248,7 @@ def build(con, conf, today: str, updated: str) -> int:
               page(conf, shorten_name(it["name"], 40) + " の価格推移", body, 2,
                    f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
-                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")]))
+                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"]))
         count += 1
 
     # カテゴリページ
@@ -435,7 +439,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if base:
         urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
-               [f"item/{slug(x['it']['item_code'])}/" for x in enriched]
+               [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     return count
