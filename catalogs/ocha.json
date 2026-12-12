@@ -76,7 +76,7 @@
     },
     {
       "id": "oiocha-1l",
-      "label": "伊藤園 お～いお茶 1L（緑茶・濃い茶・ほうじ茶、本数は出品ごと）",
+      "label": "伊藤園 お～いお茶 1L（緑茶・濃い茶・ほうじ茶・濃い茶 PREMIUM STRONG、本数は出品ごと）",
       "pack_word": "セット",
       "require_any": [
         "茶"
@@ -479,6 +479,92 @@
       "skus": [
         {
           "jan": "4901085656488",
+          "count": 1,
+          "units": 1,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oiocha-premium-strong-1l",
+      "name": "伊藤園 お～いお茶 濃い茶 PREMIUM STRONG 1L",
+      "amazon_name": "伊藤園 お～いお茶 濃い茶 PREMIUM STRONG 1L",
+      "group": "oiocha-1l",
+      "note": "（1L・本数は出品ごと）",
+      "must": [
+        "1L",
+        "濃い"
+      ],
+      "not": [
+        "2L",
+        "600ML",
+        "525ML",
+        "460ML",
+        "350ML",
+        "280ML",
+        "195ML",
+        "345ML",
+        "485ML",
+        "500ML",
+        "缶",
+        "ティーバッグ",
+        "むぎ",
+        "麦",
+        "玄米",
+        "ほうじ",
+        "ダブル",
+        "ストロングW",
+        "STRONGW",
+        "STRONG W"
+      ],
+      "skus": [
+        {
+          "jan": "4901085655726",
+          "count": 1,
+          "units": 1,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            12
+          ]
+        }
+      ]
+    },
+    {
+      "id": "oiocha-premium-strong-w-1l",
+      "name": "伊藤園 お～いお茶 濃い茶 PREMIUM STRONG W 1L",
+      "amazon_name": "伊藤園 お～いお茶 濃い茶 PREMIUM STRONG W 1L",
+      "group": "oiocha-1l",
+      "note": "（1L・本数は出品ごと）",
+      "must": [
+        "1L",
+        "濃い"
+      ],
+      "not": [
+        "2L",
+        "600ML",
+        "525ML",
+        "460ML",
+        "350ML",
+        "280ML",
+        "195ML",
+        "345ML",
+        "485ML",
+        "500ML",
+        "缶",
+        "ティーバッグ",
+        "むぎ",
+        "麦",
+        "玄米",
+        "ほうじ"
+      ],
+      "skus": [
+        {
+          "jan": "4901085658345",
           "count": 1,
           "units": 1,
           "official": true,
