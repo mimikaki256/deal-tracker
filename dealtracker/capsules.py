@@ -143,7 +143,10 @@ def loose_count(n: str, cases: int, case_sizes: list[int]) -> int:
     「6本×2ケース(12本)」「24本×2箱」「2ケース(12本)」「1セット(48本)」「2L×6個」など。
     出てくる本数が「1ケースの本数」と「その×ケース数」で説明できるものだけ使う
     """
-    nums = {int(m.group(1)) for m in re.finditer(r"(\d{1,3})(?:本|個)", n)} - {0}
+    # 「(24本入×2セット(1本525ML))」の「1本525ML」は1本の容量の説明なので、本数として数えない
+    # （「×12本1000ML」の 12 は本数なので、外すのは「1本」のときだけ）
+    nums = {int(m.group(1)) for m in re.finditer(r"(\d{1,3})(?:本|個)", n)
+            if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L)", n[m.end():]))} - {0}
     if not nums:
         return 0
     per = min(nums)
