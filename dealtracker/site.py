@@ -10,7 +10,7 @@ import urllib.parse
 from datetime import datetime, timedelta
 
 from . import db as dbm
-from .common import SITE_DIR
+from .common import SITE_DIR, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, name_ok, unit_fmt, unit_price
 from .uses import USES, use_match
@@ -563,7 +563,7 @@ def _grouped_tables(xs, cat, depth, limit=20) -> str:
                 rank_html = '<td class="rank">-</td>'
             rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
                           f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
-                          f'<div class="muted small">{e(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
+                          f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
                           f'<td class="num">{yen(it["last_price"])}</td>'
                           f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
                           f'<td class="num">{yen(x["low30"])}</td>'
@@ -913,7 +913,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             rows = "".join(
                 f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
                 f'<td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
-                f'<div class="muted small">{e(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
+                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or 9e9))))
             part += (f'<h3>{e(cat["name"])}（{kl}ごとの1位）</h3>'
@@ -1008,7 +1008,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
 .list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}
 .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}
 .price{font-size:1.25rem;font-weight:700;color:#c0392b;margin:.2em 0}.unit{font-size:.85rem;color:#5f5a52;font-weight:400}.down{color:#1e7b3c}
-.muted{color:#6e685f}.small{font-size:.8rem}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
+.muted{color:#6e685f}.small{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
 .tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
 .list th,.list td{border-bottom:1px solid #efebe3;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#5f5a52;font-weight:600;white-space:nowrap}
 .list{min-width:680px}.list td a{display:block;min-width:240px}

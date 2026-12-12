@@ -32,7 +32,7 @@ import unicodedata
 import urllib.parse
 from datetime import datetime, timedelta
 
-from .common import ROOT, env
+from .common import ROOT, env, shop_html
 
 CATALOG_DIR = ROOT / "catalogs"
 
@@ -595,10 +595,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         amz = _amazon_cta(conf, cat, fl, e)
         rows_total = "".join(
             f'<tr><td class="num"><b>{c}{u}分</b><div class="muted small">{o["boxes"]}{pk}</div></td><td class="num">{yen(o["price"])}</td>'
-            f'<td class="num">{o["per_cup"]:.1f}円</td><td>{e(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
+            f'<td class="num">{o["per_cup"]:.1f}円</td><td>{shop_html(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
             for c, o in sorted(by_total.items()))
         rows_all = "".join(
-            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td>{e(o["name"][:70])}<div class="muted small">{e(o["shop"])}</div></td>'
+            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}</div></td>'
             f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{o["per_cup"]:.1f}円</b></td>'
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))

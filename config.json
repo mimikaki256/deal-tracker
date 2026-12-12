@@ -93,5 +93,6 @@
     {"id": "usb", "group": "gadget", "name": "USBメモリ", "metric": "capacity", "unit_label": "円/GB", "tags": ["#USBメモリ"], "searches": ["USBメモリ 64GB", "USBメモリ 128GB", "USBメモリ サンディスク", "USBメモリ キオクシア", "USBメモリ バッファロー", "USBメモリ Type-C 128GB"], "must_include_any": ["USBメモリ", "USBメモリー", "USBフラッシュ", "フラッシュメモリ", "フラッシュドライブ"], "exclude": ["SSD", "microSD", "マイクロSD", "カードリーダー", "中古", "ジャンク", "名入れ", "名前入り", "刻印", "ケース", "ストラップ", "キャップのみ", "個セット", "本セット", "ウイルスチェック"], "min_price": 300, "max_price": 50000}
   ],
   "capsules": {"enabled": true},
+  "bundle_shops": ["LOHACO by アスクル", "イオンスタイルオンラインHOME", "マルエツ ふれあいショッピング", "食品のネットスーパー・さんきん"],
   "catalog_fetch": {"max_per_run": 200, "min_interval_hours": 2.5, "max_minutes": 9}
 }
