@@ -3,6 +3,9 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-12 17:00（JST）
+- 公開：6ea52c7（乾電池 5 カタログの相互リンク・/denchi/ へのリンク）を run 48948951091 で公開（成功）。本番で /alkaline/・/drycell/・/evolta/・/impulse/・/voltage/ の一覧に /denchi/ と他メーカーへのリンクがあること、/denchi/ の 200 を確認。
+
 ## 2026-12-12 16:52（JST）
 - やったこと：BACKLOG 11e(1)。/alkaline/・/drycell/・/evolta/・/impulse/・/voltage/ の一覧の説明に、ほかのメーカーのカタログ（/impulse/・/voltage/）とメーカー横断の /denchi/ へのリンクを追加（6ea52c7）。11e は完了。
 - 確認したこと：Releases の最新 DB のコピーで site_check diff → 変化は 5 カタログの index.html の説明文だけ、リンク切れ 0（688 ページ・サイトマップ 583 URL）。
