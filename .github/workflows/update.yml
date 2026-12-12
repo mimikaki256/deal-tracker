@@ -3,6 +3,10 @@ name: update
 on:
   schedule:
     - cron: "15 */3 * * *"   # 3時間ごと（UTC）
+    # 予備：GitHub は混雑時に定時実行を抜かすことがある（12/11〜12 は1日1回しか来なかった）。
+    # PC が止まっている夜も値段が更新されるよう、毎時47分（混みにくい時刻）にも動かす。
+    # 同時に2つは動かない（concurrency: update）ので重なっても問題ない。
+    - cron: "47 * * * *"
   workflow_dispatch: {}
 
 permissions:
