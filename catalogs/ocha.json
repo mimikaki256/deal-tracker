@@ -82,6 +82,12 @@
       "note": "※ 1本の JAN コードと容量（PET 650ml）は、伊藤園の商品情報サイトで確認しています。合計の本数は商品名の表記から読み取っています。"
     },
     {
+      "id": "itoen-kuromamecha-600ml",
+      "label": "伊藤園 かりっと大豆イソフラボン黒豆茶 600ml（本数は出品ごと）",
+      "pack_word": "セット",
+      "note": "※ 1本の JAN コードと容量（PET 600ml）は、伊藤園の商品情報サイトで確認しています。合計の本数は商品名の表記から読み取っています。"
+    },
+    {
       "id": "kirin-namacha-525ml",
       "label": "キリン 生茶 525ml（本数は出品ごと）",
       "pack_word": "セット",
@@ -501,6 +507,37 @@
           "jan": "4901085663059",
           "count": 1,
           "units": 0.65,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "itoen-kuromamecha-600ml",
+      "name": "伊藤園 かりっと大豆イソフラボン黒豆茶 600ml",
+      "amazon_name": "伊藤園 かりっと大豆イソフラボン黒豆茶 600ml",
+      "group": "itoen-kuromamecha-600ml",
+      "note": "（600ml・本数は出品ごと）",
+      "must": [
+        "600ML",
+        "黒豆茶"
+      ],
+      "not": [
+        "麦茶",
+        "むぎ茶",
+        "2L",
+        "650ML",
+        "350ML",
+        "缶"
+      ],
+      "skus": [
+        {
+          "jan": "4901085662977",
+          "count": 1,
+          "units": 0.6,
           "official": true,
           "loose": true,
           "case_sizes": [
