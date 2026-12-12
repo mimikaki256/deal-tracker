@@ -1,0 +1,440 @@
+{
+  "id": "dish-detergent",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "dish-detergent",
+  "about_label": "食器用洗剤（花王 キュキュットのつめかえ用）",
+  "about_unit_note": "食器用洗剤は1Lあたり",
+  "nav_label": "食器用洗剤",
+  "hub_name": "食器用洗剤（キュキュット）",
+  "card_title": "食器用洗剤（キュキュット つめかえ用）",
+  "unit": "L",
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:個|袋)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|袋|パック|セット|箱)",
+    "(\\d{1,2})(?:個|袋|パック|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|袋)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    250,
+    2500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "キュキュット つめかえ",
+  "amazon_hub_label": "Amazonでキュキュットのつめかえ用を見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "食洗機",
+    "食器洗い乾燥機",
+    "泡スプレー",
+    "泡パック",
+    "ハンドマイルド",
+    "ウルトラクリーン",
+    "業務用",
+    "4.5L",
+    "マジックリン",
+    "ハイター"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "花王 {name} の最安値（1Lあたり）",
+    "item_intro": "花王の食器用洗剤「{name}」を、<b>1Lあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1Lあたりの価格",
+    "item_desc": "花王の食器用洗剤「{name}」の最安値を1Lあたりで比較。今日は{per}円/Lから。1個で買うのと何個セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 容量とJANコードは、花王公式通販（My Kao Mall）の商品ページの「サイズ・JANコード等」で確認しています。何個セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの商品との詰め合わせ・選べるセット・ギフトは除外しています。",
+      "※ 洗浄力や香りの比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "食器用洗剤 キュキュットの最安値比較（1Lあたり）",
+    "hub_intro": "花王の食器用洗剤「キュキュット」（オレンジ・マスカット・ピンクグレープフルーツ）、「キュキュット クリア除菌」（グレープフルーツ・レモン・緑茶の香り）、「キュキュット Natural Days＋除菌」のつめかえ用（700ml・1250ml）を、<b>1Lあたりの価格</b>で比べています。700mlと1250ml、1個と何個セットのどれが安いかが、容量で割った価格でわかります。",
+    "hub_points": [
+      "同じキュキュットでも、<b>700mlと1250mlでは1Lあたりの価格が違う</b>ことがあります。袋の値段ではなく、容量の合計（1250ml×6個＝7.5L）で割って比べています。",
+      "キュキュット（中性）とクリア除菌（弱酸性）、Natural Days＋除菌は中身が違う商品なので、見出しを分けています。",
+      "このページの「1Lあたり」は、容量の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。容量とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。4.5Lなどの業務用・食洗機用・泡スプレーは載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "キュキュット 最安値比較（1Lあたり）つめかえ用 700ml・1250ml",
+    "hub_desc": "花王の食器用洗剤 キュキュット・クリア除菌・Natural Days＋除菌のつめかえ用（700ml・1250ml）の最安値を1Lあたりで比較。何個セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "std",
+      "label": "キュキュット（中性）",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "個",
+      "forbid": [
+        "除菌",
+        "クリア",
+        "Natural",
+        "ナチュラル"
+      ]
+    },
+    {
+      "id": "clear",
+      "label": "キュキュット クリア除菌",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "クリア",
+        "CLEAR"
+      ],
+      "forbid": [
+        "Natural",
+        "ナチュラル"
+      ]
+    },
+    {
+      "id": "nd",
+      "label": "キュキュット Natural Days＋除菌",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "Natural",
+        "ナチュラル",
+        "NATURAL"
+      ],
+      "forbid": [
+        "クリア",
+        "CLEAR"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "kyukyutto-orange-700",
+      "name": "キュキュット オレンジの香り つめかえ用 700ml",
+      "amazon_name": "キュキュット オレンジの香り つめかえ用 700ml",
+      "group": "std",
+      "note": "（1個700ml）",
+      "must": [],
+      "not": [
+        "マスカット",
+        "グレープフルーツ",
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418487",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-orange-1250",
+      "name": "キュキュット オレンジの香り つめかえ用 1250ml",
+      "amazon_name": "キュキュット オレンジの香り つめかえ用 1250ml",
+      "group": "std",
+      "note": "（1個1250ml）",
+      "must": [],
+      "not": [
+        "マスカット",
+        "グレープフルーツ",
+        "700"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418500",
+          "count": 1,
+          "units": 1.25,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-muscat-700",
+      "name": "キュキュット マスカットの香り つめかえ用 700ml",
+      "amazon_name": "キュキュット マスカットの香り つめかえ用 700ml",
+      "group": "std",
+      "note": "（1個700ml）",
+      "must": [
+        "マスカット"
+      ],
+      "not": [
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418555",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-muscat-1250",
+      "name": "キュキュット マスカットの香り つめかえ用 1250ml",
+      "amazon_name": "キュキュット マスカットの香り つめかえ用 1250ml",
+      "group": "std",
+      "note": "（1個1250ml）",
+      "must": [
+        "マスカット"
+      ],
+      "not": [
+        "700"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418562",
+          "count": 1,
+          "units": 1.25,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-pinkgf-700",
+      "name": "キュキュット ピンクグレープフルーツの香り つめかえ用 700ml",
+      "amazon_name": "キュキュット ピンクグレープフルーツの香り つめかえ用 700ml",
+      "group": "std",
+      "note": "（1個700ml）",
+      "must": [
+        "ピンク"
+      ],
+      "not": [
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418524",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-clear-700",
+      "name": "キュキュット クリア除菌 つめかえ用 700ml",
+      "amazon_name": "キュキュット クリア除菌 つめかえ用 700ml",
+      "group": "clear",
+      "note": "（1個700ml）",
+      "must": [],
+      "not": [
+        "レモン",
+        "緑茶",
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418593",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-clear-1250",
+      "name": "キュキュット クリア除菌 つめかえ用 1250ml",
+      "amazon_name": "キュキュット クリア除菌 つめかえ用 1250ml",
+      "group": "clear",
+      "note": "（1個1250ml）",
+      "must": [],
+      "not": [
+        "レモン",
+        "緑茶",
+        "700"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418609",
+          "count": 1,
+          "units": 1.25,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-clear-lemon-700",
+      "name": "キュキュット クリア除菌 レモンの香り つめかえ用 700ml",
+      "amazon_name": "キュキュット クリア除菌 レモンの香り つめかえ用 700ml",
+      "group": "clear",
+      "note": "（1個700ml）",
+      "must": [
+        "レモン"
+      ],
+      "not": [
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418623",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-clear-lemon-1250",
+      "name": "キュキュット クリア除菌 レモンの香り つめかえ用 1250ml",
+      "amazon_name": "キュキュット クリア除菌 レモンの香り つめかえ用 1250ml",
+      "group": "clear",
+      "note": "（1個1250ml）",
+      "must": [
+        "レモン"
+      ],
+      "not": [
+        "700"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418630",
+          "count": 1,
+          "units": 1.25,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-clear-greentea-700",
+      "name": "キュキュット クリア除菌 緑茶の香り つめかえ用 700ml",
+      "amazon_name": "キュキュット クリア除菌 緑茶の香り つめかえ用 700ml",
+      "group": "clear",
+      "note": "（1個700ml）",
+      "must": [
+        "緑茶"
+      ],
+      "not": [
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418654",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-clear-greentea-1250",
+      "name": "キュキュット クリア除菌 緑茶の香り つめかえ用 1250ml",
+      "amazon_name": "キュキュット クリア除菌 緑茶の香り つめかえ用 1250ml",
+      "group": "clear",
+      "note": "（1個1250ml）",
+      "must": [
+        "緑茶"
+      ],
+      "not": [
+        "700"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418661",
+          "count": 1,
+          "units": 1.25,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-nd-musk-700",
+      "name": "キュキュット Natural Days＋除菌 無香性 つめかえ用 700ml",
+      "amazon_name": "キュキュット Natural Days＋除菌 無香性 つめかえ用 700ml",
+      "group": "nd",
+      "note": "（1個700ml）",
+      "must": [
+        "無香"
+      ],
+      "not": [
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418692",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-nd-musk-1250",
+      "name": "キュキュット Natural Days＋除菌 無香性 つめかえ用 1250ml",
+      "amazon_name": "キュキュット Natural Days＋除菌 無香性 つめかえ用 1250ml",
+      "group": "nd",
+      "note": "（1個1250ml）",
+      "must": [
+        "無香"
+      ],
+      "not": [
+        "700"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301433367",
+          "count": 1,
+          "units": 1.25,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kyukyutto-nd-verbena-700",
+      "name": "キュキュット Natural Days＋除菌 ヴァーベナ＆シトラスの香り つめかえ用 700ml",
+      "amazon_name": "キュキュット Natural Days＋除菌 ヴァーベナ＆シトラスの香り つめかえ用 700ml",
+      "group": "nd",
+      "note": "（1個700ml）",
+      "must": [],
+      "not": [
+        "無香",
+        "1250",
+        "1.25"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301418678",
+          "count": 1,
+          "units": 0.7,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
