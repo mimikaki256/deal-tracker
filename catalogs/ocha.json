@@ -149,22 +149,22 @@
     },
     {
       "id": "asahi-16cha",
-      "label": "アサヒ 十六茶・ぎゅっと濃い十六茶・十六茶麦茶 2L・660ml・275ml（本数は出品ごと）",
+      "label": "アサヒ 十六茶・ぎゅっと濃い十六茶・十六茶麦茶・十六茶ルイボスブレンド・ほっと十六茶 2L・660ml・630ml・600ml・480ml・275ml（本数は出品ごと）",
       "pack_word": "セット",
       "require_any": [
         "茶"
       ],
-      "note": "※ 1本の JAN コードと容量（PET 2L・660ml・275ml）は、アサヒ飲料の商品情報サイト（商品ページと JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。"
+      "note": "※ 1本の JAN コードと容量（PET 2L・660ml・630ml・600ml・480ml・275ml）は、アサヒ飲料の商品情報サイト（商品ページと JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。"
     },
     {
       "id": "asahi-tea",
-      "label": "アサヒ 一級茶葉烏龍茶 2L・颯 620ml（本数は出品ごと）",
+      "label": "アサヒ 一級茶葉烏龍茶 2L・颯 620ml・旨みの日本茶 600ml・275ml（本数は出品ごと）",
       "pack_word": "セット",
       "require_any": [
         "茶",
         "颯"
       ],
-      "note": "※ 1本の JAN コードと容量（PET 2L・620ml）は、アサヒ飲料の商品情報サイト（JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。"
+      "note": "※ 1本の JAN コードと容量（PET 2L・620ml・600ml・275ml）は、アサヒ飲料の商品情報サイト（JAN コード一覧）で確認しています。合計の本数は商品名の表記から読み取っています。"
     },
     {
       "id": "kirin-namacha-525ml",
@@ -2193,6 +2193,198 @@
           "jan": "4514603464412",
           "count": 1,
           "units": 0.62,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-mugicha-600ml",
+      "name": "アサヒ 十六茶麦茶 600ml",
+      "amazon_name": "アサヒ 十六茶麦茶 600ml",
+      "group": "asahi-16cha",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（600ml・本数は出品ごと）",
+      "must": [
+        "600ML",
+        "麦茶"
+      ],
+      "not": [
+        "2L",
+        "660ML",
+        "630ML",
+        "275ML",
+        "500ML",
+        "ラベルレス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603382310",
+          "count": 1,
+          "units": 0.6,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-16cha-rooibos-630ml",
+      "name": "アサヒ 十六茶ルイボスブレンド 630ml",
+      "amazon_name": "アサヒ 十六茶ルイボスブレンド 630ml",
+      "group": "asahi-16cha",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（630ml・本数は出品ごと）",
+      "must": [
+        "630ML",
+        "ルイボス"
+      ],
+      "not": [
+        "2L",
+        "660ML",
+        "600ML",
+        "275ML",
+        "500ML",
+        "麦茶",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603473513",
+          "count": 1,
+          "units": 0.63,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-hotto16cha-480ml",
+      "name": "アサヒ ほっと十六茶 480ml",
+      "amazon_name": "アサヒ ほっと十六茶 480ml",
+      "group": "asahi-16cha",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（480ml・本数は出品ごと）",
+      "must": [
+        "480ML"
+      ],
+      "not": [
+        "2L",
+        "660ML",
+        "600ML",
+        "630ML",
+        "275ML",
+        "500ML",
+        "麦茶",
+        "ルイボス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603482010",
+          "count": 1,
+          "units": 0.48,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-umami-nihoncha-600ml",
+      "name": "アサヒ 旨みの日本茶 600ml",
+      "amazon_name": "アサヒ 旨みの日本茶 600ml",
+      "group": "asahi-tea",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（600ml・本数は出品ごと）",
+      "must": [
+        "600ML",
+        "日本茶"
+      ],
+      "not": [
+        "2L",
+        "660ML",
+        "630ML",
+        "620ML",
+        "275ML",
+        "500ML",
+        "ラベルレス",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603491012",
+          "count": 1,
+          "units": 0.6,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "asahi-umami-nihoncha-275ml",
+      "name": "アサヒ 旨みの日本茶 275ml",
+      "amazon_name": "アサヒ 旨みの日本茶 275ml",
+      "group": "asahi-tea",
+      "unit_price_range": [
+        80,
+        800
+      ],
+      "note": "（275ml・本数は出品ごと）",
+      "must": [
+        "275ML",
+        "日本茶"
+      ],
+      "not": [
+        "2L",
+        "660ML",
+        "600ML",
+        "630ML",
+        "620ML",
+        "500ML",
+        "缶",
+        "紙パック",
+        "ティーバッグ"
+      ],
+      "skus": [
+        {
+          "jan": "4514603490916",
+          "count": 1,
+          "units": 0.275,
           "official": true,
           "loose": true,
           "case_sizes": [
