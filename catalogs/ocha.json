@@ -2580,6 +2580,46 @@
       ]
     },
     {
+      "id": "kirin-namacha-hojisencha-525ml-labelless",
+      "name": "キリン 生茶 ほうじ煎茶 525ml ラベルレス",
+      "amazon_name": "キリン 生茶 ほうじ煎茶 ラベルレス 525ml",
+      "group": "kirin-namacha-525ml",
+      "note": "（525ml・ラベルレス・ケース販売品、本数は出品ごと）",
+      "must": [
+        "525ML",
+        "ほうじ",
+        "ラベルレス"
+      ],
+      "not": [
+        "熟成",
+        "カフェイン",
+        "からだ晴れ",
+        "リッチ",
+        "ジャスミン",
+        "ラテ",
+        "ホット",
+        "2L",
+        "2000ML",
+        "600ML",
+        "555ML",
+        "300ML",
+        "280ML",
+        "缶"
+      ],
+      "skus": [
+        {
+          "jan": "4909411092719",
+          "count": 1,
+          "units": 0.525,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
       "id": "kirin-namacha-2l",
       "name": "キリン 生茶 2L",
       "amazon_name": "キリン 生茶 2L",
