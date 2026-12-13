@@ -97,3 +97,16 @@ def capacity_label(capacity_gb: float | None, mah: int | None) -> str:
     if mah:
         return f"{mah:,}mAh"
     return "-"
+
+
+def kind(cat: dict, raw_name: str) -> str | None:
+    """種類（外付け・M.2 など）を商品名で判定する。cat["kind_rules"] を上から見て、最初に当てはまったものを返す。
+    当てはまらない・判定しない（kind: null）ものは None（どの種類の比較にも出さない）"""
+    rules = cat.get("kind_rules")
+    if not rules:
+        return None
+    upper = normalize(raw_name).upper()
+    for r in rules:
+        if any(normalize(w).upper() in upper for w in r["any"]) and not any(normalize(w).upper() in upper for w in r.get("none", [])):
+            return r["kind"]
+    return None

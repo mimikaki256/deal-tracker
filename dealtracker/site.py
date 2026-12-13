@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from . import db as dbm
 from .common import SITE_DIR, shop_html
 from .deals import price_stats, verdict
-from .specs import capacity_label, name_ok, unit_fmt, unit_price
+from .specs import capacity_label, kind as spec_kind, name_ok, unit_fmt, unit_price
 from .uses import USES, use_match
 from .xpost import shorten_name
 
@@ -206,6 +206,7 @@ def build(con, conf, today: str, updated: str) -> int:
         enriched.append({
             "it": it, "cat": cat,
             "up": unit_price(cat["metric"], it["last_price"], it["capacity_gb"], it["mah"]),
+            "kind": spec_kind(cat, it["name"]),
             "low30": st["min"] if st else None,
             "verdict": verdict(con, it["item_code"], today, window),
         })
@@ -262,6 +263,9 @@ def build(con, conf, today: str, updated: str) -> int:
     # カテゴリページ
     for cat in conf["categories"]:
         xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
+        if cat.get("kinds"):
+            _kind_pages(con, conf, cat, xs, today, updated, write)
+            continue
         sections = _grouped_tables(xs, cat, 1)
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
@@ -471,7 +475,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -499,7 +503,47 @@ def _catalog_card(cg, caps, pre="") -> str:
             f'<p>1{cb.get("pk", cpk)}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
 
 
-def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
+def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
+    """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
+    一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
+    by = {k["id"]: [x for x in xs if x["kind"] == k["id"]] for k in cat["kinds"]}
+    unknown = sum(1 for x in xs if x["kind"] is None)
+    cards, secs = "", ""
+    for k in cat["kinds"]:
+        ks = by[k["id"]]
+        ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
+        best = (f'<p>最安単価: <b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b><br>'
+                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span></p>') if ups else ""
+        cards += (f'<a class="card" href="{k["id"]}/index.html"><h3>{e(k["name"])}</h3>'
+                  f'<p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p>{best}</a>')
+        tables = _grouped_tables(ks, cat, 1, limit=5, h="h3")
+        secs += (f'<h2 id="{k["id"]}">{e(k["name"])}</h2><p class="muted small">{e(k["desc"])}</p>'
+                 f'{tables or "<p class=muted>まだデータがありません。</p>"}'
+                 f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
+        body = (f'<h1>{e(k["name"])} 価格比較・最安値</h1>'
+                f'<p>{e(k["desc"])}</p>'
+                f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
+                f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
+                f'{_grouped_tables(ks, cat, 2) or "<p class=muted>まだデータがありません。</p>"}'
+                f'{_cat_trend(con, cat, today, kind=k["id"])}')
+        write(f"{cat['id']}/{k['id']}/index.html",
+              page(conf, f"{k['name']} 価格比較・最安値ランキング", body, 2,
+                   f"{k['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
+                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")]))
+    note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
+            if unknown else "")
+    names = "・".join(k["short"] for k in cat["kinds"])
+    body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
+            f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も1GBあたりの相場も違うため、<b>種類ごとに分けて</b>、'
+            f'容量ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
+            f'<div class="cards">{cards}</div>{note}{secs}')
+    write(f"{cat['id']}/index.html",
+          page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
+               f"{cat['name']}の価格を種類（{names}）・容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
+               [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")]))
+
+
+def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     """カテゴリ一覧ページの「最安単価の推移」：容量（容量帯）ごとに、記録した出品の中での最安単価を日ごとに集計する。
     出品数の多い区分はグラフ、すべての区分は表（最初の日→最新の日）で見せる"""
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
@@ -510,6 +554,8 @@ def _cat_trend(con, cat, today: str, days=90, charts=3) -> str:
     for r in con.execute("SELECT d.item_code, d.date, d.min_price, i.name, i.capacity_gb, i.mah FROM daily d "
                          "JOIN items i USING(item_code) WHERE i.category=? AND d.date BETWEEN ? AND ?", (cat["id"], since, today)):
         if not name_ok(cat, r["name"]):
+            continue
+        if kind and spec_kind(cat, r["name"]) != kind:
             continue
         up = unit_price(cat["metric"], r["min_price"], r["capacity_gb"], r["mah"])
         if not up:
@@ -562,7 +608,7 @@ def _mah_bucket(mah):
     return "25,000mAh以上"
 
 
-def _grouped_tables(xs, cat, depth, limit=20) -> str:
+def _grouped_tables(xs, cat, depth, limit=20, h="h2") -> str:
     """容量（または容量帯）ごとに、単価が安い順のランキング表を作る"""
     r = "../" * depth
     groups: dict = {}
@@ -589,7 +635,7 @@ def _grouped_tables(xs, cat, depth, limit=20) -> str:
                           f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
                           f'<td class="num">{yen(x["low30"])}</td>'
                           f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
-        sections += (f'<h2>{e(str(label))}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
+        sections += (f'<{h}>{e(str(label))}</{h}><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                      f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
                      f'<tbody>{rows_html}</tbody></table></div>')
     return sections
