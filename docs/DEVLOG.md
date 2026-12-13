@@ -3,6 +3,10 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-14 00:08（JST）
+- 公開：70d928a（/softinone/ 5 JAN）・3d7a39f（/denthealth/ 9 JAN、/nonio/ からリンク）・2fcc3c1（/hamigaki/ にデントヘルス 5 商品）を run 49124455432 で公開（成功）。本番で /softinone/・/softinone/sarasara-refill-380/・/softinone/sukkiri-pump-520/・/denthealth/・/denthealth/dx-double-85/・/denthealth/kosyu-28/・/hamigaki/・/nonio/・/daily/home/ が 200、/denthealth/ の 9 商品と 9,294.1円/kg、/softinone/ の 573.7円/L、/hamigaki/ のデントヘルス 5 行、/daily/home/ のカード 2 枚、サイトマップに 16 URL、/nonio/ → /denthealth/ のリンク、Amazon リンク（tag=pricelog-22・rel="sponsored noopener"）を確認。
+- この回：3 工程（カタログ 2〔新ジャンル：シャンプー〕、横断表 1。JAN +14、カタログ 64 個に）。Yahoo API：約 20 リクエスト（＋DB コピーへの取得 14）。
+
 ## 2026-12-13 23:56（JST）
 - やったこと：BACKLOG 7i（ブランド横断）。/hamigaki/ のペーストの表にデントヘルスの DXマルチ機能in 85g・DXプレミアム 90g・DXダブル抗炎症成分 85g・口臭ブロック 85g・しみるブロック 85g の 5 商品を追加（config.json の cross_pages、該当の 1 行だけ書き換え）。無研磨ゲルは形状が違い、28g は携帯用のため入れない。タイトル・説明・導入文にデントヘルスと 85g を追加。
 - 確認したこと：DB コピーで生成 → リンク切れ 0、/hamigaki/ にデントヘルス 5 行と /denthealth/ へのリンク、表示崩れなし。
