@@ -104,26 +104,35 @@ def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
     グループ1を使う。指定がなければ、箱・個・セット・ケース・パックの表記を読む（ドルチェ グスト向け）
     「お1人様2箱限り」「1注文3個まで」のような購入数の制限は、何箱かの表記ではないので先に取り除く
     """
+    return _box_match(n, patterns)[0]
+
+
+def _box_match(n: str, patterns: list[str] | None = None) -> tuple[int, str]:
+    """parse_boxes の本体。（箱数, 箱数の表記の部分を取り除いた商品名）を返す（表記がなければ (1, 商品名)）"""
     n = LIMIT_RE.sub(" ", n)
+
+    def hit(m, k: int) -> tuple[int, str]:
+        return k * _outer(n, m.end()), n[:m.start()] + " " + n[_outer_end(n, m.end()):]
+
     if patterns:
         for pat in patterns:
             m = re.search(pat, n)
             if m and int(m.group(1)) > 0:
-                return int(m.group(1)) * _outer(n, m.end())
-        return 1
+                return hit(m, int(m.group(1)))
+        return 1, n
     m = re.search(r"[×X✕*](\d{1,2})(?:箱|個|セット|ケース|パック)", n)
     if m:
-        return int(m.group(1)) * _outer(n, m.end())
+        return hit(m, int(m.group(1)))
     m = re.search(r"(\d{1,2})箱", n)
     if m and int(m.group(1)) > 0:
-        return int(m.group(1)) * _outer(n, m.end())
+        return hit(m, int(m.group(1)))
     m = re.search(r"(\d{1,2})個セット|(\d{1,2})セット", n)
     if m:
-        return int(m.group(1) or m.group(2)) * _outer(n, m.end())
+        return hit(m, int(m.group(1) or m.group(2)))
     m = re.search(r"P(\d{1,2})個", n)
     if m:
-        return int(m.group(1)) * _outer(n, m.end())
-    return 1
+        return hit(m, int(m.group(1)))
+    return 1, n
 
 
 # 箱数の表記のすぐ後ろの「×(2ケース)」「入×2セット」（「×3箱入×(2ケース)」＝6箱、「×24個×2セット」＝48個）
@@ -134,6 +143,12 @@ def _outer(n: str, pos: int) -> int:
     """箱数の表記の直後に外側のまとめ数が続けば、その数（掛け算で読む）。なければ1"""
     m = OUTER_RE.match(n, pos)
     return int(m.group(1)) if m else 1
+
+
+def _outer_end(n: str, pos: int) -> int:
+    """外側のまとめ数の表記があれば、その終わりの位置（なければ pos）"""
+    m = OUTER_RE.match(n, pos)
+    return m.end() if m else pos
 
 
 def _rewrite(n: str, rule: list) -> str:
@@ -254,7 +269,10 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     if boxes > 1 and not single:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
         stated = {int(m.group(1)) for m in re.finditer(qty_re, n)}
         if not stated & {caps, cups, caps * boxes, cups * boxes} - {1, boxes}:
-            return no("まとめ売りで1パックの数量の表記なし")
+            # 入り数＝箱数（「6本入×6個」）のときは、箱数の表記の部分を取り除いた商品名に入り数が書かれていればよい
+            rest = {int(m.group(1)) for m in re.finditer(qty_re, _box_match(n, cat.get("pack_regex"))[1])}
+            if boxes not in {caps, cups} or not rest & {caps, cups} - {1}:
+                return no("まとめ売りで1パックの数量の表記なし")
     price = int(raw.get("price") or 0)
     if price <= 0:
         return no("価格なし")
