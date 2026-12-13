@@ -85,6 +85,12 @@ def _norm(s: str) -> str:
     return re.sub(r"\s+", "", s).upper()
 
 
+# 配送方法の注記（「【追跡可能メール便2個まで】」「【メール便対応1個】」など）。「N個まで」を N 個セットと読まないよう、
+# 全カタログで判定の前に取り除く。セット・入数・×・ケース・箱を含む注記（「(送料無料・まとめ買い×6個セット)」など）は残す
+SHIP_NOTE_RE = re.compile(r"【(?=[^】]*(?:メール便|ネコポス|ゆうパケット|クリックポスト|宅急便コンパクト|コンパクト))"
+                          r"(?![^】]*(?:セット|×|X|\*|入|ケース|箱|パック|本))[^】]*】")
+
+
 # 購入数の制限の表記（「お1人様2箱限り」「お一人様3個まで」「1注文につき2ケースまで」など）
 LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき)?|1回(?:の注文)?(?:につき)?)(?:につき)?\d{1,2}"
                       r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)")
@@ -201,7 +207,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     jan, caps, cups = sku["jan"], sku["count"], sku["units"]
     qty_re = cat["qty_regex"]
     name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name", "")))).strip()
-    n = _norm(name)
+    n = SHIP_NOTE_RE.sub("", _norm(name))
     for pat in cat.get("name_strip", []):  # 店が商品名の後ろに並べる検索用の語（「(アイスコーヒー カプセル DP3 DP2)」など）を、判定の前に取り除く
         n = re.sub(pat, "", n)
     if (raw.get("janCode") or "") != jan or not all(_norm(k) in n for k in cat.get("require_all", [])):
