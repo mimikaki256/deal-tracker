@@ -897,12 +897,17 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
         if len(have) < 2:
             continue
         u = x["unit"]
+        pw = e(x.get("pack_word", "パック"))
 
         def per(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
         sections, n_rows = "", 0
-        for fid, fname in x["items"]:
-            rows = [(cg, s) for cg, summ in have for s in summ if s["fl"]["id"] == fid]
+        for fid, fname, *members in x["items"]:
+            if members:  # 明示した「カタログ/商品ID」の一覧（商品 ID がカタログごとに違うとき。例 /hamigaki/）
+                want = set(members[0])
+                rows = [(cg, s) for cg, summ in have for s in summ if f'{cg["id"]}/{s["fl"]["id"]}' in want]
+            else:
+                rows = [(cg, s) for cg, summ in have for s in summ if s["fl"]["id"] == fid]
             if not rows:
                 continue
             rows.sort(key=lambda r: r[1]["box"]["per_cup"])
@@ -910,26 +915,30 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
             trs = ""
             for i, (cg, s) in enumerate(rows, 1):
                 box, bulk = s["box"], s["bulk"]
-                href = f'../{cg["dir"]}/{fid}/index.html'
-                trs += (f'<tr><td class="num">{i}</td><td><a href="{href}"><b>{e(cg["hub_name"])}</b></a>'
-                        f'<div class="muted small">{e(fname)}</div></td>'
+                href = f'../{cg["dir"]}/{s["fl"]["id"]}/index.html'
+                if x.get("row_label") == "item":  # 行の見出しを商品名に（シリーズ名は下に小さく）
+                    head, sub = s["fl"]["name"], cg["hub_name"]
+                else:
+                    head, sub = cg["hub_name"], fname
+                trs += (f'<tr><td class="num">{i}</td><td><a href="{href}"><b>{e(head)}</b></a>'
+                        f'<div class="muted small">{e(sub)}</div></td>'
                         f'<td class="num"><b>{per(box["per_cup"])}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>'
                         f'<td class="num">' + (f'{per(bulk["per_cup"])}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
                         + f'</td><td class="num">{s["n"]}</td></tr>')
-            sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th>シリーズ</th>'
-                         f'<th>1パックで買う最安<br>（1{e(u)}あたり）</th><th>まとめ買いの最安<br>（1{e(u)}あたり）</th><th>出品数</th></tr></thead>'
+            sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th>{"商品" if x.get("row_label") == "item" else "シリーズ"}</th>'
+                         f'<th>1{pw}で買う最安<br>（1{e(u)}あたり）</th><th>まとめ買いの最安<br>（1{e(u)}あたり）</th><th>出品数</th></tr></thead>'
                          f'<tbody>{trs}</tbody></table></div>')
         if not n_rows:
             continue
-        toc = " ・ ".join(f'<a href="#{e(fid)}">{e(fn)}</a>' for fid, fn in x["items"] if f'id="{fid}"' in sections)
+        toc = " ・ ".join(f'<a href="#{e(it[0])}">{e(it[1])}</a>' for it in x["items"] if f'id="{it[0]}"' in sections)
         lists = "".join(f'<li><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
         body = f"""<h1>{e(x["h1"])}</h1>
 <p>{x["intro"]}</p>
 <p class="small">{toc}</p>
 <div class="summary"><b>見かた</b><ul>
-<li>「1パックで買う最安」は、そのシリーズで1パックだけ買うときに、1{e(u)}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）。</li>
-<li>「まとめ買いの最安」は、同じパックを何パックかまとめて売る出品のほうが安いときだけ出しています。</li>
-<li>1{e(u)}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。</li></ul></div>
+<li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、1{e(u)}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
+<li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。</li>
+<li>{x.get("note") or f"1{e(u)}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
 {sections}
 <h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
