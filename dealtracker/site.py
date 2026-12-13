@@ -532,7 +532,9 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
                 f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
                 f'{_grouped_tables(ks, cat, 2) or "<p class=muted>まだデータがありません。</p>"}'
-                f'{_cat_trend(con, cat, today, kind=k["id"])}')
+                f'{_cat_trend(con, cat, today, kind=k["id"])}'
+                + "".join(f'<p>用途で選ぶ：<a href="../../use/{u["id"]}/index.html">{e(u["title"])}</a></p>'
+                          for u in USES if u["category"] == cat["id"] and u.get("kind") == k["id"]))
         write(f"{cat['id']}/{k['id']}/index.html",
               page(conf, f"{k['name']} 価格比較・最安値ランキング", body, 2,
                    f"{k['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
@@ -714,6 +716,8 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 f'<p class="muted small">対象：{e(u["criteria"])}（該当 {len(xs)} 商品・各区分の上位10件を表示）</p>'
                 + _amazon_box(conf, u.get("amazon_kw"))
                 + f'</article>{tables}'
+                + "".join(f'<p>種類で分けた一覧：<a href="../../{cat["id"]}/{k["id"]}/index.html">{e(k["name"])}の全商品と{e(cat["unit_label"])}の推移</a></p>'
+                          for k in cat.get("kinds", []) if k["id"] == u.get("kind"))
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
         write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated,
                                                     [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (u["title"], f"use/{u['id']}/")]))

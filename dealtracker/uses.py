@@ -81,6 +81,7 @@ USES = [
     },
     {
         "id": "ssd-portable",
+        "kind": "external",  # 種類ごとのページ（/ssd/external/）と相互にリンクする
         "amazon_kw": "ポータブルSSD",
         "category": "ssd",
         "short": "持ち運び用 外付けSSD",
@@ -167,6 +168,7 @@ USES = [
     },
     {
         "id": "hdd-portable",
+        "kind": "portable",
         "amazon_kw": "ポータブルHDD",
         "category": "hdd",
         "short": "持ち運び用 ポータブルHDD",
@@ -184,6 +186,7 @@ USES = [
     },
     {
         "id": "hdd-internal",
+        "kind": "internal",
         "amazon_kw": "3.5インチ 内蔵HDD",
         "category": "hdd",
         "short": "PC・NAS増設用 内蔵HDD",
