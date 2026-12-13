@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from . import db as dbm
 from .common import SITE_DIR, shop_html
 from .deals import price_stats, verdict
-from .specs import capacity_label, kind as spec_kind, name_ok, unit_fmt, unit_price
+from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
 from .uses import USES, use_match
 from .xpost import shorten_name
 
@@ -490,6 +490,13 @@ def _cat_card(cat, enriched, pre="") -> str:
     best = ups[0] if ups else None
     best_html = (f'<p>最安単価: <b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b><br>'
                  f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
+    if cat.get("kinds"):  # 種類があるカテゴリは、種類をまたいだ1位を出さず、種類ごとの最安単価を出す
+        lines = []
+        for k in cat["kinds"]:
+            ku = [x["up"] for x in ups if x.get("kind") == k["id"]]
+            if ku:
+                lines.append(f'{e(k["short"])} <b>{unit_fmt(min(ku))}{e(cat["unit_label"])}</b>')
+        best_html = f'<p class="small">最安単価：{"・".join(lines)}</p>' if lines else ""
     return (f'<a class="card" href="{pre}{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
             f'<p class="muted small">{len(xs)}商品を追跡中</p>{best_html}</a>')
 
@@ -746,13 +753,16 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
         for r in con.execute("SELECT item_code, date, min_price FROM daily WHERE date BETWEEN ? AND ?", (d0, d1)):
             per_item.setdefault(r["item_code"], {})[r["date"]] = r["min_price"]
         summary, sections = "", ""
-        for cat in conf["categories"]:
+        for cat, kd in [(c, k) for c in conf["categories"] for k in (c.get("kinds") or [None])]:
+            cname = kd["name"] if kd else cat["name"]  # SSD・HDD は種類ごと（種類をまたいだ最安は出さない）
             series = []
             for d in ds:
                 best = None
                 for code, m in per_item.items():
                     it = items.get(code)
                     if not it or it["category"] != cat["id"] or d not in m:
+                        continue
+                    if kd and spec_kind(cat, it["name"]) != kd["id"]:
                         continue
                     up = unit_price(cat["metric"], m[d], it["capacity_gb"], it["mah"])
                     if up and (best is None or up < best):
@@ -763,9 +773,9 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
                 continue
             a, b = series[0]["min_price"], series[-1]["min_price"]
             diff = (b - a) / a * 100
-            summary += f'<li>{e(cat["name"])}の最安単価：{unit_fmt(a)} → <b>{unit_fmt(b)}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
-            sections += (f'<h3>{e(cat["name"])}の最安単価の推移（{e(cat["unit_label"])}）</h3>'
-                         f'<figure class="diagram">{chart_svg(series)}<figcaption>図：{e(cat["name"])}の追跡商品の中での最安単価（日ごと）</figcaption></figure>')
+            summary += f'<li>{e(cname)}の最安単価：{unit_fmt(a)} → <b>{unit_fmt(b)}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
+            sections += (f'<h3>{e(cname)}の最安単価の推移（{e(cat["unit_label"])}）</h3>'
+                         f'<figure class="diagram">{chart_svg(series)}<figcaption>図：{e(cname)}の追跡商品の中での最安単価（日ごと）</figcaption></figure>')
         drops = []
         for code, m in per_item.items():
             it = items.get(code)
@@ -778,7 +788,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
         if drops:
             trs = "".join(
                 f'<tr><td><a href="../../item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 50))}</a>'
-                f'<div class="muted small">{e(cats[it["category"]]["name"])}</div></td>'
+                f'<div class="muted small">{e(kind_name(cats[it["category"]], it["name"]) or cats[it["category"]]["name"])}</div></td>'
                 f'<td class="num">{yen(p0)}</td><td class="num">{yen(p1)}</td><td class="num"><b class="down">{ch:.1f}%</b></td></tr>'
                 for ch, it, p0, p1 in drops[:8])
             sections += (f'<h2>週内の値下がり幅が大きかった商品</h2><div class="tablewrap"><table class="list"><thead><tr>'
@@ -1009,17 +1019,18 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
     drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
     drop_html = "".join(
         f'<tr><td class="rank r{min(i, 4)}">{i}</td><td><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
-        f'<div class="muted small">{e(cats.get(d["category"], {}).get("name", ""))} {e(capacity_label(d["capacity_gb"], d["mah"]))}・{e(d["date"])}</div></td>'
+        f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"]))}・{e(d["date"])}</div></td>'
         f'<td class="num"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
         f'<td class="num">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
     sections = ""
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
     for g in glist:
         part = ""
-        for cat in g["cats"]:
-            xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"]]
+        for cat, kd in [(c, k) for c in g["cats"] for k in (c.get("kinds") or [None])]:
+            xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"] and (kd is None or x["kind"] == kd["id"])]
             if not xs:
                 continue
+            cname, cdir = (kd["name"], f'{cat["id"]}/{kd["id"]}') if kd else (cat["name"], cat["id"])
             cap = cat["metric"] == "capacity"
             keyf = (lambda x: x["it"]["capacity_gb"]) if cap else (lambda x: _mah_bucket(x["it"]["mah"]))
             top: dict = {}
@@ -1039,10 +1050,10 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or 9e9))))
-            part += (f'<h3>{e(cat["name"])}（{kl}ごとの1位）</h3>'
+            part += (f'<h3>{e(cname)}（{kl}ごとの1位）</h3>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cat["id"]}/index.html">{e(cat["name"])}のランキングをすべて見る ›</a></p>')
+                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>')
         for cg in g["catalogs"]:
             caps = caps_by_id.get(cg["id"])
             if not caps:
@@ -1076,6 +1087,14 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
     return True
 
 
+def _cat_label(cats, d) -> str:
+    """値下がりの行のカテゴリ名。SSD・HDD は種類の名前（例：内蔵 M.2 SSD）にする"""
+    cat = cats.get(d["category"])
+    if not cat:
+        return ""
+    return kind_name(cat, d["name"]) or cat["name"]
+
+
 def _deal_list(rows, cats, depth) -> str:
     r = "../" * depth
     out = ""
@@ -1083,7 +1102,7 @@ def _deal_list(rows, cats, depth) -> str:
         cat = cats.get(d["category"], {"name": "", "unit_label": "", "metric": ""})
         kind = "30日最安値" if d["kind"] == "new_low" else "急な値下がり"
         out += (f'<div class="deal"><span class="badge good">{kind}</span> '
-                f'<span class="muted small">{e(d["ts"][:16].replace("T", " "))} ・ {e(cat["name"])} '
+                f'<span class="muted small">{e(d["ts"][:16].replace("T", " "))} ・ {e(_cat_label(cats, d))} '
                 f'{e(capacity_label(d["capacity_gb"], d["mah"]))}</span><br>'
                 f'<a href="{r}item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 70))}</a><br>'
                 f'<b class="price">{yen(d["price"])}</b> <span class="muted">中央値 {yen(d["ref_price"])} から '

@@ -5,7 +5,7 @@ import urllib.request
 
 from . import xauth
 from .common import DATA_DIR, env, now_jst
-from .specs import capacity_label, unit_fmt, unit_price
+from .specs import capacity_label, kind_name, unit_fmt, unit_price
 
 TWEET_URL = "https://api.x.com/2/tweets"
 URL_WEIGHT = 23
@@ -39,6 +39,8 @@ def shorten_name(name: str, limit: int) -> str:
 def compose(item, deal: dict, cat: dict, conf: dict, item_page_url: str = "") -> str:
     head = "【30日最安値】" if deal["kind"] == "new_low" else "【急な値下がり】"
     cap = capacity_label(item["capacity_gb"], item["mah"])
+    kn = kind_name(cat, item["name"])  # SSD・HDD は種類（外付け・内蔵 M.2 など）を見出しに出す
+    cap = f"{kn} {cap}" if kn else cap
     up = unit_price(cat["metric"], deal["price"], item["capacity_gb"], item["mah"])
     up_txt = f"（{unit_fmt(up)}{cat['unit_label']}）" if up else ""
     link = item_page_url if conf["x"].get("link_target") == "blog" and item_page_url else item["affiliate_url"]

@@ -110,3 +110,9 @@ def kind(cat: dict, raw_name: str) -> str | None:
         if any(normalize(w).upper() in upper for w in r["any"]) and not any(normalize(w).upper() in upper for w in r.get("none", [])):
             return r["kind"]
     return None
+
+
+def kind_name(cat: dict, raw_name: str) -> str:
+    """種類の表示名（例：内蔵 M.2 SSD）。種類の無いカテゴリ・判定できない商品は空文字"""
+    k = kind(cat, raw_name)
+    return next((x["name"] for x in cat.get("kinds", []) if x["id"] == k), "")
