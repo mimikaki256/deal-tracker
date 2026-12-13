@@ -695,8 +695,13 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     if cp:
         build_compat(conf, cat, summary, updated, write)
     compat_link = (f'<p><b><a href="{cp["dir"]}/index.html">{e(cp["link_label"])} ›</a></b></p>' if cp else "")
+    # このカタログを含むブランド横断の比較ページ（config の cross_pages）へのリンク
+    cross = [x for x in conf.get("cross_pages", []) if cat["id"] in x.get("catalogs", [])]
+    cross_link = (f'<p class="small">ほかのブランドと比べる：'
+                  + "・".join(f'<a href="../{e(x["id"])}/index.html">{e(x["label"])} ›</a>' for x in cross)
+                  + "</p>" if cross else "")
     hub = f"""<h1>{tx["hub_h1"]}</h1>
-<p>{tx["hub_intro"]}</p>{compat_link}
+<p>{tx["hub_intro"]}</p>{compat_link}{cross_link}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
 {fig}
