@@ -3,6 +3,11 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-13 18:18（JST）
+- やったこと：BACKLOG 7h。歯みがき粉のブランド横断の比較ページ /hamigaki/（日用品 › 日用品の中、/denchi/ と同じ cross_pages の仕組み）。_cross を拡張：items の 3 つ目の要素に「カタログ/商品ID」の一覧を書けるように（商品 ID がカタログごとに違うため）、row_label=item で行の見出しを商品名に、pack_word（「1本で買う最安」）・pack_note・note（見かたの文）を設定できるように。既定値は今までの /denchi/ の文のまま。ペースト 24 商品（クリアクリーン 11・クリニカ 5・システマ 8）とジェル 2 商品を 1kgあたりの安い順に並べる。効き目の比較はしないと明記。/clearclean/・/clinica/・/systema/ の説明文から /hamigaki/ へリンク。
+- 確認したこと：リリースの最新 DB のコピーで site_check diff：増 1（hamigaki）・変更 4（daily・daily/home・search・sitemap）で /denchi/ は変化なし（拡張の巻き込みなし）・リンク切れ 0（1366 ページ）。表示確認（PC・スマホ幅、表は横スクロール）。順位は各カタログのページの 1本あたり最安と一致（例 クリアクリーン 170g 218円＝1,282円/kg）。
+- 次：洗濯洗剤（/detergent/・/nanox/・/flair/ …）や柔軟剤でも同じ横断ページを作れるか検討（BACKLOG 7i に追加）。
+
 ## 2026-12-13 18:05（JST）
 - 公開：f37384b（7g 配送の注記の共通除去）・cd4b61f（新カタログ /clinica/ 6 JAN）・7f80bef（新カタログ /systema/ 9 JAN）を run 49089865921 で公開（成功）。本番で /clinica/・/clinica/gel-90/・/systema/・/systema/premium-crystal-95/ が 200 で 1kgあたりの価格が出ている、/clearclean/ → /clinica/・/systema/ のリンク、/daily/ にカード、サイトマップに /clinica/・/systema/ 以下 17 URL、Amazon リンク（tag=pricelog-22・rel="sponsored noopener"）、取得時点 2026-12-13 17:57 を確認。
 - この回：3 工程（＋見送りの調査 1 件）。カタログ 46・JAN は +15。
