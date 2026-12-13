@@ -3,6 +3,15 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-13 12:55（JST）
+- やったこと：BACKLOG 0c（最優先）。SSD・HDD を種類ごとに分けて比べる形にした（3 コミット：b99e5dc・6380cbf・4cb9862）。
+  - config の ssd・hdd に `kinds` と `kind_rules` を追加、specs.kind()/kind_name() で商品名から判定（上から順に最初に当てはまったもの）。SSD＝外付け・ポータブル（外付・ポータブル・スティック・Portable・MagSafe）→ 内蔵 M.2（M.2・NVMe・PCIe）→ 内蔵 2.5インチ（2.5インチ・SATA）、「換装キット」はどこにも出さない。HDD＝内蔵（内蔵、ただし外付・ドライブ内蔵を含むものは除く）→ 据え置き → ポータブル（ポータブル・2.5インチ・StoreJet 25）→ 外付け（外付・録画）→ 内蔵（3.5インチ）。
+  - /ssd/・/hdd/：種類のカード（説明・追跡数・種類ごとの最安単価）＋種類ごとの見出しで各容量の上位 5 件。種類をまたいだ順位は出さない。種類ごとのページ 6 つ（/ssd/external/・/ssd/m2/・/ssd/sata/・/hdd/external/・/hdd/portable/・/hdd/internal/）に全件と円/GB の推移（種類で絞って集計）。サイトマップに追加。既存の URL は変えていない。
+  - ランキング（種類ごとの容量別 1 位）、トップ・ガジェットのカード（種類ごとの最安単価）、週次まとめ（種類ごとの最安単価と推移のグラフ）、値下がりの行のカテゴリ名、Bluesky・X の投稿の見出し（例「【30日最安値】内蔵 M.2 SSD 1TB」）も種類ごと。
+  - /use/ssd-portable/・/use/hdd-portable/・/use/hdd-internal/ と対応する種類ページを相互にリンク。
+- 確認したこと：Release の価格 DB のコピーで、直近の全出品（SSD 88・HDD 109、重複名を除く）の判定を目視。最初の版で誤り 2 件（StoreJet 25M3 が据え置き扱い、「Seagate製ドライブ内蔵」の外付け HD-SGDA4U3-B が内蔵扱い）→ ルールを直して誤り 0。判定なしは SSD 2（換装キット）・HDD 2（HD-SGDA4U3-B、WD80EAAZ「Desktop HDD」）。site_check diff：増 6 ページ・リンク切れ 0（1268 ページ・サイトマップ 1248 URL）。/ssd/（PC・375px で横はみ出しなし）・/hdd/internal/ を表示確認。投稿文の関数で SSD・HDD・モバイルバッテリー（種類なし）の見出しを確認。Yahoo API：0。
+- 次：0d（商品ページのパンくず・検索ページに種類、新しい出品の判定の見直し）。
+
 ## 2026-12-13 12:40（JST）
 - 公開：79b7291（/widehaiter/ にハイター 3 JAN）・9b40ef1（/cucute-dishwasher/ 12 JAN）・6ad5070（/dish-detergent/ → /cucute-dishwasher/ のリンク）・0d7727f（/biore-face/ 12 JAN）を run 49061579096 で公開（成功）。本番で /widehaiter/（「白無地衣料専用」の文言）・/widehaiter/haiter-1500/・/cucute-dishwasher/・/cucute-dishwasher/ct-1000/・/biore-face/・/biore-face/smooth-700/ が 200、/daily/home/ に 2 カード、/dish-detergent/ にリンク、サイトマップに新 URL 29 件、Amazon リンク（tag=pricelog-22・rel="sponsored noopener"）、取得時点 2026-12-13 12:27 を確認。
 - この回：4 工程（ハイター追加、キュキュット食洗機用、食器用洗剤→食洗機用のリンク、ビオレ ザフェイス）。カタログ 38・JAN は +27。
