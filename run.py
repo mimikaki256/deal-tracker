@@ -4,10 +4,15 @@
   python run.py all --dummy    ダミーデータで一通り動かす（APIキー不要）
   python run.py fetch          取得と検知のみ
   python run.py build          ブログ生成のみ
+  python run.py build --db <path> --today latest
+                               確認用：別の DB（例：リリースの DB のコピー）で、DB にある最新の日付を「今日」として生成
+                               （最新 DB は gh release download data --repo mimikaki256/deal-tracker --pattern prices.db --dir <dir>）
 X への実投稿は環境変数 X_POST_ENABLED=1 のときだけ。それ以外は data/x_posts.log に出力。
 """
 import argparse
 import sys
+from datetime import datetime
+from pathlib import Path
 
 from dealtracker import db as dbm
 from dealtracker import deals as dealsm
@@ -103,13 +108,27 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["all", "fetch", "build"])
     ap.add_argument("--dummy", action="store_true", help="ダミーデータを使う（data/dummy.db）")
+    ap.add_argument("--db", help="使う DB のパス（確認用。既定は data/prices.db）")
+    ap.add_argument("--today", help="build のみ：「今日」の日付 YYYY-MM-DD か latest（DB の最新の日付）。確認用")
     args = ap.parse_args()
 
     load_env()
     conf = load_config()
     now = now_jst()
     ts, today = now.isoformat(timespec="seconds"), today_str(now)
-    con = dbm.connect(DATA_DIR / ("dummy.db" if args.dummy else "prices.db"))
+    con = dbm.connect(Path(args.db) if args.db else DATA_DIR / ("dummy.db" if args.dummy else "prices.db"))
+    if args.today:
+        if args.cmd != "build":
+            raise SystemExit("--today は build だけで使えます（取得の日付は変えない）")
+        if args.today == "latest":
+            row = con.execute("SELECT MAX(date) FROM cap_daily").fetchone()
+            if not row or not row[0]:
+                raise SystemExit("DB に cap_daily の日付がありません")
+            today = row[0]
+        else:
+            datetime.strptime(args.today, "%Y-%m-%d")
+            today = args.today
+        print(f"「今日」を {today} として生成します（確認用）")
 
     if args.cmd in ("all", "fetch"):
         seen = do_fetch(con, conf, args.dummy, ts, today)
