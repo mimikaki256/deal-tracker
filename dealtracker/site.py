@@ -257,6 +257,7 @@ def build(con, conf, today: str, updated: str) -> int:
               page(conf, shorten_name(it["name"], 40) + " の価格推移", body, 2,
                    f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
+                    *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
                     (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"]))
         count += 1
 
@@ -983,7 +984,7 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
         add(us["title"], f'use/{us["id"]}/', "用途別", f'{cats[us["category"]]["name"]}・{us["n"]}商品', o=1)
     for x in sorted(enriched, key=lambda x: (x["cat"]["id"], x["up"] or 0)):
         it, cat = x["it"], x["cat"]
-        add(shorten_name(it["name"], 70), f'item/{slug(it["item_code"])}/', cat["name"],
+        add(shorten_name(it["name"], 70), f'item/{slug(it["item_code"])}/', kind_name(cat, it["name"]) or cat["name"],
             capacity_label(it["capacity_gb"], it["mah"]), yen(it["last_price"]), it["name"], o=3)
     write("search/data.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 
