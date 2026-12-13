@@ -462,6 +462,146 @@
       ]
     },
     {
+      "id": "f-aromasoap",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 アロマティックソープ",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 アロマティックソープ 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "アロマティックソープ"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072092750",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-whitemusk",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 ホワイトムスク",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 ホワイトムスク 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "ホワイトムスク"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072100325",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-lemonleaf",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 北欧レモンリーフ",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 北欧レモンリーフ 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "レモンリーフ"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072099018",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-whitelily",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 ホワイト ホワイティッシュリリー",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 ホワイト ホワイティッシュリリー 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "ホワイティッシュリリー"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072099032",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-soap",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 洗いたてせっけんの香り",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 洗いたてせっけんの香り 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "洗いたて"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072102343",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-princess",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 プリンセスアロマEX",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 プリンセスアロマEX 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "プリンセス"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072093320",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-wateryflower",
+      "name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 クリーン＆アロマ ウォータリーフラワー",
+      "amazon_name": "液体ブルーレットおくだけ除菌EX フレグランス つけ替用 クリーン＆アロマ ウォータリーフラワー 67mL",
+      "group": "fragrance",
+      "note": "（1個67mL）",
+      "must": [
+        "ウォータリーフラワー"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072099001",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
       "id": "body-mint",
       "name": "液体ブルーレットおくだけ除菌EX 本体 スーパーミント",
       "amazon_name": "液体ブルーレットおくだけ除菌EX 本体 スーパーミント 67mL",
