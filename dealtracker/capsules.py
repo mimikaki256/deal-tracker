@@ -25,6 +25,7 @@ catalogs/<id>.json の主な項目
   loose＝1本ごとの JAN（count=1, units=1本の量）。出品ごとの合計本数を商品名の「6本×2ケース」「48本」などから読む。
   case_sizes＝1ケースの本数の候補（「48本(2ケース)」が合計か1ケースの本数かの判別だけに使う）), text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
+import functools
 import html
 import json
 import math
@@ -97,6 +98,18 @@ LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき
                       r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)")
 
 
+# 数量・パック数の正規表現（qty_regex・pack_regex）の「(\d」の前に付ける「直前が数字でない」条件。
+# 商品名は空白を取り除いて読むので、「…244574 1個」（JAN の末尾＋個数）が「…2445741個」になり「41個」と読まれるのを防ぐ。
+# qty_rewrite には付けない（「14g×60 14g×60P」→「14G×6014G×60P」のように、正しい表記どうしがつながる例があるため）
+_LB_RE = re.compile(r"(?<!\(\?<!\\d\))\(\\d")
+
+
+@functools.lru_cache(maxsize=None)
+def _lb(pat: str) -> str:
+    """正規表現の「(\\d」の前に (?<!\\d) を付ける（付いていれば何もしない）"""
+    return _LB_RE.sub(r"(?<!\\d)(\\d", pat)
+
+
 def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
     """正規化済みの商品名から「何箱（何パック）か」を読む（書かれていなければ1）
 
@@ -116,17 +129,17 @@ def _box_match(n: str, patterns: list[str] | None = None) -> tuple[int, str]:
 
     if patterns:
         for pat in patterns:
-            m = re.search(pat, n)
+            m = re.search(_lb(pat), n)
             if m and int(m.group(1)) > 0:
                 return hit(m, int(m.group(1)))
         return 1, n
     m = re.search(r"[×X✕*](\d{1,2})(?:箱|個|セット|ケース|パック)", n)
     if m:
         return hit(m, int(m.group(1)))
-    m = re.search(r"(\d{1,2})箱", n)
+    m = re.search(r"(?<!\d)(\d{1,2})箱", n)
     if m and int(m.group(1)) > 0:
         return hit(m, int(m.group(1)))
-    m = re.search(r"(\d{1,2})個セット|(\d{1,2})セット", n)
+    m = re.search(r"(?<!\d)(\d{1,2})個セット|(?<!\d)(\d{1,2})セット", n)
     if m:
         return hit(m, int(m.group(1) or m.group(2)))
     m = re.search(r"P(\d{1,2})個", n)
@@ -177,7 +190,7 @@ def loose_count(n: str, cases: int, case_sizes: list[int]) -> int:
     """
     # 「(24本入×2セット(1本525ML))」の「1本525ML」は1本の容量の説明なので、本数として数えない
     # （「×12本1000ML」の 12 は本数なので、外すのは「1本」のときだけ）
-    nums = {int(m.group(1)) for m in re.finditer(r"(\d{1,3})(?:本|個)", n)
+    nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:本|個)", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L)", n[m.end():]))} - {0}
     if not nums:
         return 0
@@ -231,7 +244,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         return None
 
     jan, caps, cups = sku["jan"], sku["count"], sku["units"]
-    qty_re = cat["qty_regex"]
+    qty_re = _lb(cat["qty_regex"])
     name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name", "")))).strip()
     n = SHIP_NOTE_RE.sub("", _norm(name))
     for pat in cat.get("name_strip", []):  # 店が商品名の後ろに並べる検索用の語（「(アイスコーヒー カプセル DP3 DP2)」など）を、判定の前に取り除く
