@@ -22,6 +22,7 @@ import argparse
 import collections
 import json
 import random
+import os
 import re
 import sys
 import time
@@ -44,7 +45,7 @@ def _get(params: dict) -> list[dict]:
     try:
         return yahoo._request(params).get("hits", [])
     finally:
-        time.sleep(2.2)
+        time.sleep(float(os.environ.get("PRICELOG_API_INTERVAL", "2.2")))
 
 
 def _base() -> dict:

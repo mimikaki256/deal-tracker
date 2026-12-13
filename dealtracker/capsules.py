@@ -28,6 +28,7 @@ catalogs/<id>.json の主な項目
 import html
 import json
 import math
+import os
 import re
 import statistics
 import time
@@ -342,7 +343,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                             continue
                         log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
                         break
-                time.sleep(2.2)
+                time.sleep(float(os.environ.get("PRICELOG_API_INTERVAL", "2.2")))  # 並行作業のときは環境変数で広げる
                 con.execute(
                     """INSERT INTO cap_fetch (catalog, jan, last_try, last_ok, hits) VALUES (?, ?, ?, ?, ?)
                        ON CONFLICT(catalog, jan) DO UPDATE SET last_try=excluded.last_try,
