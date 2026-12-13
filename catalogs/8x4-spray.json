@@ -1,0 +1,507 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "unit": "g",
+  "count_word": "本",
+  "pack_word": "本",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:個|本|コ)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|パック|セット|本)",
+    "(\\d{1,2})(?:個|コ|本|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|本)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    2,
+    30
+  ],
+  "id": "8x4-spray",
+  "dir": "8x4-spray",
+  "about_label": "デオドラント スプレー（花王 8x4 パウダースプレー・アロマスイッチ 涼感ボディスプレー・8x4メン デオドラントスプレー）",
+  "about_unit_note": "スプレーは1gあたり",
+  "nav_label": "スプレー（8x4）",
+  "hub_name": "スプレー（8x4）",
+  "card_title": "デオドラント スプレー（8x4・8x4メン）",
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "8x4 パウダースプレー",
+  "amazon_hub_label": "Amazonで8x4のスプレーを見る",
+  "flavor_words": [],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "トライアル",
+    "本体+",
+    "本体＋",
+    "本体と",
+    "+つめかえ",
+    "＋つめかえ",
+    "+詰",
+    "＋詰",
+    "空容器",
+    "容器のみ",
+    "小分け",
+    "携帯",
+    "トラベル",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "ミニ",
+    "シート",
+    "ジェル",
+    "スティック",
+    "アイランドブロッサム",
+    "生産終了",
+    "ロールオン",
+    "ロール オン",
+    "フットスプレー",
+    "フット スプレー",
+    "足用",
+    "クリーム",
+    "ボディシート",
+    "デオドラントシート",
+    "1/2個",
+    "1/3個"
+  ],
+  "name_strip": [],
+  "text": {
+    "item_h1": "花王 {name} の最安値（1gあたり）",
+    "item_intro": "花王のデオドラント スプレー「{name}」を、<b>1gあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1gあたりの価格",
+    "item_desc": "花王「{name}」の最安値を1gあたりで比較。今日は{per}円/gから。1本で買うのと何本セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 容量とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。何本セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの香り・ほかの商品との組み合わせ・選べるセット・ギフトは除外しています。",
+      "※ 香りや使い心地の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "8x4 スプレーの最安値比較（1gあたり）8x4・8x4メン",
+    "hub_intro": "花王のデオドラント「8x4（エイトフォー）」のパウダースプレー（無香料・せっけん・フレッシュフローラル・ジューシーシトラス・ジャスミン＆ペアー・ローズ＆ヴァーベナの香り 各 150g・50g）、アロマスイッチ 涼感ボディスプレー（パリスブーケ・マンハッタンリネンの香り 各 150g）、8x4メン デオドラントスプレー（スマートシトラス・無香性・フレッシュソープ・アイスミント 各 150g）を、<b>1gあたりの価格</b>で比べています。150gと50g、1本と何本セットのどれが安いかが、容量で割った価格でわかります。",
+    "hub_points": [
+      "同じ香りでも、<b>150gと50gでは1gあたりの価格が違う</b>ことがあります。1本の値段ではなく、容量の合計（150g×3本＝450gなど）で割って比べています。",
+      "種類ごとに見出しを分けています。ロールオン・シート・フットスプレーなど別の商品、以前の容量（8x4メン 135gなど）、製造終了品、公式通販で確認できない容量は比べていません。",
+      "このページの「1gあたり」は、容量の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。容量とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "8x4 スプレー 最安値比較（1gあたり）パウダースプレー・8x4メン",
+    "hub_desc": "花王 8x4 パウダースプレー（150g・50g）・アロマスイッチ 涼感ボディスプレー・8x4メン デオドラントスプレーの最安値を1gあたりで比較。何本セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "powder",
+      "label": "8x4 パウダースプレー 150g・50g",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "スプレー",
+        "ｽﾌﾟﾚｰ",
+        "SP",
+        "ＳＰ",
+        "PS",
+        "ＰＳ"
+      ],
+      "forbid": [
+        "メン",
+        "MEN",
+        "ＭＥＮ",
+        "Men",
+        "men",
+        "アロマスイッチ",
+        "アロマ スイッチ"
+      ]
+    },
+    {
+      "id": "aroma",
+      "label": "8x4 アロマスイッチ 涼感ボディスプレー 150g",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "スプレー",
+        "ｽﾌﾟﾚｰ",
+        "SP",
+        "ＳＰ",
+        "スフ゜レー"
+      ],
+      "forbid": [
+        "メン",
+        "MEN",
+        "ＭＥＮ",
+        "Men",
+        "men"
+      ]
+    },
+    {
+      "id": "men",
+      "label": "8x4メン デオドラントスプレー 150g",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "スプレー",
+        "ｽﾌﾟﾚｰ",
+        "SP",
+        "ＳＰ"
+      ],
+      "forbid": [
+        "135"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "powder-mukou-150",
+      "name": "8x4 パウダースプレー 無香料 150g",
+      "amazon_name": "8x4 パウダースプレー 無香料 150g",
+      "group": "powder",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333834",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-mukou-50",
+      "name": "8x4 パウダースプレー 無香料 50g",
+      "amazon_name": "8x4 パウダースプレー 無香料 50g",
+      "group": "powder",
+      "note": "（1本50g）",
+      "must": [],
+      "not": [
+        "150",
+        "１５０"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333704",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-soap-150",
+      "name": "8x4 パウダースプレー せっけんの香り 150g",
+      "amazon_name": "8x4 パウダースプレー せっけんの香り 150g",
+      "group": "powder",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333742",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-soap-50",
+      "name": "8x4 パウダースプレー せっけんの香り 50g",
+      "amazon_name": "8x4 パウダースプレー せっけんの香り 50g",
+      "group": "powder",
+      "note": "（1本50g）",
+      "must": [],
+      "not": [
+        "150",
+        "１５０"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333735",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-floral-150",
+      "name": "8x4 パウダースプレー フレッシュフローラルの香り 150g",
+      "amazon_name": "8x4 パウダースプレー フレッシュフローラルの香り 150g",
+      "group": "powder",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333827",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-floral-50",
+      "name": "8x4 パウダースプレー フレッシュフローラルの香り 50g",
+      "amazon_name": "8x4 パウダースプレー フレッシュフローラルの香り 50g",
+      "group": "powder",
+      "note": "（1本50g）",
+      "must": [],
+      "not": [
+        "150",
+        "１５０"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333711",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-citrus-150",
+      "name": "8x4 パウダースプレー ジューシーシトラスの香り 150g",
+      "amazon_name": "8x4 パウダースプレー ジューシーシトラスの香り 150g",
+      "group": "powder",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333841",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-citrus-50",
+      "name": "8x4 パウダースプレー ジューシーシトラスの香り 50g",
+      "amazon_name": "8x4 パウダースプレー ジューシーシトラスの香り 50g",
+      "group": "powder",
+      "note": "（1本50g）",
+      "must": [],
+      "not": [
+        "150",
+        "１５０"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333728",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-jasmine-150",
+      "name": "8x4 パウダースプレー ジャスミン＆ペアーの香り 150g",
+      "amazon_name": "8x4 パウダースプレー ジャスミン＆ペアーの香り 150g",
+      "group": "powder",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333797",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-jasmine-50",
+      "name": "8x4 パウダースプレー ジャスミン＆ペアーの香り 50g",
+      "amazon_name": "8x4 パウダースプレー ジャスミン＆ペアーの香り 50g",
+      "group": "powder",
+      "note": "（1本50g）",
+      "must": [],
+      "not": [
+        "150",
+        "１５０"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333766",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-rose-150",
+      "name": "8x4 パウダースプレー ローズ＆ヴァーベナの香り 150g",
+      "amazon_name": "8x4 パウダースプレー ローズ＆ヴァーベナの香り 150g",
+      "group": "powder",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333803",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "powder-rose-50",
+      "name": "8x4 パウダースプレー ローズ＆ヴァーベナの香り 50g",
+      "amazon_name": "8x4 パウダースプレー ローズ＆ヴァーベナの香り 50g",
+      "group": "powder",
+      "note": "（1本50g）",
+      "must": [],
+      "not": [
+        "150",
+        "１５０"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301333759",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "aroma-paris-150",
+      "name": "8x4 アロマスイッチ 涼感ボディスプレー パリスブーケの香り 150g",
+      "amazon_name": "8x4 アロマスイッチ 涼感ボディスプレー パリスブーケの香り 150g",
+      "group": "aroma",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301415288",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "aroma-manhattan-150",
+      "name": "8x4 アロマスイッチ 涼感ボディスプレー マンハッタンリネンの香り 150g",
+      "amazon_name": "8x4 アロマスイッチ 涼感ボディスプレー マンハッタンリネンの香り 150g",
+      "group": "aroma",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301415301",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-citrus-150",
+      "name": "8x4メン デオドラントスプレー スマートシトラス 150g",
+      "amazon_name": "8x4メン デオドラントスプレー スマートシトラス 150g",
+      "group": "men",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301460066",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-mukou-150",
+      "name": "8x4メン デオドラントスプレー 無香性 150g",
+      "amazon_name": "8x4メン デオドラントスプレー 無香性 150g",
+      "group": "men",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301460073",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-soap-150",
+      "name": "8x4メン デオドラントスプレー フレッシュソープ 150g",
+      "amazon_name": "8x4メン デオドラントスプレー フレッシュソープ 150g",
+      "group": "men",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301460080",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-mint-150",
+      "name": "8x4メン デオドラントスプレー アイスミント 150g",
+      "amazon_name": "8x4メン デオドラントスプレー アイスミント 150g",
+      "group": "men",
+      "note": "（1本150g）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301460097",
+          "count": 1,
+          "units": 150,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
