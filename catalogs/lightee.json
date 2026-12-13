@@ -1,0 +1,282 @@
+{
+  "id": "lightee",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "lightee",
+  "about_label": "歯みがき粉（ライオン Lighteeハミガキ・LighteeハミガキPREMIUM）",
+  "about_unit_note": "歯みがき粉は1kgあたり",
+  "nav_label": "歯みがき粉（Lightee）",
+  "hub_name": "歯みがき粉（Lightee）",
+  "card_title": "歯みがき粉（Lighteeハミガキ・PREMIUM 100g・53g）",
+  "unit": "kg",
+  "count_word": "本",
+  "pack_word": "本",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:本|個)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|袋|パック|セット|箱|本)",
+    "(\\d{1,2})(?:個|袋|パック|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|袋|本)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    2000,
+    30000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "Lightee ハミガキ",
+  "amazon_hub_label": "AmazonでLighteeハミガキを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "トライアル",
+    "ミニ",
+    "携帯用",
+    "ケース",
+    "お泊り",
+    "トラベル",
+    "旅行",
+    "キッズ",
+    "デンタルリンス",
+    "洗口液",
+    "マウスウォッシュ",
+    "歯ブラシ付",
+    "ハブラシ付",
+    "歯ブラシセット",
+    "ハブラシセット",
+    "液体ハミガキ",
+    "デンタルフロス",
+    "フロス",
+    "タフト",
+    "Kid's",
+    "KID'S",
+    "ハミガキセット",
+    "ハブラシ",
+    "歯ブラシ",
+    "ホワイトニングペン"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "ライオン {name} の最安値（1kgあたり）",
+    "item_intro": "ライオンの薬用ハミガキ「{name}」を、<b>1kgあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1kgあたりの価格",
+    "item_desc": "ライオン「{name}」の最安値を1kgあたりで比較。今日は{per}円/kgから。1本で買うのと何本セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 容量と香味はライオン公式の製品ページ、JANコードは公式ページの販売店リンクと販売ページの表記で確認しています。何本セットかは商品名から自動で読み取っており、読み取れない出品や、歯ブラシ・デンタルリンスなどとのセット・選べるセット・ギフトは除外しています。",
+      "※ 効き目や味の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "Lightee ハミガキの最安値比較（1kgあたり）",
+    "hub_intro": "ライオンの歯みがき粉「Lightee ハミガキ」（ホワイトシトラスミント・ホワイトローズミント）と「Lightee ハミガキ PREMIUM」（シトラスティーミント）の100g・53gを、<b>容量で割った価格（1kgあたり）</b>で比べています。100gと53g、1本と何本セットのどれが安いかがわかります。",
+    "hub_points": [
+      "1本の値段ではなく、容量の合計（100g×3本＝300g）で割って比べています。<b>100gと53gでは1kgあたりの価格が違う</b>ことがあります。",
+      "香味（ホワイトシトラスミント・ホワイトローズミント）と PREMIUM は、別の見出しに分けています。ハブラシとのセットや選べるセットは比べていません。",
+      "このページの「1kgあたり」は、容量の合計で割った価格です（100gあたりにするには10で割ってください）。送料・ポイントは含みません。ライオンのほかの歯みがき粉は <a href=\"/clinica/\">クリニカ</a>・<a href=\"/systema/\">システマ</a>・<a href=\"/nonio/\">NONIO</a> のページで比べています。ブランドをまたいだ1kgあたりの比較は <a href=\"/hamigaki/\">歯みがき粉のブランド比較</a> にまとめています。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。容量と香味はライオン公式の製品ページ、JANコードは公式ページの販売店リンクと販売ページの表記で確認しています。公式ページで確認できない容量は載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "Lightee ハミガキ 最安値比較（1kgあたり）ホワイトシトラスミント・ホワイトローズミント・PREMIUM 100g・53g",
+    "hub_desc": "ライオン Lighteeハミガキ（ホワイトシトラスミント・ホワイトローズミント）と LighteeハミガキPREMIUM の100g・53gの最安値を1kgあたりで比較。何本セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "citrus",
+      "label": "Lightee ハミガキ ホワイトシトラスミント",
+      "note": "※ 容量と香味はライオン公式の製品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "Lightee",
+        "LIGHTEE",
+        "ライティ",
+        "ライテイ",
+        "ﾗｲﾃｨ"
+      ],
+      "forbid": [
+        "PREMIUM",
+        "プレミアム",
+        "Premium",
+        "ローズ"
+      ]
+    },
+    {
+      "id": "rose",
+      "label": "Lightee ハミガキ ホワイトローズミント",
+      "note": "※ 容量と香味はライオン公式の製品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "Lightee",
+        "LIGHTEE",
+        "ライティ",
+        "ライテイ",
+        "ﾗｲﾃｨ"
+      ],
+      "forbid": [
+        "PREMIUM",
+        "プレミアム",
+        "Premium",
+        "シトラス"
+      ]
+    },
+    {
+      "id": "premium",
+      "label": "Lightee ハミガキ PREMIUM シトラスティーミント",
+      "note": "※ 容量と香味はライオン公式の製品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "PREMIUM",
+        "プレミアム",
+        "Premium"
+      ],
+      "forbid": [
+        "ローズ"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "citrus-100",
+      "name": "Lightee ハミガキ ホワイトシトラスミント 100g",
+      "amazon_name": "Lightee ハミガキ ホワイトシトラスミント 100g",
+      "group": "citrus",
+      "note": "（1本100g）",
+      "must": [],
+      "not": [
+        "53g",
+        "53ｇ",
+        "53ｇ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301318958",
+          "count": 1,
+          "units": 0.1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "citrus-53",
+      "name": "Lightee ハミガキ ホワイトシトラスミント 53g",
+      "amazon_name": "Lightee ハミガキ ホワイトシトラスミント 53g",
+      "group": "citrus",
+      "note": "（1本53g）",
+      "must": [],
+      "not": [
+        "100g",
+        "100ｇ",
+        "１００ｇ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301318972",
+          "count": 1,
+          "units": 0.053,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rose-100",
+      "name": "Lightee ハミガキ ホワイトローズミント 100g",
+      "amazon_name": "Lightee ハミガキ ホワイトローズミント 100g",
+      "group": "rose",
+      "note": "（1本100g）",
+      "must": [],
+      "not": [
+        "53g",
+        "53ｇ",
+        "53ｇ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301318965",
+          "count": 1,
+          "units": 0.1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rose-53",
+      "name": "Lightee ハミガキ ホワイトローズミント 53g",
+      "amazon_name": "Lightee ハミガキ ホワイトローズミント 53g",
+      "group": "rose",
+      "note": "（1本53g）",
+      "must": [],
+      "not": [
+        "100g",
+        "100ｇ",
+        "１００ｇ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301318989",
+          "count": 1,
+          "units": 0.053,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "premium-100",
+      "name": "Lightee ハミガキ PREMIUM シトラスティーミント 100g",
+      "amazon_name": "Lightee ハミガキ PREMIUM シトラスティーミント 100g",
+      "group": "premium",
+      "note": "（1本100g）",
+      "must": [],
+      "not": [
+        "53g",
+        "53ｇ",
+        "53ｇ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301339700",
+          "count": 1,
+          "units": 0.1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "premium-53",
+      "name": "Lightee ハミガキ PREMIUM シトラスティーミント 53g",
+      "amazon_name": "Lightee ハミガキ PREMIUM シトラスティーミント 53g",
+      "group": "premium",
+      "note": "（1本53g）",
+      "must": [],
+      "not": [
+        "100g",
+        "100ｇ",
+        "１００ｇ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301339717",
+          "count": 1,
+          "units": 0.053,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
