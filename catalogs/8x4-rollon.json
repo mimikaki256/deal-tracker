@@ -1,0 +1,402 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "unit": "L",
+  "count_word": "本",
+  "pack_word": "本",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:個|本)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|パック|セット|本)",
+    "(\\d{1,2})(?:個|本|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|本)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    5000,
+    40000
+  ],
+  "id": "8x4-rollon",
+  "dir": "8x4-rollon",
+  "about_label": "デオドラント ロールオン（花王 8x4 ロールオン・アロマスイッチ ロールオン・8x4メン ロールオン・濃厚ロールオン）",
+  "about_unit_note": "ロールオンは1Lあたり",
+  "nav_label": "ロールオン（8x4）",
+  "hub_name": "ロールオン（8x4）",
+  "card_title": "デオドラント ロールオン（8x4・8x4メン）",
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "8x4 ロールオン",
+  "amazon_hub_label": "Amazonで8x4のロールオンを見る",
+  "flavor_words": [],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "トライアル",
+    "本体+",
+    "本体＋",
+    "本体と",
+    "+つめかえ",
+    "＋つめかえ",
+    "+詰",
+    "＋詰",
+    "空容器",
+    "容器のみ",
+    "小分け",
+    "携帯",
+    "トラベル",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "ミニ",
+    "スプレー",
+    "シート",
+    "ジェル",
+    "スティック",
+    "パウダー",
+    "アイランドブロッサム",
+    "生産終了"
+  ],
+  "name_strip": [],
+  "text": {
+    "item_h1": "花王 {name} の最安値（1Lあたり）",
+    "item_intro": "花王のデオドラント ロールオン「{name}」を、<b>1Lあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1Lあたりの価格",
+    "item_desc": "花王「{name}」の最安値を1Lあたりで比較。今日は{per}円/Lから。1本で買うのと何本セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 容量とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。何本セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの香り・ほかの商品との組み合わせ・選べるセット・ギフトは除外しています。",
+      "※ 香りや使い心地の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "8x4 ロールオンの最安値比較（1Lあたり）8x4・8x4メン",
+    "hub_intro": "花王のデオドラント「8x4（エイトフォー）」のロールオン（無香料・フレッシュフローラル・ジューシーシトラス・せっけん・ジャスミン＆ペアー・ローズ＆ヴァーベナの香り 各 45ml）、アロマスイッチ ロールオン（パリスブーケ・マンハッタンリネンの香り 各 65ml）、8x4メン ロールオン（スマートシトラス・無香料・フレッシュソープ 各 60ml）、8x4メン 濃厚ロールオン（無香料・ディープシトラス 各 60ml）を、<b>1Lあたりの価格</b>で比べています。1本と何本セットのどれが安いかが、容量で割った価格でわかります。",
+    "hub_points": [
+      "容量が 45ml・60ml・65ml と商品で違うため、1本の値段ではなく、容量の合計（45ml×3本＝135mlなど）で割って比べています。",
+      "種類ごとに見出しを分けています。スプレー・シート・スティックなど形の違う商品、製造終了品、公式通販で確認できない容量は比べていません。",
+      "このページの「1Lあたり」は、容量の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。容量とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "8x4 ロールオン 最安値比較（1Lあたり）8x4・8x4メン",
+    "hub_desc": "花王 8x4 ロールオン・アロマスイッチ ロールオン・8x4メン ロールオン・濃厚ロールオンの最安値を1Lあたりで比較。何本セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "rollon",
+      "label": "8x4 ロールオン 45ml",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "ロールオン",
+        "ロール オン",
+        "ＲＯ",
+        "RO"
+      ],
+      "forbid": [
+        "メン",
+        "MEN",
+        "ＭＥＮ",
+        "Men",
+        "men",
+        "濃厚",
+        "アロマスイッチ",
+        "アロマSRO",
+        "アロマＳＲＯ"
+      ]
+    },
+    {
+      "id": "aroma",
+      "label": "8x4 アロマスイッチ ロールオン 65ml",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "ロールオン",
+        "ロール オン",
+        "ＲＯ",
+        "RO"
+      ],
+      "forbid": [
+        "メン",
+        "MEN",
+        "ＭＥＮ",
+        "Men",
+        "men"
+      ]
+    },
+    {
+      "id": "men",
+      "label": "8x4メン ロールオン 60ml",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "ロールオン",
+        "ロール オン",
+        "ＲＯ",
+        "RO"
+      ],
+      "forbid": [
+        "濃厚"
+      ]
+    },
+    {
+      "id": "men-noukou",
+      "label": "8x4メン 濃厚ロールオン 60ml",
+      "note": "※ 容量とJANコードは花王公式通販の商品ページで確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "ロールオン",
+        "ロール オン",
+        "ＲＯ",
+        "RO"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "rollon-mukou",
+      "name": "8x4 ロールオン 無香料 45ml",
+      "amazon_name": "8x4 ロールオン 無香料 45ml",
+      "group": "rollon",
+      "note": "（1本45ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301332301",
+          "count": 1,
+          "units": 0.045,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rollon-floral",
+      "name": "8x4 ロールオン フレッシュフローラルの香り 45ml",
+      "amazon_name": "8x4 ロールオン フレッシュフローラルの香り 45ml",
+      "group": "rollon",
+      "note": "（1本45ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301332318",
+          "count": 1,
+          "units": 0.045,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rollon-citrus",
+      "name": "8x4 ロールオン ジューシーシトラスの香り 45ml",
+      "amazon_name": "8x4 ロールオン ジューシーシトラスの香り 45ml",
+      "group": "rollon",
+      "note": "（1本45ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301332325",
+          "count": 1,
+          "units": 0.045,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rollon-sekken",
+      "name": "8x4 ロールオン せっけんの香り 45ml",
+      "amazon_name": "8x4 ロールオン せっけんの香り 45ml",
+      "group": "rollon",
+      "note": "（1本45ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301332332",
+          "count": 1,
+          "units": 0.045,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rollon-jasmine",
+      "name": "8x4 ロールオン ジャスミン＆ペアーの香り 45ml",
+      "amazon_name": "8x4 ロールオン ジャスミン＆ペアーの香り 45ml",
+      "group": "rollon",
+      "note": "（1本45ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301374516",
+          "count": 1,
+          "units": 0.045,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "rollon-rose",
+      "name": "8x4 ロールオン ローズ＆ヴァーベナの香り 45ml",
+      "amazon_name": "8x4 ロールオン ローズ＆ヴァーベナの香り 45ml",
+      "group": "rollon",
+      "note": "（1本45ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301374523",
+          "count": 1,
+          "units": 0.045,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "aroma-paris",
+      "name": "8x4 アロマスイッチ ロールオン パリスブーケの香り 65ml",
+      "amazon_name": "8x4 アロマスイッチ ロールオン パリスブーケの香り 65ml",
+      "group": "aroma",
+      "note": "（1本65ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301415295",
+          "count": 1,
+          "units": 0.065,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "aroma-linen",
+      "name": "8x4 アロマスイッチ ロールオン マンハッタンリネンの香り 65ml",
+      "amazon_name": "8x4 アロマスイッチ ロールオン マンハッタンリネンの香り 65ml",
+      "group": "aroma",
+      "note": "（1本65ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301415318",
+          "count": 1,
+          "units": 0.065,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-citrus",
+      "name": "8x4メン ロールオン スマートシトラス 60ml",
+      "amazon_name": "8x4メン ロールオン スマートシトラス 60ml",
+      "group": "men",
+      "note": "（1本60ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301314765",
+          "count": 1,
+          "units": 0.06,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-mukou",
+      "name": "8x4メン ロールオン 無香料 60ml",
+      "amazon_name": "8x4メン ロールオン 無香料 60ml",
+      "group": "men",
+      "note": "（1本60ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301314772",
+          "count": 1,
+          "units": 0.06,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-soap",
+      "name": "8x4メン ロールオン フレッシュソープ 60ml",
+      "amazon_name": "8x4メン ロールオン フレッシュソープ 60ml",
+      "group": "men",
+      "note": "（1本60ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301314789",
+          "count": 1,
+          "units": 0.06,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-noukou-mukou",
+      "name": "8x4メン 濃厚ロールオン 無香料 60ml",
+      "amazon_name": "8x4メン 濃厚ロールオン 無香料 60ml",
+      "group": "men-noukou",
+      "note": "（1本60ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301391872",
+          "count": 1,
+          "units": 0.06,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "men-noukou-citrus",
+      "name": "8x4メン 濃厚ロールオン ディープシトラス 60ml",
+      "amazon_name": "8x4メン 濃厚ロールオン ディープシトラス 60ml",
+      "group": "men-noukou",
+      "note": "（1本60ml）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901301391889",
+          "count": 1,
+          "units": 0.06,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
