@@ -1,0 +1,482 @@
+{
+  "id": "bub",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "bub",
+  "about_label": "入浴剤（花王 バブの 20錠入り・12錠入り・メディキュア 6錠入り）",
+  "about_unit_note": "入浴剤は1錠あたり",
+  "nav_label": "入浴剤（バブ）",
+  "hub_name": "入浴剤（バブ）",
+  "card_title": "入浴剤（花王 バブ）",
+  "unit": "錠",
+  "count_word": "錠",
+  "pack_word": "箱",
+  "require_all": [],
+  "qty_regex": "(\\d+)錠",
+  "qty_rewrite": [
+    [
+      "\\(?\\d種類?(?:[×X✕*]|各)+\\d錠(?:入)?\\)?",
+      ""
+    ]
+  ],
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|箱|パック|セット|袋)",
+    "[×X✕*](\\d{1,2})(?![\\d錠G.])",
+    "(\\d{1,2})(?:個|箱|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|箱)(?!入)"
+  ],
+  "max_packs": 24,
+  "unit_price_range": [
+    10,
+    300
+  ],
+  "amazon_keyword": "{name} バブ",
+  "amazon_item_name": "バブ {name}",
+  "amazon_hub_keyword": "バブ 入浴剤",
+  "amazon_hub_label": "Amazonでバブを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "バラ",
+    "1錠入",
+    "種類",
+    "各",
+    "+",
+    "お楽しみ",
+    "コストコ",
+    "モンスターバブル",
+    "MONSTER"
+  ],
+  "name_strip": [
+    "(?:4901301)?(?:024688|024701|024725|228291|342713|384072|312761|384089|358745|359292|364784|310378|348715|348722|358684|358707|379498)"
+  ],
+  "flavor_words": [
+    "ゆず",
+    "森の香り",
+    "ラベンダー",
+    "ひのき",
+    "ベルガモット",
+    "ミルキー",
+    "ナイトアロマ",
+    "柑橘",
+    "森めぐり",
+    "エクストラクール",
+    "フラワースプラッシュ",
+    "温もり",
+    "ほぐ軽",
+    "森林",
+    "リカバリー"
+  ],
+  "text": {
+    "item_h1": "バブ {name} の最安値（1錠あたり）",
+    "item_intro": "花王の入浴剤「バブ {name}」を、<b>1錠あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "バブ {name} 最安値・1錠あたりの価格",
+    "item_desc": "花王 バブ「{name}」の最安値を1錠あたりで比較。今日は{per}円/錠から。1箱で買うのと何箱セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 錠数とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。何箱セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの香りとの組み合わせ・アソート・バラ売り・ギフトは除外しています。",
+      "※ 効き目や香りの比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "バブの最安値比較（1錠あたり）",
+    "hub_intro": "花王の入浴剤「バブ」（ゆず・森・ラベンダー・ひのきなどの 20錠入り、ナイトアロマ・本格めぐり浴などの 12錠入り、メディキュアの 6錠入り）を、<b>1錠あたりの価格</b>で比べています。1箱と何箱セットのどれが安いか、香りごとの1錠あたりの値段が、錠数で割った価格でわかります。",
+    "hub_points": [
+      "1箱の値段ではなく、錠数の合計（20錠×3箱＝60錠）で割って比べています。",
+      "20錠入り・12錠入り・メディキュア（6錠入り）は、1錠の大きさや中身が違うシリーズなので見出しを分けています。アソート（何種類かの詰め合わせ）やバラ売りは比べていません。",
+      "このページの「1錠あたり」は、錠数の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。錠数とJANコードは、花王公式通販（My Kao Mall）の商品ページで確認しています。公式通販にページが無い商品（80錠のアソートなど）は載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "バブ 最安値比較（1錠あたり）20錠・12錠・メディキュア",
+    "hub_desc": "花王 バブ（ゆず・森・ラベンダー・ひのき・ナイトアロマ・本格めぐり浴・メディキュアなど）の最安値を1錠あたりで比較。何箱セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "std",
+      "label": "バブ（20錠入り）",
+      "note": "※ 錠数とJANコードは花王公式通販（My Kao Mall）の商品ページで確認しています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": [
+        "メディキュア",
+        "12錠"
+      ]
+    },
+    {
+      "id": "s12",
+      "label": "バブ（12錠入り）",
+      "note": "※ 錠数とJANコードは花王公式通販（My Kao Mall）の商品ページで確認しています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": [
+        "メディキュア",
+        "20錠"
+      ],
+      "exclude_skip": [
+        "種類",
+        "各",
+        "アソート"
+      ]
+    },
+    {
+      "id": "medi",
+      "label": "バブ メディキュア（6錠入り）",
+      "note": "※ 錠数とJANコードは花王公式通販（My Kao Mall）の商品ページで確認しています。",
+      "pack_word": "箱",
+      "require_any": [
+        "メディキュア"
+      ],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "yuzu-20",
+      "name": "ゆずの香り 20錠",
+      "amazon_name": "バブ ゆずの香り 20錠",
+      "group": "std",
+      "note": "",
+      "must": [
+        "ゆず"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301024688",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "mori-20",
+      "name": "森の香り 20錠",
+      "amazon_name": "バブ 森の香り 20錠",
+      "group": "std",
+      "note": "",
+      "must": [
+        "森"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301024701",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "lavender-20",
+      "name": "ラベンダーの香り 20錠",
+      "amazon_name": "バブ ラベンダーの香り 20錠",
+      "group": "std",
+      "note": "",
+      "must": [
+        "ラベンダー"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301024725",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "hinoki-20",
+      "name": "ひのきの香り 20錠",
+      "amazon_name": "バブ ひのきの香り 20錠",
+      "group": "std",
+      "note": "",
+      "must": [
+        "ひのき"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301228291",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bergamot-20",
+      "name": "ベルガモットジンジャーの香り 20錠",
+      "amazon_name": "バブ ベルガモットジンジャーの香り 20錠",
+      "group": "std",
+      "note": "",
+      "must": [
+        "ベルガモット"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301342713",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "milky-20",
+      "name": "ミルキータイプ 20錠",
+      "amazon_name": "バブ ミルキータイプ 20錠",
+      "group": "std",
+      "note": "",
+      "must": [
+        "ミルキー"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301384072",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "night-12",
+      "name": "ナイトアロマ 12錠",
+      "amazon_name": "バブ ナイトアロマ 12錠",
+      "group": "s12",
+      "note": "（4種類×3錠）",
+      "must": [
+        "ナイトアロマ"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301312761",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "milkyaroma-12",
+      "name": "ミルキーアロマ 12錠",
+      "amazon_name": "バブ ミルキーアロマ 12錠",
+      "group": "s12",
+      "note": "（4種類×3錠）",
+      "must": [
+        "ミルキーアロマ"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301384089",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kankitsu-12",
+      "name": "本格柑橘めぐり浴 12錠",
+      "amazon_name": "バブ 本格柑橘めぐり浴 12錠",
+      "group": "s12",
+      "note": "（4種類×3錠。販売ページでは「至福の柑橘めぐり浴」と書かれていることがあります）",
+      "must": [
+        "柑橘めぐり"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301358745",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "morimeguri-12",
+      "name": "本格森めぐり浴 12錠",
+      "amazon_name": "バブ 本格森めぐり浴 12錠",
+      "group": "s12",
+      "note": "（4種類×3錠。販売ページでは「至福の森めぐり浴」と書かれていることがあります）",
+      "must": [
+        "森めぐり"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301359292",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "excool-12",
+      "name": "エクストラクール ミントの香り 12錠",
+      "amazon_name": "バブ エクストラクール ミントの香り 12錠",
+      "group": "s12",
+      "note": "",
+      "must": [
+        "エクストラクール"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301364784",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower-12",
+      "name": "クール フラワースプラッシュ 12錠",
+      "amazon_name": "バブ クール フラワースプラッシュ 12錠",
+      "group": "s12",
+      "note": "",
+      "must": [
+        "フラワースプラッシュ"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301310378",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "medi-nukumori-6",
+      "name": "メディキュア 温もりナイト 6錠",
+      "amazon_name": "バブ メディキュア 温もりナイト 6錠",
+      "group": "medi",
+      "note": "",
+      "must": [
+        "温もり"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301348715",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "medi-hogu-6",
+      "name": "メディキュア ほぐ軽スッキリ 6錠",
+      "amazon_name": "バブ メディキュア ほぐ軽スッキリ 6錠",
+      "group": "medi",
+      "note": "",
+      "must": [
+        "ほぐ軽"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301348722",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "medi-kankitsu-6",
+      "name": "メディキュア 柑橘の香り 6錠",
+      "amazon_name": "バブ メディキュア 柑橘の香り 6錠",
+      "group": "medi",
+      "note": "",
+      "must": [
+        "柑橘"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301358684",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "medi-shinrin-6",
+      "name": "メディキュア 森林の香り 6錠",
+      "amazon_name": "バブ メディキュア 森林の香り 6錠",
+      "group": "medi",
+      "note": "",
+      "must": [
+        "森林"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301358707",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "medi-recovery-6",
+      "name": "メディキュア 爽快リカバリー 6錠",
+      "amazon_name": "バブ メディキュア 爽快リカバリー 6錠",
+      "group": "medi",
+      "note": "",
+      "must": [
+        "リカバリー"
+      ],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301379498",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
