@@ -109,21 +109,31 @@ def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
         for pat in patterns:
             m = re.search(pat, n)
             if m and int(m.group(1)) > 0:
-                return int(m.group(1))
+                return int(m.group(1)) * _outer(n, m.end())
         return 1
     m = re.search(r"[×X✕*](\d{1,2})(?:箱|個|セット|ケース|パック)", n)
     if m:
-        return int(m.group(1))
+        return int(m.group(1)) * _outer(n, m.end())
     m = re.search(r"(\d{1,2})箱", n)
     if m and int(m.group(1)) > 0:
-        return int(m.group(1))
+        return int(m.group(1)) * _outer(n, m.end())
     m = re.search(r"(\d{1,2})個セット|(\d{1,2})セット", n)
     if m:
-        return int(m.group(1) or m.group(2))
+        return int(m.group(1) or m.group(2)) * _outer(n, m.end())
     m = re.search(r"P(\d{1,2})個", n)
     if m:
-        return int(m.group(1))
+        return int(m.group(1)) * _outer(n, m.end())
     return 1
+
+
+# 箱数の表記のすぐ後ろの「×(2ケース)」「入×2セット」（「×3箱入×(2ケース)」＝6箱、「×24個×2セット」＝48個）
+OUTER_RE = re.compile(r"(?:入り?)?[×X✕*]\(?([2-9])\)?(?:ケース|セット|CS)")
+
+
+def _outer(n: str, pos: int) -> int:
+    """箱数の表記の直後に外側のまとめ数が続けば、その数（掛け算で読む）。なければ1"""
+    m = OUTER_RE.match(n, pos)
+    return int(m.group(1)) if m else 1
 
 
 def _rewrite(n: str, rule: list) -> str:
