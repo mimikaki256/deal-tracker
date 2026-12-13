@@ -332,6 +332,55 @@
       ]
     },
     {
+      "id": "zero-cool-whitebouquet",
+      "name": "ビオレZeroシート ひんやりCOOLタイプ 涼やかなホワイトブーケの香り 20枚",
+      "amazon_name": "ビオレZeroシート ひんやりCOOLタイプ 涼やかなホワイトブーケの香り 20枚",
+      "group": "zero",
+      "note": "（1個20枚）",
+      "must": [],
+      "not": [
+        "せっけん",
+        "石鹸",
+        "無香",
+        "超さらさら",
+        "化粧水"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301464385",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "zero-moist-soap",
+      "name": "ビオレZeroシート うるおい化粧水成分inタイプ すがすがしいせっけんの香り 20枚",
+      "amazon_name": "ビオレZeroシート うるおい化粧水成分inタイプ すがすがしいせっけんの香り 20枚",
+      "group": "zero",
+      "note": "（1個20枚）",
+      "must": [],
+      "not": [
+        "無香",
+        "フローラル",
+        "ブーケ",
+        "COOL",
+        "クール",
+        "超さらさら"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901301434470",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
       "id": "hiya-unscented",
       "name": "ビオレ 冷シート 無香性 20枚",
       "amazon_name": "ビオレ 冷シート 無香性 20枚",
