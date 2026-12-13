@@ -1,0 +1,420 @@
+{
+  "id": "nanox",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "nanox",
+  "about_label": "洗濯洗剤（ライオン NANOX one ニオイ専用・洗浄プラス・PRO の本体・つめかえ用）",
+  "about_unit_note": "洗濯洗剤は1kgあたり",
+  "nav_label": "洗濯洗剤（ナノックス ワン）",
+  "hub_name": "洗濯洗剤（ナノックス ワン）",
+  "card_title": "洗濯洗剤（NANOX one 本体・つめかえ用）",
+  "unit": "kg",
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:個|袋)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|袋|パック|セット|箱)",
+    "(\\d{1,2})(?:個|袋|パック|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|袋)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    250,
+    2500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "ナノックス ワン つめかえ",
+  "amazon_hub_label": "Amazonでナノックス ワンのつめかえ用を見る",
+  "text": {
+    "item_h1": "ライオン {name} の最安値（1kgあたり）",
+    "item_intro": "ライオンの洗濯洗剤「{name}」を、<b>1kgあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1kgあたりの価格",
+    "item_desc": "ライオンの洗濯洗剤「{name}」の最安値を1kgあたりで比較。今日は{per}円/kgから。1個で買うのと何個セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 容量は、ライオン公式サイトの製品情報ページで確認しています。JANコードは公式サイトに載っていないため、販売ページのJANと容量の表記が多数一致していることで確認しています。何個セットかは商品名から自動で読み取っており、読み取れない出品や、増量品・業務用・ほかの商品との詰め合わせ・選べるセット・ギフトは除外しています。",
+      "※ 洗浄力や香りの比較はしていません（このページは価格の比較です）。使用量は洗たく機・水量で変わるため、1回あたりではなく1kgあたりで比べています。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "NANOX one（ナノックス ワン）の最安値比較（1kgあたり）",
+    "hub_intro": "ライオンの洗濯洗剤「NANOX one」のニオイ専用・洗浄プラス・PRO の本体大（600g）とつめかえ用（特大・超特大・ウルトラジャンボ）を、<b>1kgあたりの価格</b>で比べています。本体とつめかえ用、小さい袋と大きい袋、1個と何個セットのどれが安いかが、容量で割った価格でわかります。",
+    "hub_points": [
+      "同じNANOX oneでも、<b>つめかえ用の特大・超特大・ウルトラジャンボでは1kgあたりの価格が違う</b>ことがあります。袋の値段ではなく、容量の合計（1080g×3個＝3.24kg）で割って比べています。",
+      "ニオイ専用・洗浄プラス・PRO は中身が違う商品なので、見出しを分けています。PRO のつめかえ用は、ニオイ専用・洗浄プラスと容量が違います（特大 740g・超特大 1010g・ウルトラジャンボ 1400g）。花王のアタックは<a href=\"/detergent/\">洗濯洗剤（アタック）</a>のページで比べています。",
+      "このページの「1kgあたり」は、容量の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。容量はライオン公式サイトの製品情報ページで確認しています。JANコードは公式サイトに載っていないため、販売ページのJANと容量の表記の多数一致で確認しています。業務用（4kg・10kg）・増量品・ワンパックは載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "NANOX one 最安値比較（1kgあたり）ニオイ専用・洗浄プラス・PRO 本体・つめかえ用",
+    "hub_desc": "ライオンの洗濯洗剤 NANOX one（ナノックス ワン）ニオイ専用・洗浄プラス・PRO の本体とつめかえ用（特大・超特大・ウルトラジャンボ）の最安値を1kgあたりで比較。何個セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "nioi",
+      "label": "NANOX one ニオイ専用",
+      "note": "※ 容量はライオン公式サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "ニオイ",
+        "におい"
+      ],
+      "forbid": [
+        "洗浄プラス",
+        "PRO",
+        "プロ",
+        "Pro"
+      ]
+    },
+    {
+      "id": "plus",
+      "label": "NANOX one 洗浄プラス",
+      "note": "※ 容量はライオン公式サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "洗浄プラス"
+      ],
+      "forbid": [
+        "ニオイ専用",
+        "PRO",
+        "プロ",
+        "Pro"
+      ]
+    },
+    {
+      "id": "pro",
+      "label": "NANOX one PRO",
+      "note": "※ 容量はライオン公式サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "PRO",
+        "プロ",
+        "Pro"
+      ],
+      "forbid": [
+        "ニオイ専用",
+        "洗浄プラス"
+      ]
+    }
+  ],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "増量",
+    "4kg",
+    "4KG",
+    "10kg",
+    "10KG",
+    "ワンパック",
+    "抗菌×時短",
+    "自動投入",
+    "深層浸透",
+    "柔軟",
+    "ソフラン",
+    "アタック",
+    "トップ スーパー"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "items": [
+    {
+      "id": "nioi-600",
+      "name": "NANOX one ニオイ専用 本体大600g",
+      "amazon_name": "NANOX one ニオイ専用 本体大 600g",
+      "group": "nioi",
+      "note": "（1個600g）",
+      "must": [],
+      "not": [
+        "765",
+        "1080",
+        "1530",
+        "つめかえ",
+        "詰め替え",
+        "詰替"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375449",
+          "count": 1,
+          "units": 0.6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "nioi-765",
+      "name": "NANOX one ニオイ専用 つめかえ用特大765g",
+      "amazon_name": "NANOX one ニオイ専用 つめかえ用特大 765g",
+      "group": "nioi",
+      "note": "（1個765g）",
+      "must": [],
+      "not": [
+        "600",
+        "1080",
+        "1530",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375456",
+          "count": 1,
+          "units": 0.765,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "nioi-1080",
+      "name": "NANOX one ニオイ専用 つめかえ用超特大1080g",
+      "amazon_name": "NANOX one ニオイ専用 つめかえ用超特大 1080g",
+      "group": "nioi",
+      "note": "（1個1080g）",
+      "must": [],
+      "not": [
+        "600",
+        "765",
+        "1530",
+        "1,530",
+        "1.53",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375463",
+          "count": 1,
+          "units": 1.08,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "nioi-1530",
+      "name": "NANOX one ニオイ専用 つめかえ用ウルトラジャンボ1530g",
+      "amazon_name": "NANOX one ニオイ専用 つめかえ用ウルトラジャンボ 1530g",
+      "group": "nioi",
+      "note": "（1個1530g）",
+      "must": [],
+      "not": [
+        "600",
+        "765",
+        "1080",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301350712",
+          "count": 1,
+          "units": 1.53,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "plus-600",
+      "name": "NANOX one 洗浄プラス 本体大600g",
+      "amazon_name": "NANOX one 洗浄プラス 本体大 600g",
+      "group": "plus",
+      "note": "（1個600g）",
+      "must": [],
+      "not": [
+        "765",
+        "1080",
+        "1530",
+        "つめかえ",
+        "詰め替え",
+        "詰替"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375364",
+          "count": 1,
+          "units": 0.6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "plus-765",
+      "name": "NANOX one 洗浄プラス つめかえ用特大765g",
+      "amazon_name": "NANOX one 洗浄プラス つめかえ用特大 765g",
+      "group": "plus",
+      "note": "（1個765g）",
+      "must": [],
+      "not": [
+        "600",
+        "1080",
+        "1530",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375371",
+          "count": 1,
+          "units": 0.765,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "plus-1080",
+      "name": "NANOX one 洗浄プラス つめかえ用超特大1080g",
+      "amazon_name": "NANOX one 洗浄プラス つめかえ用超特大 1080g",
+      "group": "plus",
+      "note": "（1個1080g）",
+      "must": [],
+      "not": [
+        "600",
+        "765",
+        "1530",
+        "1,530",
+        "1.53",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375395",
+          "count": 1,
+          "units": 1.08,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "plus-1530",
+      "name": "NANOX one 洗浄プラス つめかえ用ウルトラジャンボ1530g",
+      "amazon_name": "NANOX one 洗浄プラス つめかえ用ウルトラジャンボ 1530g",
+      "group": "plus",
+      "note": "（1個1530g）",
+      "must": [],
+      "not": [
+        "600",
+        "765",
+        "1080",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375401",
+          "count": 1,
+          "units": 1.53,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "pro-600",
+      "name": "NANOX one PRO 本体大600g",
+      "amazon_name": "NANOX one PRO 本体大 600g",
+      "group": "pro",
+      "note": "（1個600g）",
+      "must": [],
+      "not": [
+        "740",
+        "1010",
+        "1400",
+        "つめかえ",
+        "詰め替え",
+        "詰替"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375470",
+          "count": 1,
+          "units": 0.6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "pro-740",
+      "name": "NANOX one PRO つめかえ用特大740g",
+      "amazon_name": "NANOX one PRO つめかえ用特大 740g",
+      "group": "pro",
+      "note": "（1個740g）",
+      "must": [],
+      "not": [
+        "600",
+        "1010",
+        "1400",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375487",
+          "count": 1,
+          "units": 0.74,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "pro-1010",
+      "name": "NANOX one PRO つめかえ用超特大1010g",
+      "amazon_name": "NANOX one PRO つめかえ用超特大 1010g",
+      "group": "pro",
+      "note": "（1個1010g）",
+      "must": [],
+      "not": [
+        "600",
+        "740",
+        "1400",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301375494",
+          "count": 1,
+          "units": 1.01,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "pro-1400",
+      "name": "NANOX one PRO つめかえ用ウルトラジャンボ1400g",
+      "amazon_name": "NANOX one PRO つめかえ用ウルトラジャンボ 1400g",
+      "group": "pro",
+      "note": "（1個1400g）",
+      "must": [],
+      "not": [
+        "600",
+        "740",
+        "1010",
+        "本体"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903301350811",
+          "count": 1,
+          "units": 1.4,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
