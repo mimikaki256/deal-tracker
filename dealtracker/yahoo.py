@@ -1,6 +1,7 @@
 """Yahoo!ショッピング 商品検索API v3 から商品を取得（レート制限: 1クエリ/秒）"""
 import html
 import json
+import os
 import time
 import urllib.error
 import urllib.parse
@@ -16,14 +17,72 @@ class YahooError(RuntimeError):
     pass
 
 
+STALE_LOCK_SEC = 60
+
+
+def _acquire(lock: str) -> None:
+    """lock ファイルを O_CREAT|O_EXCL で作る。60 秒以上前の古い lock は消して取り直す"""
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            os.write(fd, str(os.getpid()).encode())
+            os.close(fd)
+            return
+        except FileExistsError:
+            try:
+                if time.time() - os.path.getmtime(lock) > STALE_LOCK_SEC:
+                    os.remove(lock)
+                    continue
+            except FileNotFoundError:
+                continue
+            time.sleep(0.2)
+
+
+def _urlopen_json(req) -> dict:
+    """1 リクエスト。環境変数 PRICELOG_YAHOO_LOCK（lock ファイルのパス）があれば、全プロセス共通で間隔を空ける
+
+    並行作業用：lock を取り、lock の隣の「.last」ファイルにある最後のリクエスト時刻から
+    PRICELOG_YAHOO_GLOBAL_INTERVAL 秒（既定 2.2）以上空けてからリクエストし、時刻を書いて lock を外す。
+    環境変数が無いとき（本番）はそのままリクエストする
+    """
+    lock = os.environ.get("PRICELOG_YAHOO_LOCK")
+    if not lock:
+        with urllib.request.urlopen(req, timeout=30) as res:
+            return json.loads(res.read().decode("utf-8"))
+    interval = float(os.environ.get("PRICELOG_YAHOO_GLOBAL_INTERVAL", "2.2"))
+    last_path = lock + ".last"
+    _acquire(lock)
+    try:
+        try:
+            with open(last_path, encoding="utf-8") as f:
+                last = float(f.read().strip() or 0)
+        except (FileNotFoundError, ValueError):
+            last = 0.0
+        wait = last + interval - time.time()
+        if wait > 0:
+            time.sleep(min(wait, interval))
+        try:
+            with urllib.request.urlopen(req, timeout=30) as res:
+                return json.loads(res.read().decode("utf-8"))
+        finally:
+            with open(last_path, "w", encoding="utf-8") as f:
+                f.write(f"{time.time():.3f}")
+            if os.environ.get("PRICELOG_YAHOO_LOCK_LOG"):
+                print(f"[yahoo-lock] pid={os.getpid()} done={time.time():.3f} waited={max(wait, 0):.2f}", flush=True)
+    finally:
+        try:
+            os.remove(lock)
+        except FileNotFoundError:
+            pass
+
+
 def _request(params: dict, retry: bool = True) -> dict:
     url = ENDPOINT + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "deal-tracker/0.1"})
     try:
-        with urllib.request.urlopen(req, timeout=30) as res:
-            return json.loads(res.read().decode("utf-8"))
+        return _urlopen_json(req)
     except urllib.error.HTTPError as e:
-        if e.code == 429 and retry:  # 短時間の回数制限。1分ほど待って1回だけやり直す
+        if e.code == 429 and retry:  # 短時間の回数制限。1分ほど待って1回だけやり直す（待つ間は lock を持たない）
             time.sleep(65)
             return _request(params, retry=False)
         raise YahooError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}") from e
