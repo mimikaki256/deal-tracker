@@ -31,6 +31,19 @@ MODELS = {
         # Transcend ESD410C（公式：「最大20Gbpsの伝送速度」・USB 3.2 Gen 2x2 (USB 20Gbps)。型番表に 1TB TS1TESD410C・2TB TS2TESD410C）
         "TS1TESD410C": {"cap": 1000, "usb_gbps": 20, "src": "https://jp.transcend-info.com/product/portable-ssd/esd410c"},
         "TS2TESD410C": {"cap": 2000, "usb_gbps": 20, "src": "https://jp.transcend-info.com/product/portable-ssd/esd410c"},
+        # BUFFALO SSD-PHP（公式の仕様表：USB 3.2(Gen 2)・Type-C。型番表に 500GB/1TB/2TB/4TB）。末尾 -BA の店ごとの表記揺れ（/D 等）は除いて判定する
+        "SSDPHP500U3BA": {"cap": 500, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-php2.0u3-ba.html"},
+        "SSDPHP10U3BA": {"cap": 1000, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-php2.0u3-ba.html"},
+        "SSDPHP20U3BA": {"cap": 2000, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-php2.0u3-ba.html"},
+        "SSDPHP40U3BA": {"cap": 4000, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-php2.0u3-ba.html"},
+        # BUFFALO SSD-PST（公式の仕様表：USB 3.2(Gen 2)。型番表に 250GB/500GB/1TB）
+        "SSDPST250U3BA": {"cap": 250, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-pst1.0u3-ba.html"},
+        "SSDPST500U3BA": {"cap": 500, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-pst1.0u3-ba.html"},
+        "SSDPST10U3BA": {"cap": 1000, "usb_gbps": 10, "src": "https://www.buffalo.jp/product/detail/ssd-pst1.0u3-ba.html"},
+        # ロジテック LMD-PBV（公式の仕様表：USB 20Gbps(USB3.2(Gen2x2))・Type-C。型番表に 500GB/1TB/2TB）
+        "LMDPBV050UC": {"cap": 500, "usb_gbps": 20, "src": "https://www.logitec.co.jp/products/ssd/lmdpbv/"},
+        "LMDPBV100UC": {"cap": 1000, "usb_gbps": 20, "src": "https://www.logitec.co.jp/products/ssd/lmdpbv/"},
+        "LMDPBV200UC": {"cap": 2000, "usb_gbps": 20, "src": "https://www.logitec.co.jp/products/ssd/lmdpbv/"},
         # 内蔵 M.2（pcie は PCIe の世代、nand はメモリの種類）。公式の型番表は末尾 N/R（色・流通の違い）で、
         # 店によって末尾 J の表記があるため、末尾を除いた部分で判定する
         # KIOXIA EXCERIA PLUS G3（PCIe Gen4 x4・M.2 2280・BiCS FLASH TLC。1TB/2TB）
