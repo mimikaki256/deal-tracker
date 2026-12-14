@@ -3,6 +3,25 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-14 17:15（JST）
+- 体制：まとめ役＋作業担当 3 人の並行作業（終わった担当に追加の工程を渡す形）。この回 7 工程（作業担当1 3〔うち 1 は計測のみ〕・作業担当2 3・作業担当3 1）＋まとめ役の config。カタログ 124 → 127 個、JAN +30。Yahoo は作業担当 0＋22＋30＝52 リクエスト、429 は 0。**作業担当3 の最初の 15 リクエストは間隔 2.2 秒だった**（catalog_tool.py は環境変数 PRICELOG_API_INTERVAL が無いと 2.2 秒。設定し忘れ）。次の回から指示に「PRICELOG_API_INTERVAL=6.6 を必ず設定」を入れる。
+- 作業担当1：
+  - 0f：外付けSSD の許可リストに Transcend ESD410C（TS1TESD410C 1TB・TS2TESD410C 2TB、USB 20Gbps）。公式 https://jp.transcend-info.com/product/portable-ssd/esd410c で「USB 3.2 Gen 2x2 (USB 20Gbps)」と型番表を確認。1TB・2TB のセットに 1 件ずつ入る。候補 33 行（外付け 8・M.2 3・SATA 1・microSD 21）を目視で誤り 0。microSD は DB に Kingston・Samsung の出品が無く、Transcend TS16/32GUSDHC10V は公式ページが見つからず見送り。Crucial P3 Plus（Request Rejected）・Silicon Power UD90・WD SN7100（404）・SanDisk Extreme Portable（JS のみ）・Samsung（代理店へ転送）は公式で確認できず見送り。
+  - 0e (a)：トップと大分類ページのまとまりを section.zone で囲み、白 #FFFFFF と地 #F6F5F1 の全幅の帯を交互に（上下 56px、全幅は box-shadow＋clip-path で本文幅 1160px は維持）。トップ 6 帯。375px・1280px で横はみ出し 0。
+  - 0e CLS の計測：トップ・/daily/home/・/churu/・/microsd/・商品ページを 1280px／375px で測り、最大はトップ 1280px 初回の 0.0044（Web フォントの切り替え）、他は 0。変更なし。
+- 作業担当2（ライオンペット）：
+  - 新カタログ /shushutto-spray/（シュシュット！ オシッコ・ウンチ専用 消臭剤 犬用 300ml 4903351003415・280ml 003439・480ml 005648・720ml 007420、猫用 003422・003446・005655・007444、おそうじ泡スプレー 犬用 270ml 008144・240ml 008151、猫用 008168・008175、1Lあたり）。公式 lion-pet.co.jp/product/shushutto/living_syosyuspray.htm・living_syosyuspray_cat.htm・osoujispray_dog.htm・osoujispray_cat.htm。既存 /shushutto/ は除外語に「オシッコ」「泡」等があるので別カタログに。採用 578・除外 22、除外語「大容量」が「特大容量」に当たる誤りと、旧容量「220ml×2袋」の混入を修正。目視 40 件＋セット全件で誤り 0。
+  - 新カタログ /petkirei-foam/（ペットキレイ 除菌できる ふきとりフォーム 250ml 4903351000209・つめかえ用 200ml 4903351000216、1Lあたり。公式 petclean/living_jokin.htm。容量一致 13/14・31/33、採用 97・除外 3、目視 35 件で誤り 0）。
+  - /petkirei/ に 毎日でも洗える リンスインシャンプー 猫用 330ml 4903351001794・皮フを守る リンスインシャンプー 猫用 330ml 4903351001879・低刺激シャンプー 子犬・子猫用 220ml 4903351004276・低刺激リンス 220ml 4903351004283（公式 petclean/body_mainichi_cat.htm ほか。容量一致 34/34・43/46・49/49・50/50、採用 179・除外 9、目視 32 件で誤り 0）。
+  - 見送り：ペットキレイ 布製品用 洗たく洗剤（公式ページが見つからず）。
+- 作業担当3（花王）：
+  - 新カタログ /blaune-awa/（ブローネ 泡カラー 0SP・2・3・4・5・6・7・1PK・3R・3B・1AH・1G の 12 JAN、108ml、1個あたり）。公式 kao-kirei.com/ja/item/khg/blaune/<JAN>/ で 12 JAN の JAN と 108ml を確認。採用 550・除外 19、無作為 40 件＋除外 31 件＋セット全 9 件などで誤り 0。1N（4901301329318）は出品名が公式の色名と食い違うため見送り、「1NS」は除外語に。
+  - 見送り：ザ ボディ 泡 大容量（1200ml 2 種は body-soap に既にあり、他の大容量 JAN なし）、ハミング ファイン（各 JAN の出品 1 件のみ）。
+- まとめ役：config の groups に shushutto-spray（猫砂・トイレ用品）・petkirei-foam（シャンプー・お手入れ）・blaune-awa（シャンプー・ヘアケア）。
+- 確認したこと：作業担当のコピー DB（w2db・w3db）で生成し、http://127.0.0.1:8765 で /shushutto-spray/・/petkirei-foam/・/blaune-awa/（PR 表記・Amazon 検索リンク rel="sponsored noopener"）、/petkirei/ に新 4 商品、トップの帯が白・地の交互、/ssd/external/ に ESD410C、横はみ出し 0。衝突の印なし。worktree 3 つは未コミットの変更 0 を確かめて削除。
+- 次にやること：11 の次の候補（クイックル ハンディ 取り替え用・ビオレガード 泡ハンドソープ〔効能表現に注意〕・ペットキレイ 洗たく洗剤の公式ページ探し）。/petkirei/ の低刺激リンスの商品ページの共通文が「ペット用シャンプー」になる点（item_intro を「シャンプー・リンス」に）。0f は公式で規格が読めるメーカーが少ないので、DB にある型番から公式で読めるもの（Transcend・I-O DATA など）を探す。
+- 要確認（ユーザーへ）：HDD の選び方ガイドが無いため 0f の候補を作れない件（継続）。
+
 ## 2026-12-14 16:15（JST）
 - 体制：まとめ役＋作業担当 3 人の並行作業。この回 8 工程（作業担当1 1・作業担当2 3・作業担当3 3・まとめ役 1〔config・7e の計測〕）。カタログ 118 → 124 個、JAN +18。Yahoo は作業担当 0＋23＋8＝31 リクエスト（間隔 6.6 秒以上・yahoo.lock で同時 1 人）、429 は 0。
 - 作業担当1（0f）：microSD の許可リストに Transcend 300S（TS128G/256G/512GUSD300S、U3・V30・A1）と 350V（TS64GUSD350V は U1、128G/256G は U3・V30、高耐久）を追加。公式 jp.transcend-info.com/product/memory-card/usd300s・usd350v の型番表で確認。/microsd/ の 128GB・256GB の候補 3 位に 300S。5 つのセットに当たる出品を全件（重複除き約 30 件）目視で誤り 0。300S は商品名に「U3 U1」が並ぶため V30 のセットからは外れる（既存の _SD_SLOW どおり）。SanDisk Extreme PRO・Ultra、Lexar PLAY・HIGH-ENDURANCE は公式で規格が読めず見送り。SATA の TLC（Samsung 870 EVO・WD Blue SA510）は公式で TLC を確認できず見送り。バッテリーは型番の読める出品が少なく見送り。
