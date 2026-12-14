@@ -1476,7 +1476,7 @@ footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);
 .band .st{display:block;color:#7FD1C9;font-weight:700;font-size:13px;letter-spacing:.04em;margin-bottom:6px}.band b{color:#fff;display:block;font-size:1.05rem;margin-bottom:4px}.band p{margin:0;line-height:1.8}
 @media(max-width:700px){.band ol{grid-template-columns:1fr;gap:18px}.band{padding:40px 0}}
 .diagram figcaption{color:var(--sub)}.diagram .t{fill:#1C1F23}.diagram .s{fill:#4A5058}.diagram .b1{fill:#0E6B66}.diagram .b2{fill:#5FA39D}.diagram .b3{fill:#CFE6E3}.diagram .ok{fill:#1E8A5E}.diagram .warn{fill:#D9961A}.diagram .ng{fill:#C0392B}
-.entry{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.entry{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px;margin-bottom:48px}
 .entry .card{padding:18px 20px 8px}.entry .card:hover{border-color:var(--line)}.entry .card h3{font-size:1.05rem;margin:0}
 .entry .edesc{margin:4px 0 8px;font-size:.82rem;color:var(--sub);line-height:1.6}
 .entry .elinks{list-style:none;margin:0;padding:0}.entry .elinks li{border-top:1px solid var(--line)}
