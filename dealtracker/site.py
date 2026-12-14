@@ -1388,6 +1388,7 @@ main{padding-bottom:64px}
 .card,.deal,.itemhead,.stats div,.chart{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:none}
 .card{padding:18px 20px}.card:hover{border-color:var(--acc)}.entry .card{padding:16px 18px}.deal{padding:16px 20px}.itemhead{padding:20px 24px}.stats div{padding:12px}
 .badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F0EEE8;color:var(--sub);line-height:1.4}
+li>.badge{white-space:normal}
 .badge.good{background:#E3F1EF;color:#0B5753}.badge.bad{background:#FBE9DD;color:#9A4313}
 .price{font-weight:900;color:#B3261E}.itemhead .price{font-size:1.75rem;line-height:1.3}.down{color:#0B5753}
 .tablewrap{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:1em 0}.tablewrap>table{background:transparent}
