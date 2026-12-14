@@ -918,6 +918,12 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                 href = f'../{cg["dir"]}/{s["fl"]["id"]}/index.html'
                 if x.get("row_label") == "item":  # 行の見出しを商品名に（シリーズ名は下に小さく）
                     head, sub = s["fl"]["name"], cg["hub_name"]
+                    # 小見出しは商品のまとまり（例「キュレル コンディショナー」）を優先。カタログ名（例「シャンプー（キュレル）」）だと
+                    # コンディショナーの行にも「シャンプー」と出るため。まとまりの名前にブランドが入っていないとき（香り名だけ等）はカタログ名のまま
+                    glabel = next((g.get("label") for g in cg.get("groups", []) if g.get("id") == s["fl"].get("group")), None)
+                    brand = re.search(r"（(.+?)）", cg["hub_name"])
+                    if glabel and brand and brand.group(1) in glabel:
+                        sub = glabel
                 else:
                     head, sub = cg["hub_name"], fname
                 trs += (f'<tr><td class="num">{i}</td><td><a href="{href}"><b>{e(head)}</b></a>'
