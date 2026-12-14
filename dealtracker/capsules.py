@@ -253,6 +253,21 @@ def _mlabel(fl: dict) -> str:
     return fl.get("months_text") or f"{fl['months']}か月"
 
 
+def _search_tail_cut(n: str, cat: dict, group: dict, flavor: dict) -> str:
+    """除外語の判定だけに使う商品名。「商品名 | 米びつ 防虫 共働き家庭 新生活」のように、店が「|」の後ろに並べる検索用の語を
+    取り除く（BACKLOG 7m）。後ろを切るだけなので、除外語に当たる出品が増えることはない。「|」の前に必須語（require_all・
+    見出しの require_any・商品の must）がそろっていないとき（「|」の後ろに商品名がある並び）は切らない"""
+    i = n.rfind("|")
+    if i <= 0:
+        return n
+    head = n[:i]
+    if not all(_norm(k) in head for k in cat.get("require_all", []) + flavor["must"]):
+        return n
+    if group.get("require_any") and not any(_norm(k) in head for k in group["require_any"]):
+        return n
+    return head
+
+
 def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None = None,
                 why: list | None = None) -> dict | None:
     """出品1件をカタログの品番に当てる。合わなければ None。why（リスト）を渡すと、除外の理由を1つ追加する
@@ -278,7 +293,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     if not all(_norm(k) in n for k in flavor["must"]) or any(_norm(k) in n for k in flavor["not"]):
         return no("商品の必須語なし・禁止語")
     skip = set(group.get("exclude_skip", []))  # 見出しごとに外す除外語（ポット型浄水器のカートリッジの「ポット型」など）
-    if any(_norm(k) in n for k in cat.get("exclude", []) if k not in skip):
+    if any(_norm(k) in _search_tail_cut(n, cat, group, flavor) for k in cat.get("exclude", []) if k not in skip):
         return no("除外語")
     if "expiry_min_days" in cat and not expiry_ok(n, cat["expiry_min_days"], today or datetime.now().strftime("%Y-%m-%d")):
         return no("賞味期限の表記")
