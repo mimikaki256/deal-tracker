@@ -172,6 +172,12 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </body></html>"""
 
 
+def zones(*blocks) -> str:
+    """まとまり（見出しと中身）を、白の帯と地の色の帯が交互になる全幅の帯で囲む（BACKLOG 0e (a)）。空のまとまりは飛ばす"""
+    bs = [b for b in blocks if b]
+    return "".join(f'<section class="zone{" alt" if i % 2 else ""}">{b}</section>' for i, b in enumerate(bs))
+
+
 # トップの下の濃い帯（BACKLOG 0e (a)）。サイトの仕組みの事実だけを書く
 HOW_BAND = ('<section class="band"><div class="wrap"><h2>プライスログのしくみ</h2><ol>'
             '<li><span class="st">STEP 1</span><b>価格を毎日記録</b><p>Yahoo!ショッピングの出品の価格を毎日取得して記録しています。</p></li>'
@@ -459,12 +465,12 @@ def build(con, conf, today: str, updated: str) -> int:
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
         body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
                 + group_body_cards(g)
-                + (f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else "")
-                + (f'<h2>用途別の最安値</h2><ul class="guidelist">'
+                + zones((f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else ""),
+                (f'<h2>用途別の最安値</h2><ul class="guidelist">'
                    + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["title"])}</b></a>（{u["n"]}商品）</li>' for u in guse)
-                   + '</ul>' if guse else "")
-                + (f'<h2>関連ページ</h2><ul class="guidelist">'
-                   + "".join(f'<li><a href="{h}">{e(lbl)}</a></li>' for h, lbl in more) + '</ul>' if more else ""))
+                   + '</ul>' if guse else ""),
+                (f'<h2>関連ページ</h2><ul class="guidelist">'
+                   + "".join(f'<li><a href="{h}">{e(lbl)}</a></li>' for h, lbl in more) + '</ul>' if more else "")))
         write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated, [(g["name"], f"{g['id']}/")]))
 
     # トップ
@@ -480,9 +486,9 @@ def build(con, conf, today: str, updated: str) -> int:
                 out.append(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
         return "".join(out)
 
-    gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_cards(g)}'
+    gsections = list(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_cards(g)}'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
-                        for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
+                         for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     calcs = [cg for cg, _ in catalogs if cg.get("calc")]
 
     def calc_kind(cg):
@@ -531,23 +537,23 @@ def build(con, conf, today: str, updated: str) -> int:
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>{entry}'
-            f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
+            + zones(f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             f'{"<p class=small><a href=deals/index.html><b>値下がり履歴をすべて見る ›</b></a></p>" if len(recent) > 8 else ""}'
-            + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
-            + gsections
+            + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else ""),
+            *gsections,
             # 0e (c)：用途別は個別ページを並べず、カテゴリごとのまとまり（件数と代表例）だけ。個別は /use/ と大分類ページからたどる
-            + (f'<h2>用途別の最安値</h2><div class="cards">'
+            (f'<h2>用途別の最安値</h2><div class="cards">'
                + "".join(f'<a class="card subtile" href="use/index.html#{e(cid)}"><h3>{e(cats[cid]["name"])}</h3>'
                          f'<p class="muted small">{len(us)}つの用途：{e("・".join(u["short"] for u in us[:2]))}{"など" if len(us) > 2 else ""}</p></a>'
                          for cid, us in use_groups)
-               + '</div><p class="small"><a href="use/index.html">用途別の最安値をすべて見る ›</a></p>' if uses else "")
-            + (f'<h2>週次まとめ</h2><ul class="guidelist">'
+               + '</div><p class="small"><a href="use/index.html">用途別の最安値をすべて見る ›</a></p>' if uses else ""),
+            (f'<h2>週次まとめ</h2><ul class="guidelist">'
                + "".join(f'<li><a href="weekly/{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in weekly[:3])
-               + '</ul>' if weekly else "")
-            + (f'<h2>選び方ガイド</h2><ul class="guidelist">'
+               + '</ul>' if weekly else ""),
+            (f'<h2>選び方ガイド</h2><ul class="guidelist">'
                + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in sorted(guides, key=lambda x: x["date"], reverse=True)[:3])
                + '</ul>' + (f'<p class="small"><a href="guide/index.html">選び方ガイドをすべて見る（{len(guides)}本）›</a></p>' if len(guides) > 3 else "")
-               if guides else ""))
+               if guides else "")))
     write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated, band=HOW_BAND))
 
     # About
@@ -1418,6 +1424,8 @@ h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .
 .fbox[hidden],.ser[hidden],tr[hidden]{display:none}.fbox label{font-weight:700;font-size:.92rem}
 .fbox input{flex:1 1 220px;max-width:420px;min-height:44px;border:1px solid var(--iline);background:var(--ibg);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink)}
 section.ser,#calc,#trend{scroll-margin-top:12px}
+.zone{padding:56px 0;background:var(--card);box-shadow:0 0 0 100vmax var(--card);clip-path:inset(0 -100vmax)}.zone.alt{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg)}
+.zone>h2:first-child{margin-top:0}.zone>:last-child{margin-bottom:0}main>.zone:last-child{margin-bottom:-64px}
 .clist{display:flex;flex-direction:column;gap:10px}
 .clist .crow{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(150px,auto);gap:18px;align-items:center;padding:14px 20px}
 .crow>img,.crow>.noimg{width:80px;height:80px;object-fit:contain;background:#fff;border-radius:10px}.cards .crow>img,.cards .crow>.noimg{width:64px;height:64px;margin-bottom:8px}
