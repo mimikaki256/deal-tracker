@@ -134,7 +134,7 @@ def _crumbs(conf, trail, r) -> tuple[str, str]:
 THIN_DAYS = 3  # 価格の記録がこの日数未満の商品ページは noindex（BACKLOG 9）
 
 
-def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=False):
+def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=False, band=""):
     r = "../" * depth
     site = conf["site"]
     crumb_html, crumb_ld = _crumbs(conf, crumbs, r)
@@ -158,7 +158,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <main class="wrap">
 {crumb_html}{body}
 </main>
-<footer><div class="wrap">
+{band}<footer><div class="wrap">
 <p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a></p>
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
@@ -167,6 +167,14 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </div></footer>
 {site.get('footer_html', '')}
 </body></html>"""
+
+
+# トップの下の濃い帯（BACKLOG 0e (a)）。サイトの仕組みの事実だけを書く
+HOW_BAND = ('<section class="band"><div class="wrap"><h2>プライスログのしくみ</h2><ol>'
+            '<li><span class="st">STEP 1</span><b>価格を毎日記録</b><p>Yahoo!ショッピングの出品の価格を毎日取得して記録しています。</p></li>'
+            '<li><span class="st">STEP 2</span><b>1本・1GBあたりに換算</b><p>入り数・容量で割り、セット品やサイズ違いも同じ単位で比べられるようにしています。</p></li>'
+            '<li><span class="st">STEP 3</span><b>最安と推移を表示</b><p>単位あたりの最安値と、その価格の移り変わりを表示しています。</p></li>'
+            '</ol></div></section>')
 
 
 def buy_button(item, label=None):
@@ -433,7 +441,7 @@ def build(con, conf, today: str, updated: str) -> int:
             + (f'<h2>選び方ガイド</h2><ul class="guidelist">'
                + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in guides)
                + '</ul>' if guides else ""))
-    write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated))
+    write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated, band=HOW_BAND))
 
     # About
     s = conf["site"]
@@ -1220,8 +1228,12 @@ main{padding-bottom:64px}
 .sbox button{min-height:44px;border-radius:12px;background:var(--acc);font-weight:700;padding:8px 18px}.sbox button:hover{background:var(--acch)}
 .chart .line{stroke:var(--acc)}.chart .area{fill:var(--acc)}.chart .lowdot{fill:#0B5753}.chart .grid{stroke:var(--line)}.chart .ax{fill:var(--sub)}
 footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);padding:24px 0}
-.subh{font-weight:900}.entry>*,.cards>*{min-width:0;overflow-wrap:anywhere}@media(max-width:600px){.entry .card a{white-space:normal}}
+.subh{font-weight:900}.entry>*,.cards>*{min-width:0;overflow-wrap:anywhere}.entry .card a{white-space:normal}
 @media(max-width:600px){.hero h1{font-size:1.9rem}.hero{padding:20px 18px}h1{font-size:1.45rem}}
+.band{background:#1C1F23;color:#C9CDD2;padding:56px 0;margin-top:56px}.band h2{color:#fff;border:0;margin:0 0 20px;padding:0;font-weight:900}
+.band ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.band li{min-width:0}
+.band .st{display:block;color:#7FD1C9;font-weight:700;font-size:13px;letter-spacing:.04em;margin-bottom:6px}.band b{color:#fff;display:block;font-size:1.05rem;margin-bottom:4px}.band p{margin:0;line-height:1.8}
+@media(max-width:700px){.band ol{grid-template-columns:1fr;gap:18px}.band{padding:40px 0}}
 """
 
 CSS_VER = _css_ver()
