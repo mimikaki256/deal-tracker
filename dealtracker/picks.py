@@ -89,6 +89,9 @@ MODELS = {
         "TS64GUSD350V": {"kind": "all", "cap": 64, "u": 1, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usd350v"},
         "TS128GUSD350V": {"kind": "all", "cap": 128, "u": 3, "v": 30, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usd350v"},
         "TS256GUSD350V": {"kind": "all", "cap": 256, "u": 3, "v": 30, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usd350v"},
+        # Transcend microSDHC USDC10V（公式：ドライブレコーダー・監視カメラなど書き込み頻度の高い用途向けの高耐久。型番表で 16GB/32GB とも C10・U1。V・A の表記なし）
+        "TS16GUSDHC10V": {"kind": "all", "cap": 16, "u": 1, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usdc10v"},
+        "TS32GUSDHC10V": {"kind": "all", "cap": 32, "u": 1, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usdc10v"},
     },
 }
 
