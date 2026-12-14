@@ -416,14 +416,43 @@ def build(con, conf, today: str, updated: str) -> int:
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
                         for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     calcs = [cg for cg, _ in catalogs if cg.get("calc")]
+
+    def calc_kind(cg):
+        """計算ツールのまとまり（トップの入口と /calc/ の見出し）"""
+        if cg.get("section") == "pet":
+            return ("pet", "ペットのおやつ")
+        if cg.get("section") == "home":
+            return ("home", "日用品")
+        n = cg.get("hub_name", "")
+        if any(w in n for w in ("コーヒー", "珈琲", "ブレンディ", "ドルチェ", "ドリップポッド", "カフェ", "ブラック")):
+            return ("coffee", "コーヒー")
+        return ("drink", "飲み物")
+    korder = ["coffee", "drink", "pet", "home"]
+    kinds = sorted({calc_kind(cg) for cg in calcs}, key=lambda k: korder.index(k[0]))
+    by_kind = [(k, [cg for cg in calcs if calc_kind(cg) == k]) for k in kinds]
+    if calcs:
+        cbody = ('<h1>1か月の費用を計算する</h1><p>1日に使う量を入れると、今日いちばん安い1杯・1本・1Lあたりの値段（まとめ買いを含む・送料は含まない）で、'
+                 '1か月（30日）の費用の目安を出します。計算は各ページの「1か月の費用を計算する」の欄で行います。</p>'
+                 + "".join(f'<h2 id="{kid}">{e(kname)}</h2><div class="cards">'
+                           + "".join(f'<a class="card" href="../{cg["dir"]}/#calc"><h3>{e(cg["hub_name"])}</h3>'
+                                     f'<p class="muted small">入れるもの：{e(cg["calc"]["label"])}</p></a>' for cg in lst)
+                           + '</div>' for (kid, kname), lst in by_kind))
+        write("calc/index.html", page(conf, "1か月の費用を計算する（コーヒー・飲み物・ペットのおやつ）", cbody, 1,
+                                      "コーヒー・飲み物・ペットのおやつの1か月の費用を、1日に使う量と今日の最安の単価から計算します。",
+                                      updated, [("1か月の費用の計算", "calc/")]))
+
+    def ecard(title, desc, links):
+        lis = "".join(f'<li><a href="{h}">{e(t)}</a></li>' for h, t in links)
+        return f'<div class="card"><h3>{e(title)}</h3><p class="edesc">{e(desc)}</p><ul class="elinks">{lis}</ul></div>'
     entry = ('<nav class="entry" aria-label="目的から選ぶ">'
-             '<div class="card"><h3>いま安いもの</h3><p class="small">'
-             + ('<a href="ranking/index.html">ランキング</a> ・ ' if ranking else "") + '<a href="deals/index.html">値下がり履歴</a></p></div>'
-             '<div class="card"><h3>得な量で買う</h3><p class="small"><a href="daily/index.html">1杯・1本・1Lあたりで比べる</a>'
-             + (' ・ <a href="taiou/index.html">型番から消耗品を探す</a>' if taiou else "") + '</p></div>'
-             + ('<div class="card"><h3>選び方を知る</h3><p class="small"><a href="guide/index.html">選び方ガイド</a></p></div>' if guides else "")
-             + ('<div class="card"><h3>計算する</h3><p class="small">1か月の費用：'
-                + " ・ ".join(f'<a href="{cg["dir"]}/index.html#calc">{e(cg["hub_name"])}</a>' for cg in calcs) + '</p></div>' if calcs else "")
+             + ecard("いま安いもの", "値下げ額や単価が安い順に見る",
+                     ([("ranking/index.html", "ランキング")] if ranking else []) + [("deals/index.html", "値下がり履歴")])
+             + ecard("得な量で買う", "箱買いを1本・1Lあたりで比べる",
+                     [("daily/index.html", "日用品・食品・ペット")] + ([("taiou/index.html", "型番から消耗品を探す")] if taiou else []))
+             + (ecard("選び方を知る", "容量や種類の選び方を解説", [("guide/index.html", "選び方ガイド")]) if guides else "")
+             + (ecard("計算する", "1日に使う量から1か月の費用を出す",
+                      [(f"calc/#{kid}", f"{kname}（{len(lst)}）") for (kid, kname), lst in by_kind]
+                      + [("calc/index.html", "すべての計算ツール")]) if calcs else "")
              + '</nav>')
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
@@ -484,7 +513,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -1234,6 +1263,14 @@ footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);
 .band ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,1fr);gap:24px}.band li{min-width:0}
 .band .st{display:block;color:#7FD1C9;font-weight:700;font-size:13px;letter-spacing:.04em;margin-bottom:6px}.band b{color:#fff;display:block;font-size:1.05rem;margin-bottom:4px}.band p{margin:0;line-height:1.8}
 @media(max-width:700px){.band ol{grid-template-columns:1fr;gap:18px}.band{padding:40px 0}}
+.entry{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:16px}
+.entry .card{padding:18px 20px 8px}.entry .card:hover{border-color:var(--line)}.entry .card h3{font-size:1.05rem;margin:0}
+.entry .edesc{margin:4px 0 8px;font-size:.82rem;color:var(--sub);line-height:1.6}
+.entry .elinks{list-style:none;margin:0;padding:0}.entry .elinks li{border-top:1px solid var(--line)}
+.entry .elinks a{margin:0;white-space:normal;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:44px;font-weight:700;font-size:.92rem;text-decoration:none;line-height:1.5}
+.entry .elinks a::after{content:"›";color:var(--sub);font-weight:400}.entry .elinks a:hover{color:var(--acch)}
+@media(max-width:900px){.entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.entry{grid-template-columns:1fr}}
 """
 
 CSS_VER = _css_ver()
