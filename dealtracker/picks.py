@@ -36,6 +36,10 @@ MODELS = {
         # KIOXIA EXCERIA BASIC（PCIe Gen4 x4・M.2 2280・BiCS FLASH QLC。1TB/2TB）
         "SSDCK10N4B": {"kind": "m2", "cap": 1000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
         "SSDCK20N4B": {"kind": "m2", "cap": 2000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
+        # 内蔵 2.5インチ SATA。Transcend SSD220Q（公式：2.5" SSD・SATA-III 6Gb/s・QLC。500GB/1TB/2TB の型番表あり）
+        "TS500GSSD220Q": {"kind": "sata", "cap": 500, "nand": "QLC", "src": "https://jp.transcend-info.com/product/internal-ssd/ssd220q"},
+        "TS1TSSD220Q": {"kind": "sata", "cap": 1000, "nand": "QLC", "src": "https://jp.transcend-info.com/product/internal-ssd/ssd220q"},
+        "TS2TSSD220Q": {"kind": "sata", "cap": 2000, "nand": "QLC", "src": "https://jp.transcend-info.com/product/internal-ssd/ssd220q"},
     },
     "microsd": {
         # microSD は種類が無いので kind は "all"。v はビデオスピードクラス、a はアプリケーションパフォーマンスクラス、
@@ -80,6 +84,17 @@ SETS = {
          "guide": GUIDE, "sec": "1. まず「接続の種類」を確認する"},
         {"id": "m2-tlc", "title": "メモリが TLC の条件に合う最安", "nand": "TLC",
          "why": "選び方ガイドの「頻繁に大量の書き込みをするなら TLC を選ぶと安心」に沿って、メモリの種類が TLC と公式に書かれた型番だけから1GBあたりの安さで並べます。",
+         "guide": GUIDE, "sec": "4. 耐久性の目安：TBW とメモリの種類"},
+    ],
+    ("ssd", "sata"): [
+        {"id": "sata-500gb", "title": "500GB の条件に合う最安", "cap": 500,
+         "why": "選び方ガイドの「容量は少し余裕を持つ」「円/GBで比べる」に沿って、容量を500GBに決めて1GBあたりの安さで並べます（2.5インチ SATA の型番だけ）。",
+         "guide": GUIDE, "sec": "3. 容量は「少し余裕」を持つ"},
+        {"id": "sata-1tb", "title": "1TB の条件に合う最安", "cap": 1000,
+         "why": "同じく容量を1TBに決めて、1GBあたりの安さで並べます（2.5インチ SATA の型番だけ）。",
+         "guide": GUIDE, "sec": "3. 容量は「少し余裕」を持つ"},
+        {"id": "sata-tlc", "title": "メモリが TLC の条件に合う最安", "nand": "TLC",
+         "why": "選び方ガイドの「頻繁に大量の書き込みをするなら TLC を選ぶと安心」に沿って、メモリの種類が TLC と公式に書かれた 2.5インチ SATA の型番だけから1GBあたりの安さで並べます。",
          "guide": GUIDE, "sec": "4. 耐久性の目安：TBW とメモリの種類"},
     ],
     ("microsd", "all"): [
