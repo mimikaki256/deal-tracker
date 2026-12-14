@@ -23,7 +23,8 @@ catalogs/<id>.json の主な項目
   calc（カタログ）＝一覧ページの「1か月の費用」の計算機 {label, default, step, max}。1日の量 × 30日 × 今日の1単位あたりの最安,
   skus: jan, count, units, official, note＝その JAN だけの注記,
   loose＝1本ごとの JAN（count=1, units=1本の量）。出品ごとの合計本数を商品名の「6本×2ケース」「48本」などから読む。
-  case_sizes＝1ケースの本数の候補（「48本(2ケース)」が合計か1ケースの本数かの判別だけに使う）), text（ページの文言。{name} {packs} {per} {updated} を置き換える）
+  case_sizes＝1ケースの本数の候補（「48本(2ケース)」が合計か1ケースの本数かの判別だけに使う）),
+  loose_units（カタログ）＝loose の本数として数える単位を足す（例 ["袋", "パック"]。いつも数えるのは 本・個・缶）, text（ページの文言。{name} {packs} {per} {updated} を置き換える）
 """
 import functools
 import html
@@ -198,15 +199,17 @@ def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str) -> bool:
     return True
 
 
-def loose_count(n: str, cases: int, case_sizes: list[int]) -> int:
+def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | None = None) -> int:
     """1本ごとの JAN の出品で、合計の本数を商品名から読む（読めなければ 0）
 
     「6本×2ケース(12本)」「24本×2箱」「2ケース(12本)」「1セット(48本)」「2L×6個」「185G×30缶」など。
-    出てくる本数が「1ケースの本数」と「その×ケース数」で説明できるものだけ使う
+    出てくる本数が「1ケースの本数」と「その×ケース数」で説明できるものだけ使う。
+    数える単位は 本・個・缶 と、units（カタログの loose_units。例 ["袋", "パック"]）
     """
     # 「(24本入×2セット(1本525ML))」「1缶185G」の「1本525ML」は1本の容量の説明なので、本数として数えない
     # （「×12本1000ML」の 12 は本数なので、外すのは「1本」のときだけ）
-    nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:本|個|缶)", n)
+    unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
+    nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
     if not nums:
         return 0
@@ -285,7 +288,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     for rule in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
         n = _rewrite(n, rule)
     if sku.get("loose"):
-        bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []))
+        bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []), cat.get("loose_units"))
         if not bottles:
             return no("本数を読めない")
         boxes, cups = 1, cups * bottles  # 出品1件＝1セット（本数は出品ごと）
