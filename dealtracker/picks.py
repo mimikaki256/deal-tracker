@@ -53,8 +53,9 @@ MODELS = {
         "600USSD2TBBK": {"cap": 2000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
         # サンワサプライ 600-USSH2TB（公式の仕様表：USB 20Gbps（USB3.2 Gen2×2）準拠。旧版の取扱説明書が USB10Gbps のため、控えめに 10 とする）
         "600USSH2TB": {"cap": 2000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSH2TB"},
-        # 内蔵 M.2（pcie は PCIe の世代、nand はメモリの種類）。公式の型番表は末尾 N/R（色・流通の違い）で、
-        # 店によって末尾 J の表記があるため、末尾を除いた部分で判定する
+        # 内蔵 M.2（pcie は PCIe の世代、nand はメモリの種類）。公式の型番表は末尾 N/R（色・流通の違い）。
+        # 店によって末尾 J の表記があるが、公式で同じ商品と確かめられるまで候補から外す（2026-12-14 のユーザーの決定。
+        # 容量ごとの表には残る）。型番の直後が J の出品は _BAD_SUFFIX で外す
         # KIOXIA EXCERIA PLUS G3（PCIe Gen4 x4・M.2 2280・BiCS FLASH TLC。1TB/2TB）
         "SSDCK10N4PLG3": {"kind": "m2", "cap": 1000, "pcie": 4, "nand": "TLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g3-nvme-ssd.html"},
         "SSDCK20N4PLG3": {"kind": "m2", "cap": 2000, "pcie": 4, "nand": "TLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g3-nvme-ssd.html"},
@@ -167,12 +168,23 @@ def _norm(s: str) -> str:
     return re.sub(r"[^A-Z0-9]", "", unicodedata.normalize("NFKC", s).upper())
 
 
+# 型番の頭 → 型番の直後に続くと候補から外す文字（公式の型番表に無い末尾）。KIOXIA の内蔵 M.2 は公式が末尾 N/R だけで、
+# 末尾 J は公式で同じ商品と確かめられていない（2026-12-14 のユーザーの決定）
+_BAD_SUFFIX = {"SSDCK": "J"}
+
+
 def model_of(cat_id: str, name: str):
-    """商品名に許可リストの型番があれば (型番, 仕様) を返す"""
+    """商品名に許可リストの型番があれば (型番, 仕様) を返す。公式の型番表に無い末尾が続くものは当てない"""
     n = _norm(name)
     for m, spec in MODELS.get(cat_id, {}).items():
-        if m in n:
-            return m, spec
+        i = n.find(m)
+        if i < 0:
+            continue
+        bad = next((s for h, s in _BAD_SUFFIX.items() if m.startswith(h)), "")
+        nxt = n[i + len(m):i + len(m) + 1]
+        if bad and nxt and nxt in bad:
+            return None, None
+        return m, spec
     return None, None
 
 
