@@ -197,7 +197,7 @@
     },
     {
       "id": "kirin-gogo-mutou",
-      "label": "キリン 午後の紅茶 おいしい無糖（無糖・香るレモン）500ml・2L（本数は出品ごと）",
+      "label": "キリン 午後の紅茶 おいしい無糖（無糖・香るレモン・ミルクティー）500ml・2L（本数は出品ごと）",
       "pack_word": "セット",
       "require_any": [
         "紅茶"
@@ -3335,6 +3335,57 @@
         },
         {
           "jan": "4909411088484",
+          "count": 1,
+          "units": 0.5,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirin-gogo-mutou-milk-500ml",
+      "name": "キリン 午後の紅茶 おいしい無糖 ミルクティー 500ml",
+      "amazon_name": "キリン 午後の紅茶 おいしい無糖 ミルクティー 500ml",
+      "group": "kirin-gogo-mutou",
+      "unit_price_range": [
+        60,
+        800
+      ],
+      "note": "（500ml・本数は出品ごと）",
+      "must": [
+        "無糖",
+        "ミルクティ",
+        "500ML"
+      ],
+      "not": [
+        "ホット",
+        "缶",
+        "430ML",
+        "555ML",
+        "600ML",
+        "400ML",
+        "ティーバッグ",
+        "レモン",
+        "ラベルレス",
+        "2L",
+        "2000ML"
+      ],
+      "skus": [
+        {
+          "jan": "4909411091217",
+          "count": 1,
+          "units": 0.5,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        },
+        {
+          "jan": "4909411091224",
           "count": 1,
           "units": 0.5,
           "official": true,
