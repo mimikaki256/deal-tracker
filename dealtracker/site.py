@@ -290,7 +290,7 @@ def build(con, conf, today: str, updated: str) -> int:
         if cat.get("kinds"):
             _kind_pages(con, conf, cat, xs, today, updated, write)
             continue
-        sections = _grouped_tables(xs, cat, 1)
+        sections = _grouped_tables(xs, cat, 1, conf=conf)
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
         body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
@@ -643,7 +643,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
         pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
         cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
                   f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p></div>{best}</a>')
-        tables = _grouped_tables(ks, cat, 1, limit=5, h="h3")
+        tables = _grouped_tables(ks, cat, 1, limit=5, h="h3", conf=conf)
         secs += (f'<h2 id="{k["id"]}">{e(k["name"])}</h2><p class="muted small">{e(k["desc"])}</p>'
                  f'{tables or "<p class=muted>まだデータがありません。</p>"}'
                  f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
@@ -651,7 +651,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
                 f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
-                f'{_grouped_tables(ks, cat, 2) or "<p class=muted>まだデータがありません。</p>"}'
+                f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
                 f'{_cat_trend(con, cat, today, kind=k["id"])}'
                 + "".join(f'<p>用途で選ぶ：<a href="../../use/{u["id"]}/index.html">{e(u["title"])}</a></p>'
                           for u in USES if u["category"] == cat["id"] and u.get("kind") == k["id"]))
@@ -737,7 +737,7 @@ def _mah_bucket(mah):
     return "25,000mAh以上"
 
 
-def _grouped_tables(xs, cat, depth, limit=20, h="h2") -> str:
+def _grouped_tables(xs, cat, depth, limit=20, h="h2", conf=None) -> str:
     """容量（または容量帯）ごとに、単価が安い順のランキング表を作る"""
     r = "../" * depth
     groups: dict = {}
@@ -759,7 +759,8 @@ def _grouped_tables(xs, cat, depth, limit=20, h="h2") -> str:
                 rank_html = '<td class="rank">-</td>'
             rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
                           f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
-                          f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
+                          f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div>'
+                          f'{_amz_kw(conf, amazon_kw(it["name"])) if conf else ""}</td>'
                           f'<td class="num">{yen(it["last_price"])}</td>'
                           f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
                           f'<td class="num">{yen(x["low30"])}</td>'
@@ -826,7 +827,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
         xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and use_match(u, x["it"])]
         if len(xs) < u.get("min_items", 3):
             continue  # 該当が少なすぎる用途は、ページを出さない
-        tables = _grouped_tables(xs, cat, 2, limit=10)
+        tables = _grouped_tables(xs, cat, 2, limit=10, conf=conf)
         points = "".join(f"<li>{p}</li>" for p in u["points"])
         body = (f'<article class="guide"><h1>{e(u["title"])}</h1><p>{u["lead"]}</p>'
                 f'<div class="summary"><b>選ぶときのポイント</b><ul>{points}</ul></div>'
