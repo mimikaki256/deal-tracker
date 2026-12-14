@@ -62,6 +62,39 @@ def parse_charger_w(name: str) -> float | None:
     return v if 5 <= v <= 300 else None
 
 
+DISC_COUNT_RE = re.compile(r"(?<![\d.])(\d{1,3})\s*枚")
+
+
+def parse_discs(name: str) -> tuple[float, int] | None:
+    """録画用ブルーレイの (1枚の容量GB, 枚数)。枚数の表記がただ 1 種類で、1枚の容量（25GB・50GB、または 1層/2層・130分/260分・DL の表記）が
+    はっきりしている商品だけ読む。「50+1枚」「50枚×2」「100枚(50枚×2個)」のようなおまけ・まとめ売りの表記や、容量の書き方が食い違うものは読まない"""
+    up = name.upper()
+    if re.search(r"\d\s*枚?\s*[+×xX*]\s*\d|[+×*]\s*\d+\s*枚", name):
+        return None
+    counts = {int(v) for v in DISC_COUNT_RE.findall(name)}
+    if len(counts) != 1:
+        return None
+    n = counts.pop()
+    if not 1 <= n <= 500:
+        return None
+    gbs = {float(v) for v, u in CAP_RE.findall(name) if u == "GB"}
+    dl = any(w in up for w in ("DL", "2層", "260分", "片面2層"))
+    sl = any(w in up for w in ("1層", "130分"))
+    if gbs:
+        if len(gbs) != 1:
+            return None
+        gb = gbs.pop()
+        if gb not in (25, 50) or (gb == 25 and dl) or (gb == 50 and sl):
+            return None
+    elif dl and not sl:
+        gb = 50.0
+    elif sl and not dl:
+        gb = 25.0
+    else:
+        return None
+    return gb, n
+
+
 def parse_speed(name: str) -> int | None:
     vals = [int(v.replace(",", "")) for v in SPEED_RE.findall(name)]
     vals = [v for v in vals if 10 <= v <= 15000]
@@ -98,6 +131,12 @@ def extract(cat: dict, raw_name: str) -> dict | None:
         spec["capacity_gb"] = parse_wh(name)
         if spec["capacity_gb"] is None:
             return None
+    elif cat["metric"] == "disc":  # 録画用ブルーレイ：1枚の容量(GB)を capacity_gb 列、枚数を mah 列に入れる（列を増やさないため）
+        d = parse_discs(name)
+        if d is None:
+            return None
+        spec["capacity_gb"], spec["mah"] = d
+        spec["watts"] = spec["speed"] = None
     elif cat["metric"] == "w":  # USB 充電器：出力(W)の表記が 1 種類だけの商品。W も capacity_gb 列に入れる（watts 列は最大値を読むので使わない）
         spec["capacity_gb"] = parse_charger_w(name)
         if spec["capacity_gb"] is None:
@@ -106,7 +145,9 @@ def extract(cat: dict, raw_name: str) -> dict | None:
 
 
 def unit_price(metric: str, price: int, capacity_gb: float | None, mah: int | None) -> float | None:
-    """円/GB・円/1000mAh・円/Wh・円/W（wh の Wh・w の W は capacity_gb 列に入っている）"""
+    """円/GB・円/1000mAh・円/Wh・円/W・円/枚（wh の Wh・w の W は capacity_gb 列、disc の枚数は mah 列に入っている）"""
+    if metric == "disc":
+        return price / mah if mah else None
     if metric in ("capacity", "wh", "w") and capacity_gb:
         return price / capacity_gb
     if metric == "mah" and mah:
@@ -128,6 +169,8 @@ def capacity_label(capacity_gb: float | None, mah: int | None, metric: str = "")
         return f"{capacity_gb:,g}Wh" if capacity_gb else "-"
     if metric == "w":
         return f"{capacity_gb:g}W" if capacity_gb else "-"
+    if metric == "disc":
+        return f"{capacity_gb:g}GB×{mah:,}枚" if capacity_gb and mah else "-"
     if capacity_gb:
         if capacity_gb >= 1000:
             tb = capacity_gb / 1000

@@ -253,7 +253,7 @@ def build(con, conf, today: str, updated: str) -> int:
         st = price_stats(con, it["item_code"], today, 90, include_today=True)
         x["thin"] = len(rows) < THIN_DAYS  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
         vlabel, vcls = x["verdict"]
-        specs = [("出力（商品名より）" if cat["metric"] == "w" else "容量", capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
+        specs = [({"w": "出力（商品名より）", "disc": "容量×枚数（商品名より）"}.get(cat["metric"], "容量"), capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
         if it["speed"]:
             specs.append(("速度（商品名より）", f"最大 {it['speed']:,}MB/s"))
         if it["watts"] and cat["metric"] != "w":
@@ -315,7 +315,7 @@ def build(con, conf, today: str, updated: str) -> int:
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
     write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
-                                   "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器の値下がり検知履歴。", updated,
+                                   "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
@@ -561,7 +561,7 @@ def build(con, conf, today: str, updated: str) -> int:
     amz_note = (f"<p>Amazonのアソシエイトとして、{e(s.get('name', s['title']))}は適格販売により収入を得ています。</p>"
                 if s.get("amazon_tag") else "")
     about = f"""<h1>このサイトについて</h1>
-<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
+<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイ{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
 <h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。</p>
 <h2>判定の仕組み</h2><ul>
@@ -699,8 +699,8 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
             if unknown else "")
     names = "・".join(k["short"] for k in cat["kinds"])
     body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
-            f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も1GBあたりの相場も違うため、<b>種類ごとに分けて</b>、'
-            f'容量ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
+            f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
+            f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
             f'<div class="clist">{cards}</div>{note}{secs}')
     write(f"{cat['id']}/index.html",
           page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
@@ -795,14 +795,16 @@ def _group_order(k):
 
 
 def _dim(cat) -> str:
-    """区分の呼び方：SSD などは「容量」、モバイルバッテリー・ポータブル電源は「容量帯」、USB 充電器は「出力帯」"""
-    return {"capacity": "容量", "w": "出力帯"}.get(cat["metric"], "容量帯")
+    """区分の呼び方：SSD などは「容量」、モバイルバッテリー・ポータブル電源は「容量帯」、USB 充電器は「出力帯」、録画用ブルーレイは「1枚の容量」"""
+    return {"capacity": "容量", "w": "出力帯", "disc": "1枚の容量"}.get(cat["metric"], "容量帯")
 
 
 def _bucket(cat, row):
     """容量帯：モバイルバッテリーは mAh、ポータブル電源は Wh（capacity_gb 列）、USB 充電器は出力 W（capacity_gb 列）で分ける"""
     if cat["metric"] == "w":
         return _w_bucket(row["capacity_gb"])
+    if cat["metric"] == "disc":  # 録画用ブルーレイ：1枚の容量（capacity_gb 列）で分ける
+        return {25: "25GB（1層）", 50: "50GB（2層）"}.get(row["capacity_gb"], "その他")
     return _wh_bucket(row["capacity_gb"]) if cat["metric"] == "wh" else _mah_bucket(row["mah"])
 
 
@@ -1014,14 +1016,14 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
         slug_ = f"{y}-w{w:02d}"
         write(f"weekly/{slug_}/index.html",
               page(conf, f"{label} 値下がりまとめ", body, 2,
-                   f"{label}のSSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器の最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
+                   f"{label}のSSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
                    [("週次まとめ", "weekly/"), (f"{label} 値下がりまとめ", f"weekly/{slug_}/")]))
         out.append({"slug": slug_, "label": label, "summary": summary})
     out.reverse()
     lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
     lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
     write("weekly/index.html", page(conf, "週次まとめ", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
-                                    1, "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器の週ごとの値下がりまとめ。", updated,
+                                    1, "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの週ごとの値下がりまとめ。", updated,
                                     [("週次まとめ", "weekly/")]))
     return out
 

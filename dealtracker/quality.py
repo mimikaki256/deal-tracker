@@ -10,13 +10,15 @@ def filter_suspicious(items: list[dict], conf: dict, log=print) -> list[dict]:
     blocked = [s.lower() for s in qc.get("seller_blocklist", [])]
     cats = {c["id"]: c for c in conf["categories"]}
 
-    ups: dict[str, list[float]] = {}
+    # 単価の中央値はカテゴリごと。録画用ブルーレイ（disc）は 1枚の容量（25GB・50GB）で単価が数倍違うので、容量ごとに分けて見る
+    gkey = lambda it, cat: (it["category"], it["capacity_gb"]) if cat["metric"] == "disc" else it["category"]
+    ups: dict = {}
     for it in items:
         cat = cats[it["category"]]
         up = unit_price(cat["metric"], it["price"], it["capacity_gb"], it["mah"])
         it["_up"] = up
         if up:
-            ups.setdefault(it["category"], []).append(up)
+            ups.setdefault(gkey(it, cat), []).append(up)
     medians = {k: statistics.median(v) for k, v in ups.items() if len(v) >= 8}
 
     kept, dropped = [], {"seller": 0, "mah": 0, "cheap": 0}
@@ -28,7 +30,7 @@ def filter_suspicious(items: list[dict], conf: dict, log=print) -> list[dict]:
         if cat["metric"] == "mah" and it["mah"] and it["mah"] > qc.get("max_mah", 30000):
             dropped["mah"] += 1
             continue
-        med = medians.get(it["category"])
+        med = medians.get(gkey(it, cat))
         if med and it["_up"] and it["_up"] < med * ratio:
             dropped["cheap"] += 1
             continue
