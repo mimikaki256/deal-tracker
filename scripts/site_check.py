@@ -7,9 +7,13 @@
       続けて、今の作業ツリーで生成した側のリンク切れも確認する。
       ※ 今の作業ツリー側の生成は site/ に書く（ふだんの `python run.py build` と同じ。site/ は git 管理外）
 
-  python scripts/site_check.py links [<dir>]
+  python scripts/site_check.py links [<dir>] [--pages <glob> ...] [--also <dir>]
       生成済みのサイト（既定 site/）の全 HTML の内部リンク（href・src）と sitemap.xml の URL が、
       実在するファイルを指しているかを確かめる。見つからないものを、リンク元のページ（最大 3 件）つきで出す。
+      --pages（サイトのフォルダからの相対の glob。複数可。例 "c/kometouban/**/*.html"）を付けると、それに当たるページから
+      出るリンクだけを見る（sitemap.xml は見ない）。--also（例 C:/tools/deal-tracker/site）を付けると、<dir> に無い
+      リンク先はそのフォルダにあれば切れとしない。部分的に生成したサイト（fetch --catalog の後の確認など）で、
+      生成していない既存ページへのリンクが全部切れと出るのを避ける
 
 終了コード：リンク切れがあれば 1、無ければ 0。
 """
@@ -118,9 +122,15 @@ def _target(site: Path, path: str) -> bool:
     return p.is_file() or (p / "index.html").is_file()
 
 
-def check_links(site: Path, base_url: str) -> int:
+def check_links(site: Path, base_url: str, only: list[str] | None = None, also: Path | None = None) -> int:
     broken: dict[str, list[str]] = {}
-    pages = sorted(site.rglob("*.html"))
+    if only:  # 指定した glob に当たるページから出るリンクだけ
+        pages = sorted({p for g in only for p in site.glob(g) if p.suffix == ".html" and p.is_file()})
+        if not pages:
+            print(f"--pages に当たる HTML がありません: {', '.join(only)}")
+            return 1
+    else:
+        pages = sorted(site.rglob("*.html"))
     nlinks = 0
     for page in pages:
         rel = "/" + page.relative_to(site).as_posix()
@@ -134,11 +144,11 @@ def check_links(site: Path, base_url: str) -> int:
                 continue
             path = sp.path if sp.path.startswith("/") else urllib.parse.urljoin(rel, sp.path)
             nlinks += 1
-            if not _target(site, path):
+            if not _target(site, path) and not (also and _target(also, path)):
                 broken.setdefault(path, []).append(rel)
     sm = site / "sitemap.xml"
     nsm = 0
-    if sm.is_file():
+    if sm.is_file() and not only:
         for loc in re.findall(r"<loc>([^<]+)</loc>", sm.read_text(encoding="utf-8")):
             nsm += 1
             path = loc[len(base_url):] if loc.startswith(base_url) else None
@@ -169,11 +179,13 @@ def main():
     d.add_argument("--show", type=int, default=40)
     lk = sub.add_parser("links")
     lk.add_argument("dir", nargs="?", default=str(ROOT / "site"))
+    lk.add_argument("--pages", nargs="+", help="このglob（サイトのフォルダからの相対）に当たるページから出るリンクだけを見る")
+    lk.add_argument("--also", help="リンク先が <dir> に無いとき、こちらのフォルダ（既存の site/ など）にあれば切れとしない")
     a = ap.parse_args()
 
     base_url = _base_url()
     if a.cmd == "links":
-        raise SystemExit(check_links(Path(a.dir), base_url))
+        raise SystemExit(check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None))
 
     db = Path(a.db)
     if not db.is_file():
