@@ -498,8 +498,8 @@ def build(con, conf, today: str, updated: str) -> int:
         for k, o in lst:
             if k == "cg":
                 cb = min(caps_by_id[o["id"]], key=lambda s: s["box"]["per_cup"])
-                cands.append((f'円/{o["price_unit"]}', cb["box"]["per_unit"], f'{_pc(cb["box"]["per_unit"])}円/{o["price_unit"]}',
-                              f'1{cb.get("pk", o["pack_word"])}の最安', cb.get("img") or "", cb["fl"]["name"]))
+                cands.append((f'円/{o["price_unit"]}', cb["box"]["per_unit"], f'{o["per_label"]} {_pc(cb["box"]["per_unit"])}円〜',
+                              "最安単価", cb.get("img") or "", cb["fl"]["name"]))
             else:
                 ups = sorted([x for x in enriched if x["cat"]["id"] == o["id"] and x["up"]], key=lambda x: x["up"])
                 if ups:
