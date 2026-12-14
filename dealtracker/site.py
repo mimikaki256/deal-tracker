@@ -372,9 +372,9 @@ def build(con, conf, today: str, updated: str) -> int:
     def sub_blocks(g, s, pre, tag):
         subs = sec_subs(g, s)
         if len(subs) <= 1:
-            return f'<div class="cards">{sub_cards(subs[0][1], pre) if subs else ""}</div>'
+            return f'<div class="clist">{sub_cards(subs[0][1], pre) if subs else ""}</div>'
         return "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{e(sub["name"])} <span class="muted small">{len(lst)}種類</span></{tag}>'
-                       f'<div class="cards">{sub_cards(lst, pre)}</div>' for sub, lst in subs)
+                       f'<div class="clist">{sub_cards(lst, pre)}</div>' for sub, lst in subs)
 
     def sub_examples(lst):
         """まとまりの代表例。括弧の中にブランド名があればそれを使う（例：おしゃれ着用洗剤（アクロン）→ アクロン）"""
@@ -601,9 +601,12 @@ def _catalog_card(cg, caps, pre="") -> str:
     """カタログ（1杯・1本あたり比較）のカード"""
     cb = min(caps, key=lambda s: s["box"]["per_cup"])
     cu, cpk = cg["unit"], cg["pack_word"]
-    return (f'<a class="card" href="{pre}{cg["dir"]}/index.html"><h3>{e(cg["card_title"])}</h3>'
-            f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p>'
-            f'<p>1{cb.get("pk", cpk)}の最安: <b>{cb["box"]["per_cup"]:.1f}円/{cu}</b><br><span class="small">{e(cb["fl"]["name"])}</span></p></a>')
+    # 1行のリスト：写真（いちばん安い商品）・名前と件数・最安単価（.clist の中ではリスト、.cards の中ではカードとして表示）
+    return (f'<a class="card crow" href="{pre}{cg["dir"]}/index.html">{_pic(cb.get("img"), 80)}'
+            f'<div class="cmain"><h3>{e(cg["card_title"])}</h3>'
+            f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p></div>'
+            f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{cb["box"]["per_cup"]:.1f}円/{cu}</b>'
+            f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
 
 
 def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
@@ -1339,6 +1342,14 @@ h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .
 .fbox[hidden],.ser[hidden],tr[hidden]{display:none}.fbox label{font-weight:700;font-size:.92rem}
 .fbox input{flex:1 1 220px;max-width:420px;min-height:44px;border:1px solid var(--iline);background:var(--ibg);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink)}
 section.ser,#calc,#trend{scroll-margin-top:12px}
+.clist{display:flex;flex-direction:column;gap:10px}
+.clist .crow{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(150px,auto);gap:18px;align-items:center;padding:14px 20px}
+.crow>img,.crow>.noimg{width:80px;height:80px;object-fit:contain;background:#fff;border-radius:10px}.cards .crow>img,.cards .crow>.noimg{width:64px;height:64px;margin-bottom:8px}
+.crow h3{margin:0;font-size:1.05rem;line-height:1.45}.crow .cmain p{margin:4px 0 0}
+.cprice{display:flex;flex-direction:column;gap:2px;line-height:1.4}.cprice b{font-size:1.35rem;font-weight:900;color:var(--ink)}
+.clist .cprice{text-align:right;align-items:flex-end;max-width:280px}.cards .cprice{margin-top:10px}
+@media(max-width:600px){.clist .crow{grid-template-columns:64px minmax(0,1fr);gap:12px;padding:12px 14px}.clist .crow>img,.clist .crow>.noimg{width:64px;height:64px}
+.clist .cprice{grid-column:2;text-align:left;align-items:flex-start;max-width:none}.cprice b{font-size:1.2rem}}
 .list td.thumb img{object-fit:contain;background:#fff;border-radius:8px;display:block}.list td.thumb .noimg{border-radius:8px}
 .caphead{display:flex;gap:20px;align-items:center;margin-top:8px}.caphead h1{margin:0;min-width:0}
 .caphead>img,.caphead>.noimg{flex:none;border:1px solid var(--line);border-radius:14px;background:#fff;object-fit:contain;padding:6px}
