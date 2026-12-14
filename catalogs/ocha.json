@@ -179,7 +179,7 @@
     },
     {
       "id": "kirin-namacha-525ml",
-      "label": "キリン 生茶 525ml・熟成 525ml・カフェインフリー 500ml・300ml・ホット＆コールド 280ml（本数は出品ごと）",
+      "label": "キリン 生茶 525ml・熟成 525ml・からだ晴れ茶 525ml・カフェインフリー 500ml・300ml・ホット＆コールド 280ml（本数は出品ごと）",
       "pack_word": "セット",
       "require_any": [
         "茶"
@@ -2943,6 +2943,58 @@
         },
         {
           "jan": "4909411121136",
+          "count": 1,
+          "units": 0.525,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "kirin-namacha-karadabare-525ml",
+      "name": "キリン 生茶 からだ晴れ茶 525ml",
+      "amazon_name": "キリン 生茶 からだ晴れ茶 525ml",
+      "group": "kirin-namacha-525ml",
+      "note": "（525ml・本数は出品ごと）",
+      "must": [
+        "525ML",
+        "からだ晴れ"
+      ],
+      "not": [
+        "ほうじ",
+        "リッチ",
+        "ジャスミン",
+        "ラテ",
+        "ホット",
+        "ラベルレス",
+        "2L",
+        "2000ML",
+        "600ML",
+        "555ML",
+        "300ML",
+        "280ML",
+        "430ML",
+        "缶",
+        "500ML",
+        "カフェイン",
+        "熟成"
+      ],
+      "skus": [
+        {
+          "jan": "4909411091767",
+          "count": 1,
+          "units": 0.525,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        },
+        {
+          "jan": "4909411091774",
           "count": 1,
           "units": 0.525,
           "official": true,
