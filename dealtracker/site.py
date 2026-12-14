@@ -512,22 +512,31 @@ def build(con, conf, today: str, updated: str) -> int:
                       [(f"calc/#{kid}", f"{kname}（{len(lst)}）") for (kid, kname), lst in by_kind]
                       + [("calc/index.html", "すべての計算ツール")]) if calcs else "")
              + '</nav>')
+    use_groups = []
+    for u in uses:
+        if u["category"] in cats:
+            if not use_groups or use_groups[-1][0] != u["category"]:
+                use_groups.append((u["category"], []))
+            use_groups[-1][1].append(u)
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>{entry}'
             f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
             + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
             + gsections
+            # 0e (c)：用途別は個別ページを並べず、カテゴリごとのまとまり（件数と代表例）だけ。個別は /use/ と大分類ページからたどる
             + (f'<h2>用途別の最安値</h2><div class="cards">'
-               + "".join(f'<a class="card" href="use/{u["id"]}/index.html"><h3>{e(u["short"])}</h3>'
-                         f'<p class="muted small">{e(cats[u["category"]]["name"])}・{u["n"]}商品</p></a>' for u in uses)
-               + '</div>' if uses else "")
+               + "".join(f'<a class="card subtile" href="use/index.html#{e(cid)}"><h3>{e(cats[cid]["name"])}</h3>'
+                         f'<p class="muted small">{len(us)}つの用途：{e("・".join(u["short"] for u in us[:2]))}{"など" if len(us) > 2 else ""}</p></a>'
+                         for cid, us in use_groups)
+               + '</div><p class="small"><a href="use/index.html">用途別の最安値をすべて見る ›</a></p>' if uses else "")
             + (f'<h2>週次まとめ</h2><ul class="guidelist">'
                + "".join(f'<li><a href="weekly/{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in weekly[:3])
                + '</ul>' if weekly else "")
             + (f'<h2>選び方ガイド</h2><ul class="guidelist">'
-               + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in guides)
-               + '</ul>' if guides else ""))
+               + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in sorted(guides, key=lambda x: x["date"], reverse=True)[:3])
+               + '</ul>' + (f'<p class="small"><a href="guide/index.html">選び方ガイドをすべて見る（{len(guides)}本）›</a></p>' if len(guides) > 3 else "")
+               if guides else ""))
     write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated, band=HOW_BAND))
 
     # About
@@ -826,7 +835,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
         lis = "".join(f'<li><a href="{x["id"]}/index.html"><b>{e(x["title"])}</b></a>（{x["n"]}商品）<br>'
                       f'<span class="muted small">{e(x["desc"])}</span></li>' for x in out if x["category"] == cat["id"])
         if lis:
-            by_cat += f'<h2>{e(cat["name"])}</h2><ul class="guidelist">{lis}</ul>'
+            by_cat += f'<h2 id="{e(cat["id"])}">{e(cat["name"])}</h2><ul class="guidelist">{lis}</ul>'
     write("use/index.html", page(conf, "用途別の最安値",
                                  f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
                                  f'{by_cat or "<p class=muted>準備中です。</p>"}',
