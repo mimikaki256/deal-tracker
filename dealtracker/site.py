@@ -253,7 +253,7 @@ def build(con, conf, today: str, updated: str) -> int:
         st = price_stats(con, it["item_code"], today, 90, include_today=True)
         x["thin"] = len(rows) < THIN_DAYS  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
         vlabel, vcls = x["verdict"]
-        specs = [({"w": "出力（商品名より）", "disc": "容量×枚数（商品名より）"}.get(cat["metric"], "容量"), capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
+        specs = [({"w": "出力（商品名より）", "disc": "容量×枚数（商品名より）", "cell": "容量×本数（商品名より）"}.get(cat["metric"], "容量"), capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
         if it["speed"]:
             specs.append(("速度（商品名より）", f"最大 {it['speed']:,}MB/s"))
         if it["watts"] and cat["metric"] != "w":
@@ -705,7 +705,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
             if unknown else "")
     names = "・".join(k["short"] for k in cat["kinds"])
     body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
-            f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
+            f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1本あたり" if cat["metric"] == "cell" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
             f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
             f'<div class="clist">{cards}</div>{note}{secs}')
     write(f"{cat['id']}/index.html",
@@ -796,19 +796,22 @@ _W_ORDER = ["〜29W", "30〜64W", "65〜99W", "100W以上"]
 
 def _group_order(k):
     """容量・容量帯の並び順。Wh・W の区分は小さい順（文字列の順だと 1,000 が 500 より先になるため）"""
-    order = _WH_ORDER + _W_ORDER
+    order = _WH_ORDER + _W_ORDER + ["〜999mAh", "1,000〜1,999mAh", "2,000mAh以上", "容量の表記なし"]
     return (k is None, order.index(k) if k in order else k)
 
 
 def _dim(cat) -> str:
     """区分の呼び方：SSD などは「容量」、モバイルバッテリー・ポータブル電源は「容量帯」、USB 充電器は「出力帯」、録画用ブルーレイは「1枚の容量」"""
-    return {"capacity": "容量", "w": "出力帯", "disc": "1枚の容量"}.get(cat["metric"], "容量帯")
+    return {"capacity": "容量", "w": "出力帯", "disc": "1枚の容量", "cell": "1本の容量"}.get(cat["metric"], "容量帯")
 
 
 def _bucket(cat, row):
     """容量帯：モバイルバッテリーは mAh、ポータブル電源は Wh（capacity_gb 列）、USB 充電器は出力 W（capacity_gb 列）で分ける"""
     if cat["metric"] == "w":
         return _w_bucket(row["capacity_gb"])
+    if cat["metric"] == "cell":  # 充電池：1本の容量（capacity_gb 列、mAh）で分ける
+        m = row["capacity_gb"]
+        return "容量の表記なし" if not m else "〜999mAh" if m < 1000 else "1,000〜1,999mAh" if m < 2000 else "2,000mAh以上"
     if cat["metric"] == "disc":  # 録画用ブルーレイ・DVD：1枚の容量（capacity_gb 列）で分ける
         return {25: "25GB（1層）", 50: "50GB（2層）", 4.7: "4.7GB（1層）", 8.5: "8.5GB（2層）"}.get(row["capacity_gb"], "その他")
     return _wh_bucket(row["capacity_gb"]) if cat["metric"] == "wh" else _mah_bucket(row["mah"])

@@ -104,6 +104,28 @@ def parse_discs(name: str, media: str = "bd") -> tuple[float, int] | None:
     return gb, n
 
 
+CELL_COUNT_RE = re.compile(r"(?<![\d.])(\d{1,3})\s*本")
+CELL_SIZES = (("単3", "単三"), ("単4", "単四"))
+
+
+def parse_cells(name: str) -> tuple[float | None, int] | None:
+    """充電池の (1本の容量mAh または None, 本数)。単3・単4 のどちらか一方だけが書かれ、本数の表記がただ 1 種類の商品だけ読む。
+    「単3 単4 選べる」のような両方の表記、「4本+4本」「4本×2」のようなまとめ売りは読まない。容量は mAh がただ 1 種類のときだけ（表示用）"""
+    if sum(any(w in name for w in ws) for ws in CELL_SIZES) != 1:
+        return None
+    if re.search(r"\d\s*本?\s*[+×xX*]\s*\d+\s*本|[+×*]\s*\d+\s*本", name):
+        return None
+    counts = {int(v) for v in CELL_COUNT_RE.findall(name)}
+    if len(counts) != 1:
+        return None
+    n = counts.pop()
+    if not 1 <= n <= 100:
+        return None
+    mahs = {int(v.replace(",", "")) for v in MAH_RE.findall(name)}
+    mah = mahs.pop() if len(mahs) == 1 else None
+    return (float(mah) if mah and 300 <= mah <= 3500 else None), n
+
+
 def parse_speed(name: str) -> int | None:
     vals = [int(v.replace(",", "")) for v in SPEED_RE.findall(name)]
     vals = [v for v in vals if 10 <= v <= 15000]
@@ -146,6 +168,12 @@ def extract(cat: dict, raw_name: str) -> dict | None:
             return None
         spec["capacity_gb"], spec["mah"] = d
         spec["watts"] = spec["speed"] = None
+    elif cat["metric"] == "cell":  # 充電池：1本の容量(mAh、無いときは None)を capacity_gb 列、本数を mah 列に入れる（列を増やさないため）
+        d = parse_cells(name)
+        if d is None:
+            return None
+        spec["capacity_gb"], spec["mah"] = d
+        spec["watts"] = spec["speed"] = None
     elif cat["metric"] == "w":  # USB 充電器：出力(W)の表記が 1 種類だけの商品。W も capacity_gb 列に入れる（watts 列は最大値を読むので使わない）
         spec["capacity_gb"] = parse_charger_w(name)
         if spec["capacity_gb"] is None:
@@ -155,7 +183,7 @@ def extract(cat: dict, raw_name: str) -> dict | None:
 
 def unit_price(metric: str, price: int, capacity_gb: float | None, mah: int | None) -> float | None:
     """円/GB・円/1000mAh・円/Wh・円/W・円/枚（wh の Wh・w の W は capacity_gb 列、disc の枚数は mah 列に入っている）"""
-    if metric == "disc":
+    if metric in ("disc", "cell"):
         return price / mah if mah else None
     if metric in ("capacity", "wh", "w") and capacity_gb:
         return price / capacity_gb
@@ -180,6 +208,8 @@ def capacity_label(capacity_gb: float | None, mah: int | None, metric: str = "")
         return f"{capacity_gb:g}W" if capacity_gb else "-"
     if metric == "disc":
         return f"{capacity_gb:g}GB×{mah:,}枚" if capacity_gb and mah else "-"
+    if metric == "cell":
+        return (f"{capacity_gb:,.0f}mAh×{mah:,}本" if capacity_gb else f"{mah:,}本") if mah else "-"
     if capacity_gb:
         if capacity_gb >= 1000:
             tb = capacity_gb / 1000

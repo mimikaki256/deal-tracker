@@ -1,7 +1,7 @@
 """疑わしい商品（容量偽装・表示水増し・異常に安い）を取得直後に除外する"""
 import statistics
 
-from .specs import unit_price
+from .specs import kind, unit_price
 
 
 def filter_suspicious(items: list[dict], conf: dict, log=print) -> list[dict]:
@@ -11,7 +11,9 @@ def filter_suspicious(items: list[dict], conf: dict, log=print) -> list[dict]:
     cats = {c["id"]: c for c in conf["categories"]}
 
     # 単価の中央値はカテゴリごと。録画用ブルーレイ（disc）は 1枚の容量（25GB・50GB）で単価が数倍違うので、容量ごとに分けて見る
-    gkey = lambda it, cat: (it["category"], it["capacity_gb"]) if cat["metric"] == "disc" else it["category"]
+    # 充電池（cell）は単3・単4（種類）で単価が違うので、種類ごとに分けて見る
+    gkey = lambda it, cat: ((it["category"], it["capacity_gb"]) if cat["metric"] == "disc"
+                            else (it["category"], kind(cat, it["name"])) if cat["metric"] == "cell" else it["category"])
     ups: dict = {}
     for it in items:
         cat = cats[it["category"]]
