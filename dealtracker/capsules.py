@@ -597,29 +597,6 @@ def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
     return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
 
 
-def _group_core(label: str) -> str:
-    """見出しの名前から、かっこ書きと「・」以降を除いた中心の名前（例「マキシム（瓶・袋）」→「マキシム」）"""
-    s = re.sub(r"[（(][^）)]*[）)]", " ", label)
-    return re.split(r"[・／/]", s)[0].strip()
-
-
-def _amazon_group(conf, cat: dict, g: dict, e) -> str:
-    """一覧ページの見出し（マキシム・ブレンディなど）ごとの、Amazon の価格と比べるボタン（見出しが 2 つ以上のときだけ）"""
-    if not conf["site"].get("amazon_tag") or len(cat["groups"]) < 2:
-        return ""
-    core = _group_core(g["label"])
-    kw = g.get("amazon_keyword")
-    if not kw:
-        hub = cat["amazon_hub_keyword"].split()
-        if len(core.split()) >= 3 or (hub and hub[0] in core):
-            kw = core
-        else:  # 見出しが短い（例「マキシム」）ときは、ほかの見出しの名前を除いたカタログの検索語を前に付ける
-            others = [_group_core(o["label"]) for o in cat["groups"] if o is not g]
-            kw = " ".join([t for t in hub if t not in core and not any(t in o for o in others)] + [core])
-    return (f'<p class="amzgrp"><a class="amzbtn amzsm" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">'
-            f'Amazonの価格と比べる（{e(core)}） ›</a></p>')
-
-
 FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り込みの欄を出す
 # 一覧の表の「商品」列を、入力した言葉で絞り込む（ひらがな・カタカナ・全角半角・大文字小文字は区別しない）。
 # JS が動かない環境では欄を出さない（hidden のまま）
@@ -800,7 +777,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
-        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2>{_amazon_group(conf, cat, g, e)}<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
+        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                      f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'

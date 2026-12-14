@@ -1280,7 +1280,6 @@ CSS = """
 .amzcta{background:#fff8ec;border:1px solid #f3d9a4;border-radius:10px;padding:12px 16px;margin:1em 0}.amzcta p{margin:.5em 0 0}
 .amzbtn{display:inline-block;background:#232f3e;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:700}.amzbtn:hover{background:#37475a}
 .amzcta p.small a{margin-right:.8em}
-.amzgrp{margin:-.3em 0 .8em}.amzsm{padding:7px 14px;font-size:.88rem}
 .list td a.amzmini,a.amzmini{display:inline-block;min-width:0;margin-top:4px;font-size:.8rem;color:#232f3e;border:1px solid #c9ced6;border-radius:5px;padding:2px 8px;text-decoration:none}a.amzmini:hover{background:#f3f4f6}
 .amzlink{margin:.8em 0 0}.amzlink a{display:inline-block;border:1px solid #232f3e;color:#232f3e;text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:700;background:#fff}.amzlink a:hover{background:#f4f1ea}
 .list .rank{width:2.6em;text-align:center;font-weight:700;color:#5f5a52;padding-left:6px;padding-right:6px}
