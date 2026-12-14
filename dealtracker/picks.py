@@ -37,6 +37,22 @@ MODELS = {
         "SSDCK10N4B": {"kind": "m2", "cap": 1000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
         "SSDCK20N4B": {"kind": "m2", "cap": 2000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
     },
+    "microsd": {
+        # microSD は種類が無いので kind は "all"。v はビデオスピードクラス、a はアプリケーションパフォーマンスクラス、
+        # endurance は公式の製品名・説明が高耐久（ドライブレコーダー向け）であること。型番の末尾（流通の違い：JN3MD/GN6MN など）は除いて判定する
+        # SanDisk Extreme microSD UHS-I（公式：UHSスピードクラス3（U3）・ビデオスピードクラス30（V30）・A2。64GB は SDSQXAH、128GB は SDSQXAA、256GB 以上は SDSQXAV）
+        "SDSQXAH064G": {"kind": "all", "cap": 64, "u": 3, "v": 30, "a": 2, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-extreme-uhs-i-microsd"},
+        "SDSQXAA128G": {"kind": "all", "cap": 128, "u": 3, "v": 30, "a": 2, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-extreme-uhs-i-microsd"},
+        "SDSQXAV256G": {"kind": "all", "cap": 256, "u": 3, "v": 30, "a": 2, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-extreme-uhs-i-microsd"},
+        "SDSQXAV512G": {"kind": "all", "cap": 512, "u": 3, "v": 30, "a": 2, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-extreme-uhs-i-microsd"},
+        "SDSQXAV1T00": {"kind": "all", "cap": 1000, "u": 3, "v": 30, "a": 2, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-extreme-uhs-i-microsd"},
+        # SanDisk High Endurance microSD（公式：ドライブレコーダー・ホームモニタリング向けの高耐久・クラス10・U3・V30。32GB〜512GB は SDSQQNR）
+        "SDSQQNR032G": {"kind": "all", "cap": 32, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
+        "SDSQQNR064G": {"kind": "all", "cap": 64, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
+        "SDSQQNR128G": {"kind": "all", "cap": 128, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
+        "SDSQQNR256G": {"kind": "all", "cap": 256, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
+        "SDSQQNR512G": {"kind": "all", "cap": 512, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
+    },
 }
 
 GUIDE = "ssd-guide"
@@ -66,7 +82,30 @@ SETS = {
          "why": "選び方ガイドの「頻繁に大量の書き込みをするなら TLC を選ぶと安心」に沿って、メモリの種類が TLC と公式に書かれた型番だけから1GBあたりの安さで並べます。",
          "guide": GUIDE, "sec": "4. 耐久性の目安：TBW とメモリの種類"},
     ],
+    ("microsd", "all"): [
+        {"id": "sd-128gb", "title": "128GB の条件に合う最安", "cap": 128,
+         "why": "選び方ガイドの「本当に安いかは円/GBで比べる」に沿って、容量を128GBに決めて1GBあたりの安さで並べます。",
+         "guide": "microsd-guide", "sec": "7. 本当に安いかは「円/GB」で比べる"},
+        {"id": "sd-256gb", "title": "256GB の条件に合う最安", "cap": 256,
+         "why": "同じく容量を256GBに決めて、1GBあたりの安さで並べます。",
+         "guide": "microsd-guide", "sec": "7. 本当に安いかは「円/GB」で比べる"},
+        {"id": "sd-v30", "title": "U3／V30 以上（4K動画向け）の条件に合う最安", "min_v": 30,
+         "why": "選び方ガイドの用途別の目安「アクションカメラ・ドローン（4K動画）は U3／V30 以上」に沿って、V30 以上と公式に書かれた型番だけから1GBあたりの安さで並べます（容量は問いません）。",
+         "guide": "microsd-guide", "sec": "5. 用途別の目安"},
+        {"id": "sd-a1", "title": "A1 以上（アプリやゲーム向け）の条件に合う最安", "min_a": 1,
+         "why": "選び方ガイドの「スマホやゲーム機にアプリやゲームを入れて使うなら A1 以上」に沿って、A1／A2 と公式に書かれた型番だけから1GBあたりの安さで並べます（A2 の性能を生かすには機器側の対応が必要な場合があります）。",
+         "guide": "microsd-guide", "sec": "3. A1／A2：アプリや小さなデータの速さ"},
+        {"id": "sd-endurance", "title": "高耐久（ドライブレコーダー向け）の条件に合う最安", "endurance": True,
+         "why": "選び方ガイドの用途別の目安「ドライブレコーダーは書き換えに強い高耐久の表記があるもの」に沿って、メーカー公式で高耐久の製品とされている型番だけから1GBあたりの安さで並べます。",
+         "guide": "microsd-guide", "sec": "5. 用途別の目安"},
+    ],
 }
+
+# 候補の前に出す「基準の種類」（カテゴリごと）
+BASIS = {"ssd": "容量・接続の規格・メモリの種類", "microsd": "容量・速度クラス（V30）・アプリの性能（A1/A2）・高耐久"}
+
+# 商品名に書かれていれば microSD の条件と食い違う記載
+_SD_SLOW = re.compile(r"(?<![A-Z0-9])(?:V(?:6|10|20)|U1)(?![0-9])")
 
 for (_c, _k), _sets in SETS.items():  # セットに種類を持たせ、別の種類の型番（内蔵を外付けの容量の条件など）に当てないようにする
     for _st in _sets:
@@ -100,6 +139,12 @@ def match(cat_id: str, st: dict, x: dict):
     if st.get("pcie") and (spec.get("pcie") != st["pcie"] or _NOT_PCIE4.search(name_u)):
         return None
     if st.get("nand") and (spec.get("nand") != st["nand"] or ("QLC" if st["nand"] == "TLC" else "TLC") in name_u):
+        return None
+    if st.get("min_v") and (spec.get("v", 0) < st["min_v"] or _SD_SLOW.search(name_u)):
+        return None
+    if st.get("min_a") and spec.get("a", 0) < st["min_a"]:
+        return None
+    if st.get("endurance") and not spec.get("endurance"):
         return None
     if st.get("min_gbps"):
         if spec.get("usb_gbps", 0) < st["min_gbps"]:

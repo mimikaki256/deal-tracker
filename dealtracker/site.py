@@ -296,7 +296,7 @@ def build(con, conf, today: str, updated: str) -> int:
             sections = '<p class="muted">まだデータがありません。</p>'
         body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
                 f'<p>{e(cat["name"])}を{"容量" if cat["metric"] == "capacity" else "容量帯"}ごとに、'
-                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{sections}'
+                f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{_picks_html(conf, cat, "all", xs, 1)}{sections}'
                 f'{_cat_trend(con, cat, today)}')
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
@@ -650,7 +650,7 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
                 f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順</th><th></th><th>商品</th>'
                 f'<th>価格</th><th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     return (f'<section class="picks"><h{h} id="picks-{kind}">選び方ガイドの基準で選んだ候補</h{h}>'
-            f'<p class="muted small">選び方ガイドに書いた基準（容量・接続の規格・メモリの種類）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
+            f'<p class="muted small">選び方ガイドに書いた基準（{e(picksm.BASIS.get(cat["id"], "容量・規格"))}）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
             f'同じ製品は1件にまとめて最大3件ずつ並べています。当サイトは商品を使っておらず、商品の評価はしていません（並びは単価の順だけです）。'
             f'規格をメーカー公式サイトで確かめられた型番だけを候補にしているため、下の容量ごとの表にはこれより単価が安い出品が載っていることがあります。'
             f'価格は記録した時点のもので、仕様・価格は販売ページでご確認ください。</p>{out}</section>')
