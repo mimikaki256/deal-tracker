@@ -3,6 +3,27 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-14 18:15（JST）
+- 体制：まとめ役＋作業担当 3 人の並行作業（早く終わった作業担当1 に追加の工程を 1 つ）。この回 7 工程（作業担当1 3・作業担当2 2・作業担当3 2）＋まとめ役の config 2。カタログ 127 → 130 個、JAN +14。Yahoo は作業担当 0＋29＋15＝44 リクエスト（PRICELOG_API_INTERVAL=6.6・yahoo.lock で同時 1 人）、429 は 0。
+- 作業担当1（0f、dealtracker/picks.py）：
+  - 外付けSSD の許可リストに BUFFALO SSD-PHP（500GB〜4TB）・SSD-PST（250GB〜1TB）〔公式仕様表 USB 3.2(Gen 2)、Gbps の数字は無いので 10Gbps として登録〕、ロジテック LMD-PBV（USB 20Gbps）。公式 buffalo.jp/product/detail/ssd-php2.0u3-ba.html・ssd-pst1.0u3-ba.html、logitec.co.jp/products/ssd/lmdpbv/。新しく当たる 5 件の誤り 0。
+  - 外付けSSD にサンワサプライ 600-USSD（Gen2、256GB〜2TB の 6 型番）・600-USSH2TB（仕様表は 20Gbps、旧版説明書が 10Gbps のため 10 で登録。条件は「10Gbps 以上」だけなので結果は同じ）。公式 direct.sanwa.co.jp/ItemPage/600-USSD1TBS・600-USSH2TB。新しく当たる 3 件の誤り 0。/ssd/external/ の 1TB の 1 位が 600-USSD1TBS。
+  - microSD に Transcend USDC10V（TS16GUSDHC10V・TS32GUSDHC10V、高耐久・C10・U1）。公式 jp.transcend-info.com/product/memory-card/usdc10v。当たる 4 件の誤り 0（単価が高く表示上位 3 件は不変）。
+  - 目視：全セットに当たる出品を全件（重複除き 50 件超）で誤り 0。見送り：エレコム ESD-ERC（公式 403）、キオクシア SSD-PKP（公式 404）、WINTEN WT200（ドメインが引けない）、内蔵 M.2 は該当メーカーの出品が DB に無い、プリンストン PHD-ISM2G5DL（メモリ種類が未確認）。
+- 作業担当2（ライオンペット）：
+  - 新カタログ /pet-laundry/（ペットの布製品専用 洗たく洗剤 ボトル 400g 4903351003880・つめかえ用 320g 4903351003897、抗菌仕上げ柔軟剤 ボトル 360g 4903351003903・つめかえ用 300g 4903351003910、1kgあたり）。公式 lion-pet.co.jp/product/other/body_senzai.htm・body_shiage.htm。容量一致 48/48・47/47・48/48・49/49、採用 192・除外 8、目視 60 件で誤り 0。
+  - /petkirei/ の item_intro を「ペット用シャンプー・リンス」に（低刺激リンスの商品ページに合わせた）。
+  - 見送り：ライオンの未収録の消耗品の新カタログ（時間切れ。候補：CHARMY 泡のチカラ、ルックプラスの未収録品、猫砂）。
+- 作業担当3（花王）：
+  - 新カタログ /quickle-handy/（クイックルハンディ 取り替え用 4枚入 4901301440617・8枚入 4901301440624・ブラック 8枚入 4901301440631、1枚あたり）。公式 kao-kirei.com/ja/item/khg/quickle/<JAN>/。出品名の枚数一致 3/3・2/2・15/15、採用 34・除外 2、目視 30 件で誤り 0。4枚・8枚は出品が少ない（4・8 件）。12枚入 4901301438645 は公式 404 で見送り。
+  - 新カタログ /cucute-awa-spray/（キュキュット CLEAR泡スプレー つめかえ用 無香性 1050ml 4901301454287・650ml 4901301454263、オレンジ 1050ml 4901301454959・650ml 4901301454270、クリア除菌 微香性 1050ml 4901301454294・650ml 4901301454317、緑茶 1050ml 4901301454300、1Lあたり）。公式 khg/kyukyutto/<JAN>/、容量の食い違い 0。採用 325・除外 25、目視 40 件で誤り 0。本体 280ml・セットは除外。
+  - 見送り：ディープクリーン（clearclean に既にある）、かんたんマイペット・立体吸着ウエットシート（magiclean・quickle にある）。
+- まとめ役：config の groups に pet-laundry（シャンプー・お手入れ）・quickle-handy（掃除）・cucute-awa-spray（キッチン）。
+- 確認したこと：作業担当のコピー DB（w3db・w2db）で生成し、http://127.0.0.1:8765 で /quickle-handy/・/cucute-awa-spray/・/pet-laundry/ と各商品ページ（PR 表記・Amazon 検索リンク rel="sponsored noopener"・</html> まで）、/petkirei/teisigeki-rinse-220/ の新しい紹介文、/ssd/external/ に BUFFALO・ロジテック・サンワ、/daily/home/・/daily/pet/ に新カタログ。衝突の印なし。worktree 3 つは未コミットの変更 0 を確かめて削除。
+- メモ：作業担当2・3 が確認のため .env を worktree に一時コピーしていた（削除済み・値は表示せず）。次の回から指示に「.env をコピーしない（生成に API キーは不要）」を入れる。ローカルの data/prices.db は 12-11 時点で古い（作業担当がコピー DB に取得して確認している）。
+- 次にやること：11 の次の候補（CHARMY 泡のチカラ・ルックプラスの未収録品・ビオレガード〔効能表現に注意〕）。0f は SATA の TLC（公式で TLC が読めるメーカー）と M.2 の許可リスト（DB に出品のある型番から）。
+- 要確認（ユーザーへ）：HDD の選び方ガイドが無いため 0f の候補を作れない件（継続）。
+
 ## 2026-12-14 17:15（JST）
 - 体制：まとめ役＋作業担当 3 人の並行作業（終わった担当に追加の工程を渡す形）。この回 7 工程（作業担当1 3〔うち 1 は計測のみ〕・作業担当2 3・作業担当3 1）＋まとめ役の config。カタログ 124 → 127 個、JAN +30。Yahoo は作業担当 0＋22＋30＝52 リクエスト、429 は 0。**作業担当3 の最初の 15 リクエストは間隔 2.2 秒だった**（catalog_tool.py は環境変数 PRICELOG_API_INTERVAL が無いと 2.2 秒。設定し忘れ）。次の回から指示に「PRICELOG_API_INTERVAL=6.6 を必ず設定」を入れる。
 - 作業担当1：
