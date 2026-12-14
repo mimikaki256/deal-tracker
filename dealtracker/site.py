@@ -350,8 +350,16 @@ def build(con, conf, today: str, updated: str) -> int:
             mtag = re.search(r"<!--\s*tag:\s*(.*?)\s*-->", raw)
             gtag, gemo, gcat = _guide_kind(f.stem, mtag.group(1) if mtag else "")
             gups = sorted([x for x in enriched if x["cat"]["id"] == gcat and x["up"] and x["it"]["image_url"]], key=lambda x: x["up"])
+            gimg = gups[0]["it"]["image_url"] if gups else ""
+            # 0h：記事の先頭に <!-- img: カタログ id --> があれば、そのカタログでいちばん安い（写真のある）商品の写真を使う
+            mimg = re.search(r"<!--\s*img:\s*(.*?)\s*-->", raw)
+            if mimg:
+                csumm = next((summ for cg, summ in catalogs if cg["id"] == mimg.group(1)), [])
+                cpic = sorted([x for x in csumm if x.get("img")], key=lambda x: x["box"]["per_cup"])
+                if cpic:
+                    gimg = cpic[0]["img"]
             g = {"slug": f.stem, "title": mt.group(1), "desc": md.group(1) if md else "", "date": mdt.group(1) if mdt else "",
-                 "tag": gtag, "emoji": gemo, "img": gups[0]["it"]["image_url"] if gups else ""}
+                 "tag": gtag, "emoji": gemo, "img": gimg}
             guides.append(g)
             write(f"guide/{g['slug']}/index.html",
                   page(conf, g["title"],
