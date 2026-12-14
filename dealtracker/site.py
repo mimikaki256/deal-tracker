@@ -166,6 +166,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}
+{SWIPE_JS}
 </body></html>"""
 
 
@@ -188,6 +189,13 @@ def _pic(url, size):
     if url:
         return f'<img src="{e(url)}" alt="" width="{size}" height="{size}" loading="lazy" decoding="async">'
     return f'<div class="noimg" style="width:{size}px;height:{size}px"></div>'
+
+
+# スマホなどで表が画面からはみ出すとき、表の上に「横にスライドすると価格が見られます」と出す（はみ出さない表には出さない）
+SWIPE_JS = r"""<script>(function(){function f(){[].forEach.call(document.querySelectorAll(".tablewrap"),function(w){
+var h=w.previousElementSibling,need=w.scrollWidth>w.clientWidth+4,has=h&&h.className==="swipehint";
+if(need&&!has){var p=document.createElement("p");p.className="swipehint";p.textContent="← 横にスライドすると価格が見られます →";w.parentNode.insertBefore(p,w)}
+else if(!need&&has){h.remove()}})}f();addEventListener("resize",f)})();</script>"""
 
 
 def thumb(item, depth, size=72):
@@ -1307,7 +1315,8 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
 .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}
 .price{font-size:1.25rem;font-weight:700;color:#c0392b;margin:.2em 0}.unit{font-size:.85rem;color:#5f5a52;font-weight:400}.down{color:#1e7b3c}
 .muted{color:#6e685f}.small{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
-.tablewrap{overflow-x:auto}table{border-collapse:collapse;width:100%;background:#fff}
+.tablewrap{overflow-x:auto}.swipehint{margin:.6em 0 -.6em;font-size:.82rem;font-weight:700;color:var(--acc);text-align:center}
+table{border-collapse:collapse;width:100%;background:#fff}
 .list th,.list td{border-bottom:1px solid #efebe3;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#5f5a52;font-weight:600;white-space:nowrap}
 .list{min-width:680px}.list td a{display:block;min-width:240px}
 .num{text-align:right;white-space:nowrap}table{font-variant-numeric:tabular-nums}h1,h2,h3,.logo,nav,.summary b{font-feature-settings:"palt"}.thumb{width:56px}
