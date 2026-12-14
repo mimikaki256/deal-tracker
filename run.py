@@ -3,6 +3,8 @@
   python run.py all            取得 → 値下がり検知 → X投稿 → ブログ生成（本番）
   python run.py all --dummy    ダミーデータで一通り動かす（APIキー不要）
   python run.py fetch          取得と検知のみ
+  python run.py fetch --catalog <id>[,<id>...]
+                               確認用：catalogs/*.json のうち指定したカタログだけを取得（全 JAN。既存カテゴリと他のカタログは取りにいかない）
   python run.py build          ブログ生成のみ
   python run.py build --db <path> --today latest
                                確認用：別の DB（例：リリースの DB のコピー）で、DB にある最新の日付を「今日」として生成
@@ -22,7 +24,9 @@ from dealtracker.common import DATA_DIR, load_config, load_env, now_jst, today_s
 sys.stdout.reconfigure(encoding="utf-8")
 
 
-def do_fetch(con, conf, dummy: bool, ts: str, today: str) -> set[str]:
+def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[str] | None = None) -> set[str]:
+    if only_catalogs:  # 確認用：指定したカタログだけ（既存カテゴリの検索はしない）
+        return _fetch_catalogs(con, conf, ts, today, only_catalogs)
     if dummy:
         from dealtracker.dummy import seed
         if con.execute("SELECT COUNT(*) FROM daily").fetchone()[0] == 0:
@@ -72,6 +76,23 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str) -> set[str]:
     return {i["item_code"] for i in observed}
 
 
+def _fetch_catalogs(con, conf, ts: str, today: str, ids: list[str]) -> set[str]:
+    import time
+    from dealtracker import capsules
+    cats = {cg["id"]: cg for cg in capsules.load_catalogs(conf)}
+    unknown = [i for i in ids if i not in cats]
+    if unknown:
+        raise SystemExit(f"カタログが見つかりません: {', '.join(unknown)}（catalogs/*.json の id を指定）")
+    fc = conf.get("catalog_fetch", {})
+    deadline = time.monotonic() + fc.get("max_minutes", 9) * 60
+    for i in ids:
+        cg = cats[i]
+        print(f"[catalog:{i}] 取得中…（{sum(len(fl['skus']) for fl in cg['items'])} JAN）")
+        n = capsules.fetch(con, ts, today, catalogs=[cg], only=None, deadline=deadline)
+        print(f"[catalog:{i}] 取得: {n}出品")
+    return set()
+
+
 def do_post(con, conf, found: list[dict], today: str) -> None:
     dc = conf["deals"]
     cats = {c["id"]: c for c in conf["categories"]}
@@ -109,6 +130,7 @@ def main():
     ap.add_argument("cmd", choices=["all", "fetch", "build"])
     ap.add_argument("--dummy", action="store_true", help="ダミーデータを使う（data/dummy.db）")
     ap.add_argument("--db", help="使う DB のパス（確認用。既定は data/prices.db）")
+    ap.add_argument("--catalog", help="fetch のみ：取得するカタログの id（catalogs/*.json の id。カンマ区切りで複数可）。確認用")
     ap.add_argument("--today", help="build のみ：「今日」の日付 YYYY-MM-DD か latest（DB の最新の日付）。確認用")
     args = ap.parse_args()
 
@@ -129,9 +151,12 @@ def main():
             datetime.strptime(args.today, "%Y-%m-%d")
             today = args.today
         print(f"「今日」を {today} として生成します（確認用）")
+    only_catalogs = [s.strip() for s in args.catalog.split(",") if s.strip()] if args.catalog else None
+    if only_catalogs and (args.cmd != "fetch" or args.dummy):
+        raise SystemExit("--catalog は fetch だけで使えます（--dummy とは併用しない）")
 
     if args.cmd in ("all", "fetch"):
-        seen = do_fetch(con, conf, args.dummy, ts, today)
+        seen = do_fetch(con, conf, args.dummy, ts, today, only_catalogs)
         found = dealsm.detect(con, conf, today, ts, seen)
         con.commit()
         print(f"値下がり検知: {len(found)}件")
