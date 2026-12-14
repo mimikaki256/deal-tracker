@@ -1329,6 +1329,10 @@ h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .
 .fbox[hidden],.ser[hidden],tr[hidden]{display:none}.fbox label{font-weight:700;font-size:.92rem}
 .fbox input{flex:1 1 220px;max-width:420px;min-height:44px;border:1px solid var(--iline);background:var(--ibg);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink)}
 section.ser,#calc,#trend{scroll-margin-top:12px}
+.list td.thumb img{object-fit:contain;background:#fff;border-radius:8px;display:block}.list td.thumb .noimg{border-radius:8px}
+.caphead{display:flex;gap:20px;align-items:center;margin-top:8px}.caphead h1{margin:0;min-width:0}
+.caphead>img,.caphead>.noimg{flex:none;border:1px solid var(--line);border-radius:14px;background:#fff;object-fit:contain;padding:6px}
+@media(max-width:520px){.caphead{gap:14px}.caphead>img,.caphead>.noimg{width:84px;height:84px;padding:4px}}
 """
 
 CSS_VER = _css_ver()

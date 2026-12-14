@@ -590,7 +590,7 @@ FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り�
 FINDER_JS = r"""<script>(function(){var b=document.getElementById("fbox");if(!b)return;b.hidden=false;
 var q=document.getElementById("fq"),n=document.getElementById("fn"),ss=[].slice.call(document.querySelectorAll("section.ser"));
 function z(t){return(t||"").normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[\s・]/g,"")}
-ss.forEach(function(s){[].forEach.call(s.querySelectorAll("tbody tr"),function(r){r.dataset.k=z(r.cells[1]?r.cells[1].textContent:"")})});
+ss.forEach(function(s){[].forEach.call(s.querySelectorAll("tbody tr"),function(r){var c=r.querySelector(".nm");r.dataset.k=z(c?c.textContent:"")})});
 function f(){var v=z(q.value),t=0,p=null;ss.forEach(function(s){var k=0;[].forEach.call(s.querySelectorAll("tbody tr"),function(r){var ok=!v||r.dataset.k.indexOf(v)>=0;r.hidden=!ok;if(ok)k++});s.hidden=!k;t+=k;if(k&&!p)p=s});
 n.textContent="";if(!v)return;if(!t){n.textContent="見つかりません。言葉を短くしてみてください";return}
 var a=document.createElement("a");a.href="#"+p.id;a.textContent=t+"件あります。表へ移動 ↓";n.appendChild(a)}
@@ -652,6 +652,13 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     def buy(o, label="販売ページへ"):
         return f'<a class="buy sm" href="{e(o["url"])}" target="_blank" rel="sponsored noopener">{label} ›</a>'
 
+    def pic(url, size, cls=""):
+        """商品の写真（Yahoo!ショッピングの出品の画像）。無いときは同じ大きさの空き枠"""
+        c = f' class="{cls}"' if cls else ""
+        if url:
+            return f'<img{c} src="{e(url)}" alt="" width="{size}" height="{size}" loading="lazy" decoding="async">'
+        return f'<div class="noimg{" " + cls if cls else ""}" style="width:{size}px;height:{size}px"></div>'
+
     def ship(o):
         lab, cls = SHIP.get(o["shipping"], SHIP[1])
         return f'<span class="badge {cls}">{lab}</span>'
@@ -673,8 +680,12 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         free = [o for o in singles if o["shipping"] == 2] or [o for o in offers if o["shipping"] == 2]
         hist = _history(con, cid, fid, today)
         vlabel, vcls = _verdict(hist, u)
+        # 商品の写真：JAN が一致した出品の画像から、1個売り → レビューが多い → 安い の順で選ぶ（まとめ売りの画像は箱が並ぶことが多い）
+        pics = sorted([o for o in offers if o.get("image_url")],
+                      key=lambda o: (o["boxes"] != 1, -(o.get("review_count") or 0), o["per_cup"]))
+        img = pics[0]["image_url"] if pics else ""
         summary.append({"cat": cat, "fl": fl, "pk": pk, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
-                        "verdict": (vlabel, vcls)})
+                        "verdict": (vlabel, vcls), "img": img})
 
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
@@ -696,13 +707,13 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td class="num">{o["per_cup"]:.1f}円</td><td>{shop_html(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
             for c, o in sorted(by_total.items()))
         rows_all = "".join(
-            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}</div></td>'
+            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}</div></td>'
             f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{o["per_cup"]:.1f}円</b></td>'
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
         g_item = next(g for g in cat["groups"] if g["id"] == fl["group"])
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
-        body = f"""<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1>
+        body = f"""<div class="caphead">{pic(img, 120)}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
 {answer}
 {amz}
@@ -711,7 +722,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <h2>1{u}あたりの最安値の推移</h2>
 {chart_svg(hist, dec=1)}
 <h2>すべての出品（1{u}あたりが安い順）</h2>
-<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th><th>{u}数</th><th>価格</th><th>1{u}あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
+<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>{u}数</th><th>価格</th><th>1{u}あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}"""
@@ -744,7 +755,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                 return f"1{cw}{_qty(fl['skus'][0]['units'], u)}・本数は出品ごと"
             return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
         rows = "".join(
-            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
+            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(s["img"], 48)}</td><td class="nm"><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
             f'<div class="muted small">{e(packs_short(s["fl"]))}</div></td>'
             f'<td class="num"><b>{s["box"]["per_cup"]:.1f}円</b><div class="muted small">{s["box"]["cups"]}{u}分 {yen(s["box"]["price"])}</div></td>'
             + (f'<td class="num">{s["bulk"]["per_cup"]:.1f}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
@@ -753,7 +764,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
-        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th>'
+        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                      f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
