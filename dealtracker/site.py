@@ -766,7 +766,7 @@ def _amazon_box(conf, kw) -> str:
         return ""
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
     return (f'<div class="amz"><a class="buy" href="{e(url)}" target="_blank" rel="sponsored noopener">'
-            f'Amazonで「{e(kw)}」を探す ›</a>'
+            f'Amazonの価格と比べる（{e(kw)}） ›</a>'
             f'<p class="muted small">Amazonの商品は、当サイトでは価格を記録・比較していません。価格・仕様はAmazonの商品ページでご確認ください。</p></div>')
 
 
@@ -801,7 +801,7 @@ def _amazon_item(conf, it) -> str:
         return ""
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
     return (f'<p class="amzlink"><a href="{e(url)}" target="_blank" rel="sponsored noopener">'
-            f'Amazonで「{e(kw)}」を検索 ›</a><br><span class="muted small">'
+            f'Amazonの価格と比べる（{e(kw)}） ›</a><br><span class="muted small">'
             f'※ Amazonの価格は当サイトでは記録・比較していません。検索結果が同じ商品とは限らないため、仕様をご確認ください。</span></p>')
 
 
@@ -992,6 +992,16 @@ q.addEventListener("input",go);}})();</script>"""
     return len(rows)
 
 
+def _amz_mini(conf, cg, s) -> str:
+    """比較ページの行ごとの、Amazon の価格と比べる小さなリンク（その商品の Amazon 検索）"""
+    tag = conf["site"].get("amazon_tag")
+    if not tag or not cg.get("amazon_keyword"):
+        return ""
+    kw = cg["amazon_keyword"].format(name=s["fl"].get("amazon_name", s["fl"]["name"]))
+    url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
+    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
+
+
 def _cross(conf, catalogs, write, updated) -> list[dict]:
     """カタログ横断の比較ページ（config の cross_pages。例 /denchi/：乾電池のサイズごとに、シリーズ別の1本あたり最安を並べる）
 
@@ -1038,7 +1048,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                 pic = (f'<img src="{e(img)}" alt="" width="48" height="48" loading="lazy" decoding="async">' if img
                        else '<div class="noimg" style="width:48px;height:48px"></div>')
                 trs += (f'<tr><td class="num">{i}</td><td class="thumb">{pic}</td><td><a href="{href}"><b>{e(head)}</b></a>'
-                        f'<div class="muted small">{e(sub)}</div></td>'
+                        f'<div class="muted small">{e(sub)}</div>{_amz_mini(conf, cg, s)}</td>'
                         f'<td class="num"><b>{per(box["per_cup"])}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>'
                         f'<td class="num">' + (f'{per(bulk["per_cup"])}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
                         + f'</td><td class="num">{s["n"]}</td></tr>')
@@ -1256,6 +1266,8 @@ CSS = """
 .amzcta{background:#fff8ec;border:1px solid #f3d9a4;border-radius:10px;padding:12px 16px;margin:1em 0}.amzcta p{margin:.5em 0 0}
 .amzbtn{display:inline-block;background:#232f3e;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:700}.amzbtn:hover{background:#37475a}
 .amzcta p.small a{margin-right:.8em}
+.amzgrp{margin:-.3em 0 .8em}.amzsm{padding:7px 14px;font-size:.88rem}
+.list td a.amzmini,a.amzmini{display:inline-block;min-width:0;margin-top:4px;font-size:.8rem;color:#232f3e;border:1px solid #c9ced6;border-radius:5px;padding:2px 8px;text-decoration:none}a.amzmini:hover{background:#f3f4f6}
 .amzlink{margin:.8em 0 0}.amzlink a{display:inline-block;border:1px solid #232f3e;color:#232f3e;text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:700;background:#fff}.amzlink a:hover{background:#f4f1ea}
 .list .rank{width:2.6em;text-align:center;font-weight:700;color:#5f5a52;padding-left:6px;padding-right:6px}
 .list td.r1{color:#fff;background:#d4a017}.list td.r2{color:#fff;background:#8d99a6}.list td.r3{color:#fff;background:#b87333}

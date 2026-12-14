@@ -570,18 +570,46 @@ def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
     size_links = " ".join(
         f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{c}{cw}入り</a>' for c in sizes)
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
-            f'Amazonで「{e(cat.get("amazon_item_name", "{name}").format(name=nm))}」の現在の価格を見る ›</a>'
+            f'Amazonの価格と比べる（{e(cat.get("amazon_item_name", "{name}").format(name=nm))}） ›</a>'
             + (f'<p class="small">サイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
-            + '<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません（上の最安値はYahoo!ショッピングの価格です）。'
+            + '<p class="muted small">Amazonの価格は当サイトでは記録していません。ボタンからAmazonの商品ページで確かめて比べてください（上の最安値はYahoo!ショッピングの価格です）。'
               'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')
+
+
+def _amz_label(label: str) -> str:
+    """catalogs の amazon_hub_label（「Amazonで○○を見る」）から、ボタンに出す名前（○○）を取り出す"""
+    return re.sub(r"を見る$", "", re.sub(r"^Amazonで\s*", "", label)).strip()
 
 
 def _amazon_hub(conf, cat: dict, e) -> str:
     if not conf["site"].get("amazon_tag"):
         return ""
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, cat["amazon_hub_keyword"]))}" target="_blank" rel="sponsored noopener">'
-            f'{e(cat["amazon_hub_label"])} ›</a>'
-            f'<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません。下の表はYahoo!ショッピングの価格です。</p></div>')
+            f'Amazonの価格と比べる（{e(_amz_label(cat["amazon_hub_label"]))}） ›</a>'
+            f'<p class="muted small">Amazonの価格は当サイトでは記録していません。ボタンからAmazonの商品ページで確かめて比べてください。下の表はYahoo!ショッピングの価格です。</p></div>')
+
+
+def _group_core(label: str) -> str:
+    """見出しの名前から、かっこ書きと「・」以降を除いた中心の名前（例「マキシム（瓶・袋）」→「マキシム」）"""
+    s = re.sub(r"[（(][^）)]*[）)]", " ", label)
+    return re.split(r"[・／/]", s)[0].strip()
+
+
+def _amazon_group(conf, cat: dict, g: dict, e) -> str:
+    """一覧ページの見出し（マキシム・ブレンディなど）ごとの、Amazon の価格と比べるボタン（見出しが 2 つ以上のときだけ）"""
+    if not conf["site"].get("amazon_tag") or len(cat["groups"]) < 2:
+        return ""
+    core = _group_core(g["label"])
+    kw = g.get("amazon_keyword")
+    if not kw:
+        hub = cat["amazon_hub_keyword"].split()
+        if len(core.split()) >= 3 or (hub and hub[0] in core):
+            kw = core
+        else:  # 見出しが短い（例「マキシム」）ときは、ほかの見出しの名前を除いたカタログの検索語を前に付ける
+            others = [_group_core(o["label"]) for o in cat["groups"] if o is not g]
+            kw = " ".join([t for t in hub if t not in core and not any(t in o for o in others)] + [core])
+    return (f'<p class="amzgrp"><a class="amzbtn amzsm" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">'
+            f'Amazonの価格と比べる（{e(core)}） ›</a></p>')
 
 
 FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り込みの欄を出す
@@ -764,7 +792,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
-        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
+        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2>{_amazon_group(conf, cat, g, e)}<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                      f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
