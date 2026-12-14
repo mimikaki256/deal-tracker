@@ -62,6 +62,9 @@ MODELS = {
         # KIOXIA EXCERIA BASIC（PCIe Gen4 x4・M.2 2280・BiCS FLASH QLC。1TB/2TB）
         "SSDCK10N4B": {"kind": "m2", "cap": 1000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
         "SSDCK20N4B": {"kind": "m2", "cap": 2000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
+        # プリンストン PHD-ISM2G5DL（公式の仕様表：PCIe 5.0 x4 NVMe・M.2 2280・TLC NAND。1TB は -1T、2TB は -2T）
+        "PHDISM2G5DL1T": {"kind": "m2", "cap": 1000, "pcie": 5, "nand": "TLC", "src": "https://www.princeton.co.jp/product/storage/phdism2g5dl.html"},
+        "PHDISM2G5DL2T": {"kind": "m2", "cap": 2000, "pcie": 5, "nand": "TLC", "src": "https://www.princeton.co.jp/product/storage/phdism2g5dl.html"},
         # 内蔵 2.5インチ SATA。Transcend SSD220Q（公式：2.5" SSD・SATA-III 6Gb/s・QLC。500GB/1TB/2TB の型番表あり）
         "TS500GSSD220Q": {"kind": "sata", "cap": 500, "nand": "QLC", "src": "https://jp.transcend-info.com/product/internal-ssd/ssd220q"},
         "TS1TSSD220Q": {"kind": "sata", "cap": 1000, "nand": "QLC", "src": "https://jp.transcend-info.com/product/internal-ssd/ssd220q"},
