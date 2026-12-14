@@ -321,6 +321,7 @@ def build(con, conf, today: str, updated: str) -> int:
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
     uses = _uses(conf, cats, enriched, write, updated)
     from . import capsules
+    _cross_units(conf, capsules.load_catalogs(conf))
     catalogs = []  # (カタログ, 商品ごとのまとめ)。データがあるものだけ
     for cg in capsules.load_catalogs(conf):
         summ = capsules.build_pages(con, conf, cg, today, updated, write)
@@ -551,7 +552,7 @@ def build(con, conf, today: str, updated: str) -> int:
     kinds = sorted({calc_kind(cg) for cg in calcs}, key=lambda k: korder.index(k[0]))
     by_kind = [(k, [cg for cg in calcs if calc_kind(cg) == k]) for k in kinds]
     if calcs:
-        cbody = ('<h1>1か月の費用を計算する</h1><p>1日に使う量を入れると、今日いちばん安い1杯・1本・1Lあたりの値段（まとめ買いを含む・送料は含まない）で、'
+        cbody = ('<h1>1か月の費用を計算する</h1><p>1日に使う量を入れると、今日いちばん安い1杯・1本・100mLあたりなどの値段（まとめ買いを含む・送料は含まない）で、'
                  '1か月（30日）の費用の目安を出します。計算は各ページの「1か月の費用を計算する」の欄で行います。</p>'
                  + "".join(f'<h2 id="{kid}">{e(kname)}</h2><div class="cards">'
                            + "".join(f'<a class="card" href="../{cg["dir"]}/#calc"><h3>{e(cg["hub_name"])}</h3>'
@@ -567,7 +568,7 @@ def build(con, conf, today: str, updated: str) -> int:
     entry = ('<nav class="entry" aria-label="目的から選ぶ">'
              + ecard("いま安いもの", "値下げ額や単価が安い順に見る",
                      ([("ranking/index.html", "ランキング")] if ranking else []) + [("deals/index.html", "値下がり履歴")])
-             + ecard("得な量で買う", "箱買いを1本・1Lあたりで比べる",
+             + ecard("得な量で買う", "箱買いを1本・100mLあたりで比べる",
                      [("daily/index.html", "日用品・食品・ペット")] + ([("taiou/index.html", "型番から消耗品を探す")] if taiou else []))
              + (ecard("選び方を知る", "容量や種類の選び方を解説",
                       [(f"guide/#{t}", f"{n}（{len(lst)}）") for t, n, lst in guide_tags] + [("guide/index.html", "すべてのガイド")]) if guides else "")
@@ -1194,6 +1195,26 @@ def _amz_mini(conf, cg, s) -> str:
     return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
 
 
+def _cross_units(conf, cats) -> None:
+    """横断比較ページ（cross_pages）の単価の表示単位をそろえる（BACKLOG 0i）。ページに price_unit・price_per が無ければ、
+    含まれるカタログの price_unit・price_per を使う（カタログ側と同じ単位に）。per_label は「〇〇あたり」の〇〇。
+    単位を換算するページでは、config の文言の「1Lあたり」「1Lに換算」を表示の単位（例「100mLあたり」）に置き換える
+    （label はカタログのページ・大分類のページ・サイト内検索でも使うので、ページを作る前にここで直す）"""
+    byid = {c["id"]: c for c in cats}
+    for x in conf.get("cross_pages", []):
+        if x.get("_pl"):
+            continue
+        cg = next((byid[c] for c in x["catalogs"] if c in byid), {})
+        x.setdefault("price_unit", cg.get("price_unit") or x["unit"])
+        x.setdefault("price_per", cg.get("price_per", 1) if x["price_unit"] == cg.get("price_unit") else 1)
+        pu = x["price_unit"]
+        x["_pl"] = pu if pu[:1].isdigit() else f"1{pu}"
+        if x["price_per"] != 1:
+            for k in ("label", "title", "h1", "intro", "desc", "note", "pack_note"):
+                if x.get(k):
+                    x[k] = x[k].replace(f"1{x['unit']}あたり", f"{x['_pl']}あたり").replace(f"1{x['unit']}に換算", f"{x['_pl']}に換算")
+
+
 def _cross(conf, catalogs, write, updated) -> list[dict]:
     """カタログ横断の比較ページ（config の cross_pages。例 /denchi/：乾電池のサイズごとに、シリーズ別の1本あたり最安を並べる）
 
@@ -1208,6 +1229,8 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
             continue
         u = x["unit"]
         pw = e(x.get("pack_word", "パック"))
+        pp = x.get("price_per", 1)  # 並び順は換算前の値のまま、表示だけ price_unit あたりに換算
+        pl = e(x.get("_pl") or f"1{u}")
 
         def per(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
@@ -1241,11 +1264,11 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                        else '<div class="noimg" style="width:48px;height:48px"></div>')
                 trs += (f'<tr><td class="num">{i}</td><td class="thumb">{pic}</td><td><a href="{href}"><b>{e(head)}</b></a>'
                         f'<div class="muted small">{e(sub)}</div>{_amz_mini(conf, cg, s)}</td>'
-                        f'<td class="num"><b>{per(box["per_cup"])}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>'
-                        f'<td class="num">' + (f'{per(bulk["per_cup"])}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
+                        f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>'
+                        f'<td class="num">' + (f'{per(bulk["per_cup"] * pp)}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
                         + f'</td><td class="num">{s["n"]}</td></tr>')
             sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th></th><th>{"商品" if x.get("row_label") == "item" else "シリーズ"}</th>'
-                         f'<th>1{pw}で買う最安<br>（1{e(u)}あたり）</th><th>まとめ買いの最安<br>（1{e(u)}あたり）</th><th>出品数</th></tr></thead>'
+                         f'<th>1{pw}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th><th>出品数</th></tr></thead>'
                          f'<tbody>{trs}</tbody></table></div>')
         if not n_rows:
             continue
@@ -1255,9 +1278,9 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
 <p>{x["intro"]}</p>
 <nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
 <div class="summary"><b>見かた</b><ul>
-<li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、1{e(u)}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
+<li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、{pl}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
 <li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。</li>
-<li>{x.get("note") or f"1{e(u)}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
+<li>{x.get("note") or f"{pl}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
 {sections}
 <h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
@@ -1407,7 +1430,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
         return False
     body = (f'<h1>ランキング（今週の値下げ額・単位あたりの安さ）</h1>'
             f'<p>毎日の価格データから自動で作っています。「今週の値下げ額」は、値下がり検知（30日最安値・急な値下がり）で見つかった出品を、'
-            f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1GB・1杯・1本・1Lあたりが安い順です。</p>'
+            f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1GB・1杯・1本・100mLあたりなどが安い順です。</p>'
             f'<h2>今週の値下げ額ランキング</h2>'
             + (f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
                f'<tbody>{drop_html}</tbody></table></div>' if drops else '<p class="muted">この7日間の値下がり検知はありません。</p>')
