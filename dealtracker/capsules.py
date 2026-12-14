@@ -462,11 +462,11 @@ def _current(con, cid: str, today: str, scale: float = 1) -> dict:
     return out
 
 
-def _history(con, cid: str, fid: str, today: str, days=90, scale: float = 1) -> list[dict]:
+def _history(con, cid: str, fid: str, today: str, days=90) -> list[dict]:
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
     rows = con.execute("SELECT date, MIN(1.0 * min_price / cups) AS v FROM cap_daily WHERE catalog=? AND flavor=? "
                        "AND date>=? GROUP BY date ORDER BY date", (cid, fid, since)).fetchall()
-    return [{"date": r["date"], "min_price": round(r["v"] * scale, 1)} for r in rows]
+    return [{"date": r["date"], "min_price": round(r["v"], 1)} for r in rows]
 
 
 def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
@@ -514,7 +514,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
             f'商品ごとの推移は、各商品のページにあります。</p>{out}')
 
 
-def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
+def _verdict(hist: list[dict], unit: str, scale: float = 1) -> tuple[str, str]:
     if len(hist) < 7:
         return f"記録{len(hist)}日目（7日分たまると、普段の価格と比べます）", ""
     last30 = hist[-30:]
@@ -523,10 +523,10 @@ def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
     if cur < min(prev):
         return "30日の最安値", "good"
     if cur < med * 0.97:
-        return f"普段より安い（30日の中央値 {_pc(med)}円/{unit}）", "good"
+        return f"普段より安い（30日の中央値 {_pc(med * scale)}円/{unit}）", "good"
     if cur > med * 1.03:
-        return f"普段より高い（30日の中央値 {_pc(med)}円/{unit}）", "bad"
-    return f"普段どおり（30日の中央値 {_pc(med)}円/{unit}）", ""
+        return f"普段より高い（30日の中央値 {_pc(med * scale)}円/{unit}）", "bad"
+    return f"普段どおり（30日の中央値 {_pc(med * scale)}円/{unit}）", ""
 
 
 def _qty(v, unit: str) -> str:
@@ -709,8 +709,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                 by_total[o["cups"]] = o
         small = by_total[min(by_total)]
         free = [o for o in singles if o["shipping"] == 2] or [o for o in offers if o["shipping"] == 2]
-        hist = _history(con, cid, fid, today, scale=cat["price_per"])
-        vlabel, vcls = _verdict(hist, pu)
+        hist = _history(con, cid, fid, today)
+        vlabel, vcls = _verdict(hist, pu, cat["price_per"])  # 判定は unit のまま（丸めで判定が変わらないように）、表示だけ換算
+        if cat["price_per"] != 1:
+            hist = [{**h, "min_price": h["min_price"] * cat["price_per"]} for h in hist]
         # 商品の写真：JAN が一致した出品の画像から、1個売り → レビューが多い → 安い の順で選ぶ（まとめ売りの画像は箱が並ぶことが多い）
         pics = sorted([o for o in offers if o.get("image_url")],
                       key=lambda o: (o["boxes"] != 1, -(o.get("review_count") or 0), o["per_cup"]))
