@@ -338,6 +338,48 @@ def build(con, conf, today: str, updated: str) -> int:
                 + "".join(_catalog_card(cg, caps_by_id[cg["id"]], pre) for cg in g["catalogs"]
                           if cg["id"] in caps_by_id and section in (None, cg.get("section"))))
 
+    def sec_subs(g, s):
+        """中分類の中の小さなまとまり（config の sections[].subs。例：コーヒー／水・お茶・炭酸水）。
+        どれにも入っていないものは最後に「その他」としてまとめる"""
+        items = [("cat", c) for c in g["cats"] if c.get("section") == s["id"]] + \
+                [("cg", cg) for cg in g["catalogs"] if cg.get("section") == s["id"] and cg["id"] in caps_by_id]
+        out, used = [], set()
+        for sub in s.get("subs", []):
+            got = sorted([x for x in items if x[1]["id"] in sub["ids"]], key=lambda x: sub["ids"].index(x[1]["id"]))
+            used |= {x[1]["id"] for x in got}
+            if got:
+                out.append((sub, got))
+        rest = [x for x in items if x[1]["id"] not in used]
+        if rest:
+            out.append(({"id": "other", "name": "その他" if out else s["name"]}, rest))
+        return out
+
+    def sub_cards(lst, pre):
+        return "".join(_cat_card(o, enriched, pre) if k == "cat" else _catalog_card(o, caps_by_id[o["id"]], pre) for k, o in lst)
+
+    def sub_toc(g, s):
+        subs = sec_subs(g, s)
+        return ('<p class="subtoc">' + "".join(f'<a href="#{s["id"]}-{sub["id"]}">{e(sub["name"])}</a>' for sub, _ in subs) + '</p>'
+                if len(subs) > 1 else "")
+
+    def sub_blocks(g, s, pre, tag):
+        subs = sec_subs(g, s)
+        if len(subs) <= 1:
+            return f'<div class="cards">{sub_cards(subs[0][1], pre) if subs else ""}</div>'
+        return "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{e(sub["name"])} <span class="muted small">{len(lst)}種類</span></{tag}>'
+                       f'<div class="cards">{sub_cards(lst, pre)}</div>' for sub, lst in subs)
+
+    def sub_examples(lst):
+        """まとまりの代表例。括弧の中にブランド名があればそれを使う（例：おしゃれ着用洗剤（アクロン）→ アクロン）"""
+        out = []
+        for _, o in lst:
+            n = o.get("hub_name") or o["name"]
+            m = re.search(r"（(.+?)）", n)
+            x = m.group(1) if m else n
+            if x not in out:
+                out.append(x)
+        return "、".join(out[:4]) + (" ほか" if len(out) > 4 else "")
+
     def group_body_cards(g):
         """大分類ページのカード。sections があれば小見出し（食品・飲料 / ペット など）ごとに分け、先頭に目次を付ける"""
         if not g.get("sections"):
@@ -348,7 +390,7 @@ def build(con, conf, today: str, updated: str) -> int:
             return '<p class="muted">準備中です。</p>'
         toc = " ・ ".join(f'<a href="#{s["id"]}">{e(s["name"])}</a>' for s, _ in parts)
         return (f'<p class="small">{toc}</p>'
-                + "".join(f'<h2 id="{s["id"]}"><a href="{s["id"]}/index.html">{e(s["name"])}</a></h2><div class="cards">{html}</div>'
+                + "".join(f'<h2 id="{s["id"]}"><a href="{s["id"]}/index.html">{e(s["name"])}</a></h2>{sub_blocks(g, s, "../", "h3")}'
                           f'<p class="small"><a href="{s["id"]}/index.html">{e(s["name"])}をすべて見る ›</a></p>' for s, html in parts))
 
     def section_pages(g):
@@ -360,13 +402,18 @@ def build(con, conf, today: str, updated: str) -> int:
             items = [c for c in g["cats"] if c.get("section") == s["id"]] + \
                     [cg for cg in g["catalogs"] if cg.get("section") == s["id"] and cg["id"] in caps_by_id]
             names = "・".join(c.get("hub_name") or c["name"] for c in items)
+            subs = sec_subs(g, s)
+            if len(subs) > 1:  # まとまりがあるときは、まとまりの名前で短く書く（全商品名を並べると長すぎる）
+                names = "・".join(re.sub(r"（.*?）", "", sb["name"]) for sb, _ in subs) + f"など{len(items)}種類"
             units = "・".join(dict.fromkeys(f'1{cg["unit"]}' for cg in items if cg.get("unit")))
             desc = f'{g["name"]}のうち{s["name"]}（{names}）の価格を{units + "あたりで" if units else ""}比較します。'
             others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
             xs = [x for x in cross if x["group"] == g["id"] and x.get("section") == s["id"]]
             body = (f'<h1>{e(s["name"])}の価格比較</h1><p>{e(desc)}</p>'
-                    + "".join(f'<p><b><a href="../../{x["id"]}/index.html">{e(x["label"])} ›</a></b></p>' for x in xs)
-                    + f'<div class="cards">{html}</div>'
+                    + sub_toc(g, s) + sub_blocks(g, s, "../../", "h2")
+                    + (f'<h2>ブランドをまたいで比べる</h2><ul class="guidelist">'
+                       + "".join(f'<li><a href="../../{x["id"]}/index.html"><b>{e(x["label"])}</b></a></li>' for x in xs)
+                       + '</ul>' if xs else "")
                     + (f'<h2>{e(g["name"])}のほかの分類</h2><ul class="guidelist">'
                        + "".join(f'<li><a href="../{o["id"]}/index.html">{e(o["name"])}</a></li>' for o, _ in others)
                        + '</ul>' if others else "")
@@ -408,9 +455,13 @@ def build(con, conf, today: str, updated: str) -> int:
         """トップのカード。sections のある大分類（日用品・食品・ペット）は、小見出し（中分類ページへのリンク）ごとに分ける"""
         if not g.get("sections"):
             return f'<div class="cards">{group_cards(g, "")}</div>'
-        parts = [(sec, group_cards(g, "", sec["id"])) for sec in g["sections"]]
-        return "".join(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{h}</div>'
-                       for sec, h in parts if h)
+        out = []
+        for sec in g["sections"]:
+            tiles = "".join(f'<a class="card subtile" href="{g["id"]}/{sec["id"]}/#{sec["id"]}-{sub["id"]}"><h3>{e(sub["name"])}</h3>'
+                            f'<p class="muted small">{len(lst)}種類：{e(sub_examples(lst))}</p></a>' for sub, lst in sec_subs(g, sec))
+            if tiles:
+                out.append(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
+        return "".join(out)
 
     gsections = "".join(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_cards(g)}'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
@@ -1271,6 +1322,9 @@ footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);
 .entry .elinks a::after{content:"›";color:var(--sub);font-weight:400}.entry .elinks a:hover{color:var(--acch)}
 @media(max-width:900px){.entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.entry{grid-template-columns:1fr}}
+.subtoc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.subtoc a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none;margin:0}.subtoc a:hover{border-color:var(--acc);color:var(--acc)}
+h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .6em}h2.subh .muted,h3.subh .muted{font-weight:400}
+.subtile h3{font-size:1.02rem;margin:0 0 4px}.subtile p{margin:0;line-height:1.6}
 """
 
 CSS_VER = _css_ver()
