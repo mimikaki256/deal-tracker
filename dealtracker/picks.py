@@ -44,6 +44,15 @@ MODELS = {
         "LMDPBV050UC": {"cap": 500, "usb_gbps": 20, "src": "https://www.logitec.co.jp/products/ssd/lmdpbv/"},
         "LMDPBV100UC": {"cap": 1000, "usb_gbps": 20, "src": "https://www.logitec.co.jp/products/ssd/lmdpbv/"},
         "LMDPBV200UC": {"cap": 2000, "usb_gbps": 20, "src": "https://www.logitec.co.jp/products/ssd/lmdpbv/"},
+        # サンワサプライ 600-USSD（サンワダイレクト公式の仕様表：USB3.2 Gen2(USB3.1 Gen2)準拠。ラインナップに 256GS/512GS/1TBS/1TBBK/2TBS/2TBBK）
+        "600USSD256GS": {"cap": 256, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
+        "600USSD512GS": {"cap": 512, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
+        "600USSD1TBS": {"cap": 1000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
+        "600USSD1TBBK": {"cap": 1000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
+        "600USSD2TBS": {"cap": 2000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
+        "600USSD2TBBK": {"cap": 2000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSD1TBS"},
+        # サンワサプライ 600-USSH2TB（公式の仕様表：USB 20Gbps（USB3.2 Gen2×2）準拠。旧版の取扱説明書が USB10Gbps のため、控えめに 10 とする）
+        "600USSH2TB": {"cap": 2000, "usb_gbps": 10, "src": "https://direct.sanwa.co.jp/ItemPage/600-USSH2TB"},
         # 内蔵 M.2（pcie は PCIe の世代、nand はメモリの種類）。公式の型番表は末尾 N/R（色・流通の違い）で、
         # 店によって末尾 J の表記があるため、末尾を除いた部分で判定する
         # KIOXIA EXCERIA PLUS G3（PCIe Gen4 x4・M.2 2280・BiCS FLASH TLC。1TB/2TB）
