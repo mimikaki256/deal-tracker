@@ -390,7 +390,7 @@ def build(con, conf, today: str, updated: str) -> int:
     def group_body_cards(g):
         """大分類ページのカード。sections があれば小見出し（食品・飲料 / ペット など）ごとに分け、先頭に目次を付ける"""
         if not g.get("sections"):
-            return f'<div class="cards">{group_cards(g, "../") or "<p class=muted>準備中です。</p>"}</div>'
+            return f'<div class="clist">{group_cards(g, "../") or "<p class=muted>準備中です。</p>"}</div>'
         parts = [(s, group_cards(g, "../", s["id"])) for s in g["sections"]]
         parts = [(s, html) for s, html in parts if html]
         if not parts:
@@ -594,17 +594,19 @@ def _cat_card(cat, enriched, pre="") -> str:
     xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
     ups = sorted([x for x in xs if x["up"]], key=lambda x: x["up"])
     best = ups[0] if ups else None
-    best_html = (f'<p>最安単価: <b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b><br>'
-                 f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></p>') if best else ""
+    best_html = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b>'
+                 f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></div>') if best else ""
+    pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)  # 写真は、写真のある商品のうち単価がいちばん安いもの
     if cat.get("kinds"):  # 種類があるカテゴリは、種類をまたいだ1位を出さず、種類ごとの最安単価を出す
         lines = []
         for k in cat["kinds"]:
             ku = [x["up"] for x in ups if x.get("kind") == k["id"]]
             if ku:
                 lines.append(f'{e(k["short"])} <b>{unit_fmt(min(ku))}{e(cat["unit_label"])}</b>')
-        best_html = f'<p class="small">最安単価：{"・".join(lines)}</p>' if lines else ""
-    return (f'<a class="card" href="{pre}{cat["id"]}/index.html"><h3>{e(cat["name"])}</h3>'
-            f'<p class="muted small">{len(xs)}商品を追跡中</p>{best_html}</a>')
+        best_html = (f'<div class="cprice"><span class="muted small">最安単価</span>'
+                     + "".join(f'<span class="small">{ln}</span>' for ln in lines) + '</div>') if lines else ""
+    return (f'<a class="card crow" href="{pre}{cat["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
+            f'<div class="cmain"><h3>{e(cat["name"])}</h3><p class="muted small">{len(xs)}商品を追跡中</p></div>{best_html}</a>')
 
 
 def _catalog_card(cg, caps, pre="") -> str:
@@ -628,10 +630,11 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     for k in cat["kinds"]:
         ks = by[k["id"]]
         ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
-        best = (f'<p>最安単価: <b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b><br>'
-                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span></p>') if ups else ""
-        cards += (f'<a class="card" href="{k["id"]}/index.html"><h3>{e(k["name"])}</h3>'
-                  f'<p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p>{best}</a>')
+        best = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b>'
+                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span></div>') if ups else ""
+        pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
+        cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
+                  f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p></div>{best}</a>')
         tables = _grouped_tables(ks, cat, 1, limit=5, h="h3")
         secs += (f'<h2 id="{k["id"]}">{e(k["name"])}</h2><p class="muted small">{e(k["desc"])}</p>'
                  f'{tables or "<p class=muted>まだデータがありません。</p>"}'
@@ -654,7 +657,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
             f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も1GBあたりの相場も違うため、<b>種類ごとに分けて</b>、'
             f'容量ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
-            f'<div class="cards">{cards}</div>{note}{secs}')
+            f'<div class="clist">{cards}</div>{note}{secs}')
     write(f"{cat['id']}/index.html",
           page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
                f"{cat['name']}の価格を種類（{names}）・容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
@@ -830,13 +833,15 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
         write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated,
                                                     [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (u["title"], f"use/{u['id']}/")]))
-        out.append({**u, "n": len(xs)})
+        pic_x = min((x for x in xs if x["up"] and x["it"]["image_url"]), key=lambda x: x["up"], default=None)
+        out.append({**u, "n": len(xs), "img": pic_x["it"]["image_url"] if pic_x else ""})
     by_cat = ""
     for cat in conf["categories"]:
-        lis = "".join(f'<li><a href="{x["id"]}/index.html"><b>{e(x["title"])}</b></a>（{x["n"]}商品）<br>'
-                      f'<span class="muted small">{e(x["desc"])}</span></li>' for x in out if x["category"] == cat["id"])
+        lis = "".join(f'<a class="card crow" href="{x["id"]}/index.html">{_pic(x.get("img"), 80)}<div class="cmain"><h3>{e(x["title"])}</h3>'
+                      f'<p class="muted small">{e(x["desc"])}</p></div><div class="cprice"><b>{x["n"]}商品</b></div></a>'
+                      for x in out if x["category"] == cat["id"])
         if lis:
-            by_cat += f'<h2 id="{e(cat["id"])}">{e(cat["name"])}</h2><ul class="guidelist">{lis}</ul>'
+            by_cat += f'<h2 id="{e(cat["id"])}">{e(cat["name"])}</h2><div class="clist">{lis}</div>'
     write("use/index.html", page(conf, "用途別の最安値",
                                  f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
                                  f'{by_cat or "<p class=muted>準備中です。</p>"}',
