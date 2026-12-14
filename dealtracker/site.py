@@ -480,14 +480,44 @@ def build(con, conf, today: str, updated: str) -> int:
         write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated, [(g["name"], f"{g['id']}/")]))
 
     # トップ
+    def sub_best(lst):
+        """まとまりの代表（0h）：単価の単位がいちばん多いもののうち、最安の単価の商品。
+        返り値は (写真の URL, 単価の文字, 単価の見出し, 商品名)。単価が出せないときは None"""
+        cands = []  # (単位の文字, 単価, 単価の文字, 見出し, 写真, 名前)
+        for k, o in lst:
+            if k == "cg":
+                cb = min(caps_by_id[o["id"]], key=lambda s: s["box"]["per_cup"])
+                cands.append((f'円/{o["unit"]}', cb["box"]["per_cup"], f'{_pc(cb["box"]["per_cup"])}円/{o["unit"]}',
+                              f'1{cb.get("pk", o["pack_word"])}の最安', cb.get("img") or "", cb["fl"]["name"]))
+            else:
+                ups = sorted([x for x in enriched if x["cat"]["id"] == o["id"] and x["up"]], key=lambda x: x["up"])
+                if ups:
+                    pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
+                    cands.append((o["unit_label"], ups[0]["up"], f'{unit_fmt(ups[0]["up"])}{o["unit_label"]}', "最安単価",
+                                  pic_it["image_url"] if pic_it else "", shorten_name(ups[0]["it"]["name"], 40)))
+        if not cands:
+            return None
+        units = [c[0] for c in cands]
+        main = max(dict.fromkeys(units), key=units.count)  # 同数なら先に出てきた単位
+        best = min((c for c in cands if c[0] == main), key=lambda c: c[1])
+        img = best[4] or next((c[4] for c in sorted(cands, key=lambda c: (c[0] != main, c[1])) if c[4]), "")
+        return img, best[2], best[3], best[5]
+
+    def sub_tile(g, sec, sub, lst):
+        """トップの日用品・食品・ペットのまとまりのカード。ガジェットのカード（.crow）と同じ形：写真・名前と件数・最安の単価"""
+        b = sub_best(lst)
+        return (f'<a class="card crow subtile" href="{g["id"]}/{sec["id"]}/#{sec["id"]}-{sub["id"]}">{_pic(b[0] if b else "", 64)}'
+                f'<div class="cmain"><h3>{e(sub["name"])}</h3><p class="muted small">{len(lst)}種類：{e(sub_examples(lst))}</p></div>'
+                + (f'<div class="cprice"><span class="muted small">{e(b[2])}</span><b>{e(b[1])}</b><span class="small">{e(b[3])}</span></div>' if b else "")
+                + '</a>')
+
     def top_cards(g):
         """トップのカード。sections のある大分類（日用品・食品・ペット）は、小見出し（中分類ページへのリンク）ごとに分ける"""
         if not g.get("sections"):
             return f'<div class="cards">{group_cards(g, "")}</div>'
         out = []
         for sec in g["sections"]:
-            tiles = "".join(f'<a class="card subtile" href="{g["id"]}/{sec["id"]}/#{sec["id"]}-{sub["id"]}"><h3>{e(sub["name"])}</h3>'
-                            f'<p class="muted small">{len(lst)}種類：{e(sub_examples(lst))}</p></a>' for sub, lst in sec_subs(g, sec))
+            tiles = "".join(sub_tile(g, sec, sub, lst) for sub, lst in sec_subs(g, sec))
             if tiles:
                 out.append(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
         return "".join(out)
