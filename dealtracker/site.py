@@ -1322,9 +1322,13 @@ footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);
 .entry .elinks a::after{content:"›";color:var(--sub);font-weight:400}.entry .elinks a:hover{color:var(--acch)}
 @media(max-width:900px){.entry{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.entry{grid-template-columns:1fr}}
-.subtoc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.subtoc a{display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none;margin:0}.subtoc a:hover{border-color:var(--acc);color:var(--acc)}
+.subtoc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.subtoc a{white-space:normal;max-width:100%;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none;margin:0}.subtoc a:hover{border-color:var(--acc);color:var(--acc)}
 h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .6em}h2.subh .muted,h3.subh .muted{font-weight:400}
 .subtile h3{font-size:1.02rem;margin:0 0 4px}.subtile p{margin:0;line-height:1.6}
+.fbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0 18px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.fbox[hidden],.ser[hidden],tr[hidden]{display:none}.fbox label{font-weight:700;font-size:.92rem}
+.fbox input{flex:1 1 220px;max-width:420px;min-height:44px;border:1px solid var(--iline);background:var(--ibg);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink)}
+section.ser,#calc,#trend{scroll-margin-top:12px}
 """
 
 CSS_VER = _css_ver()

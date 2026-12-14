@@ -584,6 +584,33 @@ def _amazon_hub(conf, cat: dict, e) -> str:
             f'<p class="muted small">Amazonの価格は、当サイトでは記録・比較していません。下の表はYahoo!ショッピングの価格です。</p></div>')
 
 
+FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り込みの欄を出す
+# 一覧の表の「商品」列を、入力した言葉で絞り込む（ひらがな・カタカナ・全角半角・大文字小文字は区別しない）。
+# JS が動かない環境では欄を出さない（hidden のまま）
+FINDER_JS = r"""<script>(function(){var b=document.getElementById("fbox");if(!b)return;b.hidden=false;
+var q=document.getElementById("fq"),n=document.getElementById("fn"),ss=[].slice.call(document.querySelectorAll("section.ser"));
+function z(t){return(t||"").normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[\s・]/g,"")}
+ss.forEach(function(s){[].forEach.call(s.querySelectorAll("tbody tr"),function(r){r.dataset.k=z(r.cells[1]?r.cells[1].textContent:"")})});
+function f(){var v=z(q.value),t=0,p=null;ss.forEach(function(s){var k=0;[].forEach.call(s.querySelectorAll("tbody tr"),function(r){var ok=!v||r.dataset.k.indexOf(v)>=0;r.hidden=!ok;if(ok)k++});s.hidden=!k;t+=k;if(k&&!p)p=s});
+n.textContent="";if(!v)return;if(!t){n.textContent="見つかりません。言葉を短くしてみてください";return}
+var a=document.createElement("a");a.href="#"+p.id;a.textContent=t+"件あります。表へ移動 ↓";n.appendChild(a)}
+q.addEventListener("input",f)})();</script>"""
+
+
+def _finder_html(toc: list, has_calc: bool, has_trend: bool, e) -> str:
+    """一覧ページの上に置く「見出しへ飛ぶボタン」と「このページの商品を絞り込む」欄"""
+    chips = [(f"#{sid}", f"{label}（{n}）") for sid, label, n, _ in toc] if len(toc) > 1 else []
+    chips += ([("#calc", "1か月の費用")] if has_calc else []) + ([("#trend", "最安の推移")] if has_trend else [])
+    out = ('<nav class="subtoc" aria-label="このページの見出し">' + "".join(f'<a href="{h}">{e(t)}</a>' for h, t in chips) + '</nav>'
+           if chips else "")
+    if sum(t[2] for t in toc) >= FINDER_MIN:
+        ex = "、".join(list(dict.fromkeys(re.split(r"[ 　（(×]", t[3])[0][:12] for t in toc))[:2])
+        out += ('<div class="fbox" id="fbox" hidden><label for="fq">このページの商品を絞り込む</label>'
+                f'<input id="fq" type="search" placeholder="商品名の一部（例：{e(ex)}）" autocomplete="off">'
+                '<span id="fn" class="muted small" aria-live="polite"></span></div>')
+    return out
+
+
 def _calc_html(cat: dict, summary: list[dict], e) -> str:
     """1か月の費用の計算機（カタログの calc があるときだけ）。今日の 1単位あたりの最安（まとめ買いを含む）を
     ページに埋め込み、入力した1日の量 × 30日で計算する。JS が動かない環境では何も表示しない"""
@@ -695,10 +722,13 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 
     # 一覧ページ
     sections = ""
+    toc = []  # 見出しへ飛ぶボタン（id・見出し・件数）
     for g in cat["groups"]:
         xs = sorted([s for s in summary if s["fl"]["group"] == g["id"]], key=lambda s: s["box"]["per_cup"])
         if not xs:
             continue
+        sid = f"s-{g['id']}"
+        toc.append((sid, g["label"], len(xs), xs[0]["fl"]["name"]))
         pk = g.get("pack_word") or cat["pack_word"]
         monthly = bool(cat.get("month_label")) and any(s["fl"].get("months") for s in xs)
 
@@ -723,12 +753,12 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
-        sections += (f'<h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th>'
+        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th>商品</th>'
                      f'<th>1{pk}で買う最安<br>（1{u}あたり）</th><th>まとめ買いの最安<br>（1{u}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>'
-                     + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") else ""))
+                     + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") else "") + '</section>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
     fig += _calc_html(cat, summary, e)
@@ -741,16 +771,19 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     cross_link = (f'<p class="small">ほかのブランドと比べる：'
                   + "・".join(f'<a href="../{e(x["id"])}/index.html">{e(x["label"])} ›</a>' for x in cross)
                   + "</p>" if cross else "")
+    trend = _trend_html(con, cat, today, chart_svg, e)
     hub = f"""<h1>{tx["hub_h1"]}</h1>
 <p>{tx["hub_intro"]}</p>{compat_link}{cross_link}
+{_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
 {fig}
 {_amazon_hub(conf, cat, e)}
 {sections}
-{_trend_html(con, cat, today, chart_svg, e)}
+{trend}
 {_amazon_hub(conf, cat, e)}
-<p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>"""
+<p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>
+{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
                                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")]))
     return summary
