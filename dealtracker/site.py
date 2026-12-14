@@ -444,7 +444,7 @@ def build(con, conf, today: str, updated: str) -> int:
             subs = sec_subs(g, s)
             if len(subs) > 1:  # まとまりがあるときは、まとまりの名前で短く書く（全商品名を並べると長すぎる）
                 names = "・".join(re.sub(r"（.*?）", "", sb["name"]) for sb, _ in subs) + f"など{len(items)}種類"
-            units = "・".join(dict.fromkeys(f'1{cg["unit"]}' for cg in items if cg.get("unit")))
+            units = "・".join(dict.fromkeys(cg.get("per_label") or f'1{cg["unit"]}' for cg in items if cg.get("unit")))
             desc = f'{g["name"]}のうち{s["name"]}（{names}）の価格を{units + "あたりで" if units else ""}比較します。'
             others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
             xs = [x for x in cross if x["group"] == g["id"] and x.get("section") == s["id"]]
@@ -497,7 +497,7 @@ def build(con, conf, today: str, updated: str) -> int:
         for k, o in lst:
             if k == "cg":
                 cb = min(caps_by_id[o["id"]], key=lambda s: s["box"]["per_cup"])
-                cands.append((f'円/{o["unit"]}', cb["box"]["per_cup"], f'{_pc(cb["box"]["per_cup"])}円/{o["unit"]}',
+                cands.append((f'円/{o["price_unit"]}', cb["box"]["per_unit"], f'{_pc(cb["box"]["per_unit"])}円/{o["price_unit"]}',
                               f'1{cb.get("pk", o["pack_word"])}の最安', cb.get("img") or "", cb["fl"]["name"]))
             else:
                 ups = sorted([x for x in enriched if x["cat"]["id"] == o["id"] and x["up"]], key=lambda x: x["up"])
@@ -680,8 +680,8 @@ def _catalog_card(cg, caps, pre="") -> str:
     # 1行のリスト：写真（いちばん安い商品）・名前と件数・最安単価（.clist の中ではリスト、.cards の中ではカードとして表示）
     return (f'<a class="card crow" href="{pre}{cg["dir"]}/index.html">{_pic(cb.get("img"), 80)}'
             f'<div class="cmain"><h3>{e(cg["card_title"])}</h3>'
-            f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p></div>'
-            f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{_pc(cb["box"]["per_cup"])}円/{cu}</b>'
+            f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を{cg["per_label"]}あたりで比較</p></div>'
+            f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{_pc(cb["box"]["per_unit"])}円/{cg["price_unit"]}</b>'
             f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
 
 
@@ -1146,7 +1146,7 @@ def _taiou(conf, catalogs, write, updated) -> int:
         items = "".join(
             f'<li>{link(d, fl) if sm else e(fl["name"])}'
             + (f' <span class="badge">{e(cp["first_label"])}</span>' if x["first"] == fl["id"] and cp.get("first_label") else "")
-            + (f'<div class="muted small">1{e(sm["pk"])}で買う最安 {per(sm["box"]["per_cup"])}円/{e(u)}</div>' if sm
+            + (f'<div class="muted small">1{e(sm["pk"])}で買う最安 {per(sm["box"]["per_unit"])}円/{e(cg["price_unit"])}</div>' if sm
                else '<div class="muted small">今日の出品なし</div>') + '</li>'
             for fl, sm in x["items"])
         return (f'<tr data-k="{e(key(x["body"]))}"><td><b>{e(x["body"])}</b><div class="muted small">{e(x["series"])}</div>'
@@ -1289,13 +1289,13 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
         add(f'{c["name"]} 価格比較', f'{c["id"]}/', "カテゴリ", f'{c["unit_label"]}で比較', o=0)
     for cg, summ in catalogs:
         d, u = cg["dir"], cg["unit"]
-        add(cg.get("card_title") or cg["hub_name"], f"{d}/", "カテゴリ", f"1{u}あたりで比較",
+        add(cg.get("card_title") or cg["hub_name"], f"{d}/", "カテゴリ", f'{cg["per_label"]}あたりで比較',
             x=f'{cg["hub_name"]} {cg.get("nav_label", "")} {cg.get("about_label", "")}', o=0)
         glabel = {gr["id"]: gr["label"] for gr in cg.get("groups", [])}
         for sm in sorted(summ, key=lambda s: s["box"]["per_cup"]):
             fl = sm["fl"]
             add(f'{cg["hub_name"]} {fl["name"]}', f'{d}/{fl["id"]}/', cg["hub_name"], glabel.get(fl.get("group"), ""),
-                f'1{sm["pk"]}で買う最安 {per(sm["box"]["per_cup"])}円/{u}',
+                f'1{sm["pk"]}で買う最安 {per(sm["box"]["per_unit"])}円/{cg["price_unit"]}',
                 " ".join([cg.get("about_label", "")] + [s["jan"] for s in fl["skus"]]), o=1)
         if cg.get("compat"):
             cp = cg["compat"]
@@ -1391,15 +1391,15 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             caps = caps_by_id.get(cg["id"])
             if not caps:
                 continue
-            u = cg["unit"]
+            u, pl = cg["unit"], cg["per_label"]
             xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:10]
             rows = "".join(
                 f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{_amz_mini(conf, cg, s)}</td>'
-                f'<td class="num"><b>{_pc(s["best"]["per_cup"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
-                f'<td class="num">{_pc(s["box"]["per_cup"])}円</td></tr>' for i, s in enumerate(xs, 1))
-            part += (f'<h3>{e(cg["hub_name"])}（1{u}あたりが安い順）</h3>'
-                     f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（1{u}あたり）</th>'
-                     f'<th>1つで買う場合<br>（1{u}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
+                f'<td class="num"><b>{_pc(s["best"]["per_unit"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
+                f'<td class="num">{_pc(s["box"]["per_unit"])}円</td></tr>' for i, s in enumerate(xs, 1))
+            part += (f'<h3>{e(cg["hub_name"])}（{pl}あたりが安い順）</h3>'
+                     f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
+                     f'<th>1つで買う場合<br>（{pl}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
                      f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>')
         if part:
             sections += f'<h2>{e(g["name"])}</h2>{part}'
