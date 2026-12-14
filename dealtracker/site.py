@@ -997,6 +997,15 @@ q.addEventListener("input",go);}})();</script>"""
     return len(rows)
 
 
+def _amz_kw(conf, kw) -> str:
+    """ランキングの行ごとの、Amazon の価格と比べる小さなボタン（検索語を指定）"""
+    tag = conf["site"].get("amazon_tag")
+    if not tag or not kw:
+        return ""
+    url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
+    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
+
+
 def _amz_mini(conf, cg, s) -> str:
     """比較ページの行ごとの、Amazon の価格と比べる小さなリンク（その商品の Amazon 検索）"""
     tag = conf["site"].get("amazon_tag")
@@ -1165,7 +1174,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
     drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
     drop_html = "".join(
         f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
-        f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"]))}・{e(d["date"])}</div></td>'
+        f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"]))}・{e(d["date"])}</div>{_amz_kw(conf, amazon_kw(d["name"]))}</td>'
         f'<td class="num"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
         f'<td class="num">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
     sections = ""
@@ -1193,7 +1202,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             rows = "".join(
                 f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
                 f'<td class="thumb">{thumb(x["it"], 1, 48)}</td><td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
-                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
+                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div>{_amz_kw(conf, amazon_kw(x["it"]["name"]))}</td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or 9e9))))
             part += (f'<h3>{e(cname)}（{kl}ごとの1位）</h3>'
@@ -1207,7 +1216,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             u = cg["unit"]
             xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:10]
             rows = "".join(
-                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></td>'
+                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{_amz_mini(conf, cg, s)}</td>'
                 f'<td class="num"><b>{s["best"]["per_cup"]:,.1f}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
                 f'<td class="num">{s["box"]["per_cup"]:,.1f}円</td></tr>' for i, s in enumerate(xs, 1))
             part += (f'<h3>{e(cg["hub_name"])}（1{u}あたりが安い順）</h3>'

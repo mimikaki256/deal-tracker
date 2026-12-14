@@ -589,6 +589,14 @@ def _amazon_hub(conf, cat: dict, e) -> str:
             f'<p class="muted small">Amazonの価格は当サイトでは記録していません。ボタンからAmazonの商品ページで確かめて比べてください。下の表はYahoo!ショッピングの価格です。</p></div>')
 
 
+def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
+    """一覧の表の行ごとの、Amazon の価格と比べる小さなボタン（その商品の Amazon 検索）"""
+    if not conf["site"].get("amazon_tag") or not cat.get("amazon_keyword"):
+        return ""
+    kw = cat["amazon_keyword"].format(name=fl.get("amazon_name", fl["name"]))
+    return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
+
+
 def _group_core(label: str) -> str:
     """見出しの名前から、かっこ書きと「・」以降を除いた中心の名前（例「マキシム（瓶・袋）」→「マキシム」）"""
     s = re.sub(r"[（(][^）)]*[）)]", " ", label)
@@ -618,7 +626,7 @@ FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り�
 FINDER_JS = r"""<script>(function(){var b=document.getElementById("fbox");if(!b)return;b.hidden=false;
 var q=document.getElementById("fq"),n=document.getElementById("fn"),ss=[].slice.call(document.querySelectorAll("section.ser"));
 function z(t){return(t||"").normalize("NFKC").toLowerCase().replace(/[\u3041-\u3096]/g,function(c){return String.fromCharCode(c.charCodeAt(0)+96)}).replace(/[\s・]/g,"")}
-ss.forEach(function(s){[].forEach.call(s.querySelectorAll("tbody tr"),function(r){var c=r.querySelector(".nm");r.dataset.k=z(c?c.textContent:"")})});
+ss.forEach(function(s){[].forEach.call(s.querySelectorAll("tbody tr"),function(r){var c=r.querySelector(".nm a");r.dataset.k=z(c?c.textContent:"")})});
 function f(){var v=z(q.value),t=0,p=null;ss.forEach(function(s){var k=0;[].forEach.call(s.querySelectorAll("tbody tr"),function(r){var ok=!v||r.dataset.k.indexOf(v)>=0;r.hidden=!ok;if(ok)k++});s.hidden=!k;t+=k;if(k&&!p)p=s});
 n.textContent="";if(!v)return;if(!t){n.textContent="見つかりません。言葉を短くしてみてください";return}
 var a=document.createElement("a");a.href="#"+p.id;a.textContent=t+"件あります。表へ移動 ↓";n.appendChild(a)}
@@ -784,7 +792,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(s["img"], 48)}</td><td class="nm"><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
-            f'<div class="muted small">{e(packs_short(s["fl"]))}</div></td>'
+            f'<div class="muted small">{e(packs_short(s["fl"]))}</div>{_amazon_mini(conf, cat, s["fl"], e)}</td>'
             f'<td class="num"><b>{s["box"]["per_cup"]:.1f}円</b><div class="muted small">{s["box"]["cups"]}{u}分 {yen(s["box"]["price"])}</div></td>'
             + (f'<td class="num">{s["bulk"]["per_cup"]:.1f}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
                if s["bulk"] else '<td class="num muted">―</td>')
