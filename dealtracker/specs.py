@@ -65,9 +65,18 @@ def parse_charger_w(name: str) -> float | None:
 DISC_COUNT_RE = re.compile(r"(?<![\d.])(\d{1,3})\s*枚")
 
 
-def parse_discs(name: str) -> tuple[float, int] | None:
-    """録画用ブルーレイの (1枚の容量GB, 枚数)。枚数の表記がただ 1 種類で、1枚の容量（25GB・50GB、または 1層/2層・130分/260分・DL の表記）が
-    はっきりしている商品だけ読む。「50+1枚」「50枚×2」「100枚(50枚×2個)」のようなおまけ・まとめ売りの表記や、容量の書き方が食い違うものは読まない"""
+# 録画用ディスクの種類ごとの (1層の容量GB, 2層の容量GB, 1層を示す語, 2層を示す語)
+DISC_MEDIA = {
+    "bd": (25.0, 50.0, ("1層", "130分"), ("DL", "2層", "260分", "片面2層")),
+    "dvd": (4.7, 8.5, ("1層", "120分"), ("DL", "2層", "215分", "240分", "片面2層")),
+}
+
+
+def parse_discs(name: str, media: str = "bd") -> tuple[float, int] | None:
+    """録画用ブルーレイ・DVD の (1枚の容量GB, 枚数)。枚数の表記がただ 1 種類で、1枚の容量（ブルーレイは 25GB・50GB、DVD は 4.7GB・8.5GB、
+    または 1層/2層・録画時間・DL の表記）がはっきりしている商品だけ読む。「50+1枚」「50枚×2」「100枚(50枚×2個)」のようなおまけ・まとめ売りの表記や、
+    容量の書き方が食い違うものは読まない"""
+    sl_gb, dl_gb, sl_words, dl_words = DISC_MEDIA[media]
     up = name.upper()
     if re.search(r"\d\s*枚?\s*[+×xX*]\s*\d|[+×*]\s*\d+\s*枚", name):
         return None
@@ -78,18 +87,18 @@ def parse_discs(name: str) -> tuple[float, int] | None:
     if not 1 <= n <= 500:
         return None
     gbs = {float(v) for v, u in CAP_RE.findall(name) if u == "GB"}
-    dl = any(w in up for w in ("DL", "2層", "260分", "片面2層"))
-    sl = any(w in up for w in ("1層", "130分"))
+    dl = any(w in up for w in dl_words)
+    sl = any(w in up for w in sl_words)
     if gbs:
         if len(gbs) != 1:
             return None
         gb = gbs.pop()
-        if gb not in (25, 50) or (gb == 25 and dl) or (gb == 50 and sl):
+        if gb not in (sl_gb, dl_gb) or (gb == sl_gb and dl) or (gb == dl_gb and sl):
             return None
     elif dl and not sl:
-        gb = 50.0
+        gb = dl_gb
     elif sl and not dl:
-        gb = 25.0
+        gb = sl_gb
     else:
         return None
     return gb, n
@@ -131,8 +140,8 @@ def extract(cat: dict, raw_name: str) -> dict | None:
         spec["capacity_gb"] = parse_wh(name)
         if spec["capacity_gb"] is None:
             return None
-    elif cat["metric"] == "disc":  # 録画用ブルーレイ：1枚の容量(GB)を capacity_gb 列、枚数を mah 列に入れる（列を増やさないため）
-        d = parse_discs(name)
+    elif cat["metric"] == "disc":  # 録画用ブルーレイ・DVD：1枚の容量(GB)を capacity_gb 列、枚数を mah 列に入れる（列を増やさないため）
+        d = parse_discs(name, cat.get("disc_media", "bd"))  # 録画用 DVD は "disc_media": "dvd"
         if d is None:
             return None
         spec["capacity_gb"], spec["mah"] = d

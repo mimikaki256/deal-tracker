@@ -809,8 +809,8 @@ def _bucket(cat, row):
     """容量帯：モバイルバッテリーは mAh、ポータブル電源は Wh（capacity_gb 列）、USB 充電器は出力 W（capacity_gb 列）で分ける"""
     if cat["metric"] == "w":
         return _w_bucket(row["capacity_gb"])
-    if cat["metric"] == "disc":  # 録画用ブルーレイ：1枚の容量（capacity_gb 列）で分ける
-        return {25: "25GB（1層）", 50: "50GB（2層）"}.get(row["capacity_gb"], "その他")
+    if cat["metric"] == "disc":  # 録画用ブルーレイ・DVD：1枚の容量（capacity_gb 列）で分ける
+        return {25: "25GB（1層）", 50: "50GB（2層）", 4.7: "4.7GB（1層）", 8.5: "8.5GB（2層）"}.get(row["capacity_gb"], "その他")
     return _wh_bucket(row["capacity_gb"]) if cat["metric"] == "wh" else _mah_bucket(row["mah"])
 
 
