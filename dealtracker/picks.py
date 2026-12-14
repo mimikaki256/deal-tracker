@@ -97,6 +97,13 @@ MODELS = {
         "TS16GUSDHC10V": {"kind": "all", "cap": 16, "u": 1, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usdc10v"},
         "TS32GUSDHC10V": {"kind": "all", "cap": 32, "u": 1, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usdc10v"},
     },
+    "battery": {
+        # モバイルバッテリーは種類が無いので kind は "all"。cap は容量（mAh）、w は USB PD の1ポートの最大出力（W）。
+        # エレコム（DE-C55L・EC-C74L 等）は公式が自動取得を拒み（403）、Anker（A1383 等）は 429 で確かめられず見送り。
+        # MOTTERU MOT-MB10001 は公式に同型番の仕様が無く（MOT-MB10001Z は PD20W で別型番）見送り
+        # MOTTERU MOT-MBSS20001（公式の仕様表：20,000mAh・Type-C1/C2 とも単独使用時 PD65W）
+        "MOTMBSS20001": {"kind": "all", "cap": 20000, "w": 65, "src": "https://motteru.co.jp/product/mobile_battery/20000mah/mot-mbss20001/"},
+    },
 }
 
 GUIDE = "ssd-guide"
@@ -154,10 +161,25 @@ SETS = {
          "why": "選び方ガイドの用途別の目安「ドライブレコーダーは書き換えに強い高耐久の表記があるもの」に沿って、メーカー公式で高耐久の製品とされている型番だけから1GBあたりの安さで並べます。",
          "guide": "microsd-guide", "sec": "5. 用途別の目安"},
     ],
+    ("battery", "all"): [
+        {"id": "bt-45w", "title": "PD 45W 以上（ノートPC も充電）の条件に合う最安", "min_w": 45,
+         "why": "選び方ガイドの出力の目安「ノートPCは45〜65W以上」に沿って、USB PD で1ポート45W以上と公式に書かれた型番だけから1000mAhあたりの安さで並べます（容量は問いません。ノートPC側の必要な出力はメーカーの仕様で確認してください）。",
+         "guide": "battery-guide", "sec": "2. 出力（W）と PD 対応"},
+        {"id": "bt-daily", "title": "5,000〜10,000mAh（毎日持ち歩く）の条件に合う最安", "cap_min": 5000, "cap_max": 10000,
+         "why": "選び方ガイドの「毎日持ち歩くなら、5,000〜10,000mAhが、軽く、扱いやすい」に沿って、容量がこの範囲と公式に書かれた型番だけから1000mAhあたりの安さで並べます。",
+         "guide": "battery-guide", "sec": "3. 大きさ・重さとのバランス"},
+        {"id": "bt-20000", "title": "20,000mAh 前後（旅行・災害への備え）の条件に合う最安", "cap_min": 18000, "cap_max": 22000,
+         "why": "選び方ガイドの「旅行や災害への備えには、20,000mAh 前後が安心だが、重くなる」に沿って、容量が20,000mAh前後（18,000〜22,000mAh）と公式に書かれた型番だけから1000mAhあたりの安さで並べます。",
+         "guide": "battery-guide", "sec": "3. 大きさ・重さとのバランス"},
+    ],
 }
 
 # 候補の前に出す「基準の種類」（カテゴリごと）
-BASIS = {"ssd": "容量・接続の規格・メモリの種類", "microsd": "容量・速度クラス（V30）・アプリの性能（A1/A2）・高耐久"}
+BASIS = {"ssd": "容量・接続の規格・メモリの種類", "microsd": "容量・速度クラス（V30）・アプリの性能（A1/A2）・高耐久",
+         "battery": "容量（mAh）・USB PD の出力（W）"}
+
+# 商品名に書かれた出力（W）。条件の出力より大きい記載が1つも無ければ食い違いとして外す
+_WATTS = re.compile(r"(\d+(?:\.\d+)?)\s*W(?![A-Z])")
 
 # 商品名に書かれていれば microSD の条件と食い違う記載
 _SD_SLOW = re.compile(r"(?<![A-Z0-9])(?:V(?:6|10|20)|U1)(?![0-9])")
@@ -195,7 +217,8 @@ def match(cat_id: str, st: dict, x: dict):
     """出品 x が条件のセット st を満たせば (型番, 仕様) を返す。満たさなければ None"""
     it = x["it"]
     m, spec = model_of(cat_id, it["name"])
-    if not m or not x.get("up") or it["capacity_gb"] != spec["cap"]:
+    cap = it["mah"] if cat_id == "battery" else it["capacity_gb"]  # モバイルバッテリーの容量は mAh の列
+    if not m or not x.get("up") or cap != spec["cap"]:
         return None
     if spec.get("kind", "external") != st.get("kind", "external"):
         return None
@@ -212,6 +235,14 @@ def match(cat_id: str, st: dict, x: dict):
         return None
     if st.get("endurance") and not spec.get("endurance"):
         return None
+    if st.get("cap_min") and not st["cap_min"] <= spec["cap"] <= st["cap_max"]:
+        return None
+    if st.get("min_w"):
+        if spec.get("w", 0) < st["min_w"]:
+            return None
+        ws = [float(w) for w in _WATTS.findall(name_u)]
+        if ws and max(ws) < st["min_w"]:  # 商品名の出力の記載と食い違うものは外す
+            return None
     if st.get("min_gbps"):
         if spec.get("usb_gbps", 0) < st["min_gbps"]:
             return None
