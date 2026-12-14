@@ -146,7 +146,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">{'<meta name="robots" content="noindex,follow">' if noindex else ''}
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
 {crumb_ld}{site.get('head_html', '')}
 </head><body>
@@ -1181,6 +1181,41 @@ footer{border-top:1px solid #e7e2d8;background:#fff;font-size:.8rem;color:#5f5a5
 .sbox{display:flex;gap:6px;max-width:30em;margin:.6em 0}.sbox input{flex:1;min-width:0;padding:8px;font-size:1rem;border:1px solid #cfc8bb;border-radius:6px}.sbox[hidden]{display:none}.sbox button{padding:8px 14px;font-size:1rem;border:0;border-radius:6px;background:#0f5f73;color:#fff}
 h2 a{color:inherit;text-decoration:none}nav a{white-space:nowrap}
 @media(max-width:600px){.stats,.entry{grid-template-columns:repeat(2,1fr)}nav a{margin:0 10px 0 0}.itemhead{flex-direction:column}}
+/* 0e: 見た目の基準（参考デザインの値） */
+:root{--bg:#F6F5F1;--card:#FFFFFF;--line:#E2E0D8;--iline:#CFCCC2;--ibg:#FBFAF7;--ink:#1C1F23;--sub:#4A5058;--acc:#0E6B66;--acch:#09504C}
+body{font-family:"Zen Kaku Gothic New",system-ui,-apple-system,"Hiragino Sans","Yu Gothic UI",sans-serif;color:var(--ink);background:var(--bg);line-height:1.8;font-weight:400}
+a{color:var(--acc)}a:hover{color:var(--acch)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.wrap{max-width:1160px;padding:0 24px}
+h1,h2,h3{font-weight:900;line-height:1.33}h1{font-size:1.75rem}
+h2{border-left:0;padding-left:0;font-size:1.3rem;margin-top:2.2em;padding-bottom:6px;border-bottom:1px solid var(--line)}
+.guide h2{border-left:0;padding-left:0;padding-bottom:6px;border-bottom:1px solid var(--line)}.guide h1{line-height:1.33}
+header{background:var(--card);border-top:0;border-bottom:1px solid var(--line)}header .wrap{padding-top:14px;padding-bottom:14px}
+.logo{font-weight:900;letter-spacing:.04em;color:var(--ink);font-size:1.2rem}
+header nav a{font-weight:700;color:var(--ink)}header nav a:hover{color:var(--acc)}
+.pr{color:var(--sub);font-size:.78rem}.muted,.crumb,.unit,.stats span{color:var(--sub)}
+main{padding-bottom:64px}
+.hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;margin-top:16px}
+.hero h1{font-size:2.75rem;line-height:1.3;margin:0 0 .3em}
+.card,.deal,.itemhead,.stats div,.chart{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:none}
+.card{padding:18px 20px}.card:hover{border-color:var(--acc)}.entry .card{padding:16px 18px}.deal{padding:16px 20px}.itemhead{padding:20px 24px}.stats div{padding:12px}
+.badge{font-size:12px;font-weight:700;padding:4px 10px;border-radius:999px;background:#F0EEE8;color:var(--sub);line-height:1.4}
+.badge.good{background:#E3F1EF;color:#0B5753}.badge.bad{background:#FBE9DD;color:#9A4313}
+.price{font-weight:900;color:#B3261E}.itemhead .price{font-size:1.75rem;line-height:1.3}.down{color:#0B5753}
+.tablewrap{border:1px solid var(--line);border-radius:14px;background:var(--card);margin:1em 0}.tablewrap>table{background:transparent}
+.list th{background:var(--ibg);font-size:12px;font-weight:700;color:var(--sub)}.list th,.list td{border-bottom:1px solid var(--line)}
+.list tr:last-child td{border-bottom:0}
+.list .rank{color:var(--sub)}.list td.r1{background:#8A6100}.list td.r2{background:#5A6069}.list td.r3{background:#8E4A1C}
+.spec th,.spec td,.guide th,.guide td{border-color:var(--line)}.spec th,.guide th{background:var(--ibg);color:var(--sub);font-weight:700}
+.summary{background:#E3F1EF;border:1px solid #BFDCD8;border-radius:16px;padding:18px 22px}
+.guide .note{background:var(--ibg);border:1px solid var(--line);border-radius:14px}
+.buy{min-height:44px;line-height:28px;border-radius:12px;padding:8px 20px}.buy.sm{min-height:0;line-height:1.5;border-radius:8px}
+.sbox input{min-height:44px;border:1px solid var(--iline);background:var(--ibg);border-radius:12px;padding:8px 12px}
+.sbox button{min-height:44px;border-radius:12px;background:var(--acc);font-weight:700;padding:8px 18px}.sbox button:hover{background:var(--acch)}
+.chart .line{stroke:var(--acc)}.chart .area{fill:var(--acc)}.chart .lowdot{fill:#0B5753}.chart .grid{stroke:var(--line)}.chart .ax{fill:var(--sub)}
+footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);padding:24px 0}
+.subh{font-weight:900}.entry>*,.cards>*{min-width:0;overflow-wrap:anywhere}@media(max-width:600px){.entry .card a{white-space:normal}}
+@media(max-width:600px){.hero h1{font-size:1.9rem}.hero{padding:20px 18px}h1{font-size:1.45rem}}
 """
 
 CSS_VER = _css_ver()
