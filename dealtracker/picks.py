@@ -56,6 +56,14 @@ MODELS = {
         "SDSQQNR128G": {"kind": "all", "cap": 128, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
         "SDSQQNR256G": {"kind": "all", "cap": 256, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
         "SDSQQNR512G": {"kind": "all", "cap": 512, "u": 3, "v": 30, "endurance": True, "src": "https://www.sandisk.com/ja-jp/products/memory-cards/microsd-cards/sandisk-high-endurance-uhs-i-microsd"},
+        # Transcend microSDXC 300S（公式の型番表：128GB〜512GB は U3・V30・A1。256GB 以上は変換アダプタ付きの -A のみ）
+        "TS128GUSD300S": {"kind": "all", "cap": 128, "u": 3, "v": 30, "a": 1, "src": "https://jp.transcend-info.com/product/memory-card/usd300s"},
+        "TS256GUSD300S": {"kind": "all", "cap": 256, "u": 3, "v": 30, "a": 1, "src": "https://jp.transcend-info.com/product/memory-card/usd300s"},
+        "TS512GUSD300S": {"kind": "all", "cap": 512, "u": 3, "v": 30, "a": 1, "src": "https://jp.transcend-info.com/product/memory-card/usd300s"},
+        # Transcend microSDXC 350V（公式：「高耐久」の見出しでドライブレコーダー・監視カメラ向け。型番表で 64GB は C10・U1、128GB 以上は U3・V30。A の表記なし）
+        "TS64GUSD350V": {"kind": "all", "cap": 64, "u": 1, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usd350v"},
+        "TS128GUSD350V": {"kind": "all", "cap": 128, "u": 3, "v": 30, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usd350v"},
+        "TS256GUSD350V": {"kind": "all", "cap": 256, "u": 3, "v": 30, "endurance": True, "src": "https://jp.transcend-info.com/product/memory-card/usd350v"},
     },
 }
 
