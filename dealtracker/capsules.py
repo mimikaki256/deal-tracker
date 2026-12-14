@@ -191,9 +191,9 @@ def _rewrite(n: str, rule: list) -> str:
 
 def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str) -> bool:
     """商品名に出てくる個数・杯数が、カタログの値と箱数で説明できるか"""
-    allowed = {1, boxes, caps, cups, caps * boxes, cups * boxes}
+    allowed = {1, boxes, caps, cups, caps * boxes, round(cups * boxes, 3)}  # 容量は小数のことがある（3.8L×3袋＝11.4L）
     for m in re.finditer(qty_re, n):
-        if int(m.group(1)) not in allowed:
+        if float(m.group(1)) not in allowed:
             return False
     return True
 
@@ -296,10 +296,10 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     # 1個入りしかない品番では「N個セット」を N 箱と読む。one_size のカタログ（全品が同じ入り数）では「N箱」だけでも N 箱と読む
     single = (flavor.get("sets_are_packs") and caps == 1) or cat.get("one_size")
     if boxes > 1 and not single:  # まとめ売りは、1箱の個数か杯数（または合計）が商品名に書かれているものだけ使う
-        stated = {int(m.group(1)) for m in re.finditer(qty_re, n)}
-        if not stated & {caps, cups, caps * boxes, cups * boxes} - {1, boxes}:
+        stated = {float(m.group(1)) for m in re.finditer(qty_re, n)}
+        if not stated & {caps, cups, caps * boxes, round(cups * boxes, 3)} - {1, boxes}:
             # 入り数＝箱数（「6本入×6個」）のときは、箱数の表記の部分を取り除いた商品名に入り数が書かれていればよい
-            rest = {int(m.group(1)) for m in re.finditer(qty_re, _box_match(n, cat.get("pack_regex"))[1])}
+            rest = {float(m.group(1)) for m in re.finditer(qty_re, _box_match(n, cat.get("pack_regex"))[1])}
             if boxes not in {caps, cups} or not rest & {caps, cups} - {1}:
                 return no("まとめ売りで1パックの数量の表記なし")
     price = int(raw.get("price") or 0)
