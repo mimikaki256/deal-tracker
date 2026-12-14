@@ -28,6 +28,9 @@ MODELS = {
         "TS1TESD310S": {"cap": 1000, "usb_gbps": 10, "src": "https://jp.transcend-info.com/product/portable-ssd/esd310c"},
         "TS1TESD310P": {"cap": 1000, "usb_gbps": 10, "src": "https://jp.transcend-info.com/product/portable-ssd/esd310c"},
         "TS2TESD310C": {"cap": 2000, "usb_gbps": 10, "src": "https://jp.transcend-info.com/product/portable-ssd/esd310c"},
+        # Transcend ESD410C（公式：「最大20Gbpsの伝送速度」・USB 3.2 Gen 2x2 (USB 20Gbps)。型番表に 1TB TS1TESD410C・2TB TS2TESD410C）
+        "TS1TESD410C": {"cap": 1000, "usb_gbps": 20, "src": "https://jp.transcend-info.com/product/portable-ssd/esd410c"},
+        "TS2TESD410C": {"cap": 2000, "usb_gbps": 20, "src": "https://jp.transcend-info.com/product/portable-ssd/esd410c"},
         # 内蔵 M.2（pcie は PCIe の世代、nand はメモリの種類）。公式の型番表は末尾 N/R（色・流通の違い）で、
         # 店によって末尾 J の表記があるため、末尾を除いた部分で判定する
         # KIOXIA EXCERIA PLUS G3（PCIe Gen4 x4・M.2 2280・BiCS FLASH TLC。1TB/2TB）
