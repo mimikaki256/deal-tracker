@@ -346,16 +346,26 @@ def build(con, conf, today: str, updated: str) -> int:
                 body_html = re.sub(r"<h2>", lambda m: f'<h2 id="s{next(cnt)}">', body_html)
                 toc = '<div class="toc"><b>目次</b><ol>' + "".join(f'<li><a href="#s{k}">{re.sub(r"<[^>]+>", "", h)}</a></li>' for k, h in enumerate(h2s, 1)) + '</ol></div>'
                 body_html = body_html.replace('<h2 id="s1">', toc + '<h2 id="s1">', 1)
-            g = {"slug": f.stem, "title": mt.group(1), "desc": md.group(1) if md else "", "date": mdt.group(1) if mdt else ""}
+            mtag = re.search(r"<!--\s*tag:\s*(.*?)\s*-->", raw)
+            gtag, gemo, gcat = _guide_kind(f.stem, mtag.group(1) if mtag else "")
+            gups = sorted([x for x in enriched if x["cat"]["id"] == gcat and x["up"] and x["it"]["image_url"]], key=lambda x: x["up"])
+            g = {"slug": f.stem, "title": mt.group(1), "desc": md.group(1) if md else "", "date": mdt.group(1) if mdt else "",
+                 "tag": gtag, "emoji": gemo, "img": gups[0]["it"]["image_url"] if gups else ""}
             guides.append(g)
             write(f"guide/{g['slug']}/index.html",
                   page(conf, g["title"],
                        f'<article class="guide">{body_html}<p class="muted small">公開日: {e(g["date"])}</p></article>', 2, g["desc"], updated,
                        [("選び方ガイド", "guide/"), (g["title"], f"guide/{g['slug']}/")]))
-    guide_items = "".join(f'<li><a href="{g["slug"]}/index.html"><b>{e(g["title"])}</b></a><br><span class="muted small">{e(g["desc"])}</span></li>' for g in guides)
+    guides.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)  # 新しい順
+    guide_tags = [(t, n, [g for g in guides if g["tag"] == t]) for t, n in GUIDE_TAGS.items()]
+    guide_tags = [x for x in guide_tags if x[2]]
     if guides:
-        write("guide/index.html", page(conf, "選び方ガイド",
-                                       f'<h1>選び方ガイド</h1><ul class="guidelist">{guide_items}</ul>', 1,
+        gbody = ('<h1>選び方ガイド</h1><p>スペックの見方や、単価で比べるときの考え方をまとめています。分類ごとに新しい順に並べています。</p>'
+                 + (('<p class="subtoc">' + "".join(f'<a href="#{t}">{e(n)}（{len(lst)}）</a>' for t, n, lst in guide_tags) + '</p>')
+                    if len(guide_tags) > 1 else "")
+                 + "".join(f'<h2 id="{t}" class="subh">{e(n)}</h2><div class="gcards">{"".join(_guide_card(g) for g in lst)}</div>'
+                           for t, n, lst in guide_tags))
+        write("guide/index.html", page(conf, "選び方ガイド", gbody, 1,
                                        "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated,
                                        [("選び方ガイド", "guide/")]))
 
@@ -559,7 +569,8 @@ def build(con, conf, today: str, updated: str) -> int:
                      ([("ranking/index.html", "ランキング")] if ranking else []) + [("deals/index.html", "値下がり履歴")])
              + ecard("得な量で買う", "箱買いを1本・1Lあたりで比べる",
                      [("daily/index.html", "日用品・食品・ペット")] + ([("taiou/index.html", "型番から消耗品を探す")] if taiou else []))
-             + (ecard("選び方を知る", "容量や種類の選び方を解説", [("guide/index.html", "選び方ガイド")]) if guides else "")
+             + (ecard("選び方を知る", "容量や種類の選び方を解説",
+                      [(f"guide/#{t}", f"{n}（{len(lst)}）") for t, n, lst in guide_tags] + [("guide/index.html", "すべてのガイド")]) if guides else "")
              + (ecard("計算する", "1日に使う量から1か月の費用を出す",
                       [(f"calc/#{kid}", f"{kname}（{len(lst)}）") for (kid, kname), lst in by_kind]
                       + [("calc/index.html", "すべての計算ツール")]) if calcs else "")
@@ -586,9 +597,10 @@ def build(con, conf, today: str, updated: str) -> int:
             (f'<h2>週次まとめ</h2><ul class="guidelist">'
                + "".join(f'<li><a href="weekly/{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in weekly[:3])
                + '</ul>' if weekly else ""),
-            (f'<h2>選び方ガイド</h2><ul class="guidelist">'
-               + "".join(f'<li><a href="guide/{g["slug"]}/index.html"><b>{e(g["title"])}</b></a></li>' for g in sorted(guides, key=lambda x: x["date"], reverse=True)[:3])
-               + '</ul>' + (f'<p class="small"><a href="guide/index.html">選び方ガイドをすべて見る（{len(guides)}本）›</a></p>' if len(guides) > 3 else "")
+            # 0h (b)：ガイドはカード（新しい順に 6 本まで）
+            (f'<h2><a href="guide/index.html">選び方ガイド</a></h2><div class="gcards">'
+               + "".join(_guide_card(g, "guide/") for g in guides[:6])
+               + f'</div><p class="small"><a href="guide/index.html">選び方ガイドをすべて見る（{len(guides)}本）›</a></p>'
                if guides else "")))
     write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated, band=HOW_BAND))
 
@@ -671,6 +683,44 @@ def _catalog_card(cg, caps, pre="") -> str:
             f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p></div>'
             f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{_pc(cb["box"]["per_cup"])}円/{cu}</b>'
             f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
+
+
+# 選び方ガイドの分類（0h）。記事の先頭に <!-- tag: gadget|daily|howto --> があればそれを使い、無ければ slug をこの表で上から判定する。
+# (slug の正規表現, 分類, 小さな絵文字, 写真を借りるカテゴリ id)。どれにも当たらない記事は GUIDE_DEFAULT
+GUIDE_TAGS = {"gadget": "ガジェット", "daily": "日用品", "howto": "買い方"}
+GUIDE_RULES = [
+    (r"ssd", "gadget", "💾", "ssd"),
+    (r"microsd|sd-?card", "gadget", "💳", "microsd"),
+    (r"hdd", "gadget", "🗄️", "hdd"),
+    (r"usb", "gadget", "🔑", "usb"),
+    (r"portable-power", "gadget", "🔌", "portable-power"),
+    (r"charger", "gadget", "🔌", "charger"),
+    (r"battery|anker", "gadget", "🔋", "battery"),
+    (r"coffee|drink|water|tea", "daily", "☕", None),
+    (r"pet|cat|dog|churu", "daily", "🐾", None),
+    (r"detergent|tissue|toilet|kitchen|home|daily", "daily", "🧴", None),
+    (r"netsuper|super|shopping", "howto", "🛒", None),
+    (r"unit-price|price|sale|point", "howto", "🧮", None),
+]
+GUIDE_DEFAULT = ("howto", "📘", None)
+
+
+def _guide_kind(slug_, meta_tag=""):
+    """記事の分類・絵文字・写真を借りるカテゴリ"""
+    for pat, tag, emo, cat in GUIDE_RULES:
+        if re.search(pat, slug_):
+            return (meta_tag if meta_tag in GUIDE_TAGS else tag), emo, cat
+    return (meta_tag if meta_tag in GUIDE_TAGS else GUIDE_DEFAULT[0]), GUIDE_DEFAULT[1], GUIDE_DEFAULT[2]
+
+
+def _guide_card(g, pre="") -> str:
+    """選び方ガイドのカード：写真（無ければ小さな絵文字）・分類のタグと公開日・タイトル・説明（2行まで）"""
+    pic = (f'<img src="{e(g["img"])}" alt="" width="64" height="64" loading="lazy" decoding="async">' if g.get("img")
+           else f'<span class="gemo" aria-hidden="true">{g["emoji"]}</span>')
+    date = f'<time datetime="{e(g["date"])}">{e(g["date"].replace("-", "."))}</time>' if g.get("date") else ""
+    return (f'<a class="card gcard" href="{pre}{g["slug"]}/index.html"><span class="gpic">{pic}</span>'
+            f'<div class="gmain"><p class="gmeta"><span class="gtag gt-{g["tag"]}">{e(GUIDE_TAGS[g["tag"]])}</span>{date}</p>'
+            f'<h3>{e(g["title"])}</h3><p class="gdesc">{e(g["desc"])}</p></div></a>')
 
 
 def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
@@ -1517,6 +1567,14 @@ footer{border-top:1px solid var(--line);background:var(--card);color:var(--sub);
 .subtoc{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}.subtoc a{white-space:normal;max-width:100%;display:inline-flex;align-items:center;min-height:40px;padding:0 14px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.88rem;text-decoration:none;margin:0}.subtoc a:hover{border-color:var(--acc);color:var(--acc)}
 h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .6em}h2.subh .muted,h3.subh .muted{font-weight:400}
 .subtile h3{font-size:1.02rem;margin:0 0 4px}.subtile p{margin:0;line-height:1.6}
+.gcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(320px,100%),1fr));gap:12px}.gcards>*{min-width:0}
+.gcard{display:grid;grid-template-columns:64px minmax(0,1fr);gap:14px;align-items:start;padding:16px 18px}
+.gpic{width:64px;height:64px;border-radius:12px;background:var(--bg);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.gpic img{width:64px;height:64px;object-fit:contain;background:#fff}.gemo{font-size:1.6rem;line-height:1}
+.gmeta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:0 0 4px;font-size:.78rem;color:var(--sub)}
+.gtag{display:inline-block;padding:1px 9px;border:1px solid var(--line);border-radius:999px;font-weight:700;color:var(--acc);background:var(--card)}
+.gcard h3{font-size:1rem;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.gdesc{margin:4px 0 0;font-size:.84rem;line-height:1.6;color:var(--sub);display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
 .fbox{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:8px 0 18px;padding:14px 18px;background:var(--card);border:1px solid var(--line);border-radius:14px}
 .fbox[hidden],.ser[hidden],tr[hidden]{display:none}.fbox label{font-weight:700;font-size:.92rem}
 .fbox input{flex:1 1 220px;max-width:420px;min-height:44px;border:1px solid var(--iline);background:var(--ibg);border-radius:12px;padding:8px 12px;font:inherit;color:var(--ink)}
