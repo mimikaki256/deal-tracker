@@ -58,6 +58,11 @@ CREATE TABLE IF NOT EXISTS cap_fetch (
 """
 
 
+def _pc(v):
+    """単位あたりの価格の表示。100円以上はカンマ付きの整数（1Lあたりなど）、それ未満は小数1桁。"""
+    return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
+
+
 def _schema(con) -> None:
     """テーブルを用意する。catalog 列が無い古い DB には足す（既存の行はドルチェ グスト）"""
     con.executescript(SCHEMA)
@@ -486,8 +491,8 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
             out += head + f'<p class="muted small">記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分。2日分以上たまるとグラフを表示します。</p>'
             continue
         a, b = series[0]["min_price"], series[-1]["min_price"]
-        out += (head + f'<p class="small">{ul}あたりの最安：{series[0]["date"][5:].replace("-", "/")} {a:,.1f}円 → '
-                f'<b>{series[-1]["date"][5:].replace("-", "/")} {b:,.1f}円</b>（{(b - a) / a * 100:+.1f}%）</p>'
+        out += (head + f'<p class="small">{ul}あたりの最安：{series[0]["date"][5:].replace("-", "/")} {_pc(a)}円 → '
+                f'<b>{series[-1]["date"][5:].replace("-", "/")} {_pc(b)}円</b>（{(b - a) / a * 100:+.1f}%）</p>'
                 f'<figure class="diagram">{chart_svg(series, h=160, dec=1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
                 f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
     if not out:
@@ -506,10 +511,10 @@ def _verdict(hist: list[dict], unit: str) -> tuple[str, str]:
     if cur < min(prev):
         return "30日の最安値", "good"
     if cur < med * 0.97:
-        return f"普段より安い（30日の中央値 {med:.1f}円/{unit}）", "good"
+        return f"普段より安い（30日の中央値 {_pc(med)}円/{unit}）", "good"
     if cur > med * 1.03:
-        return f"普段より高い（30日の中央値 {med:.1f}円/{unit}）", "bad"
-    return f"普段どおり（30日の中央値 {med:.1f}円/{unit}）", ""
+        return f"普段より高い（30日の中央値 {_pc(med)}円/{unit}）", "bad"
+    return f"普段どおり（30日の中央値 {_pc(med)}円/{unit}）", ""
 
 
 def _qty(v, unit: str) -> str:
@@ -703,25 +708,25 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
         def line(o):
-            return f'{o["per_cup"]:.1f}円/{u}（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}'
+            return f'{_pc(o["per_cup"])}円/{u}（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}'
         answer = (f'<div class="summary answer"><h2>今日の答え</h2><ul>'
                   f'<li><b>1{pk}で買うなら、1{u}あたり一番安い</b>：{line(box)}</li>'
                   + (f'<li><b>まとめ買い（{bulk["boxes"]}{pk}）なら</b>：{line(bulk)}</li>' if bulk else "")
-                  + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{small["per_cup"]:.1f}円/{u}・{e(small["shop"])}） {ship(small)} {buy(small)}</li>'
+                  + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{_pc(small["per_cup"])}円/{u}・{e(small["shop"])}） {ship(small)} {buy(small)}</li>'
                      if small is not box else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
                   + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
-                     f'（1{u}で約{_mlabel(fl)}使える目安で、1{pk}で買う最安 {box["per_cup"]:.1f}円/{u} を月数で割った値）</li>'
+                     f'（1{u}で約{_mlabel(fl)}使える目安で、1{pk}で買う最安 {_pc(box["per_cup"])}円/{u} を月数で割った値）</li>'
                      if fl.get("months") and cat.get("month_label") else "")
                   + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span></li></ul></div>')
         amz = _amazon_cta(conf, cat, fl, e)
         rows_total = "".join(
             f'<tr><td class="num"><b>{c}{u}分</b><div class="muted small">{o["boxes"]}{pk}</div></td><td class="num">{yen(o["price"])}</td>'
-            f'<td class="num">{o["per_cup"]:.1f}円</td><td>{shop_html(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
+            f'<td class="num">{_pc(o["per_cup"])}円</td><td>{shop_html(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
             for c, o in sorted(by_total.items()))
         rows_all = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}</div></td>'
-            f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{o["per_cup"]:.1f}円</b></td>'
+            f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{_pc(o["per_cup"])}円</b></td>'
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
         g_item = next(g for g in cat["groups"] if g["id"] == fl["group"])
@@ -741,7 +746,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {notes}"""
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
-                   tx["item_desc"].format(name=fl["name"], per=f"{box['per_cup']:.1f}", pack=pk), updated,
+                   tx["item_desc"].format(name=fl["name"], per=_pc(box['per_cup']), pack=pk), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")]))
 
     # 一覧ページ
@@ -770,8 +775,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(s["img"], 48)}</td><td class="nm"><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
             f'<div class="muted small">{e(packs_short(s["fl"]))}</div>{_amazon_mini(conf, cat, s["fl"], e)}</td>'
-            f'<td class="num"><b>{s["box"]["per_cup"]:.1f}円</b><div class="muted small">{s["box"]["cups"]}{u}分 {yen(s["box"]["price"])}</div></td>'
-            + (f'<td class="num">{s["bulk"]["per_cup"]:.1f}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
+            f'<td class="num"><b>{_pc(s["box"]["per_cup"])}円</b><div class="muted small">{s["box"]["cups"]}{u}分 {yen(s["box"]["price"])}</div></td>'
+            + (f'<td class="num">{_pc(s["bulk"]["per_cup"])}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
                if s["bulk"] else '<td class="num muted">―</td>')
             + month_td(s)
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
@@ -823,7 +828,7 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
     def cell(fid, first):
         fl = fmap[fid]
         s = best.get(fid)
-        price = (f'<div class="muted small">1{e(s["pk"])}で買う最安 {s["box"]["per_cup"]:.1f}円/{u}'
+        price = (f'<div class="muted small">1{e(s["pk"])}で買う最安 {_pc(s["box"]["per_cup"])}円/{u}'
                  + (f'・約{s["box"]["per_cup"] / fl["months"]:,.0f}円/月' if fl.get("months") and cat.get("month_label") else "")
                  + '</div>') if s else '<div class="muted small">今日の出品なし</div>'
         name = f'<a href="../{fid}/index.html">{e(fl["name"])}</a>' if s else e(fl["name"])

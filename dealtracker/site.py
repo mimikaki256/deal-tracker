@@ -11,6 +11,7 @@ from datetime import datetime, timedelta
 
 from . import db as dbm
 from . import picks as picksm
+from .capsules import _pc
 from .common import SITE_DIR, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -626,7 +627,7 @@ def _catalog_card(cg, caps, pre="") -> str:
     return (f'<a class="card crow" href="{pre}{cg["dir"]}/index.html">{_pic(cb.get("img"), 80)}'
             f'<div class="cmain"><h3>{e(cg["card_title"])}</h3>'
             f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を1{cu}あたりで比較</p></div>'
-            f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{cb["box"]["per_cup"]:.1f}円/{cu}</b>'
+            f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{_pc(cb["box"]["per_cup"])}円/{cu}</b>'
             f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
 
 
@@ -1255,8 +1256,8 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:10]
             rows = "".join(
                 f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{_amz_mini(conf, cg, s)}</td>'
-                f'<td class="num"><b>{s["best"]["per_cup"]:,.1f}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
-                f'<td class="num">{s["box"]["per_cup"]:,.1f}円</td></tr>' for i, s in enumerate(xs, 1))
+                f'<td class="num"><b>{_pc(s["best"]["per_cup"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
+                f'<td class="num">{_pc(s["box"]["per_cup"])}円</td></tr>' for i, s in enumerate(xs, 1))
             part += (f'<h3>{e(cg["hub_name"])}（1{u}あたりが安い順）</h3>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（1{u}あたり）</th>'
                      f'<th>1つで買う場合<br>（1{u}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
