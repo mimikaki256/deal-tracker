@@ -10,6 +10,7 @@ import urllib.parse
 from datetime import datetime, timedelta
 
 from . import db as dbm
+from . import picks as picksm
 from .common import SITE_DIR, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -629,6 +630,32 @@ def _catalog_card(cg, caps, pre="") -> str:
             f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
 
 
+def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
+    """選び方ガイドの基準で選んだ候補（dealtracker/picks.py の条件のセット）。条件に合う出品が無ければ空"""
+    sel = picksm.select(cat["id"], kind, xs)
+    if not sel:
+        return ""
+    r = "../" * depth
+    out = ""
+    for st, ps in sel:
+        rows = ""
+        for i, x in enumerate(ps, 1):
+            it = x["it"]
+            rows += (f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(it, depth, 48)}</td>'
+                     f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
+                     f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
+                     f'<td class="num">{yen(it["last_price"])}</td><td class="num">{unit_fmt(x["up"])}</td></tr>')
+        out += (f'<h{h + 1} id="{st["id"]}">{e(st["title"])}</h{h + 1}>'
+                f'<p class="small">{e(st["why"])}（<a href="{r}guide/{st["guide"]}/index.html">選び方ガイド：{e(st["sec"])}</a>）</p>'
+                f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順</th><th></th><th>商品</th>'
+                f'<th>価格</th><th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
+    return (f'<section class="picks"><h{h} id="picks-{kind}">選び方ガイドの基準で選んだ候補</h{h}>'
+            f'<p class="muted small">選び方ガイドに書いた基準（容量・USBの規格）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
+            f'同じ製品は1件にまとめて最大3件ずつ並べています。当サイトは商品を使っておらず、商品の評価はしていません（並びは単価の順だけです）。'
+            f'規格をメーカー公式サイトで確かめられた型番だけを候補にしているため、下の容量ごとの表にはこれより単価が安い出品が載っていることがあります。'
+            f'価格は記録した時点のもので、仕様・価格は販売ページでご確認ください。</p>{out}</section>')
+
+
 def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
@@ -645,12 +672,14 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                   f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p></div>{best}</a>')
         tables = _grouped_tables(ks, cat, 1, limit=5, h="h3", conf=conf)
         secs += (f'<h2 id="{k["id"]}">{e(k["name"])}</h2><p class="muted small">{e(k["desc"])}</p>'
+                 f'{_picks_html(conf, cat, k["id"], ks, 1, h=3)}'
                  f'{tables or "<p class=muted>まだデータがありません。</p>"}'
                  f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
         body = (f'<h1>{e(k["name"])} 価格比較・最安値</h1>'
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
                 f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
+                f'{_picks_html(conf, cat, k["id"], ks, 2)}'
                 f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
                 f'{_cat_trend(con, cat, today, kind=k["id"])}'
                 + "".join(f'<p>用途で選ぶ：<a href="../../use/{u["id"]}/index.html">{e(u["title"])}</a></p>'
