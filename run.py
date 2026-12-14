@@ -24,9 +24,10 @@ from dealtracker.common import DATA_DIR, load_config, load_env, now_jst, today_s
 sys.stdout.reconfigure(encoding="utf-8")
 
 
-def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[str] | None = None) -> set[str]:
+def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[str] | None = None,
+             save_raw: str | None = None) -> set[str]:
     if only_catalogs:  # 確認用：指定したカタログだけ（既存カテゴリの検索はしない）
-        return _fetch_catalogs(con, conf, ts, today, only_catalogs)
+        return _fetch_catalogs(con, conf, ts, today, only_catalogs, save_raw)
     if dummy:
         from dealtracker.dummy import seed
         if con.execute("SELECT COUNT(*) FROM daily").fetchone()[0] == 0:
@@ -76,7 +77,7 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
     return {i["item_code"] for i in observed}
 
 
-def _fetch_catalogs(con, conf, ts: str, today: str, ids: list[str]) -> set[str]:
+def _fetch_catalogs(con, conf, ts: str, today: str, ids: list[str], save_raw: str | None = None) -> set[str]:
     import time
     from dealtracker import capsules
     cats = {cg["id"]: cg for cg in capsules.load_catalogs(conf)}
@@ -85,11 +86,16 @@ def _fetch_catalogs(con, conf, ts: str, today: str, ids: list[str]) -> set[str]:
         raise SystemExit(f"カタログが見つかりません: {', '.join(unknown)}（catalogs/*.json の id を指定）")
     fc = conf.get("catalog_fetch", {})
     deadline = time.monotonic() + fc.get("max_minutes", 9) * 60
+    raw = {} if save_raw else None
     for i in ids:
         cg = cats[i]
         print(f"[catalog:{i}] 取得中…（{sum(len(fl['skus']) for fl in cg['items'])} JAN）")
-        n = capsules.fetch(con, ts, today, catalogs=[cg], only=None, deadline=deadline)
+        n = capsules.fetch(con, ts, today, catalogs=[cg], only=None, deadline=deadline, raw_out=raw)
         print(f"[catalog:{i}] 取得: {n}出品")
+    if save_raw:  # 除外した出品の目視は scripts/catalog_tool.py sample <id> --load <このファイル> で（API を使わない）
+        import json
+        Path(save_raw).write_text(json.dumps(raw, ensure_ascii=False), encoding="utf-8")
+        print(f"生の取得結果を保存: {save_raw}（catalog_tool.py sample <カタログID> --load で除外の理由を見られる）")
     return set()
 
 
@@ -132,6 +138,8 @@ def main():
     ap.add_argument("--db", help="使う DB のパス（確認用。既定は data/prices.db）")
     ap.add_argument("--catalog", help="fetch のみ：取得するカタログの id（catalogs/*.json の id。カンマ区切りで複数可）。確認用")
     ap.add_argument("--today", help="build のみ：「今日」の日付 YYYY-MM-DD か latest（DB の最新の日付）。確認用")
+    ap.add_argument("--save-raw", help="fetch --catalog のみ：Yahoo の生の取得結果を JSON に保存する（除外した出品の目視用。"
+                                       "scripts/catalog_tool.py sample <id> --load で読み直す）")
     args = ap.parse_args()
 
     load_env()
@@ -154,9 +162,11 @@ def main():
     only_catalogs = [s.strip() for s in args.catalog.split(",") if s.strip()] if args.catalog else None
     if only_catalogs and (args.cmd != "fetch" or args.dummy):
         raise SystemExit("--catalog は fetch だけで使えます（--dummy とは併用しない）")
+    if args.save_raw and not only_catalogs:
+        raise SystemExit("--save-raw は fetch --catalog と一緒に使います")
 
     if args.cmd in ("all", "fetch"):
-        seen = do_fetch(con, conf, args.dummy, ts, today, only_catalogs)
+        seen = do_fetch(con, conf, args.dummy, ts, today, only_catalogs, args.save_raw)
         found = dealsm.detect(con, conf, today, ts, seen)
         con.commit()
         print(f"値下がり検知: {len(found)}件")

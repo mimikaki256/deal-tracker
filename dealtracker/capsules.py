@@ -368,9 +368,10 @@ def order(con, catalogs: list[dict], only: set | None) -> list[dict]:
 
 
 def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = None,
-          only: set | None = None, deadline: float | None = None) -> int:
+          only: set | None = None, deadline: float | None = None, raw_out: dict | None = None) -> int:
     """only：取得する (カタログID, JAN) の集合（plan() の結果。None なら全部）。
-    deadline：time.monotonic() の締め切り。過ぎたら残りは次回（cap_fetch が古い順に拾う）"""
+    deadline：time.monotonic() の締め切り。過ぎたら残りは次回（cap_fetch が古い順に拾う）
+    raw_out：渡すと、取得した生の結果を raw_out[カタログID][JAN] に入れる（除外した出品の目視用。判定は変わらない）"""
     from . import yahoo
     _schema(con)
     appid = env("YAHOO_CLIENT_ID")
@@ -411,6 +412,8 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     (cat["id"], sku["jan"], ts, ts if hits is not None else None, len(hits) if hits is not None else None))
                 if hits is None:
                     continue
+                if raw_out is not None:
+                    raw_out.setdefault(cat["id"], {})[sku["jan"]] = hits
                 found = {}
                 for raw in hits:
                     o = match_offer(cat, fl, sku, raw, today)

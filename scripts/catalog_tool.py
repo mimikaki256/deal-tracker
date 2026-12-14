@@ -8,7 +8,8 @@
   python scripts/catalog_tool.py sample <カタログID> [--jans 20 | --only JAN,JAN,...] [--n 30] [--seed 1] [--save raw.json | --load raw.json]
       カタログの JAN を無作為に最大 --jans 件（--only なら指定した JAN だけ。追加した JAN の目視用）を Yahoo で取得し（1 JAN 1 リクエスト）、本番と同じ判定（match_offer・_sane）
       を当てる。採用分から無作為に --n 件（何パック・合計の数量つき）と、除外分から無作為に --n 件（除外の理由つき）
-      を出す。読み取りルールの目視確認用
+      を出す。読み取りルールの目視確認用。--load には `python run.py fetch --catalog <id> --save-raw raw.json` や
+      exclude_check.py --save の保存（{カタログID: {JAN: 結果}} の形）も渡せる（fetch で除外した出品の目視に、取り直しが要らない）
 
   python scripts/catalog_tool.py official <カタログID または catalogs/xxx.json> <公式ページの URL か保存したファイル>...
       公式ページ（製品詳細・一覧）の本文から JAN（13 桁・チェックディジットが正しいもの）を探し、カタログの JAN ごとに
@@ -110,6 +111,8 @@ def sample(a) -> None:
         pairs = [(fl, sku) for fl, sku in pairs if sku["jan"] in set(want)]
     if a.load:
         raw = json.loads(Path(a.load).read_text(encoding="utf-8"))
+        if isinstance(raw.get(a.catalog), dict):  # run.py fetch --save-raw・exclude_check.py --save の形（{カタログID: {JAN: 結果}}）
+            raw = raw[a.catalog]
     else:
         raw = {}
         picked = pairs if a.only else rnd.sample(pairs, min(a.jans, len(pairs)))
