@@ -28,12 +28,22 @@ MODELS = {
         "TS1TESD310S": {"cap": 1000, "usb_gbps": 10, "src": "https://jp.transcend-info.com/product/portable-ssd/esd310c"},
         "TS1TESD310P": {"cap": 1000, "usb_gbps": 10, "src": "https://jp.transcend-info.com/product/portable-ssd/esd310c"},
         "TS2TESD310C": {"cap": 2000, "usb_gbps": 10, "src": "https://jp.transcend-info.com/product/portable-ssd/esd310c"},
+        # 内蔵 M.2（pcie は PCIe の世代、nand はメモリの種類）。公式の型番表は末尾 N/R（色・流通の違い）で、
+        # 店によって末尾 J の表記があるため、末尾を除いた部分で判定する
+        # KIOXIA EXCERIA PLUS G3（PCIe Gen4 x4・M.2 2280・BiCS FLASH TLC。1TB/2TB）
+        "SSDCK10N4PLG3": {"kind": "m2", "cap": 1000, "pcie": 4, "nand": "TLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g3-nvme-ssd.html"},
+        "SSDCK20N4PLG3": {"kind": "m2", "cap": 2000, "pcie": 4, "nand": "TLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g3-nvme-ssd.html"},
+        # KIOXIA EXCERIA BASIC（PCIe Gen4 x4・M.2 2280・BiCS FLASH QLC。1TB/2TB）
+        "SSDCK10N4B": {"kind": "m2", "cap": 1000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
+        "SSDCK20N4B": {"kind": "m2", "cap": 2000, "pcie": 4, "nand": "QLC", "src": "https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html"},
     },
 }
 
 GUIDE = "ssd-guide"
 # 商品名に書かれていれば USB 10Gbps 以上と食い違う記載（USB 5Gbps 以下）
 _SLOW = re.compile(r"GEN\.?\s*1(?!\d)|\(GEN\.?1|5GBPS|USB\s*3\.0|USB\s*2\.0")
+# 商品名に書かれていれば PCIe 4.0 と食い違う記載（別の世代・SATA）
+_NOT_PCIE4 = re.compile(r"PCIE\s*(?:GEN\s*)?[35](?:\.0)?(?!\d)|GEN\s*[35]\s*[X×]|SATA")
 
 # 分類（カテゴリ, 種類）ごとの条件のセット。why はガイドのどの基準によるかを1行で
 SETS = {
@@ -48,7 +58,19 @@ SETS = {
          "why": "選び方ガイドのとおり外付けSSDは「接続するUSBの規格で速度が決まる」ため、USB 10Gbps 以上の型番だけから1GBあたりの安さで並べます（容量は問いません）。",
          "guide": GUIDE, "sec": "1. まず「接続の種類」を確認する"},
     ],
+    ("ssd", "m2"): [
+        {"id": "m2-gen4", "title": "PCIe 4.0 の NVMe の条件に合う最安", "pcie": 4,
+         "why": "選び方ガイドの「接続の種類」の表（PCIe 4.0 は最大約7,000MB/s）と「速度は実用上の差を考える」に沿って、大きなファイルをよく扱う人向けに PCIe 4.0 の型番だけから1GBあたりの安さで並べます。",
+         "guide": GUIDE, "sec": "1. まず「接続の種類」を確認する"},
+        {"id": "m2-tlc", "title": "メモリが TLC の条件に合う最安", "nand": "TLC",
+         "why": "選び方ガイドの「頻繁に大量の書き込みをするなら TLC を選ぶと安心」に沿って、メモリの種類が TLC と公式に書かれた型番だけから1GBあたりの安さで並べます。",
+         "guide": GUIDE, "sec": "4. 耐久性の目安：TBW とメモリの種類"},
+    ],
 }
+
+for (_c, _k), _sets in SETS.items():  # セットに種類を持たせ、別の種類の型番（内蔵を外付けの容量の条件など）に当てないようにする
+    for _st in _sets:
+        _st["kind"] = _k
 
 
 def _norm(s: str) -> str:
@@ -70,10 +92,17 @@ def match(cat_id: str, st: dict, x: dict):
     m, spec = model_of(cat_id, it["name"])
     if not m or not x.get("up") or it["capacity_gb"] != spec["cap"]:
         return None
+    if spec.get("kind", "external") != st.get("kind", "external"):
+        return None
     if st.get("cap") and spec["cap"] != st["cap"]:
         return None
+    name_u = unicodedata.normalize("NFKC", it["name"]).upper()
+    if st.get("pcie") and (spec.get("pcie") != st["pcie"] or _NOT_PCIE4.search(name_u)):
+        return None
+    if st.get("nand") and (spec.get("nand") != st["nand"] or ("QLC" if st["nand"] == "TLC" else "TLC") in name_u):
+        return None
     if st.get("min_gbps"):
-        if spec["usb_gbps"] < st["min_gbps"]:
+        if spec.get("usb_gbps", 0) < st["min_gbps"]:
             return None
         if _SLOW.search(unicodedata.normalize("NFKC", it["name"]).upper()):  # 商品名の記載と食い違うものは外す
             return None

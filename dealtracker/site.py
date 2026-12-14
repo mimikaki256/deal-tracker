@@ -650,7 +650,7 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
                 f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順</th><th></th><th>商品</th>'
                 f'<th>価格</th><th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     return (f'<section class="picks"><h{h} id="picks-{kind}">選び方ガイドの基準で選んだ候補</h{h}>'
-            f'<p class="muted small">選び方ガイドに書いた基準（容量・USBの規格）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
+            f'<p class="muted small">選び方ガイドに書いた基準（容量・接続の規格・メモリの種類）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
             f'同じ製品は1件にまとめて最大3件ずつ並べています。当サイトは商品を使っておらず、商品の評価はしていません（並びは単価の順だけです）。'
             f'規格をメーカー公式サイトで確かめられた型番だけを候補にしているため、下の容量ごとの表にはこれより単価が安い出品が載っていることがあります。'
             f'価格は記録した時点のもので、仕様・価格は販売ページでご確認ください。</p>{out}</section>')
