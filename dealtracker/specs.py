@@ -5,6 +5,7 @@ import unicodedata
 CAP_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(TB|GB)(?!/s|PS|ps|\s*/\s*s)")
 MAH_RE = re.compile(r"(\d{1,3}(?:,\d{3})+|\d{3,6})\s*mAh", re.IGNORECASE)
 WATT_RE = re.compile(r"(\d{2,3}(?:\.\d)?)\s*W(?![a-zA-Z])")
+WH_RE = re.compile(r"(?<![\d.,])(?<!\d/)(\d{1,2}(?:,\d{3})+|\d{2,5}(?:\.\d+)?)\s*Wh(?![a-zA-Z])", re.IGNORECASE)
 SPEED_RE = re.compile(r"(\d{2,5}(?:,\d{3})?)\s*MB\s*/\s*[sS秒]")
 
 
@@ -38,6 +39,15 @@ def parse_watts(name: str) -> float | None:
     return max(vals) if vals else None
 
 
+def parse_wh(name: str) -> float | None:
+    """電力量(Wh)。ポータブル電源用。異なる Wh が複数書かれた商品（セット・バリエーション混在）は None。mAh から推測はしない"""
+    vals = {float(v.replace(",", "")) for v in WH_RE.findall(name)}
+    vals = {v for v in vals if 100 <= v <= 10000}
+    if len(vals) != 1:
+        return None
+    return vals.pop()
+
+
 def parse_speed(name: str) -> int | None:
     vals = [int(v.replace(",", "")) for v in SPEED_RE.findall(name)]
     vals = [v for v in vals if 10 <= v <= 15000]
@@ -67,12 +77,16 @@ def extract(cat: dict, raw_name: str) -> dict | None:
         spec["mah"] = parse_mah(name)
         if spec["mah"] is None:
             return None
+    elif cat["metric"] == "wh":  # ポータブル電源：「500/600Wh」のような併記は読まない。Wh は capacity_gb 列に入れる（列を増やさないため。表示は metric を見て Wh と書く）
+        spec["capacity_gb"] = parse_wh(name)
+        if spec["capacity_gb"] is None:
+            return None
     return spec
 
 
 def unit_price(metric: str, price: int, capacity_gb: float | None, mah: int | None) -> float | None:
-    """円/GB または 円/1000mAh"""
-    if metric == "capacity" and capacity_gb:
+    """円/GB・円/1000mAh・円/Wh（wh の Wh は capacity_gb 列に入っている）"""
+    if metric in ("capacity", "wh") and capacity_gb:
         return price / capacity_gb
     if metric == "mah" and mah:
         return price / (mah / 1000)
@@ -88,7 +102,9 @@ def unit_fmt(v: float) -> str:
     return f"{v:.2f}"
 
 
-def capacity_label(capacity_gb: float | None, mah: int | None) -> str:
+def capacity_label(capacity_gb: float | None, mah: int | None, metric: str = "") -> str:
+    if metric == "wh":
+        return f"{capacity_gb:,g}Wh" if capacity_gb else "-"
     if capacity_gb:
         if capacity_gb >= 1000:
             tb = capacity_gb / 1000

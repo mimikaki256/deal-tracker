@@ -253,7 +253,7 @@ def build(con, conf, today: str, updated: str) -> int:
         st = price_stats(con, it["item_code"], today, 90, include_today=True)
         x["thin"] = len(rows) < THIN_DAYS  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
         vlabel, vcls = x["verdict"]
-        specs = [("容量", capacity_label(it["capacity_gb"], it["mah"]))]
+        specs = [("容量", capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
         if it["speed"]:
             specs.append(("速度（商品名より）", f"最大 {it['speed']:,}MB/s"))
         if it["watts"]:
@@ -315,7 +315,7 @@ def build(con, conf, today: str, updated: str) -> int:
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
     write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
-                                   "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリーの値下がり検知履歴。", updated,
+                                   "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源の値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
@@ -561,7 +561,7 @@ def build(con, conf, today: str, updated: str) -> int:
     amz_note = (f"<p>Amazonのアソシエイトとして、{e(s.get('name', s['title']))}は適格販売により収入を得ています。</p>"
                 if s.get("amazon_tag") else "")
     about = f"""<h1>このサイトについて</h1>
-<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
+<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
 <h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。</p>
 <h2>判定の仕組み</h2><ul>
@@ -712,7 +712,7 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     """カテゴリ一覧ページの「最安単価の推移」：容量（容量帯）ごとに、記録した出品の中での最安単価を日ごとに集計する。
     出品数の多い区分はグラフ、すべての区分は表（最初の日→最新の日）で見せる"""
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
-    keyf = (lambda r: r["capacity_gb"]) if cat["metric"] == "capacity" else (lambda r: _mah_bucket(r["mah"]))
+    keyf = (lambda r: r["capacity_gb"]) if cat["metric"] == "capacity" else (lambda r: _bucket(cat, r))
     best: dict = {}
     count: dict = {}
     per_day: dict = {}
@@ -745,7 +745,7 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     ndays = len({x["date"] for s in groups.values() for x in s})
     label = lambda k: capacity_label(k, None) if cat["metric"] == "capacity" else k
     md = lambda d: d[5:].replace("-", "/")
-    order = sorted(groups, key=lambda k: (k is None, k))
+    order = sorted(groups, key=_group_order)
     rows = ""
     for k in order:
         s = groups[k]
@@ -764,6 +764,28 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
             f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th>記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
 
 
+def _wh_bucket(wh):
+    if wh is None:
+        return "その他"
+    for lim, lab in [(499, "〜499Wh"), (999, "500〜999Wh"), (1999, "1,000〜1,999Wh")]:
+        if wh <= lim:
+            return lab
+    return "2,000Wh以上"
+
+
+_WH_ORDER = ["〜499Wh", "500〜999Wh", "1,000〜1,999Wh", "2,000Wh以上"]
+
+
+def _group_order(k):
+    """容量・容量帯の並び順。Wh の容量帯は小さい順（文字列の順だと 1,000 が 500 より先になるため）"""
+    return (k is None, _WH_ORDER.index(k) if k in _WH_ORDER else k)
+
+
+def _bucket(cat, row):
+    """容量帯：モバイルバッテリーは mAh、ポータブル電源は Wh（capacity_gb 列）で分ける"""
+    return _wh_bucket(row["capacity_gb"]) if cat["metric"] == "wh" else _mah_bucket(row["mah"])
+
+
 def _mah_bucket(mah):
     if mah is None:
         return "その他"
@@ -777,11 +799,11 @@ def _grouped_tables(xs, cat, depth, limit=20, h="h2", conf=None) -> str:
     """容量（または容量帯）ごとに、単価が安い順のランキング表を作る"""
     r = "../" * depth
     groups: dict = {}
-    keyf = (lambda x: x["it"]["capacity_gb"]) if cat["metric"] == "capacity" else (lambda x: _mah_bucket(x["it"]["mah"]))
+    keyf = (lambda x: x["it"]["capacity_gb"]) if cat["metric"] == "capacity" else (lambda x: _bucket(cat, x["it"]))
     for x in xs:
         groups.setdefault(keyf(x), []).append(x)
     sections = ""
-    for k in sorted(groups, key=lambda k: (k is None, k)):
+    for k in sorted(groups, key=_group_order):
         label = capacity_label(k, None) if cat["metric"] == "capacity" else k
         rows_html = ""
         rank = 0
@@ -972,14 +994,14 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
         slug_ = f"{y}-w{w:02d}"
         write(f"weekly/{slug_}/index.html",
               page(conf, f"{label} 値下がりまとめ", body, 2,
-                   f"{label}のSSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリーの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
+                   f"{label}のSSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源の最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
                    [("週次まとめ", "weekly/"), (f"{label} 値下がりまとめ", f"weekly/{slug_}/")]))
         out.append({"slug": slug_, "label": label, "summary": summary})
     out.reverse()
     lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
     lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
     write("weekly/index.html", page(conf, "週次まとめ", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
-                                    1, "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリーの週ごとの値下がりまとめ。", updated,
+                                    1, "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源の週ごとの値下がりまとめ。", updated,
                                     [("週次まとめ", "weekly/")]))
     return out
 
@@ -1180,7 +1202,7 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
     for x in sorted(enriched, key=lambda x: (x["cat"]["id"], x["up"] or 0)):
         it, cat = x["it"], x["cat"]
         add(shorten_name(it["name"], 70), f'item/{slug(it["item_code"])}/', kind_name(cat, it["name"]) or cat["name"],
-            capacity_label(it["capacity_gb"], it["mah"]), yen(it["last_price"]), it["name"], o=3)
+            capacity_label(it["capacity_gb"], it["mah"], cat["metric"]), yen(it["last_price"]), it["name"], o=3)
     write("search/data.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 
     desc = "商品名・味の名前・本体の型番・JAN コードで、プライスログの全ページから探せます。"
@@ -1219,7 +1241,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
     drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
     drop_html = "".join(
         f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
-        f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"]))}・{e(d["date"])}</div>{_amz_kw(conf, amazon_kw(d["name"]))}</td>'
+        f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"], cats.get(d["category"], {}).get("metric", "")))}・{e(d["date"])}</div>{_amz_kw(conf, amazon_kw(d["name"]))}</td>'
         f'<td class="num"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
         f'<td class="num">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
     sections = ""
@@ -1232,7 +1254,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 continue
             cname, cdir = (kd["name"], f'{cat["id"]}/{kd["id"]}') if kd else (cat["name"], cat["id"])
             cap = cat["metric"] == "capacity"
-            keyf = (lambda x: x["it"]["capacity_gb"]) if cap else (lambda x: _mah_bucket(x["it"]["mah"]))
+            keyf = (lambda x: x["it"]["capacity_gb"]) if cap else (lambda x, cat=cat: _bucket(cat, x["it"]))
             top: dict = {}
             cnt: dict = {}
             for x in xs:
@@ -1249,7 +1271,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 f'<td class="thumb">{thumb(x["it"], 1, 48)}</td><td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
                 f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div>{_amz_kw(conf, amazon_kw(x["it"]["name"]))}</td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
-                for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or 9e9))))
+                for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or kv[1]["it"]["capacity_gb"] or 9e9))))
             part += (f'<h3>{e(cname)}（{kl}ごとの1位）</h3>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
@@ -1303,7 +1325,7 @@ def _deal_list(rows, cats, depth) -> str:
         kind = "30日最安値" if d["kind"] == "new_low" else "急な値下がり"
         out += (f'<div class="deal"><span class="badge good">{kind}</span> '
                 f'<span class="muted small">{e(d["ts"][:16].replace("T", " "))} ・ {e(_cat_label(cats, d))} '
-                f'{e(capacity_label(d["capacity_gb"], d["mah"]))}</span><br>'
+                f'{e(capacity_label(d["capacity_gb"], d["mah"], cat["metric"]))}</span><br>'
                 f'<a href="{r}item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 70))}</a><br>'
                 f'<b class="price">{yen(d["price"])}</b> <span class="muted">中央値 {yen(d["ref_price"])} から '
                 f'<b class="down">-{d["drop_pct"]}%</b></span></div>')

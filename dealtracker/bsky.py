@@ -18,7 +18,7 @@ PDS = "https://bsky.social/xrpc"
 
 def compose(item, deal: dict, cat: dict, page_url: str) -> str:
     head = "【30日最安値】" if deal["kind"] == "new_low" else "【急な値下がり】"
-    cap = capacity_label(item["capacity_gb"], item["mah"])
+    cap = capacity_label(item["capacity_gb"], item["mah"], cat["metric"])
     kn = kind_name(cat, item["name"])  # SSD・HDD は種類（外付け・内蔵 M.2 など）を見出しに出す
     cap = f"{kn} {cap}" if kn else cap
     up = unit_price(cat["metric"], deal["price"], item["capacity_gb"], item["mah"])
