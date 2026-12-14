@@ -6,6 +6,8 @@ CAP_RE = re.compile(r"(\d+(?:\.\d+)?)\s*(TB|GB)(?!/s|PS|ps|\s*/\s*s)")
 MAH_RE = re.compile(r"(\d{1,3}(?:,\d{3})+|\d{3,6})\s*mAh", re.IGNORECASE)
 WATT_RE = re.compile(r"(\d{2,3}(?:\.\d)?)\s*W(?![a-zA-Z])")
 WH_RE = re.compile(r"(?<![\d.,])(?<!\d/)(\d{1,2}(?:,\d{3})+|\d{2,5}(?:\.\d+)?)\s*Wh(?![a-zA-Z])", re.IGNORECASE)
+# USB 充電器の出力。「65w」のような小文字も読む。前に数字・小数点・「/」・「-」・「+」があるもの（「15-100W」「65W+65W」）は数えない
+CHARGER_W_RE = re.compile(r"(?<![\d.,/+\-])(\d{1,3}(?:\.\d)?)\s*W(?![a-zA-Z])", re.IGNORECASE)
 SPEED_RE = re.compile(r"(\d{2,5}(?:,\d{3})?)\s*MB\s*/\s*[sS秒]")
 
 
@@ -48,6 +50,18 @@ def parse_wh(name: str) -> float | None:
     return vals.pop()
 
 
+def parse_charger_w(name: str) -> float | None:
+    """USB 充電器の出力(W)。商品名に出てくる W がただ 1 種類のときだけ読む（「20W 30W 65W」「140W/140W/18W」「PD20W QC3.0 18W」
+    のような併記・ポート別の表記、「15-100W」「65W+65W」のような範囲・内訳の表記がある商品は読まない）"""
+    if re.search(r"\d\s*W\s*[/+\-~〜]", name, re.IGNORECASE):
+        return None
+    vals = {float(v) for v in CHARGER_W_RE.findall(name)}
+    if len(vals) != 1:
+        return None
+    v = vals.pop()
+    return v if 5 <= v <= 300 else None
+
+
 def parse_speed(name: str) -> int | None:
     vals = [int(v.replace(",", "")) for v in SPEED_RE.findall(name)]
     vals = [v for v in vals if 10 <= v <= 15000]
@@ -58,6 +72,9 @@ def name_ok(cat: dict, raw_name: str) -> bool:
     """商品名がカテゴリの must_include_any・exclude の条件に合うか（生成時にも使い、除外語の追加をすぐ反映する）"""
     upper = normalize(raw_name).upper()
     if not any(normalize(w).upper() in upper for w in cat.get("must_include_any", [])):
+        return False
+    also = cat.get("also_include_any")  # 2 つ目の必須語の組（例：USB 充電器は「充電器」と「USB/Type-C」の両方）
+    if also and not any(normalize(w).upper() in upper for w in also):
         return False
     return not any(normalize(w).upper() in upper for w in cat.get("exclude", []))
 
@@ -81,12 +98,16 @@ def extract(cat: dict, raw_name: str) -> dict | None:
         spec["capacity_gb"] = parse_wh(name)
         if spec["capacity_gb"] is None:
             return None
+    elif cat["metric"] == "w":  # USB 充電器：出力(W)の表記が 1 種類だけの商品。W も capacity_gb 列に入れる（watts 列は最大値を読むので使わない）
+        spec["capacity_gb"] = parse_charger_w(name)
+        if spec["capacity_gb"] is None:
+            return None
     return spec
 
 
 def unit_price(metric: str, price: int, capacity_gb: float | None, mah: int | None) -> float | None:
-    """円/GB・円/1000mAh・円/Wh（wh の Wh は capacity_gb 列に入っている）"""
-    if metric in ("capacity", "wh") and capacity_gb:
+    """円/GB・円/1000mAh・円/Wh・円/W（wh の Wh・w の W は capacity_gb 列に入っている）"""
+    if metric in ("capacity", "wh", "w") and capacity_gb:
         return price / capacity_gb
     if metric == "mah" and mah:
         return price / (mah / 1000)
@@ -105,6 +126,8 @@ def unit_fmt(v: float) -> str:
 def capacity_label(capacity_gb: float | None, mah: int | None, metric: str = "") -> str:
     if metric == "wh":
         return f"{capacity_gb:,g}Wh" if capacity_gb else "-"
+    if metric == "w":
+        return f"{capacity_gb:g}W" if capacity_gb else "-"
     if capacity_gb:
         if capacity_gb >= 1000:
             tb = capacity_gb / 1000
