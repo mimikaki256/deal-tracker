@@ -521,7 +521,8 @@ def build(con, conf, today: str, updated: str) -> int:
     body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
             f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
             f'<p class="muted small">最終更新: {e(updated)}</p></section>{entry}'
-            f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:12], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
+            f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
+            f'{"<p class=small><a href=deals/index.html><b>値下がり履歴をすべて見る ›</b></a></p>" if len(recent) > 8 else ""}'
             + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else "")
             + gsections
             # 0e (c)：用途別は個別ページを並べず、カテゴリごとのまとまり（件数と代表例）だけ。個別は /use/ と大分類ページからたどる
