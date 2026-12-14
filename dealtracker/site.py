@@ -1196,7 +1196,7 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
 function k(s){{s=(s||"");s=s.normalize?s.normalize("NFKC"):s;s=s.toUpperCase().replace(/[\\u30a1-\\u30f6]/g,function(c){{return String.fromCharCode(c.charCodeAt(0)-96)}});return s.replace(/[\\s\\-‐－ー～〜~・()（）「」]/g,"")}}
 function h(s){{return String(s).replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
 function go(){{var v=q.value.trim();if(history.replaceState)history.replaceState(null,"",v?"?q="+encodeURIComponent(v):"./");r.innerHTML="";if(!v){{n.textContent="";return}}if(!D){{n.textContent="読み込み中…";return}}
-var ws=v.split(/[\\s　]+/).map(k).filter(Boolean),hit=[];D.forEach(function(d){{if(ws.every(function(w){{return d.K.indexOf(w)>=0}}))hit.push([ws.every(function(w){{return d.T.indexOf(w)>=0}})?0:1,d.o||5,d])}});
+var ws=v.split(/[\\s　]+/).map(k).filter(Boolean),hit=[];D.forEach(function(d){{if(ws.every(function(w){{return d.K.indexOf(w)>=0}}))hit.push([ws.every(function(w){{return d.T.indexOf(w)>=0}})?0:1,(d.o==null?5:d.o),d])}});
 hit.sort(function(a,b){{return a[0]-b[0]||a[1]-b[1]}});n.textContent=hit.length?hit.length+"件"+(hit.length>60?"（上位60件を表示）":""):"見つかりませんでした。語を短くするか、別の言い方（例：「マグロ」→「まぐろ」、型番の一部）でお試しください。";
 r.innerHTML=hit.slice(0,60).map(function(x){{var d=x[2];return'<li><span class="badge">'+h(d.c)+'</span> <a href="../'+h(d.u)+'"><b>'+h(d.t)+'</b></a>'+(d.p?' <span class="price small">'+h(d.p)+'</span>':'')+(d.s?'<br><span class="muted small">'+h(d.s)+'</span>':'')+'</li>'}}).join("")}}
 q.addEventListener("input",go);f.addEventListener("submit",function(ev){{ev.preventDefault();go()}});
