@@ -243,7 +243,8 @@ def build(con, conf, today: str, updated: str) -> int:
             "verdict": verdict(con, it["item_code"], today, window),
         })
 
-    write = lambda rel, html_: _write(rel, html_)
+    heads = _guide_heads()
+    write = lambda rel, html_: _write(rel, _with_guides(heads, rel, html_))  # 一覧・ランキングの上のほうに、該当する選び方ガイドを出す
     count = 0
 
     # 商品ページ
@@ -733,6 +734,56 @@ def _guide_kind(slug_, meta_tag=""):
         if re.search(pat, slug_):
             return (meta_tag if meta_tag in GUIDE_TAGS else tag), emo, cat
     return (meta_tag if meta_tag in GUIDE_TAGS else GUIDE_DEFAULT[0]), GUIDE_DEFAULT[1], GUIDE_DEFAULT[2]
+
+
+def _guide_heads() -> list[dict]:
+    """articles/*.html の見出し情報だけを先に読む（一覧ページを書くときに、該当するガイドへのリンクを出すため）。
+    どの一覧に出すかは、slug から決まるカテゴリ（GUIDE_RULES の 4 番目）と、記事の先頭の <!-- for: ssd, ranking --> （ページの最上位のフォルダ名）で決める。
+    リンクの文字は <!-- short: ... -->（無ければタイトルの「｜」か「？」まで）"""
+    out = []
+    adir = SITE_DIR.parent / "articles"
+    for f in sorted(adir.glob("*.html")) if adir.is_dir() else []:
+        raw = f.read_text(encoding="utf-8")
+        mt, mf = re.search(r"<!--\s*title:\s*(.*?)\s*-->", raw), re.search(r"<!--\s*for:\s*(.*?)\s*-->", raw)
+        if not mt:
+            continue
+        tag, _, cat = _guide_kind(f.stem)
+        short = re.search(r"(?<=<!-- short: ).*?(?= -->)", raw) or re.match(r"[^｜？]+？?", mt.group(1))
+        out.append({"slug": f.stem, "short": short.group(0) if short else mt.group(1), "tag": tag, "cat": cat,
+                    "main": bool(cat) and f.stem == f"{cat}-guide",
+                    "for": [x.strip() for x in mf.group(1).split(",") if x.strip()] if mf else []})
+    return out
+
+
+def _guides_for(heads, top) -> list[dict]:
+    """最上位のフォルダが top の一覧ページに出すガイド。その分類の選び方を先頭に、多くて 3 本。
+    大分類（gadget など）のページには、その分類のカテゴリごとの選び方をすべて出す"""
+    hub = [g for g in heads if g["main"] and g["tag"] == top]
+    if hub:
+        return hub
+    got = [g for g in heads if g["cat"] == top or top in g["for"]]
+    return sorted(got, key=lambda g: (not g["main"], g["cat"] != top, g["slug"]))[:3]
+
+
+def _guide_bar(gs, r) -> str:
+    """一覧ページの上のほうに出す、選び方ガイドへのリンク"""
+    if not gs:
+        return ""
+    return ('<nav class="gbar" aria-label="選び方ガイド"><b>選び方ガイド</b>'
+            + "".join(f'<a href="{r}guide/{g["slug"]}/index.html">{e(g["short"])} ›</a>' for g in gs) + '</nav>')
+
+
+def _with_guides(heads, rel, html_) -> str:
+    """一覧ページなら、見出し（h1）と最初の説明文のすぐ下に、該当する選び方ガイドへのリンクを入れる"""
+    parts = rel.split("/")
+    if parts[0] in ("item", "guide", "index.html") or parts[-1] != "index.html":
+        return html_
+    top = parts[0]
+    if top == "use" and len(parts) == 3:  # 用途別ページ：その用途のカテゴリのガイド
+        top = next((u["category"] for u in USES if u["id"] == parts[1]), top)
+    bar = _guide_bar(_guides_for(heads, top), "../" * (len(parts) - 1))
+    m = re.search(r"</h1>\s*<p[ >].*?</p>", html_, flags=re.S) if bar else None
+    return html_[:m.end()] + bar + html_[m.end():] if m else html_
 
 
 def _guide_card(g, pre="") -> str:
@@ -1382,6 +1433,7 @@ fetch("data.json?v={e(updated[:16]).replace(" ", "T")}").then(function(x){{retur
 def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write, updated) -> bool:
     """ランキングページ（/ranking/）：今週の値下げ額の大きい順（値下がり検知と同じ基準の検知だけ）と、
     カテゴリの容量ごとの単価1位・カタログの1単位あたりが安い順。データから毎回作る"""
+    heads = _guide_heads()
     since7 = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=6)).strftime("%Y-%m-%d")
     seen: dict = {}
     for d in deal_rows:
@@ -1423,7 +1475,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div>{_amz_kw(conf, amazon_kw(x["it"]["name"]))}</td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or kv[1]["it"]["capacity_gb"] or 9e9))))
-            part += (f'<h3>{e(cname)}（{kl}ごとの1位）</h3>'
+            part += (f'<h3>{e(cname)}（{kl}ごとの1位）</h3>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
                      f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>')
@@ -1512,6 +1564,8 @@ CSS = """
 .guide .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:1.2em 0}.guide .points>div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:12px 14px;line-height:1.6}.guide .points .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;font-weight:900;line-height:26px;margin-right:6px;font-size:.9rem}.guide .points b{font-size:1.02rem}.guide .points p{margin:.4em 0 0;font-size:.9rem;color:var(--sub)}.guide .pointshead{font-weight:900;margin:1.4em 0 -.4em;color:var(--acc)}
 .guide .toc{background:var(--ibg);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:1.2em 0;font-size:.92rem}.guide .toc ol{margin:.3em 0 0;padding-left:1.4em;line-height:1.9}
 .guide .steps{display:flex;gap:8px;flex-wrap:wrap;margin:1em 0;padding:0;list-style:none;counter-reset:st}.guide .steps li{flex:1 1 140px;background:#eaf3f5;border-radius:8px;padding:10px 12px;line-height:1.5;font-size:.9rem;counter-increment:st}.guide .steps li::before{content:"STEP " counter(st);display:block;font-size:.72rem;font-weight:900;color:var(--acc);letter-spacing:.05em}.guide .steps li b{display:block;font-size:1rem}
+.gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px;padding:10px 12px;background:var(--ibg);border:1px solid var(--line);border-radius:12px;font-size:.92rem}.gbar b{flex:0 0 auto;color:var(--sub)}
+.gbar a{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-weight:700;line-height:1.4}
 .guide .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:1em 0}.guide .vs>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);line-height:1.55;font-size:.9rem}.guide .vs h3{margin:0 0 .3em;font-size:1rem}.guide .vs .tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;background:#eaf3f5;color:var(--acc);margin-bottom:4px}.guide .vs ul{margin:.3em 0 0;padding-left:1.1em}
 .guide .tip,.guide .warnbox{border-radius:10px;padding:10px 14px 10px 44px;margin:1em 0;position:relative;line-height:1.65;font-size:.94rem}.guide .tip{background:#eef7f1;border:1px solid #cfe6d7}.guide .tip::before{content:"✓";position:absolute;left:15px;top:9px;font-weight:900;color:#2f9e6e;font-size:1.1rem}.guide .warnbox{background:#fff6e6;border:1px solid #f3d9a4}.guide .warnbox::before{content:"!";position:absolute;left:14px;top:11px;width:20px;height:20px;border-radius:50%;background:#e0a526;color:#fff;text-align:center;font-weight:900;line-height:20px;font-size:.85rem}.guide .tip ul,.guide .warnbox ul{margin:.2em 0 0;padding-left:1.1em}
 .guide .formula{background:var(--card);border:2px dashed var(--acc);border-radius:10px;padding:10px 14px;text-align:center;font-weight:900;font-size:1.05rem;margin:1em 0}
