@@ -451,6 +451,12 @@ def order(con, catalogs: list[dict], only: set | None) -> list[dict]:
     return sorted(catalogs, key=key)
 
 
+def from_sets(i: int, offer: dict) -> bool:
+    """まとめ売りの探し直し（i 番目＝50 件目以降）で来た、高い 1 箱売りか。使わない
+    （混ぜると中央値が上がり、1 箱の本当の最安が _sane で消えることがあるため。ハイター特大で実際にあった）"""
+    return i >= 50 and offer["boxes"] == 1
+
+
 SETS_FROM = 1.7  # まとめ売りを探す問い合わせの下限（1 箱の最安の何倍から）。2 箱セットの値引きを見込んで 2 より小さくする
 
 
@@ -526,8 +532,10 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                 if raw_out is not None:
                     raw_out.setdefault(cat["id"], {})[sku["jan"]] = hits
                 found = {}
-                for raw in hits:
+                for i, raw in enumerate(hits):
                     o = match_offer(cat, fl, sku, raw, today)
+                    if o and from_sets(i, o):
+                        continue
                     if o and o["offer_code"] != "yahoo::":
                         found[o["offer_code"]] = o
                 offers = _sane(list(found.values()), sku["units"])

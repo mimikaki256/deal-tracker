@@ -126,9 +126,11 @@ def sample(a) -> None:
         if sku["jan"] not in raw:
             continue
         found = {}
-        for h in raw[sku["jan"]]:
+        for i, h in enumerate(raw[sku["jan"]]):
             why = []
             o = capsules.match_offer(cat, fl, sku, h, today, why)
+            if o and capsules.from_sets(i, o):
+                continue
             if o:
                 found[o["offer_code"]] = o
             else:
