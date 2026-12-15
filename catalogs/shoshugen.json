@@ -1,0 +1,417 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "id": "shoshugen",
+  "dir": "shoshugen",
+  "about_label": "部屋・トイレ用消臭剤（小林製薬 消臭元ZERO・消臭元SAVON 400mL）",
+  "about_unit_note": "消臭元ZERO・SAVONは100mLあたり",
+  "nav_label": "部屋・トイレ用消臭剤（消臭元）",
+  "hub_name": "消臭元ZERO・SAVON",
+  "card_title": "部屋・トイレ用消臭剤（小林製薬 消臭元ZERO・SAVON 400mL）",
+  "unit": "mL",
+  "price_unit": "100mL",
+  "price_per": 100,
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:本|個|コ)(?!(?:限り|まで))",
+  "pack_regex": [
+    "1セット\\((\\d{1,2})(?:個|コ|袋)\\)",
+    "1(?:個|コ|本)[×X✕*](\\d{1,2})(?!\\d)",
+    "[×X✕*](\\d{1,2})(?:本|個|コ|袋|パック|P|点|セット|箱)",
+    "[×X✕*](\\d{1,2})(?![\\dGM.])",
+    "(\\d{1,2})(?:本|個|コ|袋|パック|点)(?:入り?)?セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:本|個|コ|袋|パック)(?!(?:限り|まで))"
+  ],
+  "max_packs": 60,
+  "unit_price_range": [
+    0.5,
+    3.2
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "小林製薬 消臭元 400ml",
+  "amazon_hub_label": "Amazonで消臭元を見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "アウトレット",
+    "おまけ",
+    "景品",
+    "ノベルティ"
+  ],
+  "name_strip": [],
+  "flavor_words": [
+    "ブルーソープ",
+    "フローラルソープ",
+    "ラベンダーリネン",
+    "ホワイトソープ",
+    "無香料",
+    "フレッシュシャボン",
+    "アプリコット",
+    "スプレー",
+    "パルファム"
+  ],
+  "text": {
+    "item_h1": "小林製薬 {name} の最安値（100mLあたり）",
+    "item_intro": "小林製薬の置き型消臭剤「{name}」を、<b>100mLあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・100mLあたりの価格",
+    "item_desc": "小林製薬「{name}」の最安値を100mLあたりで比較。今日は{per}円/100mLから。1個とまとめ買いのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 香りの種類と内容量（400mL）は、小林製薬公式サイトの製品情報（kobayashi.co.jp/seihin/sg_zero/・/seihin/sg_zero_t/・/seihin/sg_savon/）で確認しています。公式ページにはJANコードが載っていないため、JANコードは販売ページの種類・内容量の表記の多数一致で確かめています。何個セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの香りとの組み合わせ・選べるセットは除外しています。",
+      "※ 消臭の働きや香りの比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "消臭元ZERO・消臭元SAVONの最安値比較（100mLあたり・本体とつめ替用）",
+    "hub_intro": "小林製薬の置き型消臭剤「消臭元ZERO」「消臭元ZERO トイレ用」「消臭元SAVON」の本体とつめ替用（どれも400mL）を、<b>100mLあたりの価格</b>で比べています。本体とつめ替用のどちらが割安か、香りごとの最安がわかります。",
+    "hub_points": [
+      "載せている商品は<b>本体もつめ替用も1個400mL</b>です。同じ量なので、本体とつめ替用・香りごとの値段の差がそのまま比べられます。",
+      "つめ替用は、公式サイトで<b>「必ず、同じ種類のつめ替タイプ『消臭元』の容器につめ替える」</b>と案内されています。はじめて買うときは本体の見出しの中で比べてください。",
+      "公式サイトの品名は、消臭元ZERO（無香料）が「消臭剤」、ZERO トイレ用とSAVONが「消臭・芳香剤」です。",
+      "スプレーは<a href=\"/shoshugen-spray/\">消臭元スプレーの比較</a>、ビーズの置き型は<a href=\"/mukou-kukan/\">無香空間の比較</a>へ。「トイレの消臭元」「お部屋の消臭元」「消臭元 パルファム」などは比べていません。このページの「100mLあたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。香りの種類と内容量（400mL）は小林製薬公式サイトの製品情報で、JANコードは販売ページの表記の多数一致で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "消臭元ZERO・SAVON 最安値比較（100mLあたり）本体・つめ替用 400mL",
+    "hub_desc": "小林製薬 消臭元ZERO・消臭元ZERO トイレ用・消臭元SAVON（400mL）の本体とつめ替用の最安値を100mLあたりで比較。香りごとの最安と送料無料の最安がわかります。"
+  },
+  "groups": [
+    {
+      "id": "zero",
+      "label": "消臭元ZERO（本体・つめ替用）",
+      "note": "※ 香りの種類と内容量（400mL）は小林製薬公式サイトの製品情報で、JANコードは販売ページの表記の多数一致で確認しています。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "savon",
+      "label": "消臭元SAVON 本体",
+      "note": "※ 香りの種類と内容量（400mL）は小林製薬公式サイトの製品情報で、JANコードは販売ページの表記の多数一致で確認しています。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "savon-refill",
+      "label": "消臭元SAVON つめ替用",
+      "note": "※ 香りの種類と内容量（400mL）は小林製薬公式サイトの製品情報で、JANコードは販売ページの表記の多数一致で確認しています。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "zero",
+      "name": "消臭元ZERO 無香料 本体 400ml",
+      "amazon_name": "小林製薬 消臭元ZERO 無香料 本体 400ml",
+      "group": "zero",
+      "note": "（本体）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー",
+        "つめ替",
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "詰めかえ",
+        "詰換",
+        "詰め換",
+        "リフィル"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072091814",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "zero-refill",
+      "name": "消臭元ZERO 無香料 つめ替用 400ml",
+      "amazon_name": "小林製薬 消臭元ZERO 無香料 つめ替用 400ml",
+      "group": "zero",
+      "note": "（つめ替用）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072090633",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "zero-toilet",
+      "name": "消臭元ZERO トイレ用 フレッシュシャボン 本体 400ml",
+      "amazon_name": "小林製薬 消臭元ZERO トイレ用 フレッシュシャボン 本体 400ml",
+      "group": "zero",
+      "note": "（本体）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー",
+        "つめ替",
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "詰めかえ",
+        "詰換",
+        "詰め換",
+        "リフィル"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072099612",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "zero-toilet-refill",
+      "name": "消臭元ZERO トイレ用 フレッシュシャボン つめ替用 400ml",
+      "amazon_name": "小林製薬 消臭元ZERO トイレ用 フレッシュシャボン つめ替用 400ml",
+      "group": "zero",
+      "note": "（つめ替用）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072099629",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-blue",
+      "name": "消臭元SAVON ほのかなブルーソープ 本体 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ほのかなブルーソープ 本体 400ml",
+      "group": "savon",
+      "note": "（本体）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー",
+        "つめ替",
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "詰めかえ",
+        "詰換",
+        "詰め換",
+        "リフィル"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072087541",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-blue-refill",
+      "name": "消臭元SAVON ほのかなブルーソープ つめ替用 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ほのかなブルーソープ つめ替用 400ml",
+      "group": "savon-refill",
+      "note": "（つめ替用）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072087565",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-floral",
+      "name": "消臭元SAVON ふんわりフローラルソープ 本体 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ふんわりフローラルソープ 本体 400ml",
+      "group": "savon",
+      "note": "（本体）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー",
+        "つめ替",
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "詰めかえ",
+        "詰換",
+        "詰め換",
+        "リフィル"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072087534",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-floral-refill",
+      "name": "消臭元SAVON ふんわりフローラルソープ つめ替用 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ふんわりフローラルソープ つめ替用 400ml",
+      "group": "savon-refill",
+      "note": "（つめ替用）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072087589",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-linen",
+      "name": "消臭元SAVON ホワイトラベンダーリネン 本体 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ホワイトラベンダーリネン 本体 400ml",
+      "group": "savon",
+      "note": "（本体）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー",
+        "つめ替",
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "詰めかえ",
+        "詰換",
+        "詰め換",
+        "リフィル"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072096697",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-linen-refill",
+      "name": "消臭元SAVON ホワイトラベンダーリネン つめ替用 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ホワイトラベンダーリネン つめ替用 400ml",
+      "group": "savon-refill",
+      "note": "（つめ替用）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072096437",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-white",
+      "name": "消臭元SAVON ホワイトソープ 本体 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ホワイトソープ 本体 400ml",
+      "group": "savon",
+      "note": "（本体）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー",
+        "つめ替",
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "詰めかえ",
+        "詰換",
+        "詰め換",
+        "リフィル"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072101582",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "savon-white-refill",
+      "name": "消臭元SAVON ホワイトソープ つめ替用 400ml",
+      "amazon_name": "小林製薬 消臭元SAVON ホワイトソープ つめ替用 400ml",
+      "group": "savon-refill",
+      "note": "（つめ替用）",
+      "must": [],
+      "not": [
+        "280ML",
+        "スプレー"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987072101605",
+          "count": 1,
+          "units": 400,
+          "official": false
+        }
+      ]
+    }
+  ],
+  "sets_query": true
+}
