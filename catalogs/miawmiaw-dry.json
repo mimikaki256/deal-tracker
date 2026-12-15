@@ -12,12 +12,6 @@
   "unit": "g",
   "price_unit": "100g",
   "price_per": 100,
-  "calc": {
-    "label": "1日に食べる量（g）",
-    "default": 50,
-    "step": 5,
-    "max": 500
-  },
   "count_word": "袋",
   "pack_word": "袋",
   "require_all": [],
