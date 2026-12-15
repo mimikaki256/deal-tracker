@@ -2,6 +2,7 @@
 import html
 import json
 import os
+import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -54,3 +55,24 @@ def shop_html(name: str) -> str:
     if name in _bundle_shops:
         s += f'<span class="bundle" title="{BUNDLE_TITLE}">まとめて届く日用品の店</span>'
     return s
+
+def rakuten_link(conf, kw: str, cls: str, label: str) -> str:
+    """楽天市場の検索結果へのリンク（もしもアフィリエイト経由）。楽天の価格は記録していないので、価格は書かない。
+    config の site.moshimo_rakuten_id が無ければ空文字"""
+    aid = conf["site"].get("moshimo_rakuten_id")
+    kw = " ".join((kw or "").replace("/", " ").split())
+    if not aid or not kw:
+        return ""
+    to = "https://search.rakuten.co.jp/search/mall/" + urllib.parse.quote(kw, safe="") + "/"
+    url = "https://af.moshimo.com/af/c/click?" + urllib.parse.urlencode(
+        {"a_id": aid, "p_id": 54, "pc_id": 54, "pl_id": 616, "url": to})
+    return (f'<a class="{cls}" href="{html.escape(url)}" target="_blank" rel="nofollow sponsored noopener" '
+            f'referrerpolicy="no-referrer-when-downgrade" attributionsrc>{html.escape(label)} ›</a>')
+
+
+def rakuten_impression(conf, body: str) -> str:
+    """楽天へのリンクがあるページに 1 つだけ置く、もしもアフィリエイトの表示計測タグ"""
+    if "af.moshimo.com/af/c/click" not in body:
+        return ""
+    return (f'<img src="https://i.moshimo.com/af/i/impression?a_id={html.escape(str(conf["site"]["moshimo_rakuten_id"]))}'
+            '&amp;p_id=54&amp;pc_id=54&amp;pl_id=616" width="1" height="1" style="border:none" alt="" loading="lazy">')

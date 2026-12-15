@@ -38,7 +38,7 @@ import unicodedata
 import urllib.parse
 from datetime import datetime, timedelta
 
-from .common import ROOT, env, shop_html
+from .common import ROOT, env, rakuten_link, shop_html
 
 CATALOG_DIR = ROOT / "catalogs"
 
@@ -659,8 +659,9 @@ def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
         f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{c}{cw}入り</a>' for c in sizes)
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(cat.get("amazon_item_name", "{name}").format(name=nm))}） ›</a>'
-            + (f'<p class="small">サイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
-            + '<p class="muted small">Amazonの価格は当サイトでは記録していません。ボタンからAmazonの商品ページで確かめて比べてください（上の最安値はYahoo!ショッピングの価格です）。'
+            + rakuten_link(conf, base, "rktbtn", "楽天市場の価格と比べる")
+            + (f'<p class="small">Amazonをサイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
+            + '<p class="muted small">Amazon・楽天市場の価格は当サイトでは記録していません。ボタンから各サイトで確かめて比べてください（上の最安値はYahoo!ショッピングの価格です）。'
               'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')
 
 
@@ -674,7 +675,8 @@ def _amazon_hub(conf, cat: dict, e) -> str:
         return ""
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, cat["amazon_hub_keyword"]))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(_amz_label(cat["amazon_hub_label"]))}） ›</a>'
-            f'<p class="muted small">Amazonの価格は当サイトでは記録していません。ボタンからAmazonの商品ページで確かめて比べてください。下の表はYahoo!ショッピングの価格です。</p></div>')
+            f'{rakuten_link(conf, cat["amazon_hub_keyword"], "rktbtn", "楽天市場の価格と比べる")}'
+            f'<p class="muted small">Amazon・楽天市場の価格は当サイトでは記録していません。ボタンから各サイトで確かめて比べてください。下の表はYahoo!ショッピングの価格です。</p></div>')
 
 
 def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
@@ -682,7 +684,7 @@ def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
     if not conf["site"].get("amazon_tag") or not cat.get("amazon_keyword"):
         return ""
     kw = cat["amazon_keyword"].format(name=fl.get("amazon_name", fl["name"]))
-    return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
+    return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
 
 
 FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り込みの欄を出す

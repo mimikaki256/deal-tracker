@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import db as dbm
 from . import picks as picksm
 from .capsules import _pc
-from .common import SITE_DIR, shop_html
+from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
 from .uses import USES, use_match
@@ -157,7 +157,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
 <nav>{cats}<a href="{r}deals/index.html">値下がり</a><a href="{r}guide/index.html">選び方ガイド</a><a href="{r}search/index.html">検索</a></nav>
 </div></header>
-<div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}等）を利用しています。</div>
+<div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}{"・もしもアフィリエイト" if site.get("moshimo_rakuten_id") else ""}等）を利用しています。</div>
 <main class="wrap">
 {crumb_html}{body}
 </main>
@@ -168,7 +168,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
-{site.get('footer_html', '')}
+{site.get('footer_html', '')}{rakuten_impression(conf, body)}
 {SWIPE_JS}
 </body></html>"""
 
@@ -629,8 +629,8 @@ def build(con, conf, today: str, updated: str) -> int:
                 if s.get("amazon_tag") else "")
     about = f"""<h1>このサイトについて</h1>
 <p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイ{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
-<h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
-<p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。</p>
+<h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
+<p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。{"楽天市場へのリンクも検索リンクで、楽天市場の価格は、いまは記録・比較していません。" if s.get("moshimo_rakuten_id") else ""}</p>
 <h2>判定の仕組み</h2><ul>
 <li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合</li>
 <li><b>平均より安い / 高い</b>: 過去30日の中央値との比較</li></ul>
@@ -646,13 +646,13 @@ def build(con, conf, today: str, updated: str) -> int:
 <tr><th>お問い合わせ</th><td>{contact}</td></tr>
 <tr><th>サイトの目的</th><td>ガジェット・日用品の価格推移と値下がり情報、容量あたり・1杯あたりの価格比較の提供</td></tr></table>
 <h2>広告・アフィリエイトについて</h2>
-<p>当サイトは、バリューコマース等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
+<p>当サイトは、バリューコマース{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <h2>免責事項</h2>
 <p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
     write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated, crumbs=[("運営者情報", "operator/")]))
     privacy = f"""<h1>プライバシーポリシー</h1>
 <h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
-<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。文字の表示に Google Fonts（Google LLC が提供）を使用しており、ページを開くと、フォントを読み込むためにブラウザから Google のサーバーへ IP アドレス等が送信されます。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
+<h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。文字の表示に Google Fonts（Google LLC が提供）を使用しており、ページを開くと、フォントを読み込むためにブラウザから Google のサーバーへ IP アドレス等が送信されます。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}{"、もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
@@ -967,7 +967,8 @@ def _amazon_box(conf, kw) -> str:
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
     return (f'<div class="amz"><a class="buy" href="{e(url)}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(kw)}） ›</a>'
-            f'<p class="muted small">Amazonの商品は、当サイトでは価格を記録・比較していません。価格・仕様はAmazonの商品ページでご確認ください。</p></div>')
+            f'{rakuten_link(conf, kw, "rktbtn", "楽天市場の価格と比べる")}'
+            f'<p class="muted small">Amazon・楽天市場の商品は、当サイトでは価格を記録・比較していません。価格・仕様は各サイトの商品ページでご確認ください。</p></div>')
 
 
 _JUNK = re.compile(r"【[^】]*】|［[^］]*］|\[[^\]]*\]|ポイント\d+倍|送料無料|あす楽|名入れ|返品種別\w|国内正規(保証)?品?")
@@ -1001,8 +1002,9 @@ def _amazon_item(conf, it) -> str:
         return ""
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
     return (f'<p class="amzlink"><a href="{e(url)}" target="_blank" rel="sponsored noopener">'
-            f'Amazonの価格と比べる（{e(kw)}） ›</a><br><span class="muted small">'
-            f'※ Amazonの価格は当サイトでは記録・比較していません。検索結果が同じ商品とは限らないため、仕様をご確認ください。</span></p>')
+            f'Amazonの価格と比べる（{e(kw)}） ›</a><br>'
+            f'{rakuten_link(conf, kw, "rktlink", "楽天市場の価格と比べる")}<br><span class="muted small">'
+            f'※ Amazon・楽天市場の価格は当サイトでは記録・比較していません。検索結果が同じ商品とは限らないため、仕様をご確認ください。</span></p>')
 
 
 def _uses(conf, cats, enriched, write, updated) -> list:
@@ -1192,7 +1194,7 @@ def _amz_kw(conf, kw) -> str:
     if not tag or not kw:
         return ""
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
-    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
+    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
 
 
 def _amz_mini(conf, cg, s) -> str:
@@ -1202,7 +1204,7 @@ def _amz_mini(conf, cg, s) -> str:
         return ""
     kw = cg["amazon_keyword"].format(name=s["fl"].get("amazon_name", s["fl"]["name"]))
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
-    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a>'
+    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
 
 
 def _cross_units(conf, cats) -> None:
@@ -1491,6 +1493,7 @@ CSS = """
 .amzcta{background:#fff8ec;border:1px solid #f3d9a4;border-radius:10px;padding:12px 16px;margin:1em 0}.amzcta p{margin:.5em 0 0}
 .amzbtn{display:inline-block;background:#232f3e;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:700}.amzbtn:hover{background:#37475a}
 .amzcta p.small a{margin-right:.8em}
+.rktbtn{display:inline-block;background:#bf0000;color:#fff;text-decoration:none;padding:10px 20px;border-radius:6px;font-weight:700;margin:4px 0}.amzbtn,.amz .buy{margin:4px 8px 4px 0}.rktbtn:hover{background:#9c0000}.amzlink a.rktlink{margin-top:8px}
 .list td a.amzmini,a.amzmini{display:inline-block;min-width:0;margin-top:4px;font-size:.8rem;color:#232f3e;border:1px solid #c9ced6;border-radius:5px;padding:2px 8px;text-decoration:none}a.amzmini:hover{background:#f3f4f6}
 .amzlink{margin:.8em 0 0}.amzlink a{display:inline-block;border:1px solid #232f3e;color:#232f3e;text-decoration:none;padding:6px 14px;border-radius:6px;font-weight:700;background:#fff}.amzlink a:hover{background:#f4f1ea}
 .list .rank{width:2.6em;text-align:center;font-weight:700;color:#5f5a52;padding-left:6px;padding-right:6px}
