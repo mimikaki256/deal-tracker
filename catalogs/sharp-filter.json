@@ -168,7 +168,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -218,7 +226,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 60,
@@ -268,7 +284,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         800,
@@ -315,7 +339,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -365,7 +397,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -415,7 +455,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -465,7 +513,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -515,7 +571,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -565,7 +629,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 24,
@@ -577,6 +649,120 @@
       "skus": [
         {
           "jan": "4974019883168",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-gk50hf",
+      "name": "集じんフィルター FZ-GK50HF",
+      "amazon_name": "シャープ 集じんフィルター FZ-GK50HF",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "GK50HF"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        1500,
+        12000
+      ],
+      "skus": [
+        {
+          "jan": "4974019881751",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-a51hf",
+      "name": "集じんフィルター FZ-A51HF",
+      "amazon_name": "シャープ 集じんフィルター FZ-A51HF",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "A51HF"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        1500,
+        12000
+      ],
+      "skus": [
+        {
+          "jan": "4974019728223",
           "count": 1,
           "units": 1,
           "official": true
@@ -615,7 +801,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -665,7 +859,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 120,
@@ -715,7 +917,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "unit_price_range": [
@@ -763,7 +973,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 24,
@@ -812,7 +1030,16 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "G30DF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 24,
@@ -824,6 +1051,120 @@
       "skus": [
         {
           "jan": "4974019947839",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-gk50df",
+      "name": "脱臭フィルター FZ-GK50DF",
+      "amazon_name": "シャープ 脱臭フィルター FZ-GK50DF",
+      "group": "deodor",
+      "note": "",
+      "must": [
+        "GK50DF"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "A51HF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        1000,
+        12000
+      ],
+      "skus": [
+        {
+          "jan": "4974019881799",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-ax70df",
+      "name": "脱臭フィルター FZ-AX70DF",
+      "amazon_name": "シャープ 脱臭フィルター FZ-AX70DF",
+      "group": "deodor",
+      "note": "",
+      "must": [
+        "AX70DF"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        1000,
+        12000
+      ],
+      "skus": [
+        {
+          "jan": "4974019728247",
           "count": 1,
           "units": 1,
           "official": true
@@ -862,7 +1203,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 24,
@@ -912,7 +1261,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "sets_are_packs": true,
       "months": 24,
@@ -962,7 +1319,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         800,
@@ -973,6 +1338,63 @@
           "jan": "4974019855615",
           "count": 2,
           "units": 2,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-n15sf",
+      "name": "集じん・脱臭一体型フィルター FZ-N15SF",
+      "amazon_name": "シャープ 集じん・脱臭一体型フィルター FZ-N15SF",
+      "group": "onepiece",
+      "note": "",
+      "must": [
+        "N15SF"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
+      ],
+      "sets_are_packs": true,
+      "months": 12,
+      "months_text": "1年",
+      "unit_price_range": [
+        1000,
+        10000
+      ],
+      "skus": [
+        {
+          "jan": "4974019184173",
+          "count": 1,
+          "units": 1,
           "official": true
         }
       ]
@@ -1009,7 +1431,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         80,
@@ -1056,7 +1486,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         80,
@@ -1103,7 +1541,15 @@
         "PF80K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         80,
@@ -1150,7 +1596,15 @@
         "PF70K1",
         "PF10MF",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         80,
@@ -1159,6 +1613,168 @@
       "skus": [
         {
           "jan": "4974019731766",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-pf80f1",
+      "name": "使い捨てプレフィルター FZ-PF80F1",
+      "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF80F1",
+      "group": "pre",
+      "note": "",
+      "must": [
+        "PF80F1"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF30F1",
+        "PF28F1"
+      ],
+      "unit_price_range": [
+        80,
+        600
+      ],
+      "skus": [
+        {
+          "jan": "4974019731780",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-pf30f1",
+      "name": "使い捨てプレフィルター FZ-PF30F1",
+      "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF30F1",
+      "group": "pre",
+      "note": "",
+      "must": [
+        "PF30F1"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF28F1"
+      ],
+      "unit_price_range": [
+        80,
+        600
+      ],
+      "skus": [
+        {
+          "jan": "4974019941233",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fz-pf28f1",
+      "name": "使い捨てプレフィルター FZ-PF28F1",
+      "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF28F1",
+      "group": "pre",
+      "note": "",
+      "must": [
+        "PF28F1"
+      ],
+      "not": [
+        "AX80MF",
+        "G30MF",
+        "L75MF",
+        "W45HF",
+        "W65HF",
+        "E75HF",
+        "GD70HF",
+        "A80HF",
+        "G30HF",
+        "F70DF",
+        "GD70DF",
+        "A80DF",
+        "G30DF",
+        "H30DF",
+        "F28SF",
+        "Y30SF",
+        "FX2SF",
+        "PF10K1",
+        "PF51F1",
+        "PF70K1",
+        "PF80K1",
+        "PF10MF",
+        "PF50MF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1"
+      ],
+      "unit_price_range": [
+        80,
+        600
+      ],
+      "skus": [
+        {
+          "jan": "4974019866642",
           "count": 6,
           "units": 6,
           "official": true
@@ -1195,7 +1811,17 @@
         "PF70K1",
         "PF80K1",
         "PF50MF",
-        "AG01"
+        "AG01",
+        "AX80MF",
+        "L75MF",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         80,
@@ -1242,7 +1868,15 @@
         "PF70K1",
         "PF80K1",
         "PF10MF",
-        "AG01"
+        "AG01",
+        "GK50HF",
+        "A51HF",
+        "GK50DF",
+        "AX70DF",
+        "N15SF",
+        "PF80F1",
+        "PF30F1",
+        "PF28F1"
       ],
       "unit_price_range": [
         80,
@@ -1308,6 +1942,70 @@
           },
           {
             "bodies": [
+              "KI-75XE4",
+              "KI-75XE5",
+              "KI-75XE6",
+              "KI-L75YX",
+              "KI-LX75",
+              "KI-N75YX",
+              "KI-NX75",
+              "KI-P75YX",
+              "KI-PX70",
+              "KI-PX75",
+              "KI-R75YX",
+              "KI-RX70",
+              "KI-RX75",
+              "KI-SX70",
+              "KI-T75YX",
+              "KI-TX70",
+              "KI-TX75",
+              "KI-U75YX",
+              "KI-UX70",
+              "KI-UX75",
+              "KI-W75YX",
+              "KI-WX70",
+              "KI-WX75",
+              "KI-X75E2",
+              "KI-X75E7",
+              "KI-X75E8",
+              "KI-X75E9"
+            ],
+            "items": [
+              "fz-l75mf",
+              "fz-e75hf",
+              "fz-f70df",
+              "fz-pf80f1",
+              "fz-pf10mf"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-l75mf.html",
+              "https://cocorostore.jp.sharp/fz-e75hf.html",
+              "https://cocorostore.jp.sharp/fz-f70df.html",
+              "https://cocorostore.jp.sharp/fz-pf80f1.html",
+              "https://cocorostore.jp.sharp/fz-pf10mf.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "KI-85Y40",
+              "KI-AX80",
+              "KI-BX85"
+            ],
+            "items": [
+              "fz-ax80mf",
+              "fz-pf80k1",
+              "fz-pf10mf"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-ax80mf.html",
+              "https://cocorostore.jp.sharp/fz-pf80k1.html",
+              "https://cocorostore.jp.sharp/fz-pf10mf.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
               "KI-750Y8",
               "KI-EX75",
               "KI-F75E3",
@@ -1338,84 +2036,17 @@
           },
           {
             "bodies": [
-              "KI-75XE4",
-              "KI-75XE5",
-              "KI-75XE6",
-              "KI-L75YX",
-              "KI-LX75",
-              "KI-N75YX",
-              "KI-NX75",
-              "KI-P75YX",
-              "KI-PX70",
-              "KI-PX75",
-              "KI-R75YX",
-              "KI-RX70",
-              "KI-RX75",
-              "KI-S75YX",
-              "KI-SX70",
-              "KI-SX75",
-              "KI-T75YX",
-              "KI-TX70",
-              "KI-TX75",
-              "KI-U75YX",
-              "KI-UX70",
-              "KI-UX75",
-              "KI-W75YX",
-              "KI-WX70",
-              "KI-WX75",
-              "KI-X75E2",
-              "KI-X75E3",
-              "KI-X75E7",
-              "KI-X75E8",
-              "KI-X75E9"
-            ],
-            "items": [
-              "fz-l75mf",
-              "fz-e75hf",
-              "fz-f70df",
-              "fz-pf10mf"
-            ],
-            "source": [
-              "https://cocorostore.jp.sharp/fz-l75mf.html",
-              "https://cocorostore.jp.sharp/fz-e75hf.html",
-              "https://cocorostore.jp.sharp/fz-f70df.html",
-              "https://cocorostore.jp.sharp/fz-pf10mf.html"
-            ],
-            "checked": "2026-12-15"
-          },
-          {
-            "bodies": [
-              "KI-85Y40",
-              "KI-AX80",
-              "KI-BX85"
+              "KI-AX70"
             ],
             "items": [
               "fz-ax80mf",
-              "fz-pf80k1",
-              "fz-pf10mf"
-            ],
-            "source": [
-              "https://cocorostore.jp.sharp/fz-ax80mf.html",
-              "https://cocorostore.jp.sharp/fz-pf80k1.html",
-              "https://cocorostore.jp.sharp/fz-pf10mf.html"
-            ],
-            "checked": "2026-12-15"
-          },
-          {
-            "bodies": [
-              "KI-AX70",
-              "KI-BX70",
-              "KI-DX70",
-              "KI-EX55",
-              "KI-FX55"
-            ],
-            "items": [
-              "fz-ax80mf",
+              "fz-ax70df",
               "fz-pf70k1",
               "fz-pf10mf"
             ],
             "source": [
               "https://cocorostore.jp.sharp/fz-ax80mf.html",
+              "https://cocorostore.jp.sharp/fz-ax70df.html",
               "https://cocorostore.jp.sharp/fz-pf70k1.html",
               "https://cocorostore.jp.sharp/fz-pf10mf.html"
             ],
@@ -1433,6 +2064,25 @@
             "source": [
               "https://cocorostore.jp.sharp/fz-pf70k1.html",
               "https://cocorostore.jp.sharp/fz-pf50mf.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "KI-BX70",
+              "KI-DX70",
+              "KI-EX55",
+              "KI-FX55"
+            ],
+            "items": [
+              "fz-ax80mf",
+              "fz-pf70k1",
+              "fz-pf10mf"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-ax80mf.html",
+              "https://cocorostore.jp.sharp/fz-pf70k1.html",
+              "https://cocorostore.jp.sharp/fz-pf10mf.html"
             ],
             "checked": "2026-12-15"
           },
@@ -1529,10 +2179,12 @@
             ],
             "items": [
               "fz-f70df",
+              "fz-pf80f1",
               "fz-pf10mf"
             ],
             "source": [
               "https://cocorostore.jp.sharp/fz-f70df.html",
+              "https://cocorostore.jp.sharp/fz-pf80f1.html",
               "https://cocorostore.jp.sharp/fz-pf10mf.html"
             ],
             "checked": "2026-12-15"
@@ -1571,6 +2223,26 @@
               "https://cocorostore.jp.sharp/fz-pf10mf.html"
             ],
             "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "KI-S75YX",
+              "KI-SX75",
+              "KI-X75E3"
+            ],
+            "items": [
+              "fz-l75mf",
+              "fz-e75hf",
+              "fz-f70df",
+              "fz-pf10mf"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-l75mf.html",
+              "https://cocorostore.jp.sharp/fz-e75hf.html",
+              "https://cocorostore.jp.sharp/fz-f70df.html",
+              "https://cocorostore.jp.sharp/fz-pf10mf.html"
+            ],
+            "checked": "2026-12-15"
           }
         ]
       },
@@ -1604,12 +2276,14 @@
             "items": [
               "fz-g30mf",
               "fz-g30hf",
-              "fz-g30df"
+              "fz-g30df",
+              "fz-pf28f1"
             ],
             "source": [
               "https://cocorostore.jp.sharp/fz-g30mf.html",
               "https://cocorostore.jp.sharp/fz-g30hf.html",
-              "https://cocorostore.jp.sharp/fz-g30df.html"
+              "https://cocorostore.jp.sharp/fz-g30df.html",
+              "https://cocorostore.jp.sharp/fz-pf28f1.html"
             ],
             "checked": "2026-12-15"
           },
@@ -1622,12 +2296,14 @@
             "items": [
               "fz-g30mf",
               "fz-g30hf",
-              "fz-h30df"
+              "fz-h30df",
+              "fz-pf28f1"
             ],
             "source": [
               "https://cocorostore.jp.sharp/fz-g30mf.html",
               "https://cocorostore.jp.sharp/fz-g30hf.html",
-              "https://cocorostore.jp.sharp/fz-h30df.html"
+              "https://cocorostore.jp.sharp/fz-h30df.html",
+              "https://cocorostore.jp.sharp/fz-pf28f1.html"
             ],
             "checked": "2026-12-15"
           },
@@ -1647,8 +2323,8 @@
             "bodies": [
               "KC-40P1",
               "KC-700R",
-              "KC-C100",
               "KC-C70",
+              "KC-C100",
               "KC-M450"
             ],
             "items": [
@@ -1663,10 +2339,6 @@
             "bodies": [
               "KC-40TH4",
               "KC-40TH5",
-              "KC-500Y6",
-              "KC-500Y7",
-              "KC-500Y8",
-              "KC-500Y9",
               "KC-50E1",
               "KC-50E2",
               "KC-50TH1",
@@ -1674,6 +2346,10 @@
               "KC-50TH3",
               "KC-50TH4",
               "KC-50TH6",
+              "KC-500Y6",
+              "KC-500Y7",
+              "KC-500Y8",
+              "KC-500Y9",
               "KC-D40",
               "KC-D50",
               "KC-E40",
@@ -1714,8 +2390,8 @@
           },
           {
             "bodies": [
-              "KC-450Y3",
               "KC-45Y2",
+              "KC-450Y3",
               "KC-Y45",
               "KC-Z45"
             ],
@@ -1733,14 +2409,14 @@
           },
           {
             "bodies": [
-              "KC-500Y4",
-              "KC-500Y5",
               "KC-50E8",
               "KC-50E9",
-              "KC-700Y4",
-              "KC-700Y5",
               "KC-70E8",
               "KC-70E9",
+              "KC-500Y4",
+              "KC-500Y5",
+              "KC-700Y4",
+              "KC-700Y5",
               "KC-A40",
               "KC-A50",
               "KC-A70",
@@ -1779,10 +2455,25 @@
           },
           {
             "bodies": [
-              "KC-650Y3",
+              "KC-65E5",
+              "KC-W65"
+            ],
+            "items": [
+              "fz-w65hf",
+              "fz-pf70k1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-w65hf.html",
+              "https://cocorostore.jp.sharp/fz-pf70k1.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
               "KC-65E6",
               "KC-65E7",
               "KC-65Y2",
+              "KC-650Y3",
               "KC-Y65",
               "KC-Z65"
             ],
@@ -1800,25 +2491,10 @@
           },
           {
             "bodies": [
-              "KC-65E5",
-              "KC-W65"
-            ],
-            "items": [
-              "fz-w65hf",
-              "fz-pf70k1"
-            ],
-            "source": [
-              "https://cocorostore.jp.sharp/fz-w65hf.html",
-              "https://cocorostore.jp.sharp/fz-pf70k1.html"
-            ],
-            "checked": "2026-12-15"
-          },
-          {
-            "bodies": [
-              "KC-700Y6",
-              "KC-700Y7",
               "KC-70E1",
               "KC-70E2",
+              "KC-700Y6",
+              "KC-700Y7",
               "KC-D70",
               "KC-E70",
               "KC-Y80",
@@ -1976,23 +2652,14 @@
               "FU-D51",
               "FU-E51",
               "FU-F51",
-              "FU-G51",
-              "FU-H50",
-              "FU-J50",
-              "FU-L50",
-              "FU-L50BK",
-              "FU-N50",
-              "FU-N50BK",
-              "FU-P50",
-              "FU-R50",
-              "FU-S50",
-              "FU-Y43CX",
-              "FU-Z51CX"
+              "FU-G51"
             ],
             "items": [
+              "fz-a51hf",
               "fz-pf51f1"
             ],
             "source": [
+              "https://cocorostore.jp.sharp/fz-a51hf.html",
               "https://cocorostore.jp.sharp/fz-pf51f1.html"
             ],
             "checked": "2026-12-15"
@@ -2005,11 +2672,13 @@
             ],
             "items": [
               "fz-a80hf",
-              "fz-a80df"
+              "fz-a80df",
+              "fz-pf80f1"
             ],
             "source": [
               "https://cocorostore.jp.sharp/fz-a80hf.html",
-              "https://cocorostore.jp.sharp/fz-a80df.html"
+              "https://cocorostore.jp.sharp/fz-a80df.html",
+              "https://cocorostore.jp.sharp/fz-pf80f1.html"
             ],
             "checked": "2026-12-15"
           },
@@ -2022,10 +2691,54 @@
               "FU-L30"
             ],
             "items": [
-              "fz-f28sf"
+              "fz-f28sf",
+              "fz-pf28f1"
             ],
             "source": [
-              "https://cocorostore.jp.sharp/fz-f28sf.html"
+              "https://cocorostore.jp.sharp/fz-f28sf.html",
+              "https://cocorostore.jp.sharp/fz-pf28f1.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "FU-GK50",
+              "FU-JK50",
+              "FU-LK50",
+              "FU-PK50",
+              "FU-SK50"
+            ],
+            "items": [
+              "fz-gk50hf",
+              "fz-gk50df"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-gk50hf.html",
+              "https://cocorostore.jp.sharp/fz-gk50df.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "FU-H50",
+              "FU-J50",
+              "FU-L50",
+              "FU-L50BK",
+              "FU-N50",
+              "FU-N50BK",
+              "FU-P50",
+              "FU-R50",
+              "FU-S50"
+            ],
+            "items": [
+              "fz-gk50hf",
+              "fz-gk50df",
+              "fz-pf51f1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-gk50hf.html",
+              "https://cocorostore.jp.sharp/fz-gk50df.html",
+              "https://cocorostore.jp.sharp/fz-pf51f1.html"
             ],
             "checked": "2026-12-15"
           },
@@ -2042,6 +2755,34 @@
               "https://cocorostore.jp.sharp/fz-e75hf.html",
               "https://cocorostore.jp.sharp/fz-f70df.html",
               "https://cocorostore.jp.sharp/fz-pf80k1.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "FU-NC01",
+              "FU-PC01",
+              "FU-RC01",
+              "FU-SC01"
+            ],
+            "items": [
+              "fz-n15sf"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-n15sf.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "FU-Y43CX",
+              "FU-Z51CX"
+            ],
+            "items": [
+              "fz-pf51f1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-pf51f1.html"
             ],
             "checked": "2026-12-15"
           }
@@ -2062,6 +2803,18 @@
             ],
             "source": [
               "https://cocorostore.jp.sharp/fz-pf51f1.html"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "FP-AT3"
+            ],
+            "items": [
+              "fz-pf30f1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/fz-pf30f1.html"
             ],
             "checked": "2026-12-15"
           },
@@ -2115,7 +2868,7 @@
   },
   "qty_rewrite": [
     [
-      "(PF[178]0K1|PF51F1)",
+      "(PF[178]0K1|PF51F1|PF80F1|PF28F1|PF30F1)",
       "\\1/"
     ],
     [
