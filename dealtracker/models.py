@@ -73,6 +73,21 @@ def pairs(m: dict) -> list[tuple]:
     return list(out.values())
 
 
+def representatives(ents: list[dict]) -> set:
+    """検索に載せる型番（照合キーの集合）。シリーズごとに代表 1 つ（ユーザーの決定 2026-12-15）。
+
+    シリーズ＝型番の最初の数字より前（ES-LV・KI-RX など）と、使える消耗品の組の両方が同じ型番。消耗品が違えば中身も違うので別に数える。
+    代表は型番の自然な順でいちばん前。対応表だけで決まるので、価格や出品の有無が変わっても代表は変わらない
+    """
+    best: dict = {}
+    for m in ents:
+        items = frozenset((x["cat"]["id"], fl["id"]) for x, fl, _ in pairs(m))
+        k, v = (re.match(r"[^0-9]*", m["key"]).group(0), items), (natural(m["key"]), m["key"])
+        if k not in best or v < best[k]:
+            best[k] = v
+    return {v[1] for v in best.values()}
+
+
 def buy_text(cat: dict, sm: dict, o: dict) -> str:
     """出品 1 件の「何箱・何個分でいくら」。例：1箱 2個分"""
     return f'{o["boxes"]}{sm["pk"]}・{o["cups"]}{cat["unit"]}分'
@@ -109,7 +124,8 @@ def write_data(conf, ents: list[dict], write) -> None:
 def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     """型番ごとのページ（/kaden/model/<型番>/）を書き、検索に載せるページのパスを返す。has_page に当たる型番だけ作る。
 
-    値段の取れた消耗品が 1 つだけの型番は、同じ消耗品を使う型番どうしで中身がほぼ同じになるので、noindex にして sitemap に入れない
+    値段の取れた消耗品が 1 つだけの型番は、同じ消耗品を使う型番どうしで中身がほぼ同じになるので、noindex にして sitemap に入れない。
+    同じシリーズの型番どうしも同じ理由で、代表 1 つだけを検索に載せる（representatives）。ページと URL はすべて残す
     """
     from .capsules import SHIP, _mlabel, _pc, body_anchor, source_html
     from .common import shop_html
@@ -119,6 +135,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     for m in ents:
         for x, fl, _ in pairs(m):
             users.setdefault((x["cat"]["id"], fl["id"]), []).append(m)
+    reps = representatives(ents)
     r = "../../../"
 
     def offer_row(label, cg, sm, o):
@@ -170,12 +187,12 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
 {finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
         u = model_path(m["body"])
-        single = sum(1 for _, _, sm in ps if sm) < 2
+        hidden = sum(1 for _, _, sm in ps if sm) < 2 or m["key"] not in reps
         write(f"{u}index.html",
               page(conf, f'{m["body"]} に使える純正の消耗品（{kinds}）と最安値', body, 3,
                    f'{series}の {m["body"]} に使える純正の消耗品（{names}）の今日の最安値と単価、まとめ買いの最安がわかります。', updated,
-                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=single))
-        if not single:
+                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=hidden))
+        if not hidden:
             urls.append(u)
     return urls
 
