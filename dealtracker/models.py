@@ -107,7 +107,10 @@ def write_data(conf, ents: list[dict], write) -> None:
 
 
 def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
-    """型番ごとのページ（/kaden/model/<型番>/）を書き、作ったページのパスを返す。has_page に当たる型番だけ作る"""
+    """型番ごとのページ（/kaden/model/<型番>/）を書き、検索に載せるページのパスを返す。has_page に当たる型番だけ作る。
+
+    値段の取れた消耗品が 1 つだけの型番は、同じ消耗品を使う型番どうしで中身がほぼ同じになるので、noindex にして sitemap に入れない
+    """
     from .capsules import SHIP, _mlabel, _pc, body_anchor, source_html
     from .common import shop_html
     from .site import group_crumb, page, yen
@@ -167,11 +170,13 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
 {finder_html(r, updated, m["body"], "ほかの型番から探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
         u = model_path(m["body"])
+        single = sum(1 for _, _, sm in ps if sm) < 2
         write(f"{u}index.html",
               page(conf, f'{m["body"]} に使える純正の消耗品（{kinds}）と最安値', body, 3,
                    f'{series}の {m["body"]} に使える純正の消耗品（{names}）の今日の最安値と単価、まとめ買いの最安がわかります。', updated,
-                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)]))
-        urls.append(u)
+                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=single))
+        if not single:
+            urls.append(u)
     return urls
 
 
