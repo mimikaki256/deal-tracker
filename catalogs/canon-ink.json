@@ -1,0 +1,1847 @@
+{
+  "id": "canon-ink",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "canon-ink",
+  "about_label": "プリンターの純正インク（キヤノン）",
+  "about_unit_note": "プリンターのインクは1個あたり（マルチパックは色数で割った値）",
+  "nav_label": "プリンターの純正インク（キヤノン）",
+  "hub_name": "プリンターの純正インク（キヤノン）",
+  "card_title": "プリンターの純正インク（キヤノン）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "パック",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)([124-9]|1\\d|20)(?:色(?!対応)|個|本|コ)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|箱|パック|セット|点|本)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|箱|パック|点|本)(?:セット|組)",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})箱"
+  ],
+  "max_packs": 10,
+  "unit_price_range": [
+    700,
+    7000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "キヤノン 純正 インクカートリッジ",
+  "amazon_hub_label": "Amazonでキヤノンの純正インクを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "バラ売り",
+    "バラウリ",
+    "パッケージ破棄",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "リサイクル",
+    "再生",
+    "詰め替え",
+    "詰替",
+    "つめかえ",
+    "エコリカ",
+    "ECORICA",
+    "ジット",
+    "JIT",
+    "プレジール",
+    "サンワサプライ",
+    "エレコム",
+    "純正同等",
+    "純正品同等",
+    "同等品",
+    "代用",
+    "箱なし",
+    "箱無し",
+    "箱ナシ",
+    "箱潰れ",
+    "箱つぶれ",
+    "外箱なし",
+    "バルク",
+    "開封",
+    "期限切",
+    "使用済",
+    "空カートリッジ",
+    "インクのみ",
+    "並行輸入",
+    "海外",
+    "福袋",
+    "キヤノン対応",
+    "キャノン対応",
+    "CANON対応",
+    "様限定",
+    "法人限定",
+    "個人宅届け不可",
+    "個人宅配送不可"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "キヤノン純正インク {name} の最安値（1個あたり）",
+    "item_intro": "キヤノンのプリンター用の純正インク「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "キヤノン純正 {name} 最安値・価格比較",
+    "item_desc": "キヤノンの純正インク「{name}」の最安値を比較。今日は1個あたり{per}円から。送料無料の最安、まとめ買いの最安、対応するプリンターもわかります。",
+    "item_notes": [
+      "※ 品番・JANコード・対応機種は、キヤノン公式サイト（personal.canon.jp）のインクカートリッジのページで確認しています。マルチパックの個数（5個・6個）は、公式の型番（5MP・6MP）と色の表記によります。何パックかは商品名から自動で読み取っており、読み取れない出品や、互換品・リサイクル品・詰め替えインクと書かれた出品は除外しています。",
+      "※ 純正品かどうかの判定は、JANコードと商品名によるものです。ご購入の前に、販売ページで純正品の表記をご確認ください。",
+      "※ お使いのプリンターで使えるかは、本体の型番と、キヤノンの公式情報でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "キヤノン純正インクの最安値比較（1個あたり）",
+    "hub_intro": "キヤノンの家庭用プリンターで使う<b>純正インク</b>を、品番ごとに<b>1個あたりの価格</b>で比べています。標準容量・大容量・マルチパックは中身の量や組み合わせが違うので、見出しを分けています。",
+    "hub_points": [
+      "プリンターの機種によって使える品番が決まっています。まず、お使いの機種に合う品番を確かめてください。本体の型番から探せる対応表を載せています。",
+      "マルチパックの「1個あたり」は、パックの値段を色数（5色なら5個、6色なら6個）で割った値です。販売ページに「写真用紙つき」と書かれたパックもあります。",
+      "インクの中身の量は、標準容量と大容量、色によって違います。「1個あたり」は、同じ見出しの中で、同じ品番の買い方を比べるための値です。標準容量と大容量のどちらが割安かは、この値だけではわかりません。",
+      "5色パックと6色パックは、グレーなどの色が入るかどうかの違いです。機種によって使えるパックが違います。",
+      "メーカー純正品だけを比べています。互換インク・リサイクルインク・詰め替えインクは含めていません。",
+      "このページの価格は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・JANコード・対応機種は、キヤノン公式サイト（personal.canon.jp）で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "キヤノン純正インク 最安値比較（マルチパック・大容量・FINEカートリッジ）",
+    "hub_desc": "キヤノンの純正インク（BCI-331+330、BCI-381+380、BCI-371+370、BCI-351+350、BC-365・366、BC-345・346、BC-360・361、BC-340・341、BC-385・386 など）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "multi",
+      "label": "キヤノン マルチパック（標準容量）",
+      "note": "※ 1個あたりは、パックの値段を色数（5個または6個）で割った値です。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "multi-eco",
+      "label": "キヤノン マルチパック（BCI-381s＋380 家計応援パック）",
+      "note": "※ カラーは小容量（381s）、顔料ブラックは標準の 380 の組み合わせです。標準容量のパックとは中身の量が違うため、分けて載せています。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "multi-xl",
+      "label": "キヤノン マルチパック（大容量）",
+      "note": "※ 1個あたりは、パックの値段を色数（5個または6個）で割った値です。標準容量とは中身の量が違います。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "black",
+      "label": "キヤノン 顔料ブラック単品（標準容量）",
+      "note": "※ 1個入りです。大容量（XL）は別の見出しに分けています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "black-xl",
+      "label": "キヤノン 顔料ブラック単品（大容量 XL）",
+      "note": "※ 1個入りです。標準容量とは中身の量が違います。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "fine",
+      "label": "キヤノン FINEカートリッジ（標準容量）",
+      "note": "※ 1個入りです。ブラックと3色カラーは別の品番です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "fine-xl",
+      "label": "キヤノン FINEカートリッジ（大容量 XL）",
+      "note": "※ 1個入りです。標準容量とは中身の量が違います。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "bci-331-330-5c",
+      "name": "BCI-331+330 5色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-331+330 5色",
+      "group": "multi",
+      "note": "（BK/C/M/Y＋ブラック330）",
+      "must": [
+        "331",
+        "330"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292245837",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-331-330-6c",
+      "name": "BCI-331+330 6色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-331+330 6色",
+      "group": "multi",
+      "note": "（BK/C/M/Y/GY＋ブラック330）",
+      "must": [
+        "331",
+        "330"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292190007",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-381-380-6c",
+      "name": "BCI-381+380 6色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-381+380 6色",
+      "group": "multi",
+      "note": "（BK/C/M/Y/GY＋ブラック380）",
+      "must": [
+        "381",
+        "380"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292100044",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-381-380-5c",
+      "name": "BCI-381+380 5色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-381+380 5色",
+      "group": "multi",
+      "note": "（BK/C/M/Y＋ブラック380）",
+      "must": [
+        "381",
+        "380"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292100037",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-371-370-6c",
+      "name": "BCI-371+370 6色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-371+370 6色",
+      "group": "multi",
+      "note": "（BK/C/M/Y/GY＋ブラック370）",
+      "must": [
+        "371",
+        "370"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292044065",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-371-370-5c",
+      "name": "BCI-371+370 5色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-371+370 5色",
+      "group": "multi",
+      "note": "（BK/C/M/Y＋ブラック370）",
+      "must": [
+        "371",
+        "370"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292044058",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-351-350-5c",
+      "name": "BCI-351+350 5色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-351+350 5色",
+      "group": "multi",
+      "note": "（BK/C/M/Y＋ブラック350）",
+      "must": [
+        "351",
+        "350"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4960999918501",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-351-350-6c",
+      "name": "BCI-351+350 6色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-351+350 6色",
+      "group": "multi",
+      "note": "（BK/C/M/Y/GY＋ブラック350）",
+      "must": [
+        "351",
+        "350"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4960999919300",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-301-300-5c",
+      "name": "BCI-301+300 5色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-301+300 5色",
+      "group": "multi",
+      "note": "（BK/C/M/Y＋ブラック300）",
+      "must": [
+        "301",
+        "300"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292190014",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "xki-n21-n20-6c",
+      "name": "XKI-N21+N20 6色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 XKI-N21+N20 6色",
+      "group": "multi",
+      "note": "（BK/C/M/Y/PB＋ブラックN20）",
+      "must": [
+        "N21",
+        "N20"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        400,
+        2000
+      ],
+      "skus": [
+        {
+          "jan": "4549292189988",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "xki-n21-n20-5c",
+      "name": "XKI-N21+N20 5色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 XKI-N21+N20 5色",
+      "group": "multi",
+      "note": "（BK/C/M/Y＋ブラックN20）",
+      "must": [
+        "N21",
+        "N20"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        400,
+        2000
+      ],
+      "skus": [
+        {
+          "jan": "4549292189995",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "xki-n11-n10-6c",
+      "name": "XKI-N11+N10 6色マルチパック（標準容量）",
+      "amazon_name": "キヤノン 純正 XKI-N11+N10 6色",
+      "group": "multi",
+      "note": "（BK/C/M/Y/PB＋ブラックN10）",
+      "must": [
+        "N11",
+        "N10"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        400,
+        2000
+      ],
+      "skus": [
+        {
+          "jan": "4549292089172",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-381s-380-6c",
+      "name": "BCI-381s+380 6色マルチパック（家計応援パック）",
+      "amazon_name": "キヤノン 純正 BCI-381S+380 6色",
+      "group": "multi-eco",
+      "note": "（BK/C/M/Y/GY＋ブラック380）",
+      "must": [
+        "381",
+        "380"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292245851",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-381s-380-5c",
+      "name": "BCI-381s+380 5色マルチパック（家計応援パック）",
+      "amazon_name": "キヤノン 純正 BCI-381S+380 5色",
+      "group": "multi-eco",
+      "note": "（BK/C/M/Y＋ブラック380）",
+      "must": [
+        "381",
+        "380"
+      ],
+      "not": [
+        "XL",
+        "大容量"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292245868",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-371xl-370xl-6c",
+      "name": "BCI-371XL+370XL 6色マルチパック（大容量）",
+      "amazon_name": "キヤノン 純正 BCI-371XL+370XL 6色",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y/GY＋ブラック370XL）",
+      "must": [
+        "371",
+        "370",
+        "XL"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292131468",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-371xl-370xl-5c",
+      "name": "BCI-371XL+370XL 5色マルチパック（大容量）",
+      "amazon_name": "キヤノン 純正 BCI-371XL+370XL 5色",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y＋ブラック370XL）",
+      "must": [
+        "371",
+        "370",
+        "XL"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4549292131451",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-351xl-350xl-5c",
+      "name": "BCI-351XL+350XL 5色マルチパック（大容量）",
+      "amazon_name": "キヤノン 純正 BCI-351XL+350XL 5色",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y＋ブラック350XL）",
+      "must": [
+        "351",
+        "350",
+        "XL"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4960999918488",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-351xl-350xl-6c",
+      "name": "BCI-351XL+350XL 6色マルチパック（大容量）",
+      "amazon_name": "キヤノン 純正 BCI-351XL+350XL 6色",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y/GY＋ブラック350XL）",
+      "must": [
+        "351",
+        "350",
+        "XL"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4960999918495",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "xki-n11xl-n10xl-6c",
+      "name": "XKI-N11XL+N10XL 6色マルチパック（大容量）",
+      "amazon_name": "キヤノン 純正 XKI-N11XL+N10XL 6色",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y/PB＋ブラックN10XL）",
+      "must": [
+        "N11",
+        "N10",
+        "XL"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        400,
+        2000
+      ],
+      "skus": [
+        {
+          "jan": "4549292089158",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-330pgbk",
+      "name": "BCI-330PGBK（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-330PGBK",
+      "group": "black",
+      "note": "（1個）",
+      "must": [
+        "330"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "BCI-331",
+        "BCI331",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292185201",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-380pgbk",
+      "name": "BCI-380PGBK（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-380PGBK",
+      "group": "black",
+      "note": "（1個）",
+      "must": [
+        "380"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "BCI-381",
+        "BCI381",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292097627",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-370pgbk",
+      "name": "BCI-370PGBK（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-370PGBK",
+      "group": "black",
+      "note": "（1個）",
+      "must": [
+        "370"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "BCI-371",
+        "BCI371",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292033366",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-330xlpgbk",
+      "name": "BCI-330XLPGBK（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BCI-330XLPGBK",
+      "group": "black-xl",
+      "note": "（1個）",
+      "must": [
+        "330",
+        "XL"
+      ],
+      "not": [
+        "BCI-331",
+        "BCI331",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292185133",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-380xlpgbk",
+      "name": "BCI-380XLPGBK（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BCI-380XLPGBK",
+      "group": "black-xl",
+      "note": "（1個）",
+      "must": [
+        "380",
+        "XL"
+      ],
+      "not": [
+        "BCI-381",
+        "BCI381",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292097566",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-370xlpgbk",
+      "name": "BCI-370XLPGBK（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BCI-370XLPGBK",
+      "group": "black-xl",
+      "note": "（1個）",
+      "must": [
+        "370",
+        "XL"
+      ],
+      "not": [
+        "BCI-371",
+        "BCI371",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292033243",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-366",
+      "name": "BC-366（3色カラー・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-366",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "366"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "365"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292182644",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-365",
+      "name": "BC-365（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-365",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "365"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "366"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292182620",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-360",
+      "name": "BC-360（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-360",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "360"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "361"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292144567",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-361",
+      "name": "BC-361（3色カラー・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-361",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "361"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "360"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292144949",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-346",
+      "name": "BC-346（3色カラー・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-346",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "346"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "345"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292088601",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-345",
+      "name": "BC-345（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-345",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "345"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "346"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292088588",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-340",
+      "name": "BC-340（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-340",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "340"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "341"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4960999782294",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-341",
+      "name": "BC-341（3色カラー・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-341",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "341"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "340"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4960999782348",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-385",
+      "name": "BC-385（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-385",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "385"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "386"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292223286",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-386",
+      "name": "BC-386（3色カラー・標準容量）",
+      "amazon_name": "キヤノン 純正 BC-386",
+      "group": "fine",
+      "note": "（1個）",
+      "must": [
+        "386"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "385"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292223309",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-366xl",
+      "name": "BC-366XL（3色カラー・大容量）",
+      "amazon_name": "キヤノン 純正 BC-366XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "366",
+        "XL"
+      ],
+      "not": [
+        "365"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292182637",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-365xl",
+      "name": "BC-365XL（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BC-365XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "365",
+        "XL"
+      ],
+      "not": [
+        "366"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292182613",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-360xl",
+      "name": "BC-360XL（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BC-360XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "360",
+        "XL"
+      ],
+      "not": [
+        "361"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292144529",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-361xl",
+      "name": "BC-361XL（3色カラー・大容量）",
+      "amazon_name": "キヤノン 純正 BC-361XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "361",
+        "XL"
+      ],
+      "not": [
+        "360"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292144932",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-346xl",
+      "name": "BC-346XL（3色カラー・大容量）",
+      "amazon_name": "キヤノン 純正 BC-346XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "346",
+        "XL"
+      ],
+      "not": [
+        "345"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292088595",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-345xl",
+      "name": "BC-345XL（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BC-345XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "345",
+        "XL"
+      ],
+      "not": [
+        "346"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292088571",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-340xl",
+      "name": "BC-340XL（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BC-340XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "340",
+        "XL"
+      ],
+      "not": [
+        "341"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4960999782287",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-341xl",
+      "name": "BC-341XL（3色カラー・大容量）",
+      "amazon_name": "キヤノン 純正 BC-341XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "341",
+        "XL"
+      ],
+      "not": [
+        "340"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4960999782300",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-385xl",
+      "name": "BC-385XL（ブラック・大容量）",
+      "amazon_name": "キヤノン 純正 BC-385XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "385",
+        "XL"
+      ],
+      "not": [
+        "386"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292223279",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bc-386xl",
+      "name": "BC-386XL（3色カラー・大容量）",
+      "amazon_name": "キヤノン 純正 BC-386XL",
+      "group": "fine-xl",
+      "note": "（1個）",
+      "must": [
+        "386",
+        "XL"
+      ],
+      "not": [
+        "385"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        7000
+      ],
+      "skus": [
+        {
+          "jan": "4549292223293",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "機種別の対応表",
+    "link_label": "プリンターの型番から純正インクを探す（対応表）",
+    "item_th": "使える純正インク",
+    "body_th": "プリンターの型番",
+    "kind": "プリンターのインク",
+    "title": "キヤノン インク対応表（プリンターの型番から探す・純正）",
+    "h1": "プリンターの型番から探す キヤノン純正インクの対応表",
+    "desc": "キヤノンのプリンターの型番（TS8930・TS7430・TS3730・TS3330 など）から、使える純正インクの品番と今日の最安がわかる対応表。",
+    "intro": "お手元の<b>プリンターの型番</b>から、使える<b>キヤノン純正のインク</b>を探せます。各品番には、今日の最安を添えています。",
+    "notes": [
+      "※ 対応する機種は、キヤノン公式サイト（personal.canon.jp）の各インクのページにある「対応機種一覧」で確認しています。公式の表記の「PIXUS」は省いて型番だけを載せています。",
+      "※ このサイトで価格を比べている品番だけの対応表です。同じ機種で使える色ごとの単品など、載せていない純正インクもあります。ここに無い機種や品番は、キヤノンの公式サイトや取扱説明書でご確認ください。純正品だけを載せています（互換品・リサイクル品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "キヤノン プリンター（インクタンクを使う機種）",
+        "rows": [
+          {
+            "bodies": [
+              "TS8530",
+              "TS8630",
+              "TS8730",
+              "TS8830",
+              "TS8930"
+            ],
+            "items": [
+              "bci-331-330-5c",
+              "bci-331-330-6c",
+              "bci-330pgbk",
+              "bci-330xlpgbk"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5334C002",
+              "https://personal.canon.jp/product/supply/ink/5334C001",
+              "https://personal.canon.jp/product/supply/ink/5119C001",
+              "https://personal.canon.jp/product/supply/ink/5113C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TS7630"
+            ],
+            "items": [
+              "bci-331-330-5c",
+              "bci-330pgbk",
+              "bci-330xlpgbk"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5334C002",
+              "https://personal.canon.jp/product/supply/ink/5119C001",
+              "https://personal.canon.jp/product/supply/ink/5113C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TS8130",
+              "TS8230",
+              "TS8330",
+              "TS8430"
+            ],
+            "items": [
+              "bci-381-380-6c",
+              "bci-381-380-5c",
+              "bci-381s-380-6c",
+              "bci-381s-380-5c",
+              "bci-380pgbk",
+              "bci-380xlpgbk"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/2344C002",
+              "https://personal.canon.jp/product/supply/ink/2344C001",
+              "https://personal.canon.jp/product/supply/ink/2344C007",
+              "https://personal.canon.jp/product/supply/ink/2344C006",
+              "https://personal.canon.jp/product/supply/ink/2332C001",
+              "https://personal.canon.jp/product/supply/ink/2326C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TR703",
+              "TR703a",
+              "TR7530",
+              "TR8530",
+              "TR8630",
+              "TR8630a",
+              "TR9530",
+              "TR9530a",
+              "TS6130",
+              "TS6230",
+              "TS6330",
+              "TS7330",
+              "TS7430"
+            ],
+            "items": [
+              "bci-381-380-5c",
+              "bci-381s-380-5c",
+              "bci-380pgbk",
+              "bci-380xlpgbk"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/2344C001",
+              "https://personal.canon.jp/product/supply/ink/2344C006",
+              "https://personal.canon.jp/product/supply/ink/2332C001",
+              "https://personal.canon.jp/product/supply/ink/2326C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "MG6930",
+              "MG7730",
+              "MG7730F",
+              "TS8030",
+              "TS9030"
+            ],
+            "items": [
+              "bci-371-370-6c",
+              "bci-371-370-5c",
+              "bci-371xl-370xl-6c",
+              "bci-371xl-370xl-5c",
+              "bci-370pgbk",
+              "bci-370xlpgbk"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/0732C004",
+              "https://personal.canon.jp/product/supply/ink/0732C003",
+              "https://personal.canon.jp/product/supply/ink/0732C015",
+              "https://personal.canon.jp/product/supply/ink/0732C014",
+              "https://personal.canon.jp/product/supply/ink/0371C001",
+              "https://personal.canon.jp/product/supply/ink/0317C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "MG5730",
+              "TS5030",
+              "TS5030S",
+              "TS6030"
+            ],
+            "items": [
+              "bci-371-370-5c",
+              "bci-371xl-370xl-5c",
+              "bci-370pgbk",
+              "bci-370xlpgbk"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/0732C003",
+              "https://personal.canon.jp/product/supply/ink/0732C014",
+              "https://personal.canon.jp/product/supply/ink/0371C001",
+              "https://personal.canon.jp/product/supply/ink/0317C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "MG6330",
+              "MG6530",
+              "MG6730",
+              "MG7130",
+              "MG7530",
+              "MG7530F",
+              "iP8730"
+            ],
+            "items": [
+              "bci-351-350-5c",
+              "bci-351-350-6c",
+              "bci-351xl-350xl-5c",
+              "bci-351xl-350xl-6c"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/6552B003",
+              "https://personal.canon.jp/product/supply/ink/6552B004",
+              "https://personal.canon.jp/product/supply/ink/6552B001",
+              "https://personal.canon.jp/product/supply/ink/6552B002"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "MG5430",
+              "MG5530",
+              "MG5630",
+              "MX923",
+              "iP7230",
+              "iX6830"
+            ],
+            "items": [
+              "bci-351-350-5c",
+              "bci-351xl-350xl-5c"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/6552B003",
+              "https://personal.canon.jp/product/supply/ink/6552B001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TS7530"
+            ],
+            "items": [
+              "bci-301-300-5c"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5335C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "XK500",
+              "XK510"
+            ],
+            "items": [
+              "xki-n21-n20-6c",
+              "xki-n21-n20-5c"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5333C001",
+              "https://personal.canon.jp/product/supply/ink/5333C002"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "XK100",
+              "XK110",
+              "XK120",
+              "XK130",
+              "XK140"
+            ],
+            "items": [
+              "xki-n21-n20-5c"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5333C002"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "XK50",
+              "XK60",
+              "XK70",
+              "XK80",
+              "XK90"
+            ],
+            "items": [
+              "xki-n11-n10-6c",
+              "xki-n11xl-n10xl-6c"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/2172C004",
+              "https://personal.canon.jp/product/supply/ink/2172C002"
+            ],
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "キヤノン プリンター（FINEカートリッジを使う機種）",
+        "rows": [
+          {
+            "bodies": [
+              "TS3530",
+              "TS3730"
+            ],
+            "items": [
+              "bc-366",
+              "bc-365",
+              "bc-366xl",
+              "bc-365xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/4991C001",
+              "https://personal.canon.jp/product/supply/ink/4985C001",
+              "https://personal.canon.jp/product/supply/ink/4990C001",
+              "https://personal.canon.jp/product/supply/ink/4984C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TS5330",
+              "TS5430"
+            ],
+            "items": [
+              "bc-360",
+              "bc-361",
+              "bc-360xl",
+              "bc-361xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/3709C001",
+              "https://personal.canon.jp/product/supply/ink/3727C001",
+              "https://personal.canon.jp/product/supply/ink/3708C001",
+              "https://personal.canon.jp/product/supply/ink/3726C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TR4530",
+              "TS203",
+              "TS3130",
+              "TS3130S",
+              "TS3330"
+            ],
+            "items": [
+              "bc-346",
+              "bc-345",
+              "bc-346xl",
+              "bc-345xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/2161C001",
+              "https://personal.canon.jp/product/supply/ink/2159C001",
+              "https://personal.canon.jp/product/supply/ink/2160C001",
+              "https://personal.canon.jp/product/supply/ink/2158C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "MG2130",
+              "MG3130",
+              "MG3230",
+              "MG3530",
+              "MG3630",
+              "MG4130",
+              "MG4230",
+              "MX513",
+              "MX523",
+              "TS5130",
+              "TS5130S"
+            ],
+            "items": [
+              "bc-340",
+              "bc-341",
+              "bc-340xl",
+              "bc-341xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5213B001",
+              "https://personal.canon.jp/product/supply/ink/5215B001",
+              "https://personal.canon.jp/product/supply/ink/5211B001",
+              "https://personal.canon.jp/product/supply/ink/5214B001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "GM2030",
+              "GM4030"
+            ],
+            "items": [
+              "bc-341",
+              "bc-341xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/5215B001",
+              "https://personal.canon.jp/product/supply/ink/5214B001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TS6630",
+              "TS6730"
+            ],
+            "items": [
+              "bc-385",
+              "bc-386",
+              "bc-385xl",
+              "bc-386xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/6201C001",
+              "https://personal.canon.jp/product/supply/ink/6223C001",
+              "https://personal.canon.jp/product/supply/ink/6200C001",
+              "https://personal.canon.jp/product/supply/ink/6222C001"
+            ],
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "TS5530",
+              "TS5630"
+            ],
+            "items": [
+              "bc-386",
+              "bc-386xl"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/6223C001",
+              "https://personal.canon.jp/product/supply/ink/6222C001"
+            ],
+            "checked": "2026-12-15"
+          }
+        ]
+      }
+    ]
+  }
+}
