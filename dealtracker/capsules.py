@@ -800,6 +800,30 @@ q.addEventListener("input",f);s.addEventListener("change",f);f()}})();</script>
 """
 
 
+def _genuine(con, conf, cat: dict, today: str) -> dict:
+    """互換品のカタログ（"genuine_catalog"）で、商品ごとの純正品の今日の最安（1パックで買う場合）。{商品id: (純正のカタログ, 純正の商品, 出品)}
+    商品の "genuine" に書いた純正品の id と比べる。純正品の値段が取れていない商品は入らない"""
+    src = next((c for c in load_catalogs(conf) if c["id"] == cat.get("genuine_catalog")), None)
+    if not src:
+        return {}
+    cur = _current(con, src["id"], today, src["price_per"])
+    items = {f["id"]: f for f in src["items"]}
+    out = {}
+    for f in cat["items"]:
+        offers = [o for o in cur.get(f.get("genuine"), []) if o["boxes"] == 1]
+        if offers and f["genuine"] in items:
+            out[f["id"]] = (src, items[f["genuine"]], offers[0])
+    return out
+
+
+def _diff_text(per_unit: float, genuine_per_unit: float) -> str:
+    """互換品の単価と純正品の単価の差。「純正品より 120円（15%）安い」"""
+    d = genuine_per_unit - per_unit
+    if abs(d) < 0.05:
+        return "純正品と同じ"
+    return f'純正品より {_pc(abs(d))}円（{abs(d) / genuine_per_unit * 100:.0f}%）{"安い" if d > 0 else "高い"}'
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import models
     from .site import chart_svg, e, group_trail, page, yen
@@ -809,6 +833,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     if not cur:
         return []
     fmap = {f["id"]: f for f in cat["items"]}
+    genuine = _genuine(con, conf, cat, today)
     summary = []
 
     def buy(o, label="販売ページへ"):
@@ -876,11 +901,25 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
         g_item = next(g for g in cat["groups"] if g["id"] == fl["group"])
+        versus = ""  # 互換品のカタログだけ：純正品との差・注意・対応機種
+        if cat.get("compatible"):
+            if fid in genuine:
+                gc, gf, go = genuine[fid]
+                versus = (f'<div class="tablewrap"><table class="list"><thead><tr><th>1{pk}で買う最安</th><th>{pl}あたり</th><th>価格</th></tr></thead><tbody>'
+                          f'<tr><td>この商品（互換品）</td><td class="num"><b>{_pc(box["per_unit"])}円</b></td><td class="num">{yen(box["price"])}</td></tr>'
+                          f'<tr><td><a href="../../{gc["dir"]}/{gf["id"]}/index.html">純正品：{e(gf["name"])}</a></td><td class="num">{_pc(go["per_unit"])}円</td><td class="num">{yen(go["price"])}</td></tr>'
+                          f'</tbody></table></div><p><b>{_diff_text(box["per_unit"], go["per_unit"])}</b>（{pl}あたり。送料・ポイントは含みません）</p>')
+            versus = (f'<h2>純正品との単価の差</h2>{versus or "<p>同じ品番の純正品は、いまの価格が取れていないため、差を出していません。</p>"}'
+                      f'<p class="small">保証や相談先の違いは<a href="../../guide/genuine-vs-compatible/index.html">純正品と互換品の違い</a>で説明しています。</p>'
+                      + "".join(f"<p>※ {e(x)}</p>" for x in fl.get("cautions", []))
+                      + (f'<h2>対応するプリンター</h2><p>{e("、".join(fl["fits"]))}</p><p class="muted small">出典：<a href="{e(fl["source"])}" target="_blank" rel="noopener">メーカー公式の製品ページ</a>（{e(fl["checked"])} 確認）</p>'
+                         if fl.get("fits") else ""))
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
         body = f"""<div class="caphead">{pic(img, 120)}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
 {answer}
 {amz}
+{versus}
 <h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th></th></tr></thead><tbody>{rows_total}</tbody></table></div>
 <h2>{pl}あたりの最安値の推移</h2>
@@ -925,12 +964,15 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             + (f'<td class="num">{_pc(s["bulk"]["per_unit"])}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
                if s["bulk"] else '<td class="num muted">―</td>')
             + month_td(s)
+            + ((f'<td class="num">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
+                if s["fl"]["id"] in genuine else '<td class="num muted">―</td>') if cat.get("compatible") else "")
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
         sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                      f'<th>1{pk}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
+                     + (f"<th>純正品との差<br>（1{pk}で買う最安どうし）</th>" if cat.get("compatible") else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>'
                      + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") else "") + '</section>')

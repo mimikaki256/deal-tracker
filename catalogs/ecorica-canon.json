@@ -1,0 +1,1904 @@
+{
+ "id": "ecorica-canon",
+ "enabled": true,
+ "group": "kaden",
+ "section": "parts",
+ "dir": "ecorica-canon",
+ "compatible": true,
+ "genuine_catalog": "canon-ink",
+ "about_label": "リサイクルインク（エコリカ・キヤノン用）",
+ "about_unit_note": "リサイクルインクは1個あたり（マルチパックは色数で割った値）",
+ "nav_label": "リサイクルインク（エコリカ・キヤノン用）",
+ "hub_name": "リサイクルインク（エコリカ・キヤノン用）",
+ "card_title": "リサイクルインク（エコリカ・キヤノン用）。本体メーカーの品ではありません",
+ "unit": "個",
+ "count_word": "個",
+ "pack_word": "パック",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)([124-9]|1\\d|20)(?:色(?!対応)|個|本|コ)",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:個|コ|箱|パック|セット|点|本)",
+  "(?<!\\d)(\\d{1,2})(?:個|コ|箱|パック|点|本)(?:セット|組)",
+  "(?<!\\d)(\\d{1,2})セット",
+  "(?<!\\d)(\\d{1,2})箱"
+ ],
+ "max_packs": 10,
+ "unit_price_range": [
+  300,
+  6000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "エコリカ リサイクルインク キヤノン",
+ "amazon_hub_label": "Amazonでエコリカのリサイクルインクを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "選べる",
+  "よりどり",
+  "選り取り",
+  "詰め合わせ",
+  "詰合せ",
+  "アソート",
+  "ギフトセット",
+  "ギフトボックス",
+  "ギフトBOX",
+  "ギフト箱",
+  "お歳暮",
+  "お年賀",
+  "お試し",
+  "サンプル",
+  "トライアル",
+  "小分け",
+  "旧品",
+  "リニューアル前",
+  "アウトレット",
+  "生産終了",
+  "製造終了",
+  "バラ売り",
+  "バラウリ",
+  "パッケージ破棄",
+  "詰め替え",
+  "詰替",
+  "つめかえ",
+  "ジット",
+  "JIT",
+  "プレジール",
+  "サンワサプライ",
+  "箱なし",
+  "箱無し",
+  "箱ナシ",
+  "箱潰れ",
+  "箱つぶれ",
+  "外箱なし",
+  "バルク",
+  "開封",
+  "期限切",
+  "使用済",
+  "空カートリッジ",
+  "インクのみ",
+  "並行輸入",
+  "海外",
+  "福袋",
+  "様限定",
+  "法人限定",
+  "個人宅届け不可",
+  "個人宅配送不可"
+ ],
+ "name_strip": [
+  "\\(?顔料BK\\+染料[45]色\\)?",
+  "[45]色パック\\+3[0-9]0(?:XL)?PGBK(?:互換)?"
+ ],
+ "qty_rewrite": [
+  [
+   "(ECI-C3\\d\\d(?:XL)?-)([56])P(?=\\s*\\(?\\s*\\d+箱セット)",
+   "\\1\\2P \\2色 "
+  ]
+ ],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "エコリカ {name} リサイクルインクの最安値（1個あたり）",
+  "item_intro": "エコリカのリサイクルインク「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。<b>互換品です（キヤノンの純正品ではありません）。</b>使用済みの純正カートリッジを回収し、エコリカのインクを入れ直した品です。",
+  "item_title": "エコリカ {name} リサイクルインク 最安値・価格比較",
+  "item_desc": "エコリカのリサイクルインク「{name}」の最安値を比較。今日は1個あたり{per}円から。キヤノン純正品との差と、対応するプリンターもわかります。",
+  "item_notes": [
+   "※ エコリカの型番・JANコード・対応機種は、エコリカ公式サイト（www.ecorica.jp）の製品ページで確認しています。何パックかは商品名から自動で読み取っており、読み取れない出品は除外しています。",
+   "※ お使いのプリンターで使えるかは、ご購入の前に、エコリカの公式ページと販売ページの対応機種でご確認ください。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "エコリカのリサイクルインク（キヤノン用）の最安値比較（1個あたり）",
+  "hub_intro": "キヤノンの家庭用プリンターで使える、エコリカの<b>リサイクルインク</b>を<b>1個あたりの価格</b>で比べています。<b>互換品です（本体メーカーの品ではありません）。</b>純正品とは別の順位にして、同じ品番の純正品との差を並べました。",
+  "hub_points": [
+   "先に知っておきたいこと：プリンターメーカーの保証はありません（エコリカの公式サイトの記載）。色合いも、純正品と少し違うと案内されています。",
+   "印刷できる枚数について、エコリカは「純正品と同数以上印刷できるよう調整」と案内しています。当サイトは確かめていません。",
+   "不具合のときの相談先は、エコリカのお客様相談窓口です。ほかの会社の互換インクと混ぜて使った場合と、メーカーの修理対応期間が終わったプリンターの故障は、補償やサポートの対象外と案内されています。",
+   "BC-340・341・345・346 用は、インクの残量が表示されません。FAX つきの機種では使えないと書かれています。",
+   "純正品と互換品の違いは、<a href=\"../guide/genuine-vs-compatible/index.html\">選び方ガイド</a>にまとめています。純正品の価格は<a href=\"../canon-ink/index.html\">キヤノン純正インクの比較</a>で見られます。",
+   "このページの価格は、送料・ポイントを含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・JANコード・対応機種は、エコリカ公式サイト（www.ecorica.jp）で確認しています。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "エコリカ リサイクルインク（キヤノン用）最安値比較・純正品との差",
+  "hub_desc": "エコリカのキヤノン用リサイクルインク（BCI-331・381・371・351、BC-345・346、BC-340・341、BC-360・361、BC-365・366 用）の最安値を1個あたりで比較。キヤノン純正品との差がわかります。"
+ },
+ "groups": [
+  {
+   "id": "multi",
+   "label": "マルチパック（標準容量）",
+   "note": "※ 1個あたりは、パックの値段を色数（5個または6個）で割った値です。",
+   "pack_word": "パック",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "multi-xl",
+   "label": "マルチパック（大容量）",
+   "note": "※ 1個あたりは、パックの値段を色数（5個または6個）で割った値です。",
+   "pack_word": "パック",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "black",
+   "label": "顔料ブラックの単品",
+   "pack_word": "個",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "fine",
+   "label": "FINEカートリッジ用（標準容量）",
+   "pack_word": "個",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "fine-xl",
+   "label": "FINEカートリッジ用（大容量）",
+   "pack_word": "個",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "eci-c331-5p",
+   "name": "BCI-331+330 用 5色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C331-5P",
+   "group": "multi",
+   "note": "（ECI-C331-5P）",
+   "must": [
+    "331"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4582743751624",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-331+330/5MP",
+   "fits": [
+    "PIXUS TS7630BK",
+    "PIXUS TS7630WH",
+    "PIXUS TS8530BK",
+    "PIXUS TS8530RD",
+    "PIXUS TS8530WH",
+    "PIXUS TS8630BK",
+    "PIXUS TS8630RD",
+    "PIXUS TS8630WH",
+    "PIXUS TS8730BK",
+    "PIXUS TS8730RD",
+    "PIXUS TS8730WH",
+    "PIXUS TS8830BK",
+    "PIXUS TS8830WH",
+    "PIXUS TS8930BK",
+    "PIXUS TS8930WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C331-5P",
+   "checked": "2026-12-16",
+   "genuine": "bci-331-330-5c"
+  },
+  {
+   "id": "eci-c331-6p",
+   "name": "BCI-331+330 用 6色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C331-6P",
+   "group": "multi",
+   "note": "（ECI-C331-6P）",
+   "must": [
+    "331"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451408904",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-331+330/6MP",
+   "fits": [
+    "PIXUS TS8530BK",
+    "PIXUS TS8530RD",
+    "PIXUS TS8530WH",
+    "PIXUS TS8630BK",
+    "PIXUS TS8630RD",
+    "PIXUS TS8630WH",
+    "PIXUS TS8730BK",
+    "PIXUS TS8730RD",
+    "PIXUS TS8730WH",
+    "PIXUS TS8830BK",
+    "PIXUS TS8830WH",
+    "PIXUS TS8930BK",
+    "PIXUS TS8930WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C331-6P",
+   "checked": "2026-12-16",
+   "genuine": "bci-331-330-6c"
+  },
+  {
+   "id": "eci-c381-5p",
+   "name": "BCI-381+380 用 5色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C381-5P",
+   "group": "multi",
+   "note": "（ECI-C381-5P）",
+   "must": [
+    "381"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451404791",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-381+380/5MP",
+   "fits": [
+    "PIXUS TR703",
+    "PIXUS TR703a",
+    "PIXUS TR7530",
+    "PIXUS TR8530",
+    "PIXUS TR8630",
+    "PIXUS TR8630a",
+    "PIXUS TR9530aBK",
+    "PIXUS TR9530aWH",
+    "PIXUS TR9530BK",
+    "PIXUS TR9530WH",
+    "PIXUS TS6130BK",
+    "PIXUS TS6130WH",
+    "PIXUS TS6230BK",
+    "PIXUS TS6230WH",
+    "PIXUS TS6330BK",
+    "PIXUS TS6330WH",
+    "PIXUS TS7330BK",
+    "PIXUS TS7330NV",
+    "PIXUS TS7330WH",
+    "PIXUS TS7430BK",
+    "PIXUS TS7430NV",
+    "PIXUS TS7430WH",
+    "PIXUS TS8130BK",
+    "PIXUS TS8130RD",
+    "PIXUS TS8130WH",
+    "PIXUS TS8230BK",
+    "PIXUS TS8230RD",
+    "PIXUS TS8230WH",
+    "PIXUS TS8330BK",
+    "PIXUS TS8330RD",
+    "PIXUS TS8330WH",
+    "PIXUS TS8430BK",
+    "PIXUS TS8430RD",
+    "PIXUS TS8430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C381-5P",
+   "checked": "2026-12-16",
+   "genuine": "bci-381-380-5c"
+  },
+  {
+   "id": "eci-c381-6p",
+   "name": "BCI-381+380 用 6色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C381-6P",
+   "group": "multi",
+   "note": "（ECI-C381-6P）",
+   "must": [
+    "381"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451404807",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-381+380/6MP",
+   "fits": [
+    "PIXUS TS8130BK",
+    "PIXUS TS8130RD",
+    "PIXUS TS8130WH",
+    "PIXUS TS8230BK",
+    "PIXUS TS8230RD",
+    "PIXUS TS8230WH",
+    "PIXUS TS8330BK",
+    "PIXUS TS8330RD",
+    "PIXUS TS8330WH",
+    "PIXUS TS8430BK",
+    "PIXUS TS8430RD",
+    "PIXUS TS8430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C381-6P",
+   "checked": "2026-12-16",
+   "genuine": "bci-381-380-6c"
+  },
+  {
+   "id": "eci-c371-5p",
+   "name": "BCI-371+370 用 5色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C371-5P",
+   "group": "multi",
+   "note": "（ECI-C371-5P）",
+   "must": [
+    "371"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451400748",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-371+370/5MP",
+   "fits": [
+    "PIXUS MG5730BK",
+    "PIXUS MG5730BS",
+    "PIXUS MG5730WH",
+    "PIXUS MG6930BK",
+    "PIXUS MG6930WH",
+    "PIXUS MG7730BK",
+    "PIXUS MG7730F",
+    "PIXUS MG7730GL",
+    "PIXUS MG7730RD",
+    "PIXUS MG7730WH",
+    "PIXUS TS5030BK",
+    "PIXUS TS5030SBK",
+    "PIXUS TS5030SGY",
+    "PIXUS TS5030SWH",
+    "PIXUS TS5030WH",
+    "TS6030BK",
+    "TS6030WH",
+    "TS8030BK",
+    "TS8030BW",
+    "TS8030RD",
+    "TS8030WH",
+    "TS9030RD",
+    "TS9030WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C371-5P",
+   "checked": "2026-12-16",
+   "genuine": "bci-371-370-5c"
+  },
+  {
+   "id": "eci-c371-6p",
+   "name": "BCI-371+370 用 6色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C371-6P",
+   "group": "multi",
+   "note": "（ECI-C371-6P）",
+   "must": [
+    "371"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451400755",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-371+370/6MP",
+   "fits": [
+    "PIXUS MG6930BK",
+    "PIXUS MG6930WH",
+    "PIXUS MG7730BK",
+    "PIXUS MG7730F",
+    "PIXUS MG7730GL",
+    "PIXUS MG7730RD",
+    "PIXUS MG7730WH",
+    "PIXUS TS8030BK",
+    "PIXUS TS8030BW",
+    "PIXUS TS8030RD",
+    "PIXUS TS8030WH",
+    "PIXUS TS9030RD",
+    "PIXUS TS9030WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C371-6P",
+   "checked": "2026-12-16",
+   "genuine": "bci-371-370-6c"
+  },
+  {
+   "id": "eci-c351-5p",
+   "name": "BCI-351+350 用 5色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C351-5P",
+   "group": "multi",
+   "note": "（ECI-C351-5P）",
+   "must": [
+    "351"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451400076",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-351+350/5MP",
+   "fits": [
+    "PIXUS iP7230",
+    "PIXUS iX6830",
+    "PIXUS MG5430",
+    "PIXUS MG5530BK",
+    "PIXUS MG5530WH",
+    "PIXUS MG5630BK",
+    "PIXUS MG5630WH",
+    "PIXUS MX923"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C351-5P",
+   "checked": "2026-12-16",
+   "genuine": "bci-351-350-5c"
+  },
+  {
+   "id": "eci-c351-6p",
+   "name": "BCI-351+350 用 6色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C351-6P",
+   "group": "multi",
+   "note": "（ECI-C351-6P）",
+   "must": [
+    "351"
+   ],
+   "not": [
+    "XL",
+    "大容量"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451400083",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-351+350/6MP",
+   "fits": [
+    "PIXUS iP8730",
+    "PIXUS MG6330BK",
+    "PIXUS MG6330BL",
+    "PIXUS MG6330GR",
+    "PIXUS MG6330PR",
+    "PIXUS MG6330WH",
+    "PIXUS MG6530",
+    "PIXUS MG6730BK",
+    "PIXUS MG6730WH",
+    "PIXUS MG7130BK",
+    "PIXUS MG7130BW",
+    "PIXUS MG7130RD",
+    "PIXUS MG7130WH",
+    "PIXUS MG7530BK",
+    "PIXUS MG7530BW",
+    "PIXUS MG7530F",
+    "PIXUS MG7530OR",
+    "PIXUS MG7530WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C351-6P",
+   "checked": "2026-12-16",
+   "genuine": "bci-351-350-6c"
+  },
+  {
+   "id": "eci-c301-5p",
+   "name": "BCI-301+300 用 5色パック（標準容量）",
+   "amazon_name": "エコリカ ECI-C301-5P",
+   "group": "multi",
+   "note": "（ECI-C301-5P）",
+   "must": [
+    "301"
+   ],
+   "not": [
+    "XL"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451408836",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-301+300/5MP",
+   "fits": [
+    "PIXUS TS7530BK",
+    "PIXUS TS7530BL",
+    "PIXUS TS7530WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C301-5P",
+   "checked": "2026-12-16",
+   "genuine": "bci-301-300-5c"
+  },
+  {
+   "id": "eci-c331xl-6p",
+   "name": "BCI-331XL+330XL 用 6色パック（大容量）",
+   "amazon_name": "エコリカ ECI-C331XL-6P",
+   "group": "multi-xl",
+   "note": "（ECI-C331XL-6P）",
+   "must": [
+    "331"
+   ],
+   "not": [
+    "+BK",
+    "350XLPGBK×"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451407983",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-331XL+330XL/6MP",
+   "fits": [
+    "PIXUS TS8530BK",
+    "PIXUS TS8530RD",
+    "PIXUS TS8530WH",
+    "PIXUS TS8630BK",
+    "PIXUS TS8630RD",
+    "PIXUS TS8630WH",
+    "PIXUS TS8730BK",
+    "PIXUS TS8730RD",
+    "PIXUS TS8730WH",
+    "PIXUS TS8830BK",
+    "PIXUS TS8930BK",
+    "PIXUS TS8930WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C331XL-6P",
+   "checked": "2026-12-16"
+  },
+  {
+   "id": "eci-c381xl-5p",
+   "name": "BCI-381XL+380XL 用 5色パック（大容量）",
+   "amazon_name": "エコリカ ECI-C381XL-5P",
+   "group": "multi-xl",
+   "note": "（ECI-C381XL-5P）",
+   "must": [
+    "381"
+   ],
+   "not": [
+    "+BK",
+    "350XLPGBK×"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451408676",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-381XL+380XL/5MP",
+   "fits": [
+    "PIXUS TR703",
+    "PIXUS TR703a",
+    "PIXUS TR7530",
+    "PIXUS TR8530",
+    "PIXUS TR8630",
+    "PIXUS TR8630a",
+    "PIXUS TR9530aBK",
+    "PIXUS TR9530aWH",
+    "PIXUS TR9530BK",
+    "PIXUS TR9530WH",
+    "PIXUS TS6130BK",
+    "PIXUS TS6130WH",
+    "PIXUS TS6230BK",
+    "PIXUS TS6230WH",
+    "PIXUS TS6330BK",
+    "PIXUS TS6330WH",
+    "PIXUS TS7330BK",
+    "PIXUS TS7330NV",
+    "PIXUS TS7330WH",
+    "PIXUS TS7430BK",
+    "PIXUS TS7430NV",
+    "PIXUS TS7430WH",
+    "PIXUS TS8130BK",
+    "PIXUS TS8130RD",
+    "PIXUS TS8130WH",
+    "PIXUS TS8230BK",
+    "PIXUS TS8230RD",
+    "PIXUS TS8230WH",
+    "PIXUS TS8330BK",
+    "PIXUS TS8330RD",
+    "PIXUS TS8330WH",
+    "PIXUS TS8430BK",
+    "PIXUS TS8430RD",
+    "PIXUS TS8430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C381XL-5P",
+   "checked": "2026-12-16"
+  },
+  {
+   "id": "eci-c381xl-6p",
+   "name": "BCI-381XL+380XL 用 6色パック（大容量）",
+   "amazon_name": "エコリカ ECI-C381XL-6P",
+   "group": "multi-xl",
+   "note": "（ECI-C381XL-6P）",
+   "must": [
+    "381"
+   ],
+   "not": [
+    "+BK",
+    "350XLPGBK×"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451408683",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-381XL+380XL/6MP",
+   "fits": [
+    "PIXUS TS8130BK",
+    "PIXUS TS8130RD",
+    "PIXUS TS8130WH",
+    "PIXUS TS8230BK",
+    "PIXUS TS8230RD",
+    "PIXUS TS8230WH",
+    "PIXUS TS8330BK",
+    "PIXUS TS8330RD",
+    "PIXUS TS8330WH",
+    "PIXUS TS8430BK",
+    "PIXUS TS8430RD",
+    "PIXUS TS8430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C381XL-6P",
+   "checked": "2026-12-16"
+  },
+  {
+   "id": "eci-c371xl-6p",
+   "name": "BCI-371XL+370XL 用 6色パック（大容量）",
+   "amazon_name": "エコリカ ECI-C371XL-6P",
+   "group": "multi-xl",
+   "note": "（ECI-C371XL-6P）",
+   "must": [
+    "371"
+   ],
+   "not": [
+    "+BK",
+    "350XLPGBK×"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4562451400779",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-371XL+370XL/6MP",
+   "fits": [
+    "PIXUS MG6930BK",
+    "PIXUS MG6930WH",
+    "PIXUS MG7730BK",
+    "PIXUS MG7730F",
+    "PIXUS MG7730GL",
+    "PIXUS MG7730RD",
+    "PIXUS MG7730WH",
+    "PIXUS TS8030BK",
+    "PIXUS TS8030BW",
+    "PIXUS TS8030RD",
+    "PIXUS TS8030WH",
+    "PIXUS TS9030RD",
+    "TS9030WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C371XL-6P",
+   "checked": "2026-12-16",
+   "genuine": "bci-371xl-370xl-6c"
+  },
+  {
+   "id": "eci-c351xl-5p",
+   "name": "BCI-351XL+350XL 用 5色パック（大容量）",
+   "amazon_name": "エコリカ ECI-C351XL-5P",
+   "group": "multi-xl",
+   "note": "（ECI-C351XL-5P）",
+   "must": [
+    "351"
+   ],
+   "not": [
+    "+BK",
+    "350XLPGBK×"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4571163366709",
+     "count": 5,
+     "units": 5,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-351XL+350XL/5MP",
+   "fits": [
+    "PIXUS iP7230",
+    "PIXUS iP8730",
+    "PIXUS iX6830",
+    "PIXUS MG5430",
+    "PIXUS MG5530BK",
+    "PIXUS MG5530WH",
+    "PIXUS MG5630BK",
+    "PIXUS MG5630WH",
+    "PIXUS MG6330BK",
+    "PIXUS MG6330BL",
+    "PIXUS MG6330GR",
+    "PIXUS MG6330PR",
+    "PIXUS MG6330WH",
+    "PIXUS MG6530",
+    "PIXUS MG6730BK",
+    "PIXUS MG6730WH",
+    "PIXUS MG7130BK",
+    "PIXUS MG7130BW",
+    "PIXUS MG7130RD",
+    "PIXUS MG7130WH",
+    "PIXUS MG7530BK",
+    "PIXUS MG7530BW",
+    "PIXUS MG7530F",
+    "PIXUS MG7530OR",
+    "PIXUS MG7530WH",
+    "PIXUS MX923"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C351XL-5P",
+   "checked": "2026-12-16",
+   "genuine": "bci-351xl-350xl-5c"
+  },
+  {
+   "id": "eci-c351xl-6p",
+   "name": "BCI-351XL+350XL 用 6色パック（大容量）",
+   "amazon_name": "エコリカ ECI-C351XL-6P",
+   "group": "multi-xl",
+   "note": "（ECI-C351XL-6P）",
+   "must": [
+    "351"
+   ],
+   "not": [
+    "+BK",
+    "350XLPGBK×"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    2200
+   ],
+   "skus": [
+    {
+     "jan": "4571163366716",
+     "count": 6,
+     "units": 6,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-351XL+350XL/6MP",
+   "fits": [
+    "PIXUS iP8730",
+    "PIXUS MG6330BK",
+    "PIXUS MG6330BL",
+    "PIXUS MG6330GR",
+    "PIXUS MG6330PR",
+    "PIXUS MG6330WH",
+    "PIXUS MG6530",
+    "PIXUS MG6730BK",
+    "PIXUS MG6730WH",
+    "PIXUS MG7130BK",
+    "PIXUS MG7130BW",
+    "PIXUS MG7130RD",
+    "PIXUS MG7130WH",
+    "PIXUS MG7530BK",
+    "PIXUS MG7530BW",
+    "PIXUS MG7530F",
+    "PIXUS MG7530OR",
+    "PIXUS MG7530WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C351XL-6P",
+   "checked": "2026-12-16",
+   "genuine": "bci-351xl-350xl-6c"
+  },
+  {
+   "id": "eci-c330b",
+   "name": "BCI-330PGBK 用（ブラック・標準容量）",
+   "amazon_name": "エコリカ ECI-C330B",
+   "group": "black",
+   "note": "（ECI-C330B）",
+   "must": [
+    "330"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "パック"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    3500
+   ],
+   "skus": [
+    {
+     "jan": "4562451408843",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-330PGBK",
+   "fits": [
+    "PIXUS TS7630BK",
+    "PIXUS TS7630WH",
+    "PIXUS TS8530BK",
+    "PIXUS TS8530RD",
+    "PIXUS TS8530WH",
+    "PIXUS TS8630BK",
+    "PIXUS TS8630RD",
+    "PIXUS TS8630WH",
+    "PIXUS TS8730BK",
+    "PIXUS TS8730RD",
+    "PIXUS TS8730WH",
+    "PIXUS TS8830BK",
+    "PIXUS TS8830WH",
+    "PIXUS TS8930BK",
+    "PIXUS TS8930WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C330B",
+   "checked": "2026-12-16",
+   "genuine": "bci-330pgbk"
+  },
+  {
+   "id": "eci-c380b",
+   "name": "BCI-380PGBK 用（ブラック・標準容量）",
+   "amazon_name": "エコリカ ECI-C380B",
+   "group": "black",
+   "note": "（ECI-C380B）",
+   "must": [
+    "380"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "パック"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    3500
+   ],
+   "skus": [
+    {
+     "jan": "4562451404739",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-380PGBK",
+   "fits": [
+    "PIXUS TR703",
+    "PIXUS TR703a",
+    "PIXUS TR7530",
+    "PIXUS TR8530",
+    "PIXUS TR8630",
+    "PIXUS TR8630a",
+    "PIXUS TR9530aBK",
+    "PIXUS TR9530aWH",
+    "PIXUS TR9530BK",
+    "PIXUS TR9530WH",
+    "PIXUS TS6130BK",
+    "PIXUS TS6130WH",
+    "PIXUS TS6230BK",
+    "PIXUS TS6230WH",
+    "PIXUS TS6330BK",
+    "PIXUS TS6330WH",
+    "PIXUS TS7330BK",
+    "PIXUS TS7330NV",
+    "PIXUS TS7330WH",
+    "PIXUS TS7430BK",
+    "PIXUS TS7430NV",
+    "PIXUS TS7430WH",
+    "PIXUS TS8130BK",
+    "PIXUS TS8130RD",
+    "PIXUS TS8130WH",
+    "PIXUS TS8230BK",
+    "PIXUS TS8230RD",
+    "PIXUS TS8230WH",
+    "PIXUS TS8330BK",
+    "PIXUS TS8330RD",
+    "PIXUS TS8330WH",
+    "PIXUS TS8430BK",
+    "PIXUS TS8430RD",
+    "PIXUS TS8430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C380B",
+   "checked": "2026-12-16",
+   "genuine": "bci-380pgbk"
+  },
+  {
+   "id": "eci-c330xlb",
+   "name": "BCI-330XLPGBK 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C330XLB",
+   "group": "black",
+   "note": "（ECI-C330XLB）",
+   "must": [
+    "330",
+    "XL"
+   ],
+   "not": [
+    "色パック",
+    "-2P"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    3500
+   ],
+   "skus": [
+    {
+     "jan": "4562451408911",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-330XLPGBK",
+   "fits": [
+    "PIXUS TS7630BK",
+    "PIXUS TS7630WH",
+    "PIXUS TS8530BK",
+    "PIXUS TS8530RD",
+    "PIXUS TS8530WH",
+    "PIXUS TS8630BK",
+    "PIXUS TS8630RD",
+    "PIXUS TS8630WH",
+    "PIXUS TS8730BK",
+    "PIXUS TS8730RD",
+    "PIXUS TS8730WH",
+    "PIXUS TS8830BK",
+    "PIXUS TS8830WH",
+    "PIXUS TS8930BK",
+    "PIXUS TS8930WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C330XLB",
+   "checked": "2026-12-16",
+   "genuine": "bci-330xlpgbk"
+  },
+  {
+   "id": "eci-c380xlb",
+   "name": "BCI-380XLPGBK 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C380XLB",
+   "group": "black",
+   "note": "（ECI-C380XLB）",
+   "must": [
+    "380",
+    "XL"
+   ],
+   "not": [
+    "色パック",
+    "-2P"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    3500
+   ],
+   "skus": [
+    {
+     "jan": "4562451404814",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-380XLPGBK",
+   "fits": [
+    "PIXUS TR703",
+    "PIXUS TR703a",
+    "PIXUS TR7530",
+    "PIXUS TR8530",
+    "PIXUS TR8630",
+    "PIXUS TR8630a",
+    "PIXUS TR9530aBK",
+    "PIXUS TR9530aWH",
+    "PIXUS TR9530BK",
+    "PIXUS TR9530WH",
+    "PIXUS TS6130BK",
+    "PIXUS TS6130WH",
+    "PIXUS TS6230BK",
+    "PIXUS TS6230WH",
+    "PIXUS TS6330BK",
+    "PIXUS TS6330WH",
+    "PIXUS TS7330BK",
+    "PIXUS TS7330NV",
+    "PIXUS TS7330WH",
+    "PIXUS TS7430BK",
+    "PIXUS TS7430NV",
+    "PIXUS TS7430WH",
+    "PIXUS TS8130BK",
+    "PIXUS TS8130RD",
+    "PIXUS TS8130WH",
+    "PIXUS TS8230BK",
+    "PIXUS TS8230RD",
+    "PIXUS TS8230WH",
+    "PIXUS TS8330BK",
+    "PIXUS TS8330RD",
+    "PIXUS TS8330WH",
+    "PIXUS TS8430BK",
+    "PIXUS TS8430RD",
+    "PIXUS TS8430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C380XLB",
+   "checked": "2026-12-16",
+   "genuine": "bci-380xlpgbk"
+  },
+  {
+   "id": "eci-c370xlb",
+   "name": "BCI-370XLPGBK 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C370XLB",
+   "group": "black",
+   "note": "（ECI-C370XLB）",
+   "must": [
+    "370",
+    "XL"
+   ],
+   "not": [
+    "色パック",
+    "-2P"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    300,
+    3500
+   ],
+   "skus": [
+    {
+     "jan": "4562451400687",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BCI-370XLPGBK",
+   "fits": [
+    "PIXUS MG5730BK",
+    "PIXUS MG5730BS",
+    "PIXUS MG5730WH",
+    "PIXUS MG6930BK",
+    "PIXUS MG6930WH",
+    "PIXUS MG7730BK",
+    "PIXUS MG7730F",
+    "PIXUS MG7730GL",
+    "PIXUS MG7730RD",
+    "PIXUS MG7730WH",
+    "PIXUS TS5030BK",
+    "PIXUS TS5030SBK",
+    "PIXUS TS5030SGY",
+    "PIXUS TS5030SWH",
+    "PIXUS TS5030WH",
+    "TS6030BK",
+    "TS6030WH",
+    "TS8030BK",
+    "TS8030BW",
+    "TS8030RD",
+    "TS8030WH",
+    "TS9030RD",
+    "TS9030WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C370XLB",
+   "checked": "2026-12-16",
+   "genuine": "bci-370xlpgbk"
+  },
+  {
+   "id": "eci-c345b-v",
+   "name": "BC-345 用（ブラック・標準容量）",
+   "amazon_name": "エコリカ ECI-C345B-V",
+   "group": "fine",
+   "note": "（ECI-C345B-V）",
+   "must": [
+    "345"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C346"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451402605",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-345",
+   "fits": [
+    "PIXUS TS203",
+    "PIXUS TS3130",
+    "PIXUS TS3130S",
+    "PIXUS TS3330BK",
+    "PIXUS TS3330WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C345B-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-345",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 TR4530。"
+   ]
+  },
+  {
+   "id": "eci-c346c-v",
+   "name": "BC-346 用（カラー・標準容量）",
+   "amazon_name": "エコリカ ECI-C346C-V",
+   "group": "fine",
+   "note": "（ECI-C346C-V）",
+   "must": [
+    "346"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C345"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451402612",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-346",
+   "fits": [
+    "PIXUS TS203",
+    "PIXUS TS3130",
+    "PIXUS TS3130S",
+    "PIXUS TS3330BK",
+    "PIXUS TS3330WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C346C-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-346",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 TR4530。"
+   ]
+  },
+  {
+   "id": "eci-c345xlb-v",
+   "name": "BC-345XL 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C345XLB-V",
+   "group": "fine-xl",
+   "note": "（ECI-C345XLB-V）",
+   "must": [
+    "345",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C346"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451402629",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-345XL",
+   "fits": [
+    "PIXUS TS203",
+    "PIXUS TS3130",
+    "PIXUS TS3130S",
+    "PIXUS TS3330BK",
+    "PIXUS TS3330WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C345XLB-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-345xl",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 TR4530。"
+   ]
+  },
+  {
+   "id": "eci-c346xlc-v",
+   "name": "BC-346XL 用（カラー・大容量）",
+   "amazon_name": "エコリカ ECI-C346XLC-V",
+   "group": "fine-xl",
+   "note": "（ECI-C346XLC-V）",
+   "must": [
+    "346",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C345"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451402636",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-346XL",
+   "fits": [
+    "PIXUS TS203",
+    "PIXUS TS3130",
+    "PIXUS TS3130S",
+    "PIXUS TS3330BK",
+    "PIXUS TS3330WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C346XLC-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-346xl",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 TR4530。"
+   ]
+  },
+  {
+   "id": "eci-c340b-v",
+   "name": "BC-340 用（ブラック・標準容量）",
+   "amazon_name": "エコリカ ECI-C340B-V",
+   "group": "fine",
+   "note": "（ECI-C340B-V）",
+   "must": [
+    "340"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C341"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4571163365641",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-340",
+   "fits": [
+    "PIXUS MG2130",
+    "PIXUS MG3130",
+    "PIXUS MG3230",
+    "PIXUS MG3530BK",
+    "PIXUS MG3530WH",
+    "PIXUS MG3630BK",
+    "PIXUS MG3630RD",
+    "PIXUS MG3630WH",
+    "PIXUS MG4130",
+    "PIXUS MG4230",
+    "PIXUS TS5130SBK",
+    "PIXUS TS5130SWH",
+    "TS5130BK",
+    "TS5130WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C340B-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-340",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 PIXUS MX513/ PIXUS MX523。"
+   ]
+  },
+  {
+   "id": "eci-c341c-v",
+   "name": "BC-341 用（カラー・標準容量）",
+   "amazon_name": "エコリカ ECI-C341C-V",
+   "group": "fine",
+   "note": "（ECI-C341C-V）",
+   "must": [
+    "341"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C340"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4571163365658",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-341",
+   "fits": [
+    "GM2030",
+    "GM4030",
+    "PIXUS MG2130",
+    "PIXUS MG3130",
+    "PIXUS MG3230",
+    "PIXUS MG3530BK",
+    "PIXUS MG3530WH",
+    "PIXUS MG3630BK",
+    "PIXUS MG3630RD",
+    "PIXUS MG3630WH",
+    "PIXUS MG4130",
+    "PIXUS MG4230",
+    "PIXUS TS5130SBK",
+    "PIXUS TS5130SWH",
+    "TS5130BK",
+    "TS5130WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C341C-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-341",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 PIXUS MX513/ PIXUS MX523。"
+   ]
+  },
+  {
+   "id": "eci-c340xlb-v",
+   "name": "BC-340XL 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C340XLB-V",
+   "group": "fine-xl",
+   "note": "（ECI-C340XLB-V）",
+   "must": [
+    "340",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C341"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4571163365665",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-340XL",
+   "fits": [
+    "PIXUS MG2130",
+    "PIXUS MG3130",
+    "PIXUS MG3230",
+    "PIXUS MG3530BK",
+    "PIXUS MG3530WH",
+    "PIXUS MG3630BK",
+    "PIXUS MG3630RD",
+    "PIXUS MG3630WH",
+    "PIXUS MG4130",
+    "PIXUS MG4230",
+    "PIXUS TS5130SBK",
+    "PIXUS TS5130SWH",
+    "TS5130BK",
+    "TS5130WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C340XLB-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-340xl",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 PIXUS MX513/ PIXUS MX523。"
+   ]
+  },
+  {
+   "id": "eci-c341xlc-v",
+   "name": "BC-341XL 用（カラー・大容量）",
+   "amazon_name": "エコリカ ECI-C341XLC-V",
+   "group": "fine-xl",
+   "note": "（ECI-C341XLC-V）",
+   "must": [
+    "341",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C340"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4571163365672",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-341XL",
+   "fits": [
+    "GM2030",
+    "GM4030",
+    "PIXUS MG2130",
+    "PIXUS MG3130",
+    "PIXUS MG3230",
+    "PIXUS MG3530BK",
+    "PIXUS MG3530WH",
+    "PIXUS MG3630BK",
+    "PIXUS MG3630RD",
+    "PIXUS MG3630WH",
+    "PIXUS MG4130",
+    "PIXUS MG4230",
+    "PIXUS TS5130SBK",
+    "PIXUS TS5130SWH",
+    "TS5130BK",
+    "TS5130WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C341XLC-V",
+   "checked": "2026-12-16",
+   "genuine": "bc-341xl",
+   "cautions": [
+    "インクの残量は表示されません（エコリカの公式ページの記載）。",
+    "使えない機種の記載があります：FAX機能付きプリンタ―ではご使用いただけません。 PIXUS MX513/ PIXUS MX523。"
+   ]
+  },
+  {
+   "id": "eci-c360b",
+   "name": "BC-360 用（ブラック・標準容量）",
+   "amazon_name": "エコリカ ECI-C360B",
+   "group": "fine",
+   "note": "（ECI-C360B）",
+   "must": [
+    "360"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C361"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451408478",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-360",
+   "fits": [
+    "PIXUS TS5330BK",
+    "PIXUS TS5330PK",
+    "PIXUS TS5330WH",
+    "PIXUS TS5430BK",
+    "PIXUS TS5430PK",
+    "PIXUS TS5430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C360B",
+   "checked": "2026-12-16",
+   "genuine": "bc-360"
+  },
+  {
+   "id": "eci-c361c",
+   "name": "BC-361 用（カラー・標準容量）",
+   "amazon_name": "エコリカ ECI-C361C",
+   "group": "fine",
+   "note": "（ECI-C361C）",
+   "must": [
+    "361"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C360"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451408485",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-361",
+   "fits": [
+    "PIXUS TS5330BK",
+    "PIXUS TS5330PK",
+    "PIXUS TS5330WH",
+    "PIXUS TS5430BK",
+    "PIXUS TS5430PK",
+    "PIXUS TS5430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C361C",
+   "checked": "2026-12-16",
+   "genuine": "bc-361"
+  },
+  {
+   "id": "eci-c360xlb",
+   "name": "BC-360XL 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C360XLB",
+   "group": "fine-xl",
+   "note": "（ECI-C360XLB）",
+   "must": [
+    "360",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C361"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451408492",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-360XL",
+   "fits": [
+    "PIXUS TS5330BK",
+    "PIXUS TS5330PK",
+    "PIXUS TS5330WH",
+    "PIXUS TS5430BK",
+    "PIXUS TS5430PK",
+    "PIXUS TS5430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C360XLB",
+   "checked": "2026-12-16",
+   "genuine": "bc-360xl"
+  },
+  {
+   "id": "eci-c361xlc",
+   "name": "BC-361XL 用（カラー・大容量）",
+   "amazon_name": "エコリカ ECI-C361XLC",
+   "group": "fine-xl",
+   "note": "（ECI-C361XLC）",
+   "must": [
+    "361",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C360"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451408508",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-361XL",
+   "fits": [
+    "PIXUS TS5330BK",
+    "PIXUS TS5330PK",
+    "PIXUS TS5330WH",
+    "PIXUS TS5430BK",
+    "PIXUS TS5430PK",
+    "PIXUS TS5430WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C361XLC",
+   "checked": "2026-12-16",
+   "genuine": "bc-361xl"
+  },
+  {
+   "id": "eci-c365b",
+   "name": "BC-365 用（ブラック・標準容量）",
+   "amazon_name": "エコリカ ECI-C365B",
+   "group": "fine",
+   "note": "（ECI-C365B）",
+   "must": [
+    "365"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C366"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451407846",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-365",
+   "fits": [
+    "PIXUS TS3530BK",
+    "PIXUS TS3530WH",
+    "PIXUS TS3730BK",
+    "PIXUS TS3730WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C365B",
+   "checked": "2026-12-16",
+   "genuine": "bc-365"
+  },
+  {
+   "id": "eci-c366c",
+   "name": "BC-366 用（カラー・標準容量）",
+   "amazon_name": "エコリカ ECI-C366C",
+   "group": "fine",
+   "note": "（ECI-C366C）",
+   "must": [
+    "366"
+   ],
+   "not": [
+    "XL",
+    "大容量",
+    "各1個",
+    "ECI-C365"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451407853",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-366",
+   "fits": [
+    "PIXUS TS3530BK",
+    "PIXUS TS3530WH",
+    "PIXUS TS3730BK",
+    "PIXUS TS3730WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C366C",
+   "checked": "2026-12-16",
+   "genuine": "bc-366"
+  },
+  {
+   "id": "eci-c365xlb",
+   "name": "BC-365XL 用（ブラック・大容量）",
+   "amazon_name": "エコリカ ECI-C365XLB",
+   "group": "fine-xl",
+   "note": "（ECI-C365XLB）",
+   "must": [
+    "365",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C366"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451407860",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-365XL",
+   "fits": [
+    "PIXUS TS3530BK",
+    "PIXUS TS3530WH",
+    "PIXUS TS3730BK",
+    "PIXUS TS3730WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C365XLB",
+   "checked": "2026-12-16",
+   "genuine": "bc-365xl"
+  },
+  {
+   "id": "eci-c366xlc",
+   "name": "BC-366XL 用（カラー・大容量）",
+   "amazon_name": "エコリカ ECI-C366XLC",
+   "group": "fine-xl",
+   "note": "（ECI-C366XLC）",
+   "must": [
+    "366",
+    "XL"
+   ],
+   "not": [
+    "各1個",
+    "ECI-C365"
+   ],
+   "sets_are_packs": true,
+   "unit_price_range": [
+    500,
+    6000
+   ],
+   "skus": [
+    {
+     "jan": "4562451407877",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "genuine_label": "BC-366XL",
+   "fits": [
+    "PIXUS TS3530BK",
+    "PIXUS TS3530WH",
+    "PIXUS TS3730BK",
+    "PIXUS TS3730WH"
+   ],
+   "source": "https://www.ecorica.jp/product/ink/detail/ECI-C366XLC",
+   "checked": "2026-12-16",
+   "genuine": "bc-366xl"
+  }
+ ]
+}

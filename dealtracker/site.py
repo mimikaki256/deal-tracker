@@ -515,6 +515,8 @@ def build(con, conf, today: str, updated: str) -> int:
         返り値は (写真の URL, 単価の文字, 単価の見出し, 商品名)。単価が出せないときは None"""
         cands = []  # (単位の文字, 単価, 単価の文字, 見出し, 写真, 名前)
         for k, o in lst:
+            if k == "cg" and o.get("compatible"):  # 互換品は、まとまりの最安の代表にしない（純正品だけで出す）
+                continue
             if k == "cg":
                 cb = min(caps_by_id[o["id"]], key=lambda s: s["box"]["per_cup"])
                 cands.append((f'円/{o["price_unit"]}', cb["box"]["per_unit"], f'{o["per_label"]} {_pc(cb["box"]["per_unit"])}円〜',
