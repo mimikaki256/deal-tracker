@@ -208,6 +208,12 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
     """
     # 「(24本入×2セット(1本525ML))」「1缶185G」の「1本525ML」は1本の容量の説明なので、本数として数えない
     # （「×12本1000ML」の 12 は本数なので、外すのは「1本」のときだけ）
+    # 「200ml×2ケース/24本」「×2ケース/48本」の「Nケース/M本」は、M を合計の本数として読む（BACKLOG 7z。
+    # 店『ITO』の「2ケース/24本」は合計24本で、24×2＝48本ではない）。ケース数が箱数の読み取りと合うときだけ
+    m = re.search(r"(?<!\d)(\d{1,2})(?:ケース|CS)[/／](\d{1,3})本", n)
+    if m and int(m.group(1)) == max(cases, 1) and int(m.group(2)) % int(m.group(1)) == 0:
+        total = int(m.group(2))
+        return total if 2 <= total <= 150 else 0
     unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
     nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
