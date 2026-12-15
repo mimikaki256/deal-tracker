@@ -76,7 +76,9 @@
     "4種",
     "各1"
   ],
-  "name_strip": [],
+  "name_strip": [
+    "(?<=エターナル)ギフト"
+  ],
   "flavor_words": [
     "ラベンダー",
     "せっけん",
@@ -97,9 +99,13 @@
     "ローズ",
     "金木犀",
     "フィンランドリーフ",
-    "エターナルギフト",
+    "エターナル",
     "グリーンブーケ",
-    "フレッシュシトラス"
+    "フレッシュシトラス",
+    "ムーンリットバス",
+    "朝露のしずく",
+    "木漏れ日",
+    "カシミヤウッド"
   ],
   "text": {
     "item_h1": "{name} の最安値（100mLあたり）",
@@ -348,6 +354,66 @@
       ]
     },
     {
+      "id": "finland",
+      "name": "消臭力 玄関・リビング用 フィンランドリーフ 400ml",
+      "amazon_name": "エステー 消臭力 玄関・リビング用 フィンランドリーフ 400ml",
+      "group": "room",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070127481",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "green",
+      "name": "消臭力 玄関・リビング用 グリーンブーケ 400ml",
+      "amazon_name": "エステー 消臭力 玄関・リビング用 グリーンブーケ 400ml",
+      "group": "room",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070129959",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "citrus",
+      "name": "消臭力 玄関・リビング用 フレッシュシトラス 400ml",
+      "amazon_name": "エステー 消臭力 玄関・リビング用 フレッシュシトラス 400ml",
+      "group": "room",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070131044",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
       "id": "pa-orange",
       "name": "消臭力 プレミアムアロマ 玄関・リビング用 スイートオレンジ＆ベルガモット 400ml",
       "amazon_name": "エステー 消臭力 プレミアムアロマ 玄関・リビング用 スイートオレンジ＆ベルガモット 400ml",
@@ -481,6 +547,106 @@
       "skus": [
         {
           "jan": "4901070131846",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "pa-eternal",
+      "name": "消臭力 プレミアムアロマ 玄関・リビング用 エターナルギフト 400ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ 玄関・リビング用 エターナルギフト 400ml",
+      "group": "premium",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070130733",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "pa-moonlit",
+      "name": "消臭力 プレミアムアロマ 玄関・リビング用 ムーンリットバス 400ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ 玄関・リビング用 ムーンリットバス 400ml",
+      "group": "premium",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070132126",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "pa-asatsuyu",
+      "name": "消臭力 プレミアムアロマ 玄関・リビング用 朝露のしずく 400ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ 玄関・リビング用 朝露のしずく 400ml",
+      "group": "premium",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070132355",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "pa-komorebi",
+      "name": "消臭力 プレミアムアロマ 玄関・リビング用 木漏れ日のうたたね 400ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ 玄関・リビング用 木漏れ日のうたたね 400ml",
+      "group": "premium",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070132362",
+          "count": 1,
+          "units": 0.4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "pa-cashmere",
+      "name": "消臭力 プレミアムアロマ 玄関・リビング用 カシミヤウッド 400ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ 玄関・リビング用 カシミヤウッド 400ml",
+      "group": "premium",
+      "note": "（1個400mL）",
+      "must": [
+        "消臭力"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070133109",
           "count": 1,
           "units": 0.4,
           "official": false
