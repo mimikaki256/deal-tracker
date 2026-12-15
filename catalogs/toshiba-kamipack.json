@@ -1,0 +1,1076 @@
+{
+  "id": "toshiba-kamipack",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "toshiba-kamipack",
+  "about_label": "掃除機の紙パック（東芝純正・交換用）",
+  "about_unit_note": "東芝の掃除機の紙パックは1枚あたり",
+  "nav_label": "掃除機の紙パック（東芝）",
+  "hub_name": "東芝の掃除機の紙パック",
+  "card_title": "掃除機の紙パック（東芝純正・VPF-5・VPF-6・VPF-7 ほか）",
+  "unit": "枚",
+  "count_word": "枚",
+  "pack_word": "袋",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})枚",
+  "pack_regex": [
+    "(?:枚入り?|枚)[×X✕*](\\d{1,2})(?![\\d枚])",
+    "[×X✕*](\\d{1,2})(?:個|コ(?!ー)|箱|袋|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ(?!ー)|箱|袋|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})(?:箱|袋|パック)",
+    "(?<!\\d)([2-9]|1\\d)(?:個|コ(?!ー))(?!入)"
+  ],
+  "qty_rewrite": [
+    [
+      "VPF(12|31|5|6|7)",
+      "VPF\\1_"
+    ]
+  ],
+  "max_packs": 20,
+  "unit_price_range": [
+    60,
+    1000
+  ],
+  "sets_query": true,
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "東芝 掃除機 紙パック 純正 VPF",
+  "amazon_hub_label": "Amazonで東芝の純正紙パックを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "アウトレット",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "同等品",
+    "代用",
+    "代替",
+    "社外品",
+    "各社",
+    "純正品ではない",
+    "そうじっこ",
+    "サンテック",
+    "アイム",
+    "旧パッケージ",
+    "TC-SXG"
+  ],
+  "one_size": true,
+  "name_strip": [
+    "(?<=VPF)[^0-9A-Z]+(?=\\d)",
+    "VPF-?11の代替品"
+  ],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "東芝 {name} の最安値（1枚あたり）",
+    "item_intro": "東芝の掃除機で使う純正の交換用「{name}」を、<b>1枚あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "東芝 {name} 最安値・1枚あたりの価格",
+    "item_desc": "東芝純正の掃除機用「{name}」の最安値を1枚あたりで比較。今日は{per}円/枚から。送料無料の最安と、対応する掃除機の型番もわかります。",
+    "item_notes": [
+      "※ 品番・入り数・対応する掃除機は、東芝ライフスタイル公式サイトの「純正紙パック」のページと、公式オンラインショップの商品ページの「適合機種」で確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています。1出品が何袋かは商品名から自動で読み取り、袋数の表記が無いものは1袋としています。読み取れない出品や、互換品・各社共通品・ほかの品番とわかる出品は除外しています。",
+      "※ お使いの掃除機で使えるかは、本体の型番と、東芝の公式情報や取扱説明書でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "東芝の掃除機の紙パックの最安値比較（純正・1枚あたり）",
+    "hub_intro": "東芝の掃除機で使う純正の<b>紙パック</b>を、品番ごとに1枚あたりの価格で比べています。VPF-7 は3枚入り、ほかは5枚入りなので、1袋の値段ではなく1枚の値段にそろえています。",
+    "hub_points": [
+      "VPF-5・VPF-6・VPF-7 は、どれも紙パック式クリーナーの多くの機種で使えます（専用品の決まった一部の機種は除きます）。違いは、VPF-6 が2層構造、VPF-5 が3層構造、VPF-7 が公式で VPF-5 の約3倍の厚さとされる3層構造であることです。",
+      "コードレスの紙パック式は専用品です。VC-CLP54・VC-JPS1 などは VPF-31、VC-CLZ74DS・VC-SL140DS などは VPF-12 を使います。",
+      "VPF-7 は、東芝の公式オンラインショップで「生産終了」と表示されています（2026年12月16日に確認）。",
+      "メーカー純正品だけを比べています。互換品・各社共通タイプの紙パックは比べていません。",
+      "このページの「1枚あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・入り数・対応する掃除機は、東芝ライフスタイル公式サイトの「純正紙パック」のページと、公式オンラインショップの商品ページの「適合機種」で確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "東芝の掃除機の紙パック 最安値比較（純正・VPF-5・VPF-6・VPF-7・VPF-12・VPF-31）",
+    "hub_desc": "東芝純正の掃除機用紙パック（VPF-5・VPF-6・VPF-7・VPF-12・VPF-31）の最安値を1枚あたりで比較。掃除機の型番から探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "can",
+      "label": "東芝 紙パック式クリーナー用（VPF-5・VPF-6・VPF-7）",
+      "note": "※ 専用品の決まった一部の機種では使えません。対応表でご確認ください。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "cl",
+      "label": "東芝 コードレスクリーナーなどの専用品",
+      "note": "※ VPF-12 と VPF-31 は、使える機種が違います。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "vpf-5",
+      "name": "紙パック VPF-5（5枚入）",
+      "amazon_name": "東芝 紙パック VPF-5",
+      "group": "can",
+      "note": "（3層構造・シール弁付）",
+      "must": [],
+      "not": [
+        "VPF6",
+        "VPF7",
+        "VPF12",
+        "VPF31"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        130,
+        420
+      ],
+      "skus": [
+        {
+          "jan": "4904550372715",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "vpf-6",
+      "name": "紙パック VPF-6（5枚入）",
+      "amazon_name": "東芝 紙パック VPF-6",
+      "group": "can",
+      "note": "（2層構造・シール弁付）",
+      "must": [],
+      "not": [
+        "VPF5",
+        "VPF7",
+        "VPF12",
+        "VPF31"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        90,
+        330
+      ],
+      "skus": [
+        {
+          "jan": "4904550468609",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "vpf-7",
+      "name": "紙パック VPF-7（3枚入）",
+      "amazon_name": "東芝 紙パック VPF-7",
+      "group": "can",
+      "note": "（3層構造・シール弁付）",
+      "must": [],
+      "not": [
+        "VPF5",
+        "VPF6",
+        "VPF12",
+        "VPF31"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        250,
+        900
+      ],
+      "skus": [
+        {
+          "jan": "4904550902103",
+          "count": 3,
+          "units": 3,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "vpf-12",
+      "name": "紙パック VPF-12（5枚入）",
+      "amazon_name": "東芝 紙パック VPF-12",
+      "group": "cl",
+      "note": "（VC-CLZ74DS・VC-SL140DS など用）",
+      "must": [],
+      "not": [
+        "VPF5",
+        "VPF6",
+        "VPF7",
+        "VPF31"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        150,
+        500
+      ],
+      "skus": [
+        {
+          "jan": "4904530136627",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "vpf-31",
+      "name": "紙パック VPF-31（5枚入）",
+      "amazon_name": "東芝 紙パック VPF-31",
+      "group": "cl",
+      "note": "（VC-CLP54・VC-JPS1 など用）",
+      "must": [],
+      "not": [
+        "VPF5",
+        "VPF6",
+        "VPF7",
+        "VPF12"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        150,
+        500
+      ],
+      "skus": [
+        {
+          "jan": "4904530135934",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "掃除機の型番から紙パックを探す（対応表）",
+    "item_th": "使える純正の紙パック",
+    "body_th": "掃除機の型番",
+    "kind": "掃除機の紙パック",
+    "title": "東芝 掃除機の紙パックの対応表（本体の型番から探す・純正）",
+    "h1": "本体の型番から探す 東芝の掃除機の紙パック対応表",
+    "desc": "東芝の掃除機（VC-PG316・VC-PF9・VC-PM9・VC-CLP54 など）の型番から、使える純正の紙パックと今日の最安がわかる対応表。",
+    "intro": "お手元の東芝の<b>掃除機の型番</b>から、使える<b>純正の紙パック</b>を探せます。",
+    "notes": [
+      "※ 対応する掃除機は、東芝ライフスタイル公式サイトの「純正紙パック」のページの適合機種一覧と、公式オンラインショップの各紙パックの商品ページの「適合機種」で確認しています。",
+      "※ 公式の適合機種一覧では、VPF-5・VPF-6・VPF-7 は、専用品の決まった機種（VC-M12V・P81R・P8R・M8R・J21V・J11V・X60・606・161J・262J・D210J・C650J・C10タイプや、VPF-12・VPF-31 の機種など）以外の紙パック式クリーナー全機種が対象です。この表に無い型番は、公式サイトや取扱説明書でご確認ください。",
+      "※ 東芝の純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "紙パック式クリーナー（VPF-5・VPF-6・VPF-7）",
+        "rows": [
+          {
+            "bodies": [
+              "VC-10TP",
+              "VC-200XE6",
+              "VC-20TP",
+              "VC-85VE3",
+              "VC-85XE5",
+              "VC-95VE3",
+              "VC-95XE5"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457206/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-KA31Q"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457206/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-P100X",
+              "VC-P200D",
+              "VC-P213",
+              "VC-P213E1",
+              "VC-P214E2",
+              "VC-P217E4",
+              "VC-PA9",
+              "VC-PB9",
+              "VC-PC9",
+              "VC-PD9",
+              "VC-PF9",
+              "VC-PG210",
+              "VC-PG210E7",
+              "VC-PG211",
+              "VC-PG211E8",
+              "VC-PG212",
+              "VC-PG212E9",
+              "VC-PG310X",
+              "VC-PG311",
+              "VC-PG312",
+              "VC-PG312S",
+              "VC-PG313",
+              "VC-PG314",
+              "VC-PG316",
+              "VC-PS300X",
+              "VC-PW8F",
+              "VC-PW9D",
+              "VC-PX8F",
+              "VC-PX9D",
+              "VC-PY8F",
+              "VC-PZ9D",
+              "VC-PZJ8"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457206/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-S100EX",
+              "VC-S200EX",
+              "VC-S300EX",
+              "VC-ST1",
+              "VC-ST2"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457206/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-V10D",
+              "VC-V8F",
+              "VC-V9D"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457206/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-Y1P",
+              "VC-Y3GP"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457206/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-6MVP",
+              "VC-7DE5"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-A1",
+              "VC-A727K",
+              "VC-A777E"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-B11K",
+              "VC-B12K",
+              "VC-B13K",
+              "VC-B14K",
+              "VC-B15K",
+              "VC-B21P",
+              "VC-B22P",
+              "VC-B23X",
+              "VC-B24K",
+              "VC-B25K",
+              "VC-B26K",
+              "VC-B27E",
+              "VC-B28K",
+              "VC-B30K",
+              "VC-B31E",
+              "VC-B40P",
+              "VC-B50K",
+              "VC-B50X",
+              "VC-BH1",
+              "VC-BH30K",
+              "VC-BH35K",
+              "VC-BKJ9",
+              "VC-BM1",
+              "VC-BN47K",
+              "VC-BN48E",
+              "VC-BT10",
+              "VC-BT1E",
+              "VC-BV3K",
+              "VC-BV5K"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-CH50K",
+              "VC-CH60E",
+              "VC-CK10P",
+              "VC-CS40K",
+              "VC-CS41K",
+              "VC-CS5E",
+              "VC-CS7E",
+              "VC-CT453K",
+              "VC-CT453P",
+              "VC-CT45J",
+              "VC-CT45K",
+              "VC-CT45P",
+              "VC-CT464K",
+              "VC-CT464P",
+              "VC-CT46F",
+              "VC-CT46J",
+              "VC-CT46K",
+              "VC-CT46P",
+              "VC-CT48P",
+              "VC-CT50P",
+              "VC-CT5H",
+              "VC-CT5X",
+              "VC-CT6H",
+              "VC-CT7E"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-D305K",
+              "VC-D305P",
+              "VC-D3J",
+              "VC-D3K",
+              "VC-D3P",
+              "VC-D406H",
+              "VC-D406K",
+              "VC-D4F",
+              "VC-D4H",
+              "VC-D4K",
+              "VC-D4P",
+              "VC-D50K",
+              "VC-D5H",
+              "VC-D5K",
+              "VC-D5X",
+              "VC-D6H",
+              "VC-DF65",
+              "VC-DF652P",
+              "VC-DF65P",
+              "VC-DT60DP",
+              "VC-DT60P",
+              "VC-DT61F"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-E15K",
+              "VC-E16K",
+              "VC-E7H",
+              "VC-E8H",
+              "VC-E9H",
+              "VC-EF76F",
+              "VC-ET71F"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-F10E",
+              "VC-F7E",
+              "VC-F8E",
+              "VC-F9E",
+              "VC-FK1"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-G52K",
+              "VC-G68P",
+              "VC-G7H",
+              "VC-G7HD",
+              "VC-GF204P",
+              "VC-GF20P",
+              "VC-GF25AP",
+              "VC-GF90F",
+              "VC-GF90P",
+              "VC-GF91P",
+              "VC-GF95AP",
+              "VC-GF96AP",
+              "VC-GT15F"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-H10D",
+              "VC-H3K",
+              "VC-H44K",
+              "VC-H50K",
+              "VC-H5E",
+              "VC-H5K",
+              "VC-H60E",
+              "VC-H6E",
+              "VC-H6ME",
+              "VC-H705P",
+              "VC-H71P",
+              "VC-H7BI",
+              "VC-H7E",
+              "VC-H7EM",
+              "VC-H8E",
+              "VC-H9D"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-J30K",
+              "VC-J5E",
+              "VC-J5K",
+              "VC-J60E",
+              "VC-J6D",
+              "VC-J6DM",
+              "VC-J6E",
+              "VC-J77C",
+              "VC-J78C",
+              "VC-J7E",
+              "VC-J9D",
+              "VC-JJ5E",
+              "VC-JW30K",
+              "VC-JW50E",
+              "VC-JW60E",
+              "VC-JY5E",
+              "VC-JY5K"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-K50K",
+              "VC-K52H",
+              "VC-K53K",
+              "VC-K55E",
+              "VC-K56K",
+              "VC-K57E",
+              "VC-K58E",
+              "VC-K59K",
+              "VC-K61K",
+              "VC-K62E",
+              "VC-K65K",
+              "VC-K66K",
+              "VC-K67E",
+              "VC-K71K",
+              "VC-K72E",
+              "VC-K75D",
+              "VC-KA1",
+              "VC-KM1",
+              "VC-KM2",
+              "VC-KR6E",
+              "VC-KS5E",
+              "VC-KS6E",
+              "VC-KT50P",
+              "VC-KT6E"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-L30P",
+              "VC-L40H",
+              "VC-L50H",
+              "VC-L55AP",
+              "VC-L60E",
+              "VC-LT50AP"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-M5E",
+              "VC-M5K",
+              "VC-M60D",
+              "VC-M6D",
+              "VC-M6DM",
+              "VC-M6E",
+              "VC-MA5",
+              "VC-MA6",
+              "VC-MJ6E"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-N150P",
+              "VC-N200AP",
+              "VC-N20E",
+              "VC-N250AP",
+              "VC-N7H",
+              "VC-N7K",
+              "VC-N8K",
+              "VC-N8V",
+              "VC-N9V",
+              "VC-NF160F",
+              "VC-NF210AP",
+              "VC-NF260AP",
+              "VC-NF262APF",
+              "VC-NF300F",
+              "VC-NF350AP",
+              "VC-NF360AP",
+              "VC-NK1",
+              "VC-NK2",
+              "VC-NK7D",
+              "VC-NRJ1"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-P4EM",
+              "VC-P56E",
+              "VC-P5DM",
+              "VC-P5E",
+              "VC-P5K",
+              "VC-P6D",
+              "VC-P6E",
+              "VC-P77E5",
+              "VC-P77E7",
+              "VC-PA6E",
+              "VC-PA75J",
+              "VC-PA7E",
+              "VC-PA8",
+              "VC-PB7A",
+              "VC-PB8",
+              "VC-PC6A",
+              "VC-PC7A",
+              "VC-PC8",
+              "VC-PD7A",
+              "VC-PD8A",
+              "VC-PF7A",
+              "VC-PH65A",
+              "VC-PH7A",
+              "VC-PH9",
+              "VC-PJ7A",
+              "VC-PJ9",
+              "VC-PK7A",
+              "VC-PK9",
+              "VC-PL7A",
+              "VC-PL9",
+              "VC-PM7A",
+              "VC-PM9",
+              "VC-PW6E",
+              "VC-PW7D",
+              "VC-PW7E",
+              "VC-PX7D",
+              "VC-PX7E",
+              "VC-PY6E",
+              "VC-PY7D",
+              "VC-PY7E",
+              "VC-PZ7E",
+              "VC-PZ8D"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-R5E",
+              "VC-R6D",
+              "VC-R6E",
+              "VC-R8V",
+              "VC-R9V"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-S1E",
+              "VC-S2E",
+              "VC-S2K",
+              "VC-S3E",
+              "VC-S3K",
+              "VC-S4K",
+              "VC-S55E",
+              "VC-S5E",
+              "VC-S5K",
+              "VC-S66E",
+              "VC-S6D",
+              "VC-S6E",
+              "VC-S6K",
+              "VC-S77E",
+              "VC-S9D",
+              "VC-SB7K",
+              "VC-SJ6K",
+              "VC-SK530H",
+              "VC-SV6",
+              "VC-SY9D"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-T1E",
+              "VC-T26E",
+              "VC-T2E",
+              "VC-T3E",
+              "VC-T3M",
+              "VC-T500E2",
+              "VC-T6D",
+              "VC-T6E",
+              "VC-T6EY",
+              "VC-T7D",
+              "VC-T7F",
+              "VC-TB21",
+              "VC-TRE2",
+              "VC-TRE3",
+              "VC-TRV7"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-V10E",
+              "VC-V11E",
+              "VC-V1K",
+              "VC-V2K",
+              "VC-V6E",
+              "VC-V6X",
+              "VC-V7D",
+              "VC-V7E",
+              "VC-V7H",
+              "VC-V8E",
+              "VC-V9E",
+              "VC-VR7E4"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-W6E6",
+              "VC-W6KE4",
+              "VC-W7E1"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-Y1E",
+              "VC-Y1K",
+              "VC-Y2K",
+              "VC-Y6T",
+              "VC-YD1P"
+            ],
+            "items": [
+              "vpf-7",
+              "vpf-6",
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457178/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "ECL-C3A",
+              "ECL-C2A"
+            ],
+            "items": [
+              "vpf-5"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "コードレスクリーナーなど（専用品）",
+        "rows": [
+          {
+            "bodies": [
+              "VC-JPS1",
+              "VC-CL55P",
+              "VC-CLP54",
+              "VC-P400Z",
+              "VC-CL45P"
+            ],
+            "items": [
+              "vpf-31"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457216/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "VC-CLZ74DS",
+              "VC-SL55D",
+              "VC-SL140DS",
+              "VC-SL45D",
+              "VC-SL130DS",
+              "VC-Y30P",
+              "VC-Y10R",
+              "VC-Z2",
+              "VC-Z10L",
+              "VC-Z11L",
+              "VC-Z12L",
+              "VC-Z15L",
+              "VC-Z55R",
+              "VC-Z56R",
+              "VC-Z57R",
+              "VC-Z30KT",
+              "ECL-SB10"
+            ],
+            "items": [
+              "vpf-12"
+            ],
+            "source": [
+              "https://www.toshiba-lifestyle.com/jp/vacuum_cleaners/betu/vc_paperpack/",
+              "https://shop.toshiba-lifestyle.com/jp/shop/g/g41457217/"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  }
+}
