@@ -1305,6 +1305,16 @@ def _cross_units(conf, cats) -> None:
                     x[k] = x[k].replace(f"1{x['unit']}あたり", f"{x['_pl']}あたり").replace(f"1{x['unit']}に換算", f"{x['_pl']}に換算")
 
 
+def _unit_scale(cat_unit: str, page_unit: str) -> float:
+    """横断比較で、カタログの量（L・kg）をページの単位（mL・g）にそろえる倍率。同じ単位なら 1。換算できない組み合わせはエラーにする"""
+    if cat_unit == page_unit:
+        return 1
+    scale = {("L", "mL"): 1000, ("kg", "g"): 1000, ("mL", "L"): 0.001, ("g", "kg"): 0.001}.get((cat_unit, page_unit))
+    if scale is None:
+        raise ValueError(f"横断比較の単位を換算できません：{cat_unit} → {page_unit}")
+    return scale
+
+
 def _cross(conf, catalogs, write, updated) -> list[dict]:
     """カタログ横断の比較ページ（config の cross_pages。例 /denchi/：乾電池のサイズごとに、シリーズ別の1本あたり最安を並べる）
 
@@ -1333,11 +1343,14 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                 rows = [(cg, s) for cg, summ in have for s in summ if s["fl"]["id"] == fid]
             if not rows:
                 continue
-            rows.sort(key=lambda r: r[1]["box"]["per_cup"])
+            # カタログごとに単位が違うとき（L と mL など）は、ページの単位にそろえてから並べる
+            k = {cg["id"]: _unit_scale(cg["unit"], u) for cg, _ in rows}
+            rows.sort(key=lambda r: r[1]["box"]["per_cup"] / k[r[0]["id"]])
             n_rows += len(rows)
             trs = ""
             for i, (cg, s) in enumerate(rows, 1):
-                box, bulk = s["box"], s["bulk"]
+                box, bulk = ({**o, "per_cup": o["per_cup"] / k[cg["id"]], "cups": f'{round(o["cups"] * k[cg["id"]], 3):g}'} if o and k[cg["id"]] != 1 else o
+                             for o in (s["box"], s["bulk"]))
                 href = f'../{cg["dir"]}/{s["fl"]["id"]}/index.html'
                 if x.get("row_label") == "item":  # 行の見出しを商品名に（シリーズ名は下に小さく）
                     head, sub = s["fl"]["name"], cg["hub_name"]
