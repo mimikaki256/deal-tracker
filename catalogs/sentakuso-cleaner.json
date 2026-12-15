@@ -1,0 +1,1077 @@
+{
+  "id": "sentakuso-cleaner",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "sentakuso-cleaner",
+  "about_label": "洗濯機メーカー純正の洗濯槽クリーナー（パナソニック・シャープ）",
+  "about_unit_note": "洗濯機メーカー純正の洗濯槽クリーナーは1本（1回分）あたり",
+  "nav_label": "洗濯槽クリーナー（メーカー純正）",
+  "hub_name": "洗濯槽クリーナー（洗濯機メーカー純正）",
+  "card_title": "洗濯機メーカー純正の洗濯槽クリーナー（パナソニック・シャープ）",
+  "unit": "本",
+  "count_word": "本",
+  "pack_word": "本",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})(?:本|個|コ)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|本|箱|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|本|点)(?:入り?|組)?セット",
+    "(?<!\\d)(\\d{1,2})(?:セット|パック)",
+    "(?:ML|L|A/?)\\)?[×X✕*](\\d{1,2})(?!\\d|ML|L)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|本)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    900,
+    4500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "洗濯槽クリーナー 純正 パナソニック シャープ",
+  "amazon_hub_label": "Amazonで洗濯機メーカー純正の洗濯槽クリーナーを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "ホース",
+    "AS-AG1",
+    "ハイター",
+    "酸素系"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "qty_rewrite": [
+    [
+      "(W2|W1A)",
+      "\\1/"
+    ],
+    [
+      "(?<!\\d)(\\d)回用",
+      "/\\1本セット/"
+    ],
+    [
+      "-(\\d)SET",
+      "/\\1個セット/"
+    ]
+  ],
+  "text": {
+    "item_h1": "{name} の最安値（1本あたり）",
+    "item_intro": "洗濯機メーカー純正の「{name}」を、<b>1本（1回分）あたりの価格</b>で比べています。何本かまとめた出品も、本数で割った価格で比べられます。",
+    "item_title": "{name} 最安値・1本あたりの価格",
+    "item_desc": "「{name}」の最安値を1本（1回分）あたりで比較。今日は{per}円/本から。1本で買うのと何本かまとめて買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 1本の容量と使う量（1回に全量）・対応する洗濯機の種類は、パナソニック公式サイト（panasonic.jp の消耗品・別売品の仕様ページと洗濯槽クリーナーの紹介ページ）と、シャープ公式のオンラインストア（cocorostore.jp.sharp）の商品ページで確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています。何本セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの商品との組み合わせは除外しています。",
+      "※ 塩素系の洗浄剤です。使い方・使える洗濯機・使用上の注意は、商品の表示と洗濯機の取扱説明書でご確認ください（このページは価格の比較です。汚れ落ちの比較はしていません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "洗濯機メーカー純正の洗濯槽クリーナーの最安値比較（1本あたり）",
+    "hub_intro": "パナソニックとシャープの純正の洗濯槽クリーナー（塩素系・液体）を、<b>1本（1回分）あたりの価格</b>で比べています。<b>縦型に使う1500mL</b>と<b>ドラム式用の750mL</b>は1回に使う量が違うので、表を分けています。",
+    "hub_points": [
+      "どの商品も1本が1回分です（1回に全量を使う）。容量ではなく、1回分の値段で比べています。",
+      "パナソニックの N-W1A（1500mL）は、公式の表記が「縦型・ドラム式共通」です。N-W2（750mL）はドラム式用です。",
+      "シャープの ES-CN（1500mL）は縦型用、ES-CD（750mL）はドラム式用です。シャープの公式の商品ページには「全メーカーの洗濯機に対応」と書かれています。",
+      "品番の違いは1〜2文字です（ES-CN と ES-CD、N-W1A と N-W2）。お使いの洗濯機が縦型かドラム式かを確かめてください。",
+      "このページの「1本あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1本の容量と使う量（1回に全量）・対応する洗濯機の種類は、パナソニック公式サイト（panasonic.jp の消耗品・別売品の仕様ページと洗濯槽クリーナーの紹介ページ）と、シャープ公式のオンラインストア（cocorostore.jp.sharp）の商品ページで確認しています。公式の情報を確かめられなかったメーカーの純正品は載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "洗濯槽クリーナー（洗濯機メーカー純正）最安値比較 1本あたり・パナソニック／シャープ",
+    "hub_desc": "パナソニック N-W1A・N-W2、シャープ ES-CN・ES-CD の純正の洗濯槽クリーナーの最安値を1本（1回分）あたりで比較。縦型用とドラム式用を分けて、何本で買うと安いか、送料無料の最安もわかります。"
+  },
+  "groups": [
+    {
+      "id": "tate",
+      "label": "1500mL（縦型の洗濯機用・縦型とドラム式の共通）",
+      "note": "※ 1本が1回分です。N-W1A は縦型・ドラム式共通、ES-CN は縦型用です。",
+      "pack_word": "本",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "drum",
+      "label": "750mL（ドラム式洗濯機用）",
+      "note": "※ 1本が1回分です。ドラム式の洗濯機用です。",
+      "pack_word": "本",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "n-w1a",
+      "name": "パナソニック 洗濯槽クリーナー N-W1A（1500mL・縦型／ドラム式共通）",
+      "amazon_name": "パナソニック 洗濯槽クリーナー N-W1A",
+      "group": "tate",
+      "note": "（1本＝1回分）",
+      "must": [
+        "W1A"
+      ],
+      "not": [
+        "N-W2",
+        "ES-C"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980616819",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es-cn",
+      "name": "シャープ 洗濯槽クリーナー ES-CN（1500mL・縦型用）",
+      "amazon_name": "シャープ 洗濯槽クリーナー ES-CN",
+      "group": "tate",
+      "note": "（1本＝1回分）",
+      "must": [
+        "ES-CN"
+      ],
+      "not": [
+        "ES-CD",
+        "N-W"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4974019085869",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "n-w2",
+      "name": "パナソニック 洗濯槽クリーナー N-W2（750mL・ドラム式用）",
+      "amazon_name": "パナソニック 洗濯槽クリーナー N-W2",
+      "group": "drum",
+      "note": "（1本＝1回分）",
+      "must": [
+        "W2"
+      ],
+      "not": [
+        "W1",
+        "ES-C"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549077290441",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es-cd",
+      "name": "シャープ 洗濯槽クリーナー ES-CD（750mL・ドラム式用）",
+      "amazon_name": "シャープ 洗濯槽クリーナー ES-CD",
+      "group": "drum",
+      "note": "（1本＝1回分）",
+      "must": [
+        "ES-CD"
+      ],
+      "not": [
+        "ES-CN",
+        "N-W"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4974019085883",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "シャープの洗濯機の型番から探す（対応表）",
+    "item_th": "使える純正の洗濯槽クリーナー",
+    "body_th": "洗濯機の型番",
+    "kind": "洗濯槽クリーナー",
+    "title": "シャープの洗濯機 洗濯槽クリーナーの対応表（型番から探す）",
+    "h1": "洗濯機の型番から探す 純正の洗濯槽クリーナー対応表（シャープ）",
+    "desc": "シャープの洗濯機の型番（ドラム式 ES-X12C・ES-V540、縦型 ES-GV10L・ES-SW11L など）から、純正の洗濯槽クリーナー ES-CD（ドラム式用）・ES-CN（縦型用）のどちらが使えるかと、今日の最安がわかる対応表。",
+    "intro": "お手元のシャープの<b>洗濯機の型番</b>から、<b>純正の洗濯槽クリーナー</b>がドラム式用（ES-CD）と縦型用（ES-CN）のどちらかを確かめられます。",
+    "notes": [
+      "※ 対応する洗濯機は、シャープ公式のオンラインストア（cocorostore.jp.sharp）の ES-CD・ES-CN の商品ページにある「対応する製品一覧」で確認しています。型番の末尾の色・扉の開く向きの記号（「-WL」「-SR」「-W」など）は省いています。このページに無い洗濯機は、シャープの公式サイトや取扱説明書でご確認ください。",
+      "※ パナソニックの N-W1A・N-W2 は、公式の表記が洗濯機の種類（縦型・ドラム式共通／ドラム式用）だけで、型番ごとの対応表が確かめられないため、この表には入れていません。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "シャープ ドラム式の洗濯機（ES-CD・750mL）",
+        "rows": [
+          {
+            "bodies": [
+              "ES-7S1",
+              "ES-7S2",
+              "ES-8L2",
+              "ES-8XS1",
+              "ES-10L2",
+              "ES-11K1",
+              "ES-12P1",
+              "ES-12P2",
+              "ES-12X1",
+              "ES-12X2"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-A200",
+              "ES-A210"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-FA1B"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-G11B",
+              "ES-G11C",
+              "ES-G110",
+              "ES-G111",
+              "ES-G112"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-H10B",
+              "ES-H10C",
+              "ES-H10D",
+              "ES-H10E",
+              "ES-H10F",
+              "ES-H10G",
+              "ES-HG90",
+              "ES-HG91F",
+              "ES-HG92G"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-JT9"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-K10B",
+              "ES-K11C"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-M11K"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-P110"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-S7A",
+              "ES-S7B",
+              "ES-S7C",
+              "ES-S7D",
+              "ES-S7E",
+              "ES-S7F",
+              "ES-S7G",
+              "ES-S7H",
+              "ES-S7J",
+              "ES-S7K",
+              "ES-S7KE4",
+              "ES-S60",
+              "ES-S70"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-U111"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-V11A",
+              "ES-V11B",
+              "ES-V12C",
+              "ES-V200",
+              "ES-V210",
+              "ES-V220",
+              "ES-V230",
+              "ES-V300",
+              "ES-V510",
+              "ES-V520",
+              "ES-V530",
+              "ES-V540"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-W111",
+              "ES-W112",
+              "ES-W113",
+              "ES-W114",
+              "ES-WD74",
+              "ES-WD641",
+              "ES-WD741",
+              "ES-WS13",
+              "ES-WS14"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-X11A",
+              "ES-X11B",
+              "ES-X12C"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-Z110",
+              "ES-Z200",
+              "ES-Z210",
+              "ES-ZH1",
+              "ES-ZP1"
+            ],
+            "items": [
+              "es-cd"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cd.html",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "シャープ 縦型の洗濯機（ES-CN・1500mL）",
+        "rows": [
+          {
+            "bodies": [
+              "ES-44V6",
+              "ES-45E2",
+              "ES-45E3",
+              "ES-45E4",
+              "ES-45E6",
+              "ES-45HC",
+              "ES-45JC",
+              "ES-45KC",
+              "ES-45V5",
+              "ES-45V7",
+              "ES-54V6",
+              "ES-55E2",
+              "ES-55E3",
+              "ES-55E4",
+              "ES-55E5",
+              "ES-55E6",
+              "ES-55E8",
+              "ES-55HC",
+              "ES-55JC",
+              "ES-55KC",
+              "ES-55V5",
+              "ES-55V7",
+              "ES-60D",
+              "ES-73EM",
+              "ES-74EM",
+              "ES-75N",
+              "ES-81ME",
+              "ES-81SG",
+              "ES-83EM",
+              "ES-84EM",
+              "ES-91ME",
+              "ES-605CL5",
+              "ES-605CL6",
+              "ES-656",
+              "ES-700S",
+              "ES-801EX",
+              "ES-6700P-5",
+              "ES-6700P-6",
+              "ES-7200P6"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-A50S",
+              "ES-A70E",
+              "ES-A70E3",
+              "ES-A70E6",
+              "ES-A70E7",
+              "ES-A70E9",
+              "ES-A70S",
+              "ES-A75E2",
+              "ES-AG70D",
+              "ES-AG80D"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-BG550",
+              "ES-BG551",
+              "ES-BG552",
+              "ES-BG553"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-C45",
+              "ES-C55S",
+              "ES-C60S",
+              "ES-C75D",
+              "ES-CL45D",
+              "ES-CL75D"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-D7S",
+              "ES-D38A5",
+              "ES-D38A6",
+              "ES-D42JNA",
+              "ES-D45",
+              "ES-D55S",
+              "ES-D60S",
+              "ES-D75E2",
+              "ES-D75PC6",
+              "ES-D85E2",
+              "ES-DG703"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-E62-W5",
+              "ES-E62-W6",
+              "ES-E71P"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-F4A",
+              "ES-F42G",
+              "ES-F73V6",
+              "ES-F445",
+              "ES-F456",
+              "ES-F505",
+              "ES-F556",
+              "ES-FG44",
+              "ES-FG45",
+              "ES-FG45F",
+              "ES-FG45H",
+              "ES-FG45K",
+              "ES-FG45L",
+              "ES-FG54",
+              "ES-FG55",
+              "ES-FG55F",
+              "ES-FG55H",
+              "ES-FG55J",
+              "ES-FG60FH",
+              "ES-FG60H",
+              "ES-FG60J",
+              "ES-FG64",
+              "ES-FG65",
+              "ES-FG70G",
+              "ES-FG70H",
+              "ES-FG73",
+              "ES-FG74V",
+              "ES-FG75",
+              "ES-FG84V",
+              "ES-FL45"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-G4E2",
+              "ES-G4E5",
+              "ES-G4E6",
+              "ES-G4E7",
+              "ES-G5E3",
+              "ES-G5E5",
+              "ES-G7E3",
+              "ES-G7E5",
+              "ES-G8JBK",
+              "ES-G10EBK",
+              "ES-G10FBK",
+              "ES-G10GBK",
+              "ES-G10HBK",
+              "ES-G55LC",
+              "ES-G55SC",
+              "ES-G55TC",
+              "ES-G55UC",
+              "ES-G60TC",
+              "ES-G60UC",
+              "ES-G70",
+              "ES-G70V6",
+              "ES-G80V6",
+              "ES-GA4B",
+              "ES-GA5B",
+              "ES-GB8K",
+              "ES-GE4B",
+              "ES-GE4C",
+              "ES-GE4D",
+              "ES-GE4E",
+              "ES-GE4F",
+              "ES-GE5A",
+              "ES-GE5B",
+              "ES-GE5C",
+              "ES-GE5D",
+              "ES-GE5DJ",
+              "ES-GE5E",
+              "ES-GE5EJ",
+              "ES-GE5F",
+              "ES-GE5FJ",
+              "ES-GE5G",
+              "ES-GE5GJ",
+              "ES-GE5H",
+              "ES-GE5HJ",
+              "ES-GE5J",
+              "ES-GE5K",
+              "ES-GE5L",
+              "ES-GE6B",
+              "ES-GE6C",
+              "ES-GE6D",
+              "ES-GE6DJ",
+              "ES-GE6E",
+              "ES-GE6EJ",
+              "ES-GE6F",
+              "ES-GE6FJ",
+              "ES-GE6G",
+              "ES-GE6GJ",
+              "ES-GE6H",
+              "ES-GE6HJ",
+              "ES-GE6J",
+              "ES-GE6JJ",
+              "ES-GE6K",
+              "ES-GE6KJ",
+              "ES-GE6L",
+              "ES-GE7A",
+              "ES-GE7B",
+              "ES-GE7C",
+              "ES-GE7D",
+              "ES-GE7E",
+              "ES-GE7F",
+              "ES-GE7G",
+              "ES-GE7H",
+              "ES-GE7J",
+              "ES-GE7K",
+              "ES-GE7L",
+              "ES-GE45P",
+              "ES-GE45R",
+              "ES-GE55K",
+              "ES-GE55L",
+              "ES-GE55P",
+              "ES-GE55R",
+              "ES-GE60K",
+              "ES-GE60L",
+              "ES-GE60N",
+              "ES-GE60P",
+              "ES-GE60R",
+              "ES-GE70K",
+              "ES-GE70L",
+              "ES-GE70N",
+              "ES-GE70P",
+              "ES-GE70R",
+              "ES-GE80L",
+              "ES-GL45",
+              "ES-GV7C",
+              "ES-GV7D",
+              "ES-GV7E",
+              "ES-GV7F",
+              "ES-GV7G",
+              "ES-GV7H",
+              "ES-GV7J",
+              "ES-GV7K",
+              "ES-GV7L",
+              "ES-GV8A",
+              "ES-GV8B",
+              "ES-GV8C",
+              "ES-GV8D",
+              "ES-GV8E",
+              "ES-GV8F",
+              "ES-GV8G",
+              "ES-GV8H",
+              "ES-GV8J",
+              "ES-GV8K",
+              "ES-GV8L",
+              "ES-GV9A",
+              "ES-GV9B",
+              "ES-GV9C",
+              "ES-GV9D",
+              "ES-GV9E",
+              "ES-GV9F",
+              "ES-GV9G",
+              "ES-GV9H",
+              "ES-GV9J",
+              "ES-GV10B",
+              "ES-GV10C",
+              "ES-GV10D",
+              "ES-GV10E",
+              "ES-GV10F",
+              "ES-GV10G",
+              "ES-GV10H",
+              "ES-GV10J",
+              "ES-GV10K",
+              "ES-GV10L",
+              "ES-GV80P",
+              "ES-GV80R",
+              "ES-GV90M",
+              "ES-GV90P",
+              "ES-GV90R",
+              "ES-GW11D",
+              "ES-GW11E",
+              "ES-GW11F",
+              "ES-GW11G",
+              "ES-GX8A",
+              "ES-GX9A",
+              "ES-GX850",
+              "ES-GX950"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-JE7B",
+              "ES-JN42",
+              "ES-JV9A",
+              "ES-JV9B"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-KG73",
+              "ES-KG73V",
+              "ES-KG83V",
+              "ES-KS70K",
+              "ES-KS70N",
+              "ES-KS70P",
+              "ES-KS70R",
+              "ES-KS70S",
+              "ES-KS70T",
+              "ES-KS70U",
+              "ES-KS70V",
+              "ES-KS70W",
+              "ES-KSV9C",
+              "ES-KSV9D",
+              "ES-KSV9E",
+              "ES-KSV9F",
+              "ES-KSV9G",
+              "ES-KSV9H",
+              "ES-KSV9J"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-N7K"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-PH8C",
+              "ES-PT10C",
+              "ES-PT10D",
+              "ES-PT10F",
+              "ES-PT10G",
+              "ES-PT10H",
+              "ES-PT11L",
+              "ES-PU10C",
+              "ES-PU11B",
+              "ES-PU11C",
+              "ES-PW8D",
+              "ES-PW8E",
+              "ES-PW8G",
+              "ES-PW8H",
+              "ES-PW8J",
+              "ES-PW10D",
+              "ES-PW10E",
+              "ES-PW11D",
+              "ES-PW11E",
+              "ES-PW11F",
+              "ES-PW11G",
+              "ES-PW11H",
+              "ES-PW11J",
+              "ES-PW11K",
+              "ES-PX8B",
+              "ES-PX8C",
+              "ES-PX8D",
+              "ES-PX8E",
+              "ES-PX8F",
+              "ES-PX9B",
+              "ES-PX10A",
+              "ES-PX10B"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-S4D",
+              "ES-S6PAC6",
+              "ES-S10JBK",
+              "ES-S42FC5",
+              "ES-S53FC5",
+              "ES-S65C5",
+              "ES-S600",
+              "ES-S701",
+              "ES-SB10K",
+              "ES-SE71E",
+              "ES-SE90",
+              "ES-SE91",
+              "ES-SH7C",
+              "ES-SH7J",
+              "ES-SL45Y3",
+              "ES-SP70C5",
+              "ES-SP71H6",
+              "ES-SS42",
+              "ES-SS55L6",
+              "ES-SS65C5",
+              "ES-SS65H5",
+              "ES-SS75H6",
+              "ES-SV7L",
+              "ES-SV8K",
+              "ES-SV8L",
+              "ES-SW10J",
+              "ES-SW10K",
+              "ES-SW10L",
+              "ES-SW11H",
+              "ES-SW11J",
+              "ES-SW11K",
+              "ES-SW11L"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-T5CBK",
+              "ES-T5DBK",
+              "ES-T5E5",
+              "ES-T5E6",
+              "ES-T5E7",
+              "ES-T5E8",
+              "ES-T5E9",
+              "ES-T5EBK",
+              "ES-T5FBK",
+              "ES-T6E2",
+              "ES-T6E3",
+              "ES-T6GBK",
+              "ES-T6HBK",
+              "ES-T44D",
+              "ES-T55C",
+              "ES-T55E3",
+              "ES-T55E4",
+              "ES-T55E7",
+              "ES-T55HC",
+              "ES-T55KC",
+              "ES-T70E7",
+              "ES-T71KS",
+              "ES-T73E1",
+              "ES-T81E8",
+              "ES-T701",
+              "ES-T702",
+              "ES-T703",
+              "ES-T704",
+              "ES-T705",
+              "ES-T706",
+              "ES-T707",
+              "ES-T708",
+              "ES-T709",
+              "ES-T710",
+              "ES-T711",
+              "ES-T712",
+              "ES-T713",
+              "ES-T714",
+              "ES-T715",
+              "ES-T716",
+              "ES-T717",
+              "ES-T730V",
+              "ES-T830V",
+              "ES-TA840",
+              "ES-TG5LC",
+              "ES-TG55F",
+              "ES-TG55G",
+              "ES-TG55H",
+              "ES-TG55J",
+              "ES-TG60F",
+              "ES-TG60G",
+              "ES-TG60H",
+              "ES-TG60J",
+              "ES-TG60L",
+              "ES-TG70F",
+              "ES-TG70G",
+              "ES-TG72",
+              "ES-TG73",
+              "ES-TG74V",
+              "ES-TG80F",
+              "ES-TG81G",
+              "ES-TG84V",
+              "ES-TG820",
+              "ES-TG830",
+              "ES-TK50S",
+              "ES-TX5A",
+              "ES-TX5B",
+              "ES-TX5C",
+              "ES-TX5D",
+              "ES-TX5DJ",
+              "ES-TX5E",
+              "ES-TX5EJ",
+              "ES-TX5F",
+              "ES-TX5FJ",
+              "ES-TX5TC",
+              "ES-TX5UC",
+              "ES-TX6G",
+              "ES-TX6GJ",
+              "ES-TX6H",
+              "ES-TX6HJ",
+              "ES-TX6J",
+              "ES-TX6K",
+              "ES-TX6L",
+              "ES-TX8A",
+              "ES-TX8B",
+              "ES-TX8BKS",
+              "ES-TX8C",
+              "ES-TX8CKS",
+              "ES-TX8D",
+              "ES-TX8DKS",
+              "ES-TX8E",
+              "ES-TX8EKS",
+              "ES-TX8F",
+              "ES-TX8FKS",
+              "ES-TX8G",
+              "ES-TX8GKS",
+              "ES-TX8H",
+              "ES-TX8J",
+              "ES-TX8K",
+              "ES-TX8L",
+              "ES-TX9A",
+              "ES-TX70",
+              "ES-TX71",
+              "ES-TX72",
+              "ES-TX72KS",
+              "ES-TX73",
+              "ES-TX74",
+              "ES-TX83KS",
+              "ES-TX550",
+              "ES-TX750",
+              "ES-TX800",
+              "ES-TX810",
+              "ES-TX820",
+              "ES-TX830",
+              "ES-TX840",
+              "ES-TX850",
+              "ES-TX900",
+              "ES-TX910",
+              "ES-TX920",
+              "ES-TX930",
+              "ES-TX940",
+              "ES-TX950"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-U70D",
+              "ES-U80C",
+              "ES-U80D"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-V70",
+              "ES-V73V6",
+              "ES-V83V6"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-Y63S",
+              "ES-Y718",
+              "ES-YA42",
+              "ES-YD55S",
+              "ES-YGV8K",
+              "ES-YGV10K"
+            ],
+            "items": [
+              "es-cn"
+            ],
+            "source": "https://cocorostore.jp.sharp/es-cn.html",
+            "checked": "2026-12-15"
+          }
+        ]
+      }
+    ]
+  }
+}
