@@ -124,15 +124,14 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
                 f'<td>{shop_html(o["shop"])}<div><span class="badge {cls}">{lab}</span></div>'
                 f'<a class="buy sm" href="{e(o["url"])}" target="_blank" rel="sponsored noopener">販売ページへ ›</a></td></tr>')
 
-    def block(m, x, fl, sm):
+    def block(m, x, fl, sm, kind):
         cg = x["cat"]
         first = f' <span class="badge">{e(cg["compat"]["first_label"])}</span>' if x["first"] == fl["id"] and cg["compat"].get("first_label") else ""
-        head = f'<h2>{"" if x["kind"] in fl["name"] else e(x["kind"]) + "："}{e(fl["name"])}{first}</h2>'
+        head = f'<h2>{e(x["kind"]) + "：" if kind and x["kind"] not in fl["name"] else ""}{e(fl["name"])}{first}</h2>'
         months = (f'<p class="small">交換目安：1{e(cg["unit"])}で約{e(_mlabel(fl))}（メーカーの目安）'
                   + (f'。1か月あたり 約{sm["box"]["per_cup"] / fl["months"]:,.0f}円' if sm else "") + '</p>') if fl.get("months") and cg.get("month_label") else ""
-        note = f'<p class="muted small">{e(x["row"]["note"])}</p>' if x["row"].get("note") else ""
         if not sm:
-            return head + '<p class="muted">今日の出品はありません。</p>' + months + note + source_html(x["row"])
+            return head + '<p class="muted">今日の出品はありません。</p>' + months
         box, bulk = sm["box"], sm["bulk"]
         table = ('<div class="tablewrap"><table class="list compat"><thead><tr><th>買い方</th><th>価格・単価</th><th>ショップ</th></tr></thead><tbody>'
                  + offer_row(f'{box["boxes"]}{e(sm["pk"])}で買う最安', cg, sm, box)
@@ -142,22 +141,28 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         osum = f'同じ消耗品を使う、ほかの型番（{len(others)}）'
         oth = "" if not others else (f'<p class="small">{osum}：{olist}</p>' if len(others) <= 12
                                      else f'<details class="small"><summary>{osum}</summary><p>{olist}</p></details>')
-        return (head + table + months + note
+        return (head + table + months
                 + f'<p class="small"><a href="{r}{cg["dir"]}/{fl["id"]}/">{e(fl["name"])}のすべての出品と価格の推移を見る ›</a></p>'
-                + oth + source_html(x["row"]))
+                + oth)
+
+    def row_foot(x):
+        """対応表の行の注記・出典（同じ行の消耗品をまとめて 1 回だけ出す）"""
+        return (f'<p class="muted small">{e(x["row"]["note"])}</p>' if x["row"].get("note") else "") + source_html(x["row"])
 
     urls = []
     for m in ents:
         ps = pairs(m)
-        kinds = "・".join(dict.fromkeys(x["kind"] for x, _, _ in ps))
+        klist = list(dict.fromkeys(x["kind"] for x, _, _ in ps))
+        kinds = "・".join(klist)
+        blocks = "".join("".join(block(m, *p, len(klist) > 1) for p in ps if p[0] is x) + row_foot(x) for x in m["rows"])
         series = "、".join(dict.fromkeys(x["series"] for x in m["rows"]))
         status = "、".join(dict.fromkeys(x["status"] for x in m["rows"] if x["status"]))
         names = "、".join(dict.fromkeys(fl["name"] for _, fl, _ in ps))
         tables = "".join(f'<li><a href="{r}{c["dir"]}/{c["compat"]["dir"]}/#{body_anchor(x["body"])}">{e(c["compat"]["h1"])}</a></li>'
                          for x, c in {x["cat"]["id"]: (x, x["cat"]) for x in m["rows"]}.values())
         body = f"""<h1>{e(m["body"])} に使える純正の消耗品と最安値</h1>
-<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""}に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です。対応する型番は、メーカー公式の情報で確認したものです。</p>
-{"".join(block(m, *p) for p in ps)}
+<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です。対応する型番は、メーカー公式の情報で確認したものです。</p>
+{blocks}
 <h2>対応表</h2><ul class="guidelist">{tables}</ul>
 {finder_html(r, updated, m["body"], "ほかの型番から探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
