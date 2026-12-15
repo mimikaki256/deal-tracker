@@ -89,7 +89,7 @@ def groups(conf) -> list[dict]:
     tops = ([c["id"] for c in conf["categories"]] + [cg["dir"] for cg in load_catalogs(conf)]
             + [g["id"] for g in conf.get("groups", [])]
             + [x["id"] for x in conf.get("cross_pages", [])]
-            + ["about", "assets", "deals", "guide", "item", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
+            + ["about", "assets", "deals", "guide", "item", "netsuper", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
     dup = sorted({t for t in tops if tops.count(t) > 1})
     if dup:
         raise ValueError(f"URL（最上位のフォルダ）が重なるカテゴリ／カタログ: {dup}")
@@ -321,7 +321,7 @@ def build(con, conf, today: str, updated: str) -> int:
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
     uses = _uses(conf, cats, enriched, write, updated)
-    from . import capsules, models
+    from . import capsules, models, netsuper
     _cross_units(conf, capsules.load_catalogs(conf))
     catalogs = []  # (カタログ, 商品ごとのまとめ)。データがあるものだけ
     for cg in capsules.load_catalogs(conf):
@@ -331,6 +331,7 @@ def build(con, conf, today: str, updated: str) -> int:
     taiou = _taiou(conf, catalogs, write, updated)
     model_urls = models.build_model_pages(conf, catalogs, write, updated)
     cross = _cross(conf, catalogs, write, updated)
+    bundle = netsuper.build(conf, catalogs, write, updated)  # まとめて届く店で買えるもの（載せる出品が無ければ作らない）
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
@@ -484,6 +485,7 @@ def build(con, conf, today: str, updated: str) -> int:
         gdeals = [d for d in recent if d["category"] in gids][:8]
         guse = [u for u in uses if u["category"] in gids]
         more = ([("../ranking/index.html", "ランキング（今週の値下げ額・単位あたりが安い順）")] if ranking else []) \
+            + ([(f"../{netsuper.PATH}index.html", netsuper.LABEL)] if bundle and g["id"] == netsuper.GROUP else []) \
             + [(f"../{x['id']}/index.html", x["label"]) for x in cross if x["group"] == g["id"]] \
             + ([("../taiou/index.html", "本体の型番から消耗品を探す（対応表）")]
                 if taiou and any(cg.get("compat") and cg["id"] in caps_by_id for cg in g["catalogs"]) else []) \
@@ -494,6 +496,7 @@ def build(con, conf, today: str, updated: str) -> int:
         bodies = [x["body"] for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
         body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
                 + (models.finder_html("../", updated, bodies[0], "本体の型番から消耗品を探す") if bodies else "")
+                + (f'<p><b><a href="../{netsuper.PATH}index.html">{e(netsuper.LABEL)} ›</a></b></p>' if bundle and g["id"] == netsuper.GROUP else "")
                 + group_body_cards(g)
                 + zones((f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else ""),
                 (f'<h2>用途別の最安値</h2><ul class="guidelist">'
@@ -587,7 +590,7 @@ def build(con, conf, today: str, updated: str) -> int:
              + ecard("いま安いもの", "値下げ額や単価が安い順に見る",
                      ([("ranking/index.html", "ランキング")] if ranking else []) + [("deals/index.html", "値下がり履歴")])
              + ecard("得な量で買う", "箱買いを1本・100mLあたりで比べる",
-                     [("daily/index.html", "日用品・食品・ペット")] + ([("taiou/index.html", "型番から消耗品を探す")] if taiou else []))
+                     [("daily/index.html", "日用品・食品・ペット")] + ([(f"{netsuper.PATH}index.html", "まとめて届く店で買えるもの")] if bundle else []) + ([("taiou/index.html", "型番から消耗品を探す")] if taiou else []))
              + (ecard("選び方を知る", "容量や種類の選び方を解説",
                       [(f"guide/#{t}", f"{n}（{len(lst)}）") for t, n, lst in guide_tags] + [("guide/index.html", "すべてのガイド")]) if guides else "")
              + (ecard("計算する", "1日に使う量から1か月の費用を出す",
@@ -664,7 +667,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + model_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)

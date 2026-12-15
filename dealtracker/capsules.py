@@ -792,7 +792,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                       key=lambda o: (o["boxes"] != 1, -(o.get("review_count") or 0), o["per_cup"]))
         img = pics[0]["image_url"] if pics else ""
         summary.append({"cat": cat, "fl": fl, "pk": pk, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
-                        "verdict": (vlabel, vcls), "img": img})
+                        "verdict": (vlabel, vcls), "img": img, "offers": offers})
 
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
