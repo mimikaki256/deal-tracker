@@ -71,6 +71,8 @@ def _schema(con) -> None:
         cols = {r[1] for r in con.execute(f"PRAGMA table_info({t})")}
         if "catalog" not in cols:
             con.execute(f"ALTER TABLE {t} ADD COLUMN catalog TEXT NOT NULL DEFAULT 'dolce-gusto'")
+    if "sets" not in {r[1] for r in con.execute("PRAGMA table_info(cap_fetch)")}:  # まとめ売りの探し直しまで済んだか
+        con.execute("ALTER TABLE cap_fetch ADD COLUMN sets INTEGER NOT NULL DEFAULT 0")
     con.commit()
 
 
@@ -384,6 +386,9 @@ def _quiet(con, today: str) -> set:
     return {k for k, v in days.items() if len(v) >= QUIET_DAYS and len(set(v[-QUIET_DAYS:])) == 1}
 
 
+SETS_AHEAD_HOURS = 6  # sets_query を入れた直後の JAN を、何時間ぶん古いものとして扱うか（BACKLOG 7af）
+
+
 def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interval_hours: float = 0) -> set:
     """今回取得する (カタログID, JAN) を選ぶ（BACKLOG S2：取得の分担）。
     一度も取れていないもの → URGENT_HOURS より古いもの → 残りを古い順、で max_per_run 件。
@@ -412,7 +417,9 @@ def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interva
                 elif age >= URGENT_HOURS:
                     rank = (1, -age)
                 else:
-                    rank = (2, -age / 2 if key in quiet else -age)
+                    # まとめ売りの探し直し（sets_query）を入れたばかりで、まだ探し直していないものは少し先に取る
+                    ahead = SETS_AHEAD_HOURS if cat.get("sets_query") and not r["sets"] else 0
+                    rank = (2, -(age / 2 if key in quiet else age) - ahead)
                 cand.append((rank, (r["last_try"] or "") if r else "", key))
     cand.sort(key=lambda c: (c[0], c[1]))
     # max_per_run は問い合わせの回数の上限。まとめ売りを探し直すカタログ（sets_query）は 1 JAN で 2 回と数える
@@ -498,7 +505,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     params["affiliate_id"] = env("YAHOO_VC_AFFILIATE_ID")
                 # 安い順に 50 件。カタログに "sets_query": true があり、1 回目が 50 件ちょうどでまとめ売りが 1 種類以下なら、
                 # 1 箱の最安の SETS_FROM 倍以上の値段でもう 1 回取る（出品の多い商品は「5本セット」などが先頭の 50 件に入らないため）
-                hits = None
+                hits, sets_done = None, 1 if cat.get("sets_query") else 0
                 for query in ("first", "sets"):
                     if query == "sets":
                         low = _sets_from(cat, fl, sku, hits, today)
@@ -506,28 +513,27 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                             break
                         params = {**params, "price_from": low}
                     part = None
-                    for attempt in range(2):
-                        started = time.monotonic()
-                        try:
-                            part = yahoo._request(params).get("hits", [])
-                            break
-                        except yahoo.YahooError as ex:
-                            if "429" in str(ex) and attempt == 0:
-                                time.sleep(65)  # 短時間の回数制限。少し待って1回だけやり直す
-                                continue
-                            log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
-                            break
+                    started = time.monotonic()
+                    try:
+                        # 429 のときは _request が 65 秒待って 1 回だけやり直す。ここで重ねて待たない
+                        # （1 JAN で最大 195 秒待ち、9 分の持ち時間を使い切っていた。取れなければ次の実行で先に拾う）
+                        part = yahoo._request(params).get("hits", [])
+                    except yahoo.YahooError as ex:
+                        log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
                     # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
                     time.sleep(max(interval - (time.monotonic() - started), 0.5))
                     if part is not None:
                         hits = (hits or []) + part
+                    elif query == "sets":
+                        sets_done = 0
                     if hits is None or len(hits) < 50 or not cat.get("sets_query"):
                         break
                 con.execute(
-                    """INSERT INTO cap_fetch (catalog, jan, last_try, last_ok, hits) VALUES (?, ?, ?, ?, ?)
+                    """INSERT INTO cap_fetch (catalog, jan, last_try, last_ok, hits, sets) VALUES (?, ?, ?, ?, ?, ?)
                        ON CONFLICT(catalog, jan) DO UPDATE SET last_try=excluded.last_try,
-                           last_ok=COALESCE(excluded.last_ok, cap_fetch.last_ok), hits=COALESCE(excluded.hits, cap_fetch.hits)""",
-                    (cat["id"], sku["jan"], ts, ts if hits is not None else None, len(hits) if hits is not None else None))
+                           last_ok=COALESCE(excluded.last_ok, cap_fetch.last_ok), hits=COALESCE(excluded.hits, cap_fetch.hits),
+                           sets=CASE WHEN excluded.last_ok IS NULL THEN cap_fetch.sets ELSE excluded.sets END""",
+                    (cat["id"], sku["jan"], ts, ts if hits is not None else None, len(hits) if hits is not None else None, sets_done))
                 if hits is None:
                     continue
                 if raw_out is not None:

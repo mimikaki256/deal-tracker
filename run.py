@@ -21,7 +21,7 @@ from dealtracker import deals as dealsm
 from dealtracker import bsky, site, xpost
 from dealtracker.common import DATA_DIR, load_config, load_env, now_jst, today_str
 
-sys.stdout.reconfigure(encoding="utf-8")
+sys.stdout.reconfigure(encoding="utf-8", line_buffering=True)  # 1行ずつ出す（Actions のログの時刻を、実際の時刻にする）
 
 
 def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[str] | None = None,
@@ -76,6 +76,7 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
             except Exception as ex:  # カタログの失敗で、既存カテゴリや他のカタログの更新を止めない
                 print(f"[catalog:{cg['id']}] エラー: {ex}")
         done = con.execute("SELECT COUNT(*) FROM cap_fetch WHERE last_ok=?", (ts,)).fetchone()[0]
+        print(f"[catalog] Yahoo への問い合わせ: {yahoo.stats_text()}")
         print(f"[catalog] 取得できた数: {done}/{len(only)} JAN、取得後の遅れ: {capsules.freshness(con, cats, ts)}")
     return {i["item_code"] for i in observed}
 

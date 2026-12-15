@@ -17,6 +17,17 @@ class YahooError(RuntimeError):
     pass
 
 
+# この実行での問い合わせの集計（取得が時間切れになった原因を、ログで見分けるため。BACKLOG 7ac）
+STATS = {"requests": 0, "limited": 0, "waited": 0.0, "busy": 0.0, "slowest": 0.0}
+LIMIT_WAIT = 65  # 429（回数制限）のあとに待つ秒数
+
+
+def stats_text() -> str:
+    n = STATS["requests"]
+    return (f"{n} 回・429 は {STATS['limited']} 回（待ち 計 {STATS['waited']:.0f} 秒）・"
+            f"応答 平均 {STATS['busy'] / n if n else 0:.1f} 秒・最長 {STATS['slowest']:.1f} 秒")
+
+
 STALE_LOCK_SEC = 60
 
 
@@ -79,11 +90,22 @@ def _urlopen_json(req) -> dict:
 def _request(params: dict, retry: bool = True) -> dict:
     url = ENDPOINT + "?" + urllib.parse.urlencode(params)
     req = urllib.request.Request(url, headers={"User-Agent": "deal-tracker/0.1"})
+    started = time.monotonic()
     try:
-        return _urlopen_json(req)
+        try:
+            return _urlopen_json(req)
+        finally:
+            took = time.monotonic() - started
+            STATS["requests"] += 1
+            STATS["busy"] += took
+            STATS["slowest"] = max(STATS["slowest"], took)
     except urllib.error.HTTPError as e:
+        if e.code == 429:
+            STATS["limited"] += 1
+            print(f"  [yahoo] 429（回数制限）{'。' + str(LIMIT_WAIT) + ' 秒待ってやり直す' if retry else '。やり直しても同じ'}")
         if e.code == 429 and retry:  # 短時間の回数制限。1分ほど待って1回だけやり直す（待つ間は lock を持たない）
-            time.sleep(65)
+            time.sleep(LIMIT_WAIT)
+            STATS["waited"] += LIMIT_WAIT
             return _request(params, retry=False)
         raise YahooError(f"HTTP {e.code}: {e.read().decode('utf-8', 'replace')[:300]}") from e
 
