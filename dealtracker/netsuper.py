@@ -60,13 +60,13 @@ def rows_of(conf, catalogs) -> tuple[list[dict], list[str]]:
     return rows, [sh for sh in shops if any(r["shop"] == sh for r in rows)]
 
 
-def build(conf, catalogs, write, updated: str) -> bool:
-    """/netsuper/ を書く。載せる行が無いとき（bundle_shops が無い・出品が少ない）は書かずに False を返す"""
+def build(conf, catalogs, write, updated: str) -> list[str]:
+    """/netsuper/ を書き、載せた店の名前を返す。載せる行が無いとき（bundle_shops が無い・出品が少ない）は書かずに空を返す"""
     from .capsules import SHIP, _pc
     from .site import _pic, group_crumb, page, yen
     rows, shops = rows_of(conf, catalogs)
     if not rows:
-        return False
+        return []
 
     def card(r):
         cg, s, o, best = r["cat"], r["s"], r["o"], r["s"]["best"]
@@ -128,7 +128,7 @@ def build(conf, catalogs, write, updated: str) -> bool:
           page(conf, "まとめて届く店で買える日用品・食品・ペット用品の単価比較", body, 1,
                f"{names}で買える日用品・食品・ペット用品を、その店の最安の単価と、Yahoo!ショッピングの中で見つけたサイト全体の最安の単価で比べます。", updated,
                [group_crumb(conf, GROUP), ("まとめて届く店で買えるもの", PATH)]))
-    return True
+    return shops
 
 
 # 店ごとの絞り込みと、まとまりごとに先頭 5 件だけを出して残りを畳む動き（ボタンで開く）。

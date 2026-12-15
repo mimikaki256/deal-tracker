@@ -661,7 +661,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
     write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
 
-    _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross)
+    _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle)
 
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
@@ -1304,12 +1304,12 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
     return made
 
 
-def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross=()) -> int:
+def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross=(), bundle=()) -> int:
     """サイト内検索（/search/）。全ページの見出し・型番・味の名前・JAN を search/data.json に書き、ブラウザ側の JS で探す
 
     data.json の 1 件：t 見出し・u ルートからのパス・c 種類・s 補足・p 価格の表示・x 検索だけに使う語・o 並び順（小さいほど上）
     """
-    from . import capsules, models
+    from . import capsules, models, netsuper
     cats = {c["id"]: c for c in conf["categories"]}
     out = []
 
@@ -1344,6 +1344,8 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
                     + "、".join(fl["name"] for fl, _ in x["items"]), o=2)
     for xp in cross:
         add(xp["label"], f'{xp["id"]}/', "比較", xp["desc"], x=xp["title"], o=0)
+    if bundle:
+        add(netsuper.LABEL, netsuper.PATH, "比較", "店ごとの最安の単価と、サイト全体の最安の単価を比較", x=" ".join(["ネットスーパー", *bundle]), o=0)
     for gd in guides:
         add(gd["title"], f'guide/{gd["slug"]}/', "選び方ガイド", gd["desc"], o=1)
     for us in uses:
