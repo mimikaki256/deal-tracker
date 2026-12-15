@@ -1,0 +1,1754 @@
+{
+  "id": "panasonic-air-filter",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "panasonic-air-filter",
+  "about_label": "空気清浄機の集じん・脱臭フィルター（パナソニック純正・交換用）",
+  "about_unit_note": "空気清浄機の集じん・脱臭フィルターは1個あたり",
+  "nav_label": "空気清浄機のフィルター（パナソニック）",
+  "hub_name": "パナソニックの空気清浄機のフィルター",
+  "card_title": "空気清浄機の集じん・脱臭フィルター（パナソニック純正・交換用）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "箱",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})(?:個|コ)(?!セット)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|枚|箱|袋|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|枚|箱|袋|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})(?:箱|袋)",
+    "(?<!\\d)([2-9]|1\\d)(?:個|コ)(?!入)"
+  ],
+  "qty_rewrite": [
+    [
+      "((?:ZBE|ZBH|ZDAS|ZDE|ZDJD|ZDJP|ZDJS|ZEE|ZEV|ZGE|ZGV|ZHE|ZHG|ZKE|ZKJD|ZKJP|ZKJS|ZPE|ZXCP|ZXDD|ZXDP|ZXFD|ZXFP|ZXGD|ZXGP|ZXHD|ZXHP|ZXHS|ZXJL|ZXJP|ZXJV|ZXKV|ZXLD|ZXLL|ZXLP|ZXLV|ZXTP|ZXUD|ZXUP|ZXVP)\\d{2})(?=\\d)",
+      "\\g<1>_"
+    ],
+    [
+      "^(?=.*ZKJS20)(.*?フィルタ.?)2セット",
+      "\\g<1>"
+    ]
+  ],
+  "max_packs": 10,
+  "unit_price_range": [
+    1000,
+    14000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "パナソニック 空気清浄機 フィルター 純正",
+  "amazon_hub_label": "Amazonでパナソニックの空気清浄機のフィルターを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "純正同等",
+    "同等品",
+    "代用",
+    "代替",
+    "J&H",
+    "パナソニック対応",
+    "PANASONIC対応",
+    "適合品",
+    "社外品"
+  ],
+  "name_strip": [
+    "※FE?-?Z[0-9A-Z/・-]*の代替品"
+  ],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "パナソニック {name} の最安値",
+    "item_intro": "パナソニックの空気清浄機で使う純正の交換用「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "パナソニック {name} 最安値・価格比較",
+    "item_desc": "パナソニック純正の交換用「{name}」の最安値を比較。今日は{per}円/個から。送料無料の最安と、対応する本体の型番もわかります。",
+    "item_notes": [
+      "※ 品番・対応する本体・交換の目安は、パナソニック公式（panasonic.jp）の空気清浄機の交換フィルターの一覧（PDF）と、各フィルターの商品ページで確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています。1出品の個数は商品名から自動で読み取り、個数の表記が無いものは1個としています。読み取れない出品や、互換品・ほかの品番とわかる出品は除外しています。",
+      "※ 公式の交換の目安は品番によって違います（日本電機工業会の規格による目安で、10年・5年・2年のものがあります。フィルターセットでは計算していません）。使い方によって早くなることがあります。「1か月あたり」は、最安をこの目安の月数で割った、1個あたりの計算上の値です。",
+      "※ お使いの本体で使えるかは、本体の型番と、パナソニックの公式情報や取扱説明書でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "パナソニックの空気清浄機のフィルターの最安値比較（純正・1個あたり）",
+    "hub_intro": "パナソニックの空気清浄機・加湿空気清浄機で使う純正の<b>集じんフィルター</b>と<b>脱臭フィルター</b>を、品番ごとに1個あたりの価格で比べています。",
+    "hub_points": [
+      "本体の型番によって使える品番が決まっています。まず本体の型番に合う品番を確かめてください。本体の型番から探せる対応表を載せています。",
+      "集じんフィルターと脱臭フィルターは別の部品で、別々に売られている機種が多くあります。F-ZXJL40 は集じんと脱臭が一体になったフィルターです。",
+      "F-VXU55・F-VXT55 など18機種は、公式の一覧に集じんフィルターが F-ZXVP55 と F-ZXJP50 の2つ載っています。いま付いているフィルターの品番も確かめてください。",
+      "公式には、F-ZXEP65 は F-ZXFP70 に、F-ZJDP35・F-ZXFP35 は F-ZXHP35 に、品番が新しくなったと案内されています。",
+      "公式の交換の目安は品番によって違い、10年・5年・2年のものがあります。脱臭フィルターは、においが取れにくくなったときも交換の目安とされています。",
+      "このページの「1個あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・対応する本体・交換の目安はパナソニック公式（panasonic.jp）の空気清浄機の交換フィルターの一覧（PDF）と、各フィルターの商品ページで確認しています。出品の少ない品番は載せていません。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "パナソニックの空気清浄機のフィルター 最安値比較（純正・交換用）",
+    "hub_desc": "パナソニックの空気清浄機のフィルター（F-ZXTP90・F-ZXLP90・F-ZXFD45・F-ZXHP35・F-ZXJL40 など）の最安値を1個あたりで比較。本体の型番から探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "dust",
+      "label": "パナソニック 集じんフィルター",
+      "note": "※ 「1か月あたり」は、最安を公式の交換の目安の月数で割った値です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "deodor",
+      "label": "パナソニック 脱臭フィルター",
+      "note": "※ 「1か月あたり」は、最安を公式の交換の目安の月数で割った値です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "onepiece",
+      "label": "パナソニック 集じん・脱臭一体型フィルター",
+      "note": "※ 集じんと脱臭が1つになったフィルターです。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "set",
+      "label": "パナソニック 集じん・脱臭フィルターセット",
+      "note": "※ 集じんフィルターと脱臭フィルターを1組にした品番です。1組を1個として計算しています。公式の一覧には枚数の記載がなく、F-ZKJS20 は販売ページに「各2枚入」と書かれています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "f-zxtp90",
+      "name": "集じんフィルター F-ZXTP90",
+      "amazon_name": "パナソニック F-ZXTP90",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXTP90"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        3800,
+        14600
+      ],
+      "skus": [
+        {
+          "jan": "4549980644829",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxlp90",
+      "name": "集じんフィルター F-ZXLP90",
+      "amazon_name": "パナソニック F-ZXLP90",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXLP90"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        3800,
+        14600
+      ],
+      "skus": [
+        {
+          "jan": "4549077476432",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxjp90",
+      "name": "集じんフィルター F-ZXJP90",
+      "amazon_name": "パナソニック F-ZXJP90",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXJP90"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        3800,
+        14600
+      ],
+      "skus": [
+        {
+          "jan": "4902704850447",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxvp55",
+      "name": "集じんフィルター F-ZXVP55",
+      "amazon_name": "パナソニック F-ZXVP55",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXVP55"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        4200,
+        16300
+      ],
+      "skus": [
+        {
+          "jan": "4549980676448",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxjp50",
+      "name": "集じんフィルター F-ZXJP50",
+      "amazon_name": "パナソニック F-ZXJP50",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXJP50"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        3000,
+        11400
+      ],
+      "skus": [
+        {
+          "jan": "4902704850454",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxgp80",
+      "name": "集じんフィルター F-ZXGP80",
+      "amazon_name": "パナソニック F-ZXGP80",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXGP80"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        3800,
+        14600
+      ],
+      "skus": [
+        {
+          "jan": "4984824926370",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxgp50",
+      "name": "集じんフィルター F-ZXGP50",
+      "amazon_name": "パナソニック F-ZXGP50",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXGP50"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        3000,
+        11400
+      ],
+      "skus": [
+        {
+          "jan": "4984824926387",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxhp35",
+      "name": "集じんフィルター F-ZXHP35",
+      "amazon_name": "パナソニック F-ZXHP35",
+      "group": "dust",
+      "note": "",
+      "must": [
+        "ZXHP35"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 60,
+      "months_text": "5年",
+      "unit_price_range": [
+        2200,
+        8300
+      ],
+      "skus": [
+        {
+          "jan": "4902704014009",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxld90",
+      "name": "脱臭フィルター F-ZXLD90",
+      "amazon_name": "パナソニック F-ZXLD90",
+      "group": "deodor",
+      "note": "",
+      "must": [
+        "ZXLD90"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2400,
+        9400
+      ],
+      "skus": [
+        {
+          "jan": "4549077476449",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxfd70",
+      "name": "脱臭フィルター F-ZXFD70",
+      "amazon_name": "パナソニック F-ZXFD70",
+      "group": "deodor",
+      "note": "",
+      "must": [
+        "ZXFD70"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2400,
+        9400
+      ],
+      "skus": [
+        {
+          "jan": "4984824896864",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxfd45",
+      "name": "脱臭フィルター F-ZXFD45",
+      "amazon_name": "パナソニック F-ZXFD45",
+      "group": "deodor",
+      "note": "",
+      "must": [
+        "ZXFD45"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2300,
+        8700
+      ],
+      "skus": [
+        {
+          "jan": "4984824896888",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxhd35",
+      "name": "脱臭フィルター F-ZXHD35",
+      "amazon_name": "パナソニック F-ZXHD35",
+      "group": "deodor",
+      "note": "",
+      "must": [
+        "ZXHD35"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 60,
+      "months_text": "5年",
+      "unit_price_range": [
+        1300,
+        5200
+      ],
+      "skus": [
+        {
+          "jan": "4902704014016",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxjl40",
+      "name": "集じん・脱臭一体型フィルター F-ZXJL40",
+      "amazon_name": "パナソニック F-ZXJL40",
+      "group": "onepiece",
+      "note": "",
+      "must": [
+        "ZXJL40"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 60,
+      "months_text": "5年",
+      "unit_price_range": [
+        3000,
+        11400
+      ],
+      "skus": [
+        {
+          "jan": "4902704053770",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxhs35",
+      "name": "集じん・脱臭フィルターセット F-ZXHS35",
+      "amazon_name": "パナソニック F-ZXHS35",
+      "group": "set",
+      "note": "",
+      "must": [
+        "ZXHS35"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        3500,
+        13500
+      ],
+      "skus": [
+        {
+          "jan": "4902704014023",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zkjs20",
+      "name": "集じん・脱臭フィルターセット F-ZKJS20",
+      "amazon_name": "パナソニック F-ZKJS20",
+      "group": "set",
+      "note": "",
+      "must": [
+        "ZKJS20"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2000,
+        7700
+      ],
+      "skus": [
+        {
+          "jan": "4902704850430",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zdjs30",
+      "name": "集じん・脱臭フィルターセット F-ZDJS30",
+      "amazon_name": "パナソニック F-ZDJS30",
+      "group": "set",
+      "note": "",
+      "must": [
+        "ZDJS30"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2300,
+        8700
+      ],
+      "skus": [
+        {
+          "jan": "4902704850409",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "本体の型番から探す（対応表）",
+    "item_th": "使える純正のフィルター",
+    "body_th": "本体の型番",
+    "kind": "集じん・脱臭フィルター",
+    "title": "パナソニック 空気清浄機のフィルターの対応表（本体の型番から探す・純正）",
+    "h1": "本体の型番から探す パナソニックの空気清浄機のフィルター対応表",
+    "desc": "パナソニックの空気清浄機・加湿空気清浄機（F-VXW90・F-VXU55・F-PXU60・F-VXJ35 など）の型番から、使える純正の集じん・脱臭フィルターと今日の最安がわかる対応表。",
+    "intro": "お手元のパナソニックの<b>本体の型番</b>から、使える<b>純正の集じん・脱臭フィルター</b>を探せます。",
+    "notes": [
+      "※ 対応する本体は、パナソニック公式（panasonic.jp）の空気清浄機の交換フィルターの一覧（PDF）と、各フィルターの商品ページにある「適用機種」で確認しています。このサイトで価格を比べている品番だけの対応表なので、ここに無い部品もあります。このページに無い本体は、パナソニックの公式サイトや取扱説明書でご確認ください。",
+      "※ パナソニック製の純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "加湿空気清浄機（F-V で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "F-VXW90",
+              "F-VXW70",
+              "F-VXV90",
+              "F-VXV70",
+              "F-VC70XV",
+              "F-VXU90",
+              "F-VXU70",
+              "F-VC70XU",
+              "F-VXT90",
+              "F-VXT70",
+              "F-VC70XT"
+            ],
+            "items": [
+              "f-zxtp90",
+              "f-zxld90"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXS90",
+              "F-VXS70",
+              "F-VC70XS",
+              "F-VXR90",
+              "F-VXR70",
+              "F-VC70XR",
+              "F-VXP90",
+              "F-VXP70",
+              "F-VC70XP",
+              "F-VXM90",
+              "F-VXM70",
+              "F-VC70XM",
+              "F-VXL90",
+              "F-VXL70",
+              "F-VC70XL"
+            ],
+            "items": [
+              "f-zxlp90",
+              "f-zxld90"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VR701",
+              "F-VR901"
+            ],
+            "items": [
+              "f-zxlp90",
+              "f-zxld90"
+            ],
+            "source": [
+              "https://panasonic.jp/consumables/products/F-ZXLP90.html",
+              "https://panasonic.jp/consumables/products/F-ZXLD90.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXK90",
+              "F-VXK80S",
+              "F-VXK70",
+              "F-VC70XK",
+              "F-VXJ90",
+              "F-VXJ70",
+              "F-VC70XJ"
+            ],
+            "items": [
+              "f-zxjp90",
+              "f-zxfd70"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXW55",
+              "F-VXV55",
+              "F-VC55XV"
+            ],
+            "items": [
+              "f-zxvp55",
+              "f-zxfd45"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXU55",
+              "F-VC55XU",
+              "F-VXT55",
+              "F-VC55XT",
+              "F-VXS55",
+              "F-VC55XS",
+              "F-VXR55",
+              "F-VC55XR",
+              "F-VXP55",
+              "F-VC55XP",
+              "F-VXM55",
+              "F-VC55XM",
+              "F-VXL55",
+              "F-VC55XL",
+              "F-VXK55",
+              "F-VC55XK",
+              "F-VXJ50",
+              "F-VC50XJ"
+            ],
+            "items": [
+              "f-zxvp55",
+              "f-zxjp50",
+              "f-zxfd45"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXH80",
+              "F-VXH70",
+              "F-VXH70B2",
+              "F-VXG80",
+              "F-VXG70",
+              "F-VX70E8",
+              "F-VXGB70"
+            ],
+            "items": [
+              "f-zxgp80",
+              "f-zxfd70"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXH50",
+              "F-VXH50B2",
+              "F-VXG50",
+              "F-VX50E8",
+              "F-VXGB50",
+              "F-VX40H2"
+            ],
+            "items": [
+              "f-zxgp50",
+              "f-zxfd45"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXJ35",
+              "F-VXH35",
+              "F-VXH35B2",
+              "F-VXG35",
+              "F-VXGB35",
+              "F-VXF35"
+            ],
+            "items": [
+              "f-zxhp35",
+              "f-zxhd35",
+              "f-zxhs35"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXF70",
+              "F-VXF65",
+              "F-VXE65",
+              "F-VXE60"
+            ],
+            "items": [
+              "f-zxfd70"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXF45",
+              "F-VX45E7",
+              "F-VX40H1"
+            ],
+            "items": [
+              "f-zxfd45"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXU40",
+              "F-VXT40",
+              "F-VXS40",
+              "F-VXR40",
+              "F-VXP40",
+              "F-VXM40",
+              "F-VXL40",
+              "F-VXK40",
+              "F-VX40H3",
+              "F-VE40XJ"
+            ],
+            "items": [
+              "f-zxjl40"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VR401"
+            ],
+            "items": [
+              "f-zxjl40"
+            ],
+            "source": [
+              "https://panasonic.jp/consumables/products/F-ZXJL40.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VKL20",
+              "F-VKK20",
+              "F-VKJ20"
+            ],
+            "items": [
+              "f-zkjs20"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "空気清浄機（F-P で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "F-PXT55",
+              "F-PXS55",
+              "F-PXR55",
+              "F-PXP55",
+              "F-PXM55",
+              "F-PXL55",
+              "F-PXK55",
+              "F-PXJ55",
+              "F-PXH55"
+            ],
+            "items": [
+              "f-zxgp50",
+              "f-zxfd45"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-PXH35",
+              "F-PDH35",
+              "F-PXG35",
+              "F-PDG35",
+              "F-PXF35",
+              "F-PDF35",
+              "F-PD35Y1",
+              "F-PJD35"
+            ],
+            "items": [
+              "f-zxhp35",
+              "f-zxhd35",
+              "f-zxhs35"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-PDR30",
+              "F-PDP30",
+              "F-PDM30",
+              "F-PDL30",
+              "F-PDK30",
+              "F-PDJ30"
+            ],
+            "items": [
+              "f-zdjs30"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  },
+  "month_label": "交換目安で割った1か月あたり"
+}
