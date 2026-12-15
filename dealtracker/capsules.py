@@ -892,7 +892,7 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
         rows = "".join(
             f'<tr><td><b>{bodies_html(r)}</b>' + (f'<div class="muted small">{e(r["status"])}</div>' if r.get("status") else "")
             + f'</td><td><ul class="plain">{"".join(cell(f, r.get("first")) for f in r["items"])}</ul>'
-            + (f'<div class="muted small">{e(r["note"])}</div>' if r.get("note") else "") + '</td></tr>'
+            + (f'<div class="muted small">{e(r["note"])}</div>' if r.get("note") else "") + source_html(r) + '</td></tr>'
             for r in sec["rows"])
         sections += (f'<h2>{e(sec["label"])}</h2>' + (f'<p class="muted small">{e(sec["note"])}</p>' if sec.get("note") else "")
                      + f'<div class="tablewrap"><table class="list compat"><thead><tr><th>{e(cp.get("body_th", "本体の品番"))}</th><th>{e(cp.get("item_th", "使える純正の交換品"))}</th></tr></thead>'
@@ -910,6 +910,21 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
                [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")]))
 
 
+def source_html(row: dict) -> str:
+    """対応表の行の出典（source：メーカー公式ページの URL。複数なら配列）と確認日（checked）。どちらも無ければ空"""
+    from .site import e
+    src = row.get("source") or []
+    urls = [u for u in ([src] if isinstance(src, str) else src) if re.match(r"https?://", u)]
+    parts = []
+    if urls:
+        parts.append("出典（メーカー公式）：" + "・".join(
+            f'<a href="{e(u)}" target="_blank" rel="noopener">{e(re.sub(r"^https?://(?:www[.])?", "", u).split("/")[0])}{f"（{i}）" if len(urls) > 1 else ""}</a>'
+            for i, u in enumerate(urls, 1)))
+    if row.get("checked"):
+        parts.append(f'{e(row["checked"])} 確認')
+    return f'<div class="muted small">{"　".join(parts)}</div>' if parts else ""
+
+
 def body_anchor(body: str) -> str:
     """対応表ページで本体の型番に付けるアンカー（/<カタログ>/<compat.dir>/#m-MD301 など）"""
     return "m-" + re.sub(r"[^A-Za-z0-9]+", "-", body).strip("-")
@@ -918,7 +933,7 @@ def body_anchor(body: str) -> str:
 def compat_index(cat: dict, summary: list[dict]) -> list[dict]:
     """カタログの compat を本体の型番ごとに展開する（全カタログ横断の「本体の型番で探す」ページ用）
 
-    返す要素：body（型番）・status・series（compat の見出し）・cat・kind（消耗品の種類）・items（[(交換品, 今日のまとめ or None)]）・first
+    返す要素：body（型番）・status・series（compat の見出し）・cat・kind（消耗品の種類）・items（[(交換品, 今日のまとめ or None)]）・first・row（compat の行そのもの）
     """
     cp = cat.get("compat")
     if not cp:
@@ -932,5 +947,5 @@ def compat_index(cat: dict, summary: list[dict]) -> list[dict]:
                 continue
             for b in r["bodies"]:
                 out.append({"body": b, "status": r.get("status", ""), "series": sec["label"], "cat": cat,
-                            "kind": cp.get("kind", cat["hub_name"]), "first": r.get("first"), "items": [(fmap[f], best.get(f)) for f in r["items"]]})
+                            "kind": cp.get("kind", cat["hub_name"]), "first": r.get("first"), "row": r, "items": [(fmap[f], best.get(f)) for f in r["items"]]})
     return out
