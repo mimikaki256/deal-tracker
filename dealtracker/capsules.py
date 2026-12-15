@@ -427,6 +427,17 @@ def order(con, catalogs: list[dict], only: set | None) -> list[dict]:
     return sorted(catalogs, key=key)
 
 
+SETS_FROM = 1.7  # まとめ売りを探す問い合わせの下限（1 箱の最安の何倍から）。2 箱セットの値引きを見込んで 2 より小さくする
+
+
+def _sets_from(cat: dict, fl: dict, sku: dict, hits: list[dict], today: str) -> int:
+    """まとめ売りだけを探し直すときの値段の下限（円）。1 回目の結果に採用できるまとめ売りが 1 件でもあれば 0（探し直さない）"""
+    offers = [o for o in (match_offer(cat, fl, sku, h, today) for h in hits) if o]
+    if not offers or any(o["boxes"] > 1 for o in _sane(offers, sku["units"])):
+        return 0
+    return int(min(o["price"] for o in offers) * SETS_FROM)
+
+
 def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = None,
           only: set | None = None, deadline: float | None = None, raw_out: dict | None = None) -> int:
     """only：取得する (カタログID, JAN) の集合（plan() の結果。None なら全部）。
@@ -454,20 +465,33 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                 if env("YAHOO_VC_AFFILIATE_ID"):
                     params["affiliate_type"] = "vc"
                     params["affiliate_id"] = env("YAHOO_VC_AFFILIATE_ID")
+                # 安い順に 50 件。カタログに "sets_query": true があり、1 回目が 50 件ちょうどで全部 1 箱ずつなら、
+                # 1 箱の最安の SETS_FROM 倍以上の値段でもう 1 回取る（出品の多い商品は「5本セット」などが先頭の 50 件に入らないため）
                 hits = None
-                for attempt in range(2):
-                    started = time.monotonic()
-                    try:
-                        hits = yahoo._request(params).get("hits", [])
+                for query in ("first", "sets"):
+                    if query == "sets":
+                        low = _sets_from(cat, fl, sku, hits, today)
+                        if not low:
+                            break
+                        params = {**params, "price_from": low}
+                    part = None
+                    for attempt in range(2):
+                        started = time.monotonic()
+                        try:
+                            part = yahoo._request(params).get("hits", [])
+                            break
+                        except yahoo.YahooError as ex:
+                            if "429" in str(ex) and attempt == 0:
+                                time.sleep(65)  # 短時間の回数制限。少し待って1回だけやり直す
+                                continue
+                            log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
+                            break
+                    # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
+                    time.sleep(max(interval - (time.monotonic() - started), 0.5))
+                    if part is not None:
+                        hits = (hits or []) + part
+                    if hits is None or len(hits) < 50 or not cat.get("sets_query"):
                         break
-                    except yahoo.YahooError as ex:
-                        if "429" in str(ex) and attempt == 0:
-                            time.sleep(65)  # 短時間の回数制限。少し待って1回だけやり直す
-                            continue
-                        log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
-                        break
-                # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
-                time.sleep(max(interval - (time.monotonic() - started), 0.5))
                 con.execute(
                     """INSERT INTO cap_fetch (catalog, jan, last_try, last_ok, hits) VALUES (?, ?, ?, ?, ?)
                        ON CONFLICT(catalog, jan) DO UPDATE SET last_try=excluded.last_try,
