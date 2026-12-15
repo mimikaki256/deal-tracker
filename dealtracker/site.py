@@ -346,6 +346,7 @@ def build(con, conf, today: str, updated: str) -> int:
                 continue
             body_html = re.sub(r"<!--.*?-->", "", raw, flags=re.S).strip()
             h2s = re.findall(r"<h2>(.*?)</h2>", body_html, flags=re.S)
+            toc = ""
             if len(h2s) >= 4:
                 cnt = iter(range(1, 100))
                 body_html = re.sub(r"<h2>", lambda m: f'<h2 id="s{next(cnt)}">', body_html)
@@ -367,7 +368,8 @@ def build(con, conf, today: str, updated: str) -> int:
             guides.append(g)
             write(f"guide/{g['slug']}/index.html",
                   page(conf, g["title"],
-                       f'<article class="guide">{body_html}<p class="muted small">公開日: {e(g["date"])}</p></article>', 2, g["desc"], updated,
+                       f'<div class="gwrap"><article class="guide">{body_html}<p class="muted small">公開日: {e(g["date"])}</p></article>'
+                       f'{_guide_side(heads, g, toc, cats.get(gcat))}</div>', 2, g["desc"], updated,
                        [("選び方ガイド", "guide/"), (g["title"], f"guide/{g['slug']}/")]))
     guides.sort(key=lambda x: (x["date"], x["slug"]), reverse=True)  # 新しい順
     guide_tags = [(t, n, [g for g in guides if g["tag"] == t]) for t, n in GUIDE_TAGS.items()]
@@ -772,6 +774,16 @@ def _guide_bar(gs, r) -> str:
         return ""
     return ('<nav class="gbar" aria-label="選び方ガイド"><b>選び方ガイド</b>'
             + "".join(f'<a href="{r}guide/{g["slug"]}/index.html">{e(g["short"])} ›</a>' for g in gs) + '</nav>')
+
+
+def _guide_side(heads, g, toc, cat) -> str:
+    """ガイドの横の欄。PC では本文の右に目次・価格の一覧・ほかのガイドを出す（本文は読みやすい幅のままで、右側を空けない）。
+    スマホでは本文の下に並び、目次は本文の中のものを使う"""
+    others = sorted((x for x in heads if x["slug"] != g["slug"]), key=lambda x: (x["tag"] != g["tag"], not x["main"], x["slug"]))[:4]
+    return ('<aside class="gside">' + (f'<div class="sidetoc">{toc}</div>' if toc else "")
+            + (f'<div class="sbx"><b>価格を比べる</b><a href="../../{cat["id"]}/index.html">{e(cat["name"])}の最安値 ›</a></div>' if cat else "")
+            + ('<div class="sbx"><b>ほかの選び方ガイド</b>' + "".join(f'<a href="../{x["slug"]}/index.html">{e(x["short"])} ›</a>' for x in others)
+               + '</div>' if others else "") + '</aside>')
 
 
 def _with_guides(heads, rel, html_) -> str:
@@ -1559,12 +1571,15 @@ CSS = """
 .summary{background:#eaf3f5;border:1px solid #c5dde3;border-radius:10px;padding:12px 16px;margin:1em 0}.summary ul{margin:.4em 0 0;padding-left:1.2em}
 .diagram{margin:1.2em 0}.diagram svg{width:100%;height:auto;max-width:680px;display:block}.diagram figcaption{font-size:.85rem;color:#5f5a52;margin-top:4px}
 .diagram .t{font-size:13px;fill:#27241f}.diagram .s{font-size:11.5px;fill:#5f5a52}.diagram .b1{fill:#0f5f73}.diagram .b2{fill:#5d9fb0}.diagram .b3{fill:#c5dde3}.diagram .ok{fill:#2f9e6e}.diagram .warn{fill:#e0a526}.diagram .ng{fill:#d1495b}
-.guide{line-height:1.85;max-width:760px}.guide h1{font-size:1.5rem;line-height:1.4}.guide h2{font-size:1.2rem;margin-top:2em;border-left:4px solid #0f5f73;padding-left:10px}
+.guide{line-height:1.85}.guide h1{font-size:1.5rem;line-height:1.4}.guide h2{font-size:1.2rem;margin-top:2em;border-left:4px solid #0f5f73;padding-left:10px}
 .guide table{border-collapse:collapse;margin:1em 0;width:100%}.guide th,.guide td{border:1px solid #e7e2d8;padding:6px 10px;text-align:left;font-size:.92rem}.guide th{background:#f7f5f0}
 .guide .note{background:#f7f5f0;border-radius:8px;padding:10px 14px;font-size:.92rem}.guidelist{padding-left:1.2em;line-height:1.9}.guidelist li{margin-bottom:10px}
 .guide .points{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:1.2em 0}.guide .points>div{background:var(--card);border:1px solid var(--line);border-top:4px solid var(--acc);border-radius:10px;padding:12px 14px;line-height:1.6}.guide .points .n{display:inline-block;width:26px;height:26px;border-radius:50%;background:var(--acc);color:#fff;text-align:center;font-weight:900;line-height:26px;margin-right:6px;font-size:.9rem}.guide .points b{font-size:1.02rem}.guide .points p{margin:.4em 0 0;font-size:.9rem;color:var(--sub)}.guide .pointshead{font-weight:900;margin:1.4em 0 -.4em;color:var(--acc)}
 .guide .toc{background:var(--ibg);border:1px solid var(--line);border-radius:10px;padding:10px 16px;margin:1.2em 0;font-size:.92rem}.guide .toc ol{margin:.3em 0 0;padding-left:1.4em;line-height:1.9}
 .guide .steps{display:flex;gap:8px;flex-wrap:wrap;margin:1em 0;padding:0;list-style:none;counter-reset:st}.guide .steps li{flex:1 1 140px;background:#eaf3f5;border-radius:8px;padding:10px 12px;line-height:1.5;font-size:.9rem;counter-increment:st}.guide .steps li::before{content:"STEP " counter(st);display:block;font-size:.72rem;font-weight:900;color:var(--acc);letter-spacing:.05em}.guide .steps li b{display:block;font-size:1rem}
+.gwrap{max-width:760px}.gside{margin-top:2em}.gside .sidetoc{display:none}.gside .sbx,.gside .toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:.92rem;line-height:1.6}
+.gside .sbx a{display:block;padding:9px 0;border-top:1px solid var(--line);font-weight:700}.gside .sbx b{display:block;padding-bottom:6px}.gside .toc ol{margin:.4em 0 0;padding-left:1.4em}.gside .toc li{margin:7px 0}
+@media(min-width:1080px){.gwrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}.gside{margin-top:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}.gside .sidetoc{display:block}.gwrap .guide .toc{display:none}}
 .gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px;padding:10px 12px;background:var(--ibg);border:1px solid var(--line);border-radius:12px;font-size:.92rem}.gbar b{flex:0 0 auto;color:var(--sub)}
 .gbar a{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-weight:700;line-height:1.4}
 .guide .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:1em 0}.guide .vs>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);line-height:1.55;font-size:.9rem}.guide .vs h3{margin:0 0 .3em;font-size:1rem}.guide .vs .tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;background:#eaf3f5;color:var(--acc);margin-bottom:4px}.guide .vs ul{margin:.3em 0 0;padding-left:1.1em}
