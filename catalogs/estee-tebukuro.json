@@ -318,6 +318,30 @@
           "official": false
         }
       ]
+    },
+    {
+      "id": "cook-ml",
+      "name": "ファミリー お料理にぴったり手袋 M～Lサイズ 100枚",
+      "amazon_name": "エステー ファミリー お料理にぴったり手袋 M～Lサイズ 100枚",
+      "group": "cook",
+      "note": "",
+      "must": [
+        "料理"
+      ],
+      "not": [
+        "SM",
+        "S-M",
+        "S~M"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901070761098",
+          "count": 100,
+          "units": 100,
+          "official": false
+        }
+      ]
     }
   ]
 }
