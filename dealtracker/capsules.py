@@ -942,7 +942,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     compat_link = (f'<p><b><a href="{cp["dir"]}/index.html">{e(cp["link_label"])} ›</a></b></p>' if cp else "")
     # 型番の入力欄（models.py）。型番ごとの行がある対応表のときだけ（「全モデル」などの説明だけの表には出さない）
     bodies = [x["body"] for x in compat_index(cat, summary)]
-    finder = models.finder_html("../", updated, bodies[0], "本体の型番から探す") if bodies else ""
+    finder = models.finder_html("../", updated, bodies[0], f'本体の型番で、使える{cp.get("kind", cat["hub_name"])}を探す') if bodies else ""
     # このカタログを含むブランド横断の比較ページ（config の cross_pages）へのリンク
     cross = [x for x in conf.get("cross_pages", []) if cat["id"] in x.get("catalogs", [])]
     cross_link = (f'<p class="small">ほかのブランドと比べる：'

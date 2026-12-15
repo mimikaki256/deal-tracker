@@ -494,9 +494,9 @@ def build(con, conf, today: str, updated: str) -> int:
             + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
         # 家電：本体の型番から消耗品を探す入力欄（対応表のあるカタログが 1 つも無いうちは出さない）
-        bodies = [x["body"] for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
+        mrows = [x for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
         body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
-                + (models.finder_html("../", updated, bodies[0], "本体の型番から消耗品を探す") if bodies else "")
+                + (models.finder_html("../", updated, mrows[0]["body"], "家電の型番で、使える消耗品を探す", what=models.kinds_text(mrows)) if mrows else "")
                 + (f'<p><b><a href="../{netsuper.PATH}index.html">{e(netsuper.LABEL)} ›</a></b></p>' if bundle and g["id"] == netsuper.GROUP else "")
                 + group_body_cards(g)
                 + zones((f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else ""),
@@ -552,8 +552,8 @@ def build(con, conf, today: str, updated: str) -> int:
 
     def top_finder(g):
         """トップの家電の見出しの下に、型番の入力欄（/kaden/ と同じ部品）"""
-        bodies = [x["body"] for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
-        return models.finder_html("", updated, bodies[0]) if bodies else ""
+        mrows = [x for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
+        return models.finder_html("", updated, mrows[0]["body"], "家電の型番で、使える消耗品を探す", what=models.kinds_text(mrows), level=3) if mrows else ""
 
     gsections = list(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_finder(g)}{top_cards(g)}'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
@@ -1588,7 +1588,7 @@ main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2
 .card{display:block;background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}.card:hover{border-color:#0f5f73}.card h3{margin:0}
 .deal{background:#fff;border:1px solid #e7e2d8;border-radius:8px;padding:10px 14px;margin-bottom:8px}
 .badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#f1ede5;color:#4a453d;white-space:nowrap}
-.mfind{margin:1.2em 0}.mfind h2{margin-top:0}.mfind .sbox{margin:.6em 0 .3em}.mfind p{margin:.4em 0}.mfind ul:not(.plain){margin:.3em 0;padding-left:1.3em}.mcard{background:#fff;border:1px solid #0E6B66;border-radius:14px;padding:10px 16px;margin:.6em 0;overflow-wrap:anywhere}
+.mfind{margin:1.2em 0;padding:16px 18px;background:var(--card);border:2px solid var(--acc);border-radius:14px}.mfind .mhead{margin:0 0 4px;padding:0;border:0;font-size:1.15rem;line-height:1.45}.mfind .mwhat{font-size:.95rem}.mfind .sbox{flex-wrap:wrap;gap:8px;margin:.7em 0 .4em}.mfind .sbox label{flex:0 0 100%;font-weight:700;font-size:.92rem}.mfind .sbox input{flex:1 1 180px}@media(max-width:480px){.mfind .sbox button{flex:1 1 100%}}.mfind p{margin:.4em 0}.mfind ul:not(.plain){margin:.3em 0;padding-left:1.3em}.mcard{background:#fff;border:1px solid #0E6B66;border-radius:14px;padding:10px 16px;margin:.6em 0;overflow-wrap:anywhere}
 ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
 .list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}.list.compat td a.buy{display:inline-block;margin-top:6px}
 .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}

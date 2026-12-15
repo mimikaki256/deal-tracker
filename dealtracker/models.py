@@ -167,7 +167,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
 <p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です。対応する型番は、メーカー公式の情報で確認したものです。</p>
 {blocks}
 <h2>対応表</h2><ul class="guidelist">{tables}</ul>
-{finder_html(r, updated, m["body"], "ほかの型番から探す")}
+{finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
         u = model_path(m["body"])
         single = sum(1 for _, _, sm in ps if sm) < 2
@@ -180,19 +180,30 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     return urls
 
 
-def finder_html(r: str, updated: str, example: str, heading: str = "", table: bool = False) -> str:
+def kinds_text(rows: list[dict], n: int = 4) -> str:
+    """探せる消耗品の例（対応表の型番が多い種類から n 個）。rows は compat_index の行"""
+    ks = [x["kind"] for x in rows]
+    top = sorted(dict.fromkeys(ks), key=lambda k: -ks.count(k))
+    return "・".join(top[:n]) + ("など" if len(top) > n else "") + "を探せます" if top else ""
+
+
+def finder_html(r: str, updated: str, example: str, heading: str = "", table: bool = False,
+                what: str = "", level: int = 2) -> str:
     """型番の入力欄（JS が無いときは出さず、対応表へのリンクだけ）。r はルートへの相対パス（"../" など）
 
+    何を入れて何が出る欄なのかが一目でわかるように、見出し・入力欄の名前・ボタンの文字で書く（小さい注記だけに頼らない）。
+    what は見出しの下に出す、探せる消耗品の例（kinds_text）。level は見出しの段（h2／h3）
     example は入力例の型番（そのページに合う本物の型番）。table=True は /taiou/ の表（#tb）も同じ語で絞り込む
     """
     ver = hashlib.sha1(FINDER_JS.encode()).hexdigest()[:8]
     stamp = re.sub(r"[^0-9]", "", updated)[:12]
     links = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in OFFICIAL)
     return (f'<section class="mfind" id="mfind" data-r="{r}" data-v="{stamp}"{" data-table" if table else ""}>'
-            + (f'<h2>{e(heading)}</h2>' if heading else "")
-            + f'<form class="sbox" role="search" hidden><input type="search" placeholder="例：{e(example)}" aria-label="本体の型番" autocomplete="off" maxlength="60">'
-            f' <button type="submit">探す</button></form>'
-            f'<p class="muted small">本体の型番を入れると、使えるメーカー純正の消耗品と今日の最安を表示します。全角・半角、大文字・小文字、ハイフンの有無は区別しません。</p>'
+            + (f'<h{level} class="mhead"><span aria-hidden="true">🔍</span> {e(heading)}</h{level}>' if heading else "")
+            + (f'<p class="mwhat">{e(what)}</p>' if what else "")
+            + f'<form class="sbox" role="search" hidden><label for="mfq">本体の型番を入力</label><input id="mfq" type="search" placeholder="例：{e(example)}" autocomplete="off" maxlength="60">'
+            f' <button type="submit">消耗品を探す</button></form>'
+            f'<p class="muted small">使えるメーカー純正品と、今日の最安を表示します。大文字・小文字やハイフンの有無は気にせず入力できます。</p>'
             f'<div class="mres" aria-live="polite"></div>'
             f'<div class="mnone" hidden><p class="small">メーカー公式の消耗品のページで確かめられます（外部サイト）：</p><ul class="small">{links}</ul></div>'
             + ("" if table else f'<p class="small"><a href="{r}taiou/index.html">型番の一覧（対応表）を見る ›</a></p>')
