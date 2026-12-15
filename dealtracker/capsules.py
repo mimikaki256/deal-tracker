@@ -550,6 +550,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
     pl, sc = cat["per_label"], cat["price_per"]
     first = min(r["date"] for r in rows)
     out = ""
+    used = set()  # 見出しごとの単位。混ざるとき（交換目安の無い見出しがある）は、大見出しに単位を書かない
     for g in cat["groups"]:
         fls = [f for f in cat["items"] if f["group"] == g["id"]]
         if not fls:
@@ -567,6 +568,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
         if not series:
             continue
         ul = "1か月" if monthly else pl
+        used.add(ul)
         head = f'<h3>{e(g["label"])}</h3>'
         if len(series) < 2:
             out += head + f'<p class="muted small">記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分。2日分以上たまるとグラフを表示します。</p>'
@@ -578,7 +580,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
                 f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
     if not out:
         return ""
-    return (f'<h2 id="trend">{"1か月" if cat.get("month_label") else pl}あたりの最安の推移</h2>'
+    return (f'<h2 id="trend">{used.pop() + "あたりの" if len(used) == 1 else ""}最安の推移</h2>'
             f'<p class="muted small">毎日の取得で記録した、見出しごとの最安（品質の確認を通った出品だけ）の推移です。'
             f'商品ごとの推移は、各商品のページにあります。</p>{out}')
 
