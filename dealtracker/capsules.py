@@ -866,6 +866,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 
 def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> None:
     """本体の品番 → 使える交換品（カタログの compat）の対応表ページ。各交換品には今日の1単位あたり最安を添える"""
+    from . import models
     from .site import e, group_trail, page
     cp, d, u = cat["compat"], cat["dir"], cat["unit"]
     fmap = {f["id"]: f for f in cat["items"]}
@@ -885,7 +886,10 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
         # series_text：型番ではなく「全モデル」などの説明（アンカーを付けず、横断の /taiou/ にも載せない）
         if r.get("series_text"):
             return "・".join(e(b) for b in r["bodies"])
-        return "・".join(f'<span id="{body_anchor(b)}">{e(b)}</span>' for b in r["bodies"])
+        # 家電のカタログで値段の取れた消耗品がある行は、型番ごとのページへリンクする（models.has_page と同じ条件）
+        linked = cat["group"] == models.GROUP and any(f in best for f in r["items"])
+        return "・".join(f'<span id="{body_anchor(b)}">'
+                        + (f'<a href="../../{models.model_path(b)}">{e(b)}</a>' if linked else e(b)) + '</span>' for b in r["bodies"])
 
     sections = ""
     for sec in cp["sections"]:

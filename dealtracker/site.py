@@ -79,6 +79,8 @@ def groups(conf) -> list[dict]:
         raise ValueError(f"group が未設定・不明なカテゴリ／カタログ: {stray}")
     # 大分類に sections（小見出し）があるときは、その大分類のカテゴリ・カタログに section の指定を必須にする
     secs = {g["id"]: {s["id"] for s in g["sections"]} for g in conf.get("groups", []) if g.get("sections")}
+    if "model" in secs.get("kaden", ()):
+        raise ValueError("家電の section の id に model は使えません（/kaden/model/ は型番ごとのページ）")
     stray = [c["id"] for c in conf["categories"] + load_catalogs(conf)
              if c["group"] in secs and c.get("section") not in secs[c["group"]]]
     if stray:
@@ -327,6 +329,7 @@ def build(con, conf, today: str, updated: str) -> int:
         if summ:
             catalogs.append((cg, summ))
     taiou = _taiou(conf, catalogs, write, updated)
+    model_urls = models.build_model_pages(conf, catalogs, write, updated)
     cross = _cross(conf, catalogs, write, updated)
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
@@ -656,7 +659,7 @@ def build(con, conf, today: str, updated: str) -> int:
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + model_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
@@ -1158,7 +1161,9 @@ def _taiou(conf, catalogs, write, updated) -> int:
         return (f'<tr data-k="{e(models.model_key(x["body"]))}"><td><b>{e(x["body"])}</b><div class="muted small">{e(x["series"])}</div>'
                 + (f'<div class="muted small">{e(x["status"])}</div>' if x["status"] else "")
                 + f'</td><td><div class="small">{e(cp.get("kind", cg["hub_name"]))}</div><ul class="plain">{items}</ul>'
-                f'<div class="small"><a href="../{d}/{cp["dir"]}/index.html#{capsules.body_anchor(x["body"])}">{e(cp["crumb"])}で見る ›</a></div></td></tr>')
+                f'<div class="small"><a href="../{d}/{cp["dir"]}/index.html#{capsules.body_anchor(x["body"])}">{e(cp["crumb"])}で見る ›</a></div>'
+                + (f'<div class="small"><a href="../{models.model_path(x["body"])}">{e(x["body"])} のページを見る ›</a></div>' if models.has_page(x) else "")
+                + '</td></tr>')
     kinds = list(dict.fromkeys(x["cat"]["compat"].get("kind", x["cat"]["hub_name"]) for x in rows))
     lists = "".join(f'<li><a href="../{cg["dir"]}/{cg["compat"]["dir"]}/index.html">{e(cg["compat"]["h1"])}</a></li>'
                     for cg, _ in catalogs if cg.get("compat"))
@@ -1294,7 +1299,7 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
 
     data.json の 1 件：t 見出し・u ルートからのパス・c 種類・s 補足・p 価格の表示・x 検索だけに使う語・o 並び順（小さいほど上）
     """
-    from . import capsules
+    from . import capsules, models
     cats = {c["id"]: c for c in conf["categories"]}
     out = []
 
@@ -1324,7 +1329,7 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
             cp = cg["compat"]
             add(cp["h1"], f'{d}/{cp["dir"]}/', "対応表", cg["hub_name"], o=1)
             for x in capsules.compat_index(cg, summ):
-                add(f'{x["body"]}（本体）', f'{d}/{cp["dir"]}/#{capsules.body_anchor(x["body"])}',
+                add(f'{x["body"]}（本体）', models.model_path(x["body"]) if models.has_page(x) else f'{d}/{cp["dir"]}/#{capsules.body_anchor(x["body"])}',
                     "型番", f'{x["series"]}{"・" + x["status"] if x["status"] else ""}　使える{cp.get("kind", cg["hub_name"])}：'
                     + "、".join(fl["name"] for fl, _ in x["items"]), o=2)
     for xp in cross:
@@ -1518,7 +1523,7 @@ main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2
 .badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#f1ede5;color:#4a453d;white-space:nowrap}
 .mfind{margin:1.2em 0}.mfind h2{margin-top:0}.mfind .sbox{margin:.6em 0 .3em}.mfind p{margin:.4em 0}.mfind ul:not(.plain){margin:.3em 0;padding-left:1.3em}.mcard{background:#fff;border:1px solid #0E6B66;border-radius:14px;padding:10px 16px;margin:.6em 0;overflow-wrap:anywhere}
 ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
-.list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}
+.list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}.list.compat td a.buy{display:inline-block;margin-top:6px}
 .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}
 .price{font-size:1.25rem;font-weight:700;color:#c0392b;margin:.2em 0}.unit{font-size:.85rem;color:#5f5a52;font-weight:400}.down{color:#1e7b3c}
 .muted{color:#6e685f}.small{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}

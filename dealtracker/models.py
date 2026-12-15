@@ -2,6 +2,7 @@
 
 カタログの compat（本体の型番 → 使える純正の消耗品）を全カタログ分まとめて、
   - 検索データ /taiou/models.json と、それを読む入力欄の部品（finder_html・/assets/models.js）
+  - 型番ごとのページ /kaden/model/<型番>/（大分類が家電のカタログの型番だけ）
 を作る。対応表そのもの（どの型番にどれが使えるか）は、各カタログの compat だけに書く。
 """
 import hashlib
@@ -11,7 +12,7 @@ import re
 import unicodedata
 
 e = html.escape
-GROUP = "kaden"  # 入力欄を上部に出す大分類（config の groups の id）
+GROUP = "kaden"  # 入力欄を上部に出し、型番ごとのページを作る大分類（config の groups の id）
 
 # 見つからない型番のときに案内する、メーカー公式の消耗品のページ（2026-12-15 にページを開いて確認したものだけ）
 OFFICIAL = [
@@ -50,6 +51,28 @@ def natural(body: str) -> list:
     return [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", body.upper())]
 
 
+def model_path(body: str) -> str:
+    """型番ごとのページのパス。照合キーの小文字（ハイフン・空白の書き方が変わっても URL は同じ）。
+    英数字以外（+ や / など）を含む型番は、別の型番と重ならないよう、キーから作った 6 文字を付ける"""
+    k = model_key(body)
+    s = re.sub(r"[^A-Z0-9]", "", k)
+    return f'{GROUP}/model/{s.lower()}{"" if s == k else "-" + hashlib.sha1(k.encode()).hexdigest()[:6]}/'
+
+
+def has_page(x: dict) -> bool:
+    """compat_index の 1 要素に、型番ごとのページを作るだけの中身（家電のカタログで、値段の取れた消耗品が 1 つ以上）があるか"""
+    return x["cat"]["group"] == GROUP and any(sm for _, sm in x["items"])
+
+
+def pairs(m: dict) -> list[tuple]:
+    """型番 1 つ分の消耗品 [(compat_index の要素, 消耗品, 今日のまとめ or None)]（重複なし）"""
+    out: dict = {}
+    for x in m["rows"]:
+        for fl, sm in x["items"]:
+            out.setdefault((x["cat"]["id"], fl["id"]), (x, fl, sm))
+    return list(out.values())
+
+
 def buy_text(cat: dict, sm: dict, o: dict) -> str:
     """出品 1 件の「何箱・何個分でいくら」。例：1箱 2個分"""
     return f'{o["boxes"]}{sm["pk"]}・{o["cups"]}{cat["unit"]}分'
@@ -74,18 +97,77 @@ def write_data(conf, ents: list[dict], write) -> None:
 
     out = []
     for m in ents:
-        seen, items = set(), []
-        for x in m["rows"]:
-            for fl, sm in x["items"]:
-                if (x["cat"]["id"], fl["id"]) not in seen:
-                    seen.add((x["cat"]["id"], fl["id"]))
-                    items.append(item(x, fl, sm))
         x = m["rows"][0]
-        out.append({"b": m["body"], "k": m["key"], "s": "、".join(dict.fromkeys(r["series"] for r in m["rows"])),
+        page = {"g": model_path(m["body"])} if any(has_page(r) for r in m["rows"]) else {}
+        out.append({**page, "b": m["body"], "k": m["key"], "s": "、".join(dict.fromkeys(r["series"] for r in m["rows"])),
                     "a": "、".join(dict.fromkeys(r["status"] for r in m["rows"] if r["status"])),
-                    "u": f'{x["cat"]["dir"]}/{x["cat"]["compat"]["dir"]}/#{body_anchor(x["body"])}', "i": items})
+                    "u": f'{x["cat"]["dir"]}/{x["cat"]["compat"]["dir"]}/#{body_anchor(x["body"])}', "i": [item(*p) for p in pairs(m)]})
     write("taiou/models.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
     write("assets/models.js", FINDER_JS)
+
+
+def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
+    """型番ごとのページ（/kaden/model/<型番>/）を書き、作ったページのパスを返す。has_page に当たる型番だけ作る"""
+    from .capsules import SHIP, _mlabel, _pc, body_anchor, source_html
+    from .common import shop_html
+    from .site import group_crumb, page, yen
+    ents = [m for m in entries(catalogs) if any(has_page(x) for x in m["rows"])]
+    users: dict = {}  # 消耗品 → それを使う型番
+    for m in ents:
+        for x, fl, _ in pairs(m):
+            users.setdefault((x["cat"]["id"], fl["id"]), []).append(m)
+    r = "../../../"
+
+    def offer_row(label, cg, sm, o):
+        lab, cls = SHIP.get(o["shipping"], SHIP[1])
+        return (f'<tr><td>{label}<div class="muted small">{e(buy_text(cg, sm, o))}</div></td><td><b>{yen(o["price"])}</b><div class="small"><b>{_pc(o["per_unit"])}円</b>/{e(cg["price_unit"])}</div></td>'
+                f'<td>{shop_html(o["shop"])}<div><span class="badge {cls}">{lab}</span></div>'
+                f'<a class="buy sm" href="{e(o["url"])}" target="_blank" rel="sponsored noopener">販売ページへ ›</a></td></tr>')
+
+    def block(m, x, fl, sm):
+        cg = x["cat"]
+        first = f' <span class="badge">{e(cg["compat"]["first_label"])}</span>' if x["first"] == fl["id"] and cg["compat"].get("first_label") else ""
+        head = f'<h2>{"" if x["kind"] in fl["name"] else e(x["kind"]) + "："}{e(fl["name"])}{first}</h2>'
+        months = (f'<p class="small">交換目安：1{e(cg["unit"])}で約{e(_mlabel(fl))}（メーカーの目安）'
+                  + (f'。1か月あたり 約{sm["box"]["per_cup"] / fl["months"]:,.0f}円' if sm else "") + '</p>') if fl.get("months") and cg.get("month_label") else ""
+        note = f'<p class="muted small">{e(x["row"]["note"])}</p>' if x["row"].get("note") else ""
+        if not sm:
+            return head + '<p class="muted">今日の出品はありません。</p>' + months + note + source_html(x["row"])
+        box, bulk = sm["box"], sm["bulk"]
+        table = ('<div class="tablewrap"><table class="list compat"><thead><tr><th>買い方</th><th>価格・単価</th><th>ショップ</th></tr></thead><tbody>'
+                 + offer_row(f'{box["boxes"]}{e(sm["pk"])}で買う最安', cg, sm, box)
+                 + (offer_row("まとめ買いの最安", cg, sm, bulk) if bulk else "") + '</tbody></table></div>')
+        others = [o for o in users[(cg["id"], fl["id"])] if o is not m]
+        olist = "・".join(f'<a href="{r}{model_path(o["body"])}">{e(o["body"])}</a>' for o in others)
+        osum = f'同じ消耗品を使う、ほかの型番（{len(others)}）'
+        oth = "" if not others else (f'<p class="small">{osum}：{olist}</p>' if len(others) <= 12
+                                     else f'<details class="small"><summary>{osum}</summary><p>{olist}</p></details>')
+        return (head + table + months + note
+                + f'<p class="small"><a href="{r}{cg["dir"]}/{fl["id"]}/">{e(fl["name"])}のすべての出品と価格の推移を見る ›</a></p>'
+                + oth + source_html(x["row"]))
+
+    urls = []
+    for m in ents:
+        ps = pairs(m)
+        kinds = "・".join(dict.fromkeys(x["kind"] for x, _, _ in ps))
+        series = "、".join(dict.fromkeys(x["series"] for x in m["rows"]))
+        status = "、".join(dict.fromkeys(x["status"] for x in m["rows"] if x["status"]))
+        names = "、".join(dict.fromkeys(fl["name"] for _, fl, _ in ps))
+        tables = "".join(f'<li><a href="{r}{c["dir"]}/{c["compat"]["dir"]}/#{body_anchor(x["body"])}">{e(c["compat"]["h1"])}</a></li>'
+                         for x, c in {x["cat"]["id"]: (x, x["cat"]) for x in m["rows"]}.values())
+        body = f"""<h1>{e(m["body"])} に使える純正の消耗品と最安値</h1>
+<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""}に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です。対応する型番は、メーカー公式の情報で確認したものです。</p>
+{"".join(block(m, *p) for p in ps)}
+<h2>対応表</h2><ul class="guidelist">{tables}</ul>
+{finder_html(r, updated, m["body"], "ほかの型番から探す")}
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
+        u = model_path(m["body"])
+        write(f"{u}index.html",
+              page(conf, f'{m["body"]} に使える純正の消耗品（{kinds}）と最安値', body, 3,
+                   f'{series}の {m["body"]} に使える純正の消耗品（{names}）の今日の最安値と単価、まとめ買いの最安がわかります。', updated,
+                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)]))
+        urls.append(u)
+    return urls
 
 
 def finder_html(r: str, updated: str, example: str, heading: str = "", table: bool = False) -> str:
