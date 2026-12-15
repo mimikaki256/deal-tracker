@@ -1,0 +1,375 @@
+{
+  "id": "mitsubishi-kamipack",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "mitsubishi-kamipack",
+  "about_label": "掃除機の紙パック（三菱電機純正・交換用）",
+  "about_unit_note": "三菱電機の掃除機の紙パックは1枚あたり",
+  "nav_label": "掃除機の紙パック（三菱）",
+  "hub_name": "三菱の掃除機の紙パック",
+  "card_title": "掃除機の紙パック（三菱電機純正・MP-3A・MP-7A・MP-9A ほか）",
+  "unit": "枚",
+  "count_word": "枚",
+  "pack_word": "袋",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})枚",
+  "pack_regex": [
+    "(?:枚入り?|枚)[×X✕*](\\d{1,2})(?![\\d枚])",
+    "[×X✕*](\\d{1,2})(?:個|コ(?!ー)|箱|袋|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ(?!ー)|箱|袋|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})(?:箱|袋|パック)",
+    "(?<!\\d)([2-9]|1\\d)(?:個|コ(?!ー))(?!入)"
+  ],
+  "qty_rewrite": [
+    [
+      "MP(25|30)",
+      "MP\\1_"
+    ]
+  ],
+  "max_packs": 20,
+  "unit_price_range": [
+    60,
+    1000
+  ],
+  "sets_query": true,
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "三菱電機 掃除機 紙パック 純正",
+  "amazon_hub_label": "Amazonで三菱の純正紙パックを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "アウトレット",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "同等品",
+    "代用",
+    "代替",
+    "社外品",
+    "各社",
+    "純正品ではない",
+    "そうじっこ",
+    "サンテック",
+    "アイム",
+    "旧パッケージ",
+    "TC-SXG"
+  ],
+  "one_size": true,
+  "name_strip": [
+    "(?<=MP)[^0-9A-Z]+(?=\\d)",
+    "VPF-?11の代替品"
+  ],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "三菱電機 {name} の最安値（1枚あたり）",
+    "item_intro": "三菱電機の掃除機で使う純正の交換用「{name}」を、<b>1枚あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "三菱電機 {name} 最安値・1枚あたりの価格",
+    "item_desc": "三菱電機純正の掃除機用「{name}」の最安値を1枚あたりで比較。今日は{per}円/枚から。送料無料の最安と、対応する掃除機の型番もわかります。",
+    "item_notes": [
+      "※ 品番・入り数・対応する掃除機は、三菱電機公式サイトの「別売部品／純正紙パック」のページで確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています（MP-9A は三菱電機の業者向け製品情報サイトにも記載があります）。1出品が何袋かは商品名から自動で読み取り、袋数の表記が無いものは1袋としています。読み取れない出品や、互換品・各社共通品・ほかの品番とわかる出品は除外しています。",
+      "※ お使いの掃除機で使えるかは、本体の型番と、三菱電機の公式情報や取扱説明書でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "三菱電機の掃除機の紙パックの最安値比較（純正・1枚あたり）",
+    "hub_intro": "三菱電機の掃除機で使う純正の<b>紙パック</b>を、品番ごとに1枚あたりの価格で比べています。3枚入りと10枚入りがあるため、1袋の値段ではなく1枚の値段にそろえています。",
+    "hub_points": [
+      "MP-3A・MP-7A・MP-9A は、どれも横形（キャニスター）の紙パック式掃除機用で、3枚入りです。公式では、TC-NS・TC-AR・970JP・960P・950・951・300・301・310P・311P・350J・355JP の形名は除くとされています。",
+      "MP-3A・MP-7A・MP-9A は、以前の MP-3・MP-7・MP-9（5枚入り）と同じ紙パックで、2024年8月から3枚入りに変わりました。",
+      "MP-30 は TC-NS・TC-AR 用、MP-25 はハンディ・スティックタイプ（HC-P1・HC-A1・HC-B30 など）用で、どちらも10枚入りです。",
+      "メーカー純正品だけを比べています。互換品・各社共通タイプの紙パックは比べていません。",
+      "このページの「1枚あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・入り数・対応する掃除機は、三菱電機公式サイトの「別売部品／純正紙パック」のページで確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています（MP-9A は三菱電機の業者向け製品情報サイトにも記載があります）。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "三菱電機の掃除機の紙パック 最安値比較（純正・MP-3A・MP-7A・MP-9A・MP-30・MP-25）",
+    "hub_desc": "三菱電機純正の掃除機用紙パック（MP-3A・MP-7A・MP-9A・MP-30・MP-25）の最安値を1枚あたりで比較。掃除機の型番から探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "yoko",
+      "label": "三菱電機 横形（キャニスター）の紙パック式掃除機用",
+      "note": "※ 公式では、TC-NS・TC-AR・970JP・960P・950・951・300・301・310P・311P・350J・355JP の形名の掃除機は除くとされています。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "other",
+      "label": "三菱電機 TC-NS・TC-AR 用とハンディ・スティック用",
+      "note": "※ MP-30 は TC-NS・TC-AR 用、MP-25 は HC- で始まるハンディ・スティックタイプ用です。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "mp-3a",
+      "name": "紙パック MP-3A（3枚入）",
+      "amazon_name": "三菱電機 紙パック MP-3A",
+      "group": "yoko",
+      "note": "（旧 MP-3 と同じ紙パック）",
+      "must": [],
+      "not": [
+        "MP7",
+        "MP9",
+        "MP30",
+        "MP25"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        180,
+        720
+      ],
+      "skus": [
+        {
+          "jan": "4902901661167",
+          "count": 3,
+          "units": 3,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "mp-7a",
+      "name": "紙パック MP-7A（3枚入）",
+      "amazon_name": "三菱電機 紙パック MP-7A",
+      "group": "yoko",
+      "note": "（旧 MP-7 と同じ紙パック）",
+      "must": [],
+      "not": [
+        "MP3",
+        "MP9",
+        "MP30",
+        "MP25"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        240,
+        900
+      ],
+      "skus": [
+        {
+          "jan": "4902901661150",
+          "count": 3,
+          "units": 3,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "mp-9a",
+      "name": "紙パック MP-9A（3枚入）",
+      "amazon_name": "三菱電機 紙パック MP-9A",
+      "group": "yoko",
+      "note": "（備長炭配合。旧 MP-9 と同じ紙パック）",
+      "must": [],
+      "not": [
+        "MP3",
+        "MP7",
+        "MP30",
+        "MP25"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        300,
+        1000
+      ],
+      "skus": [
+        {
+          "jan": "4902901661143",
+          "count": 3,
+          "units": 3,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "mp-30",
+      "name": "紙パック MP-30（10枚入）",
+      "amazon_name": "三菱電機 紙パック MP-30",
+      "group": "other",
+      "note": "（TC-NS・TC-AR 用）",
+      "must": [],
+      "not": [
+        "MP7",
+        "MP9",
+        "MP25"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        70,
+        300
+      ],
+      "skus": [
+        {
+          "jan": "4902901165436",
+          "count": 10,
+          "units": 10,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "mp-25",
+      "name": "紙パック MP-25（10枚入）",
+      "amazon_name": "三菱電機 紙パック MP-25",
+      "group": "other",
+      "note": "（ハンディ・スティック用）",
+      "must": [],
+      "not": [
+        "MP3",
+        "MP7",
+        "MP9",
+        "MP30"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        70,
+        300
+      ],
+      "skus": [
+        {
+          "jan": "4902901165474",
+          "count": 10,
+          "units": 10,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "掃除機の型番から紙パックを探す（対応表）",
+    "item_th": "使える純正の紙パック",
+    "body_th": "掃除機の型番",
+    "kind": "掃除機の紙パック",
+    "title": "三菱電機 掃除機の紙パックの対応表（本体の型番から探す・純正）",
+    "h1": "本体の型番から探す 三菱電機の掃除機の紙パック対応表",
+    "desc": "三菱電機の掃除機（TC-FD2F・TC-FM2F・TC-FJ2F・HC-BC70・HC-B30 など）の型番から、使える純正の紙パックと今日の最安がわかる対応表。",
+    "intro": "お手元の三菱電機の<b>掃除機の型番</b>から、使える<b>純正の紙パック</b>を探せます。",
+    "notes": [
+      "※ 対応する掃除機は、三菱電機公式サイトの「別売部品／純正紙パック」のページと、各掃除機の別売部品のページで確認しています。",
+      "※ 公式では、MP-3A・MP-7A・MP-9A は「横形紙パック式掃除機専用」で、TC-NS・TC-AR・970JP・960P・950・951・300・301・310P・311P・350J・355JP の形名は除くとされています。この表に無い横形の紙パック式掃除機も、形名がこの中に無ければ3品番の対象です。サイクロン式の掃除機には使いません。",
+      "※ 公式では、MP-30 は TC-AE・TC-AF・TC-AG タイプにも装着できるとされています。",
+      "※ 三菱電機の純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "横形（キャニスター）の紙パック式",
+        "rows": [
+          {
+            "bodies": [
+              "TC-FD2F"
+            ],
+            "items": [
+              "mp-3a",
+              "mp-7a",
+              "mp-9a"
+            ],
+            "source": [
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/be-k/tc-fd2f/parts/index.html",
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/parts/index.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "TC-FM2F"
+            ],
+            "items": [
+              "mp-3a",
+              "mp-7a",
+              "mp-9a"
+            ],
+            "source": [
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/be-k/tc-fm2f/parts/index.html",
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/parts/index.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "TC-FJ2F"
+            ],
+            "items": [
+              "mp-3a",
+              "mp-7a",
+              "mp-9a"
+            ],
+            "source": [
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/be-k/tc-fj2f/parts/index.html",
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/parts/index.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "TC-NS シリーズ",
+              "TC-AR シリーズ"
+            ],
+            "items": [
+              "mp-30"
+            ],
+            "source": [
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/parts/index.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "ハンディ・スティックタイプ",
+        "rows": [
+          {
+            "bodies": [
+              "HC-P1",
+              "HC-P2",
+              "HC-P10",
+              "HC-P30",
+              "HC-A1",
+              "HC-A2",
+              "HC-A3",
+              "HC-A5",
+              "HC-B30",
+              "HC-B70",
+              "HC-BA70",
+              "HC-BA30",
+              "HC-BB70",
+              "HC-BB30",
+              "HC-BC70",
+              "HC-BC30"
+            ],
+            "items": [
+              "mp-25"
+            ],
+            "source": [
+              "https://www.mitsubishielectric.co.jp/home/cleaner/product/parts/index.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  }
+}
