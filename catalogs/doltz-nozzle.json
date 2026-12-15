@@ -185,6 +185,48 @@
       "months": 6
     },
     {
+      "id": "ew0987",
+      "name": "替えノズル EW0987（替えノズル・2本入）",
+      "amazon_name": "パナソニック ジェットウォッシャー EW0987",
+      "group": "nozzle",
+      "note": "（1箱2本）",
+      "must": [
+        "0987"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980652930",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ],
+      "months": 6
+    },
+    {
+      "id": "ew0950",
+      "name": "替えノズル EW0950（替えノズル・2本入）",
+      "amazon_name": "パナソニック ジェットウォッシャー EW0950",
+      "group": "nozzle",
+      "note": "（1箱2本）",
+      "must": [
+        "0950"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441241396",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ],
+      "months": 6
+    },
+    {
       "id": "ew0984",
       "name": "替えノズル EW0984（ポイント磨きノズル・2本入）",
       "amazon_name": "パナソニック ジェットウォッシャー EW0984",
@@ -322,10 +364,11 @@
               "EW-DJ11"
             ],
             "items": [
+              "ew0987",
               "ew0984",
               "ew0985"
             ],
-            "note": "EW0984・EW0985 は取りつけられますが、本体横のノズル収納部には収納できません（パナソニックの一覧の注記）。付属のノズルは EW0987-W で、このサイトではまだ価格を比べていません。",
+            "note": "EW0984・EW0985 は取りつけられますが、本体横のノズル収納部には収納できません（パナソニックの一覧の注記）。付属のノズルは EW0987-W です。",
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
           },
@@ -352,11 +395,12 @@
             ],
             "status": "生産終了の本体",
             "items": [
+              "ew0950",
               "ew0955",
               "ew0984",
               "ew0985"
             ],
-            "note": "付属のノズルは EW0950-W で、このサイトではまだ価格を比べていません。EW0955 は取りつけられますが、つばが小さくなります（パナソニックの一覧の注記）。",
+            "note": "付属のノズルは EW0950-W です。EW0955 は取りつけられますが、つばが小さくなります（パナソニックの一覧の注記）。",
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
           }
