@@ -1531,7 +1531,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
 .list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}.list.compat td a.buy{display:inline-block;margin-top:6px}
 .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}
 .price{font-size:1.25rem;font-weight:700;color:#c0392b;margin:.2em 0}.unit{font-size:.85rem;color:#5f5a52;font-weight:400}.down{color:#1e7b3c}
-.muted{color:#6e685f}.small{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
+main{overflow-wrap:break-word}.muted{color:#6e685f}.small{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
 .tablewrap{overflow-x:auto}.swipehint{margin:.6em 0 -.6em;font-size:.82rem;font-weight:700;color:var(--acc);text-align:center}
 table{border-collapse:collapse;width:100%;background:#fff}
 .list th,.list td{border-bottom:1px solid #efebe3;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#5f5a52;font-weight:600;white-space:nowrap}
