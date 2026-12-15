@@ -1,0 +1,1496 @@
+{
+  "id": "panasonic-kashitsu-filter",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "panasonic-kashitsu-filter",
+  "about_label": "加湿機・加湿空気清浄機の加湿フィルター（パナソニック純正・交換用）",
+  "about_unit_note": "加湿機・加湿空気清浄機の加湿フィルターは1個あたり",
+  "nav_label": "加湿フィルター（パナソニック）",
+  "hub_name": "パナソニックの加湿フィルター",
+  "card_title": "加湿機・加湿空気清浄機の加湿フィルター（パナソニック純正・交換用）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "箱",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})(?:個|コ)(?!セット)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|枚|箱|袋|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|枚|箱|袋|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})(?:箱|袋)",
+    "(?<!\\d)([2-9]|1\\d)(?:個|コ)(?!入)"
+  ],
+  "qty_rewrite": [
+    [
+      "((?:ZBE|ZBH|ZDAS|ZDE|ZDJD|ZDJP|ZDJS|ZEE|ZEV|ZGE|ZGV|ZHE|ZHG|ZKE|ZKJD|ZKJP|ZKJS|ZPE|ZXCP|ZXDD|ZXDP|ZXFD|ZXFP|ZXGD|ZXGP|ZXHD|ZXHP|ZXHS|ZXJL|ZXJP|ZXJV|ZXKV|ZXLD|ZXLL|ZXLP|ZXLV|ZXTP|ZXUD|ZXUP|ZXVP)\\d{2})(?=\\d)",
+      "\\g<1>_"
+    ]
+  ],
+  "max_packs": 10,
+  "unit_price_range": [
+    1000,
+    14000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "パナソニック 加湿フィルター 純正",
+  "amazon_hub_label": "Amazonでパナソニックの加湿フィルターを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "純正同等",
+    "同等品",
+    "代用",
+    "代替",
+    "J&H",
+    "パナソニック対応",
+    "PANASONIC対応",
+    "適合品",
+    "社外品"
+  ],
+  "name_strip": [
+    "※FE?-?Z[0-9A-Z/・-]*の代替品"
+  ],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "パナソニック {name} の最安値",
+    "item_intro": "パナソニックの加湿機・加湿空気清浄機で使う純正の交換用「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "パナソニック {name} 最安値・価格比較",
+    "item_desc": "パナソニック純正の交換用「{name}」の最安値を比較。今日は{per}円/個から。送料無料の最安と、対応する本体の型番もわかります。",
+    "item_notes": [
+      "※ 品番・対応する本体・交換の目安は、パナソニック公式（panasonic.jp）の加湿機・空気清浄機それぞれの別売品の一覧（PDF）と、各フィルターの商品ページで確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています。1出品の個数は商品名から自動で読み取り、個数の表記が無いものは1個としています。読み取れない出品や、互換品・ほかの品番とわかる出品は除外しています。",
+      "※ 公式の交換の目安は品番によって違います（1日8時間運転の場合で、多くの品番が約10年〔約120か月〕、FE-ZBE05 は約24か月）。使い方によって早くなることがあります。「1か月あたり」は、最安をこの目安の月数で割った、1個あたりの計算上の値です。",
+      "※ お使いの本体で使えるかは、本体の型番と、パナソニックの公式情報や取扱説明書でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "パナソニックの加湿フィルターの最安値比較（純正・1個あたり）",
+    "hub_intro": "パナソニックの加湿機（加湿器）と加湿空気清浄機で使う純正の<b>加湿フィルター</b>を、品番ごとに1個あたりの価格で比べています。",
+    "hub_points": [
+      "本体の型番によって使える品番が決まっています。まず本体の型番に合う品番を確かめてください。本体の型番から探せる対応表を載せています。",
+      "名前の似た品番があります。FE-ZGE05 と FE-ZGE07、FE-ZDE03 と FE-ZDE05 は、使える本体が違います。",
+      "加湿フィルターは手入れをしながら使う部品です。公式の交換の目安は、多くの品番で約10年（約120か月）、FE-ZBE05 は約24か月です（どちらも1日8時間運転の場合）。",
+      "FE-ZDE05・FE-ZBE05・FE-ZHG10 は、加湿機と加湿空気清浄機の両方で使われている品番です。",
+      "このページの「1個あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・対応する本体・交換の目安はパナソニック公式（panasonic.jp）の加湿機・空気清浄機それぞれの別売品の一覧（PDF）と、各フィルターの商品ページで確認しています。出品の少ない品番は載せていません。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "パナソニックの加湿フィルター 最安値比較（純正・交換用）",
+    "hub_desc": "パナソニックの加湿フィルター（FE-ZKE07・FE-ZGE07・FE-ZHE03・FE-ZGV08・F-ZXJV90 など）の最安値を1個あたりで比較。本体の型番から探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "kas",
+      "label": "パナソニック 加湿機用の加湿フィルター",
+      "note": "※ 「1か月あたり」は、最安を公式の交換の目安（1日8時間運転の場合）の月数で割った値です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "both",
+      "label": "パナソニック 加湿機と加湿空気清浄機の両方で使う加湿フィルター",
+      "note": "※ 「1か月あたり」は、最安を公式の交換の目安（1日8時間運転の場合）の月数で割った値です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "air",
+      "label": "パナソニック 加湿空気清浄機用の加湿フィルター",
+      "note": "※ 集じん・脱臭フィルターとは別の部品です。「1か月あたり」は、最安を公式の交換の目安（1日8時間運転の場合）の月数で割った値です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "fe-zke07",
+      "name": "加湿フィルター FE-ZKE07",
+      "amazon_name": "パナソニック FE-ZKE07",
+      "group": "kas",
+      "note": "",
+      "must": [
+        "ZKE07"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2400,
+        9400
+      ],
+      "skus": [
+        {
+          "jan": "4549077308078",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zge07",
+      "name": "加湿フィルター FE-ZGE07",
+      "amazon_name": "パナソニック FE-ZGE07",
+      "group": "kas",
+      "note": "",
+      "must": [
+        "ZGE07"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2500,
+        9800
+      ],
+      "skus": [
+        {
+          "jan": "4984824940932",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zge05",
+      "name": "加湿フィルター FE-ZGE05",
+      "amazon_name": "パナソニック FE-ZGE05",
+      "group": "kas",
+      "note": "",
+      "must": [
+        "ZGE05"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2400,
+        9400
+      ],
+      "skus": [
+        {
+          "jan": "4984824940925",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zhe03",
+      "name": "加湿フィルター FE-ZHE03",
+      "amazon_name": "パナソニック FE-ZHE03",
+      "group": "kas",
+      "note": "",
+      "must": [
+        "ZHE03"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        1900,
+        7300
+      ],
+      "skus": [
+        {
+          "jan": "4902704027214",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zde03",
+      "name": "加湿フィルター FE-ZDE03",
+      "amazon_name": "パナソニック FE-ZDE03",
+      "group": "kas",
+      "note": "",
+      "must": [
+        "ZDE03"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2300,
+        8700
+      ],
+      "skus": [
+        {
+          "jan": "4984824832886",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zde05",
+      "name": "加湿フィルター FE-ZDE05",
+      "amazon_name": "パナソニック FE-ZDE05",
+      "group": "both",
+      "note": "",
+      "must": [
+        "ZDE05"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2500,
+        9800
+      ],
+      "skus": [
+        {
+          "jan": "4984824832879",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zbe05",
+      "name": "加湿フィルター FE-ZBE05",
+      "amazon_name": "パナソニック FE-ZBE05",
+      "group": "both",
+      "note": "",
+      "must": [
+        "ZBE05"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        1200,
+        4500
+      ],
+      "skus": [
+        {
+          "jan": "4984824732056",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zhg10",
+      "name": "加湿フィルター FE-ZHG10",
+      "amazon_name": "パナソニック FE-ZHG10",
+      "group": "both",
+      "note": "",
+      "must": [
+        "ZHG10"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        1900,
+        7300
+      ],
+      "skus": [
+        {
+          "jan": "4902704027221",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxjv90",
+      "name": "加湿フィルター F-ZXJV90",
+      "amazon_name": "パナソニック F-ZXJV90",
+      "group": "air",
+      "note": "",
+      "must": [
+        "ZXJV90"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2500,
+        9800
+      ],
+      "skus": [
+        {
+          "jan": "4902704850379",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zgv08",
+      "name": "加湿フィルター FE-ZGV08",
+      "amazon_name": "パナソニック FE-ZGV08",
+      "group": "air",
+      "note": "",
+      "must": [
+        "ZGV08"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2500,
+        9800
+      ],
+      "skus": [
+        {
+          "jan": "4984824926394",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "f-zxkv40",
+      "name": "加湿フィルター F-ZXKV40",
+      "amazon_name": "パナソニック F-ZXKV40",
+      "group": "air",
+      "note": "",
+      "must": [
+        "ZXKV40"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZEV06",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2500,
+        9800
+      ],
+      "skus": [
+        {
+          "jan": "4549077305404",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "fe-zev06",
+      "name": "加湿フィルター FE-ZEV06",
+      "amazon_name": "パナソニック FE-ZEV06",
+      "group": "air",
+      "note": "",
+      "must": [
+        "ZEV06"
+      ],
+      "not": [
+        "ZBE03",
+        "ZBE05",
+        "ZBE07",
+        "ZBH05",
+        "ZBH07",
+        "ZDAS16",
+        "ZDE03",
+        "ZDE05",
+        "ZDJD30",
+        "ZDJP30",
+        "ZDJS30",
+        "ZEE10",
+        "ZGE05",
+        "ZGE07",
+        "ZGV08",
+        "ZHE03",
+        "ZHG10",
+        "ZKE07",
+        "ZKJD20",
+        "ZKJP20",
+        "ZKJS20",
+        "ZPE23",
+        "ZXCP50",
+        "ZXDD40",
+        "ZXDP40",
+        "ZXFD45",
+        "ZXFD70",
+        "ZXFP45",
+        "ZXFP70",
+        "ZXGD50",
+        "ZXGP50",
+        "ZXGP80",
+        "ZXHD35",
+        "ZXHD40",
+        "ZXHP35",
+        "ZXHP40",
+        "ZXHS35",
+        "ZXJL40",
+        "ZXJP50",
+        "ZXJP90",
+        "ZXJV90",
+        "ZXKV40",
+        "ZXLD50",
+        "ZXLD90",
+        "ZXLL40",
+        "ZXLP50",
+        "ZXLP90",
+        "ZXLV50",
+        "ZXTP90",
+        "ZXUD60",
+        "ZXUP60",
+        "ZXVP55"
+      ],
+      "sets_are_packs": true,
+      "months": 120,
+      "months_text": "10年",
+      "unit_price_range": [
+        2500,
+        9800
+      ],
+      "skus": [
+        {
+          "jan": "4984824869523",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "本体の型番から探す（対応表）",
+    "item_th": "使える純正のフィルター",
+    "body_th": "本体の型番",
+    "kind": "加湿フィルター",
+    "title": "パナソニック 加湿フィルターの対応表（本体の型番から探す・純正）",
+    "h1": "本体の型番から探す パナソニックの加湿フィルター対応表",
+    "desc": "パナソニックの加湿機（FE-KXY07・FE-KFU03 など）・加湿空気清浄機（F-VXW90・F-VXU55 など）の型番から、使える純正の加湿フィルターと今日の最安がわかる対応表。",
+    "intro": "お手元のパナソニックの<b>本体の型番</b>から、使える<b>純正の加湿フィルター</b>を探せます。",
+    "notes": [
+      "※ 対応する本体は、パナソニック公式（panasonic.jp）の加湿機・空気清浄機それぞれの別売品の一覧（PDF）と、各フィルターの商品ページにある「適用機種」で確認しています。このサイトで価格を比べている品番だけの対応表なので、ここに無い部品もあります。このページに無い本体は、パナソニックの公式サイトや取扱説明書でご確認ください。",
+      "※ パナソニック製の純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "加湿機（FE- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "FE-KXY07",
+              "FE-KXY05",
+              "FE-KFY07",
+              "FE-KXW07",
+              "FE-KXW05",
+              "FE-KFW07",
+              "FE-KXU07",
+              "FE-KXU05",
+              "FE-KFU07",
+              "FE-KFU05",
+              "FE-KXT07",
+              "FE-KXT05",
+              "FE-KFT07",
+              "FE-KFT05",
+              "FE-KXS07",
+              "FE-KXS05",
+              "FE-KFS07",
+              "FE-KFS05",
+              "FE-KXR07",
+              "FE-KXR05",
+              "FE-KFR07",
+              "FE-KFR05",
+              "FE-KXP07",
+              "FE-KXP05",
+              "FE-KFP07",
+              "FE-KFP05",
+              "FE-KXM07",
+              "FE-KXM05",
+              "FE-KFM07",
+              "FE-KFM05",
+              "FE-KXL07",
+              "FE-KXL05",
+              "FE-KFL07",
+              "FE-KFL05",
+              "FE-KXK07",
+              "FE-KXK05",
+              "FE-KFK07",
+              "FE-KFK05"
+            ],
+            "items": [
+              "fe-zke07"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KF07C",
+              "FE-KF07D",
+              "FE-KX05C",
+              "FE-KX05D",
+              "FE-KX07C",
+              "FE-KX07D",
+              "FE-KXY07Y"
+            ],
+            "items": [
+              "fe-zke07"
+            ],
+            "source": [
+              "https://panasonic.jp/consumables/products/FE-ZKE07.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KXJ07",
+              "FE-KXH07",
+              "FE-KXG07",
+              "FE-KFJ07",
+              "FE-KFH07",
+              "FE-KFG07"
+            ],
+            "items": [
+              "fe-zge07"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KXJ05",
+              "FE-KXH05",
+              "FE-KXG05",
+              "FE-KFJ05",
+              "FE-KFH05",
+              "FE-KFG05"
+            ],
+            "items": [
+              "fe-zge05"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KFU03",
+              "FE-KFT03",
+              "FE-KFS03",
+              "FE-KFR03",
+              "FE-KFP03",
+              "FE-KFM03",
+              "FE-KFL03",
+              "FE-KFK03",
+              "FE-KFJ03",
+              "FE-KFH03"
+            ],
+            "items": [
+              "fe-zhe03"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KLG03",
+              "FE-KLF03",
+              "FE-KLE03",
+              "FE-KLD03"
+            ],
+            "items": [
+              "fe-zde03"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KXF07",
+              "FE-KLF07",
+              "FE-KXF05",
+              "FE-KLF05",
+              "FE-KXE07",
+              "FE-KLE07",
+              "FE-KXE05",
+              "FE-KLE05",
+              "FE-7KLE6",
+              "FE-5KLE6",
+              "FE-KXD07",
+              "FE-KLD07",
+              "FE-KXD05",
+              "FE-KLD05",
+              "FE-7KLE5",
+              "FE-5KLE5"
+            ],
+            "items": [
+              "fe-zde05"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FE-KLA05",
+              "FE-5KLE2",
+              "FE-KBLA05",
+              "FE-05KLZ",
+              "FE-5KLV7",
+              "FE-05KBLZ"
+            ],
+            "items": [
+              "fe-zbe05"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "加湿空気清浄機など（F- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "F-VXJ35",
+              "F-VXH35",
+              "F-VXG35",
+              "F-VXGB35",
+              "F-VXH35B2",
+              "F-VXF35",
+              "F-VXE40",
+              "F-VXD50",
+              "F-VXD40"
+            ],
+            "items": [
+              "fe-zde05"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXC30",
+              "F-VDC30",
+              "F-VXB30",
+              "F-VX30E4"
+            ],
+            "items": [
+              "fe-zbe05"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-GMHK10",
+              "F-VKL20",
+              "F-VKK20",
+              "F-VKJ20"
+            ],
+            "items": [
+              "fe-zhg10"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/kashitsu/contents/pdf/option.pdf",
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXW90",
+              "F-VXW70",
+              "F-VXV90",
+              "F-VXV70",
+              "F-VC70XV",
+              "F-VXU90",
+              "F-VXU70",
+              "F-VC70XU",
+              "F-VXT90",
+              "F-VXT70",
+              "F-VC70XT",
+              "F-VXS90",
+              "F-VXS70",
+              "F-VC70XS",
+              "F-VXR90",
+              "F-VXR70",
+              "F-VC70XR",
+              "F-VXP90",
+              "F-VXP70",
+              "F-VC70XP",
+              "F-VXM90",
+              "F-VXM70",
+              "F-VC70XM",
+              "F-VXL90",
+              "F-VXL70",
+              "F-VC70XL",
+              "F-VXK90",
+              "F-VXK80S",
+              "F-VXK70",
+              "F-VC70XK",
+              "F-VXJ90",
+              "F-VXJ70",
+              "F-VC70XJ"
+            ],
+            "items": [
+              "f-zxjv90"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VR701",
+              "F-VR901"
+            ],
+            "items": [
+              "f-zxjv90"
+            ],
+            "source": [
+              "https://panasonic.jp/consumables/products/F-ZXJV90.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXW55",
+              "F-VXV55",
+              "F-VC55XV",
+              "F-VXU55",
+              "F-VC55XU",
+              "F-VXT55",
+              "F-VC55XT",
+              "F-VXS55",
+              "F-VC55XS",
+              "F-VXR55",
+              "F-VC55XR",
+              "F-VXP55",
+              "F-VC55XP",
+              "F-VXM55",
+              "F-VC55XM",
+              "F-VXL55",
+              "F-VC55XL",
+              "F-VXK55",
+              "F-VC55XK",
+              "F-VXJ50",
+              "F-VC50XJ",
+              "F-VXH80",
+              "F-VXH70",
+              "F-VXH50",
+              "F-VXH70B2",
+              "F-VXH50B2",
+              "F-VX40A1",
+              "F-VXG80",
+              "F-VXG70",
+              "F-VXG50",
+              "F-VX70E8",
+              "F-VX50E8",
+              "F-VXGB70",
+              "F-VXGB50",
+              "F-VX40H2",
+              "F-VE40XJ"
+            ],
+            "items": [
+              "fe-zgv08"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXU40",
+              "F-VXT40",
+              "F-VXS40",
+              "F-VXR40",
+              "F-VXP40",
+              "F-VXM40",
+              "F-VXL40",
+              "F-VXK40",
+              "F-VX40H3"
+            ],
+            "items": [
+              "f-zxkv40"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VR401"
+            ],
+            "items": [
+              "f-zxkv40"
+            ],
+            "source": [
+              "https://panasonic.jp/consumables/products/F-ZXKV40.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "F-VXF70",
+              "F-VXF65",
+              "F-VXF45",
+              "F-VX45E7",
+              "F-VXE65",
+              "F-VXE60",
+              "F-VX40H1"
+            ],
+            "items": [
+              "fe-zev06"
+            ],
+            "source": [
+              "https://panasonic.jp/content/dam/panasonic/jp/ja/airrich/contents/pdf/option.pdf"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  },
+  "month_label": "交換目安で割った1か月あたり"
+}
