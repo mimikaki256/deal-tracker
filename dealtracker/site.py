@@ -151,7 +151,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
-{crumb_ld}{site.get('head_html', '')}
+{crumb_ld}{site.get('head_html', '')}{f'<meta name="google-adsense-account" content="{e(site["adsense_client"])}">' if site.get("adsense_client") else ''}
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
@@ -656,10 +656,17 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>免責事項</h2>
 <p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
     write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated, crumbs=[("運営者情報", "operator/")]))
+    # Google が AdSense の利用サイトに求めている記載（https://support.google.com/adsense/answer/1348695）
+    ads_note = "" if not s.get("adsense_client") else """
+<p>当サイトは、Google LLC の広告サービス「Google AdSense」により、第三者が配信する広告を掲載することがあります。</p><ul>
+<li>Google などの第三者配信事業者は、Cookie を使用して、利用者が当サイトやほかのウェブサイトに過去にアクセスした際の情報に基づく広告を配信します。</li>
+<li>Google が広告 Cookie を使用することにより、Google とそのパートナーは、当サイトやほかのサイトへのアクセス情報に基づいて、利用者に適した広告を表示できます。</li>
+<li>利用者は、Google の<a href="https://adssettings.google.com/" target="_blank" rel="noopener">広告設定</a>で、パーソナライズド広告を無効にできます。Google 以外の第三者配信事業者の Cookie によるパーソナライズド広告は、<a href="https://www.aboutads.info/" target="_blank" rel="noopener">www.aboutads.info</a>（英語）で無効にできます。</li>
+<li>Google による情報の取扱いは、<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">Google の広告に関する説明</a>をご覧ください。</li></ul>"""
     privacy = f"""<h1>プライバシーポリシー</h1>
 <h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
 <h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。文字の表示に Google Fonts（Google LLC が提供）を使用しており、ページを開くと、フォントを読み込むためにブラウザから Google のサーバーへ IP アドレス等が送信されます。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}{"、もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
-<h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>
+<h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>{ads_note}
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
     write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
@@ -669,6 +676,8 @@ def build(con, conf, today: str, updated: str) -> int:
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
     _write("robots.txt", "User-agent: *\nAllow: /\n" + (f"Sitemap: {base}/sitemap.xml\n" if base else ""))
+    if s.get("adsense_client"):  # 広告枠の販売者の宣言。番号は公開情報
+        _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
         urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
