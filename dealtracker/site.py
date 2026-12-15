@@ -708,10 +708,11 @@ def _catalog_card(cg, caps, pre="") -> str:
             f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
 
 
-# 選び方ガイドの分類（0h）。記事の先頭に <!-- tag: gadget|daily|howto --> があればそれを使い、無ければ slug をこの表で上から判定する。
+# 選び方ガイドの分類（0h）。記事の先頭に <!-- tag: gadget|daily|kaden|howto --> があればそれを使い、無ければ slug をこの表で上から判定する。
 # (slug の正規表現, 分類, 小さな絵文字, 写真を借りるカテゴリ id)。どれにも当たらない記事は GUIDE_DEFAULT
-GUIDE_TAGS = {"gadget": "ガジェット", "daily": "日用品", "howto": "買い方"}
+GUIDE_TAGS = {"gadget": "ガジェット", "daily": "日用品", "kaden": "家電", "howto": "買い方"}
 GUIDE_RULES = [
+    (r"genuine|kaden", "kaden", "🔌", None),
     (r"ssd", "gadget", "💾", "ssd"),
     (r"microsd|sd-?card", "gadget", "💳", "microsd"),
     (r"hdd", "gadget", "🗄️", "hdd"),
