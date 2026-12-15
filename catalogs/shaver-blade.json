@@ -1,0 +1,1494 @@
+{
+  "id": "shaver-blade",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "shaver-blade",
+  "about_label": "シェーバーの替刃（パナソニック純正）",
+  "about_unit_note": "シェーバーの替刃は1個あたり",
+  "nav_label": "シェーバーの替刃",
+  "hub_name": "シェーバーの替刃",
+  "card_title": "シェーバーの替刃（パナソニック純正）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})個入",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|箱|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|箱|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})個(?!入)"
+  ],
+  "max_packs": 10,
+  "unit_price_range": [
+    600,
+    20000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "パナソニック シェーバー 替刃 純正",
+  "amazon_hub_label": "Amazonでパナソニックのシェーバー替刃を見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "パナソニック シェーバー替刃 {name} の最安値",
+    "item_intro": "パナソニックのシェーバー用の純正替刃「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "パナソニック {name} 最安値・価格比較",
+    "item_desc": "パナソニックのシェーバー用の純正替刃「{name}」の最安値を比較。今日は{per}円/個から。送料無料の最安もわかります。対応する本体の品番も確認できます。",
+    "item_notes": [
+      "※ 品番・刃の種類（セット刃・外刃・内刃）・JANコードは、パナソニック公式の「パナソニック・ナショナル シェーバー替刃互換一覧表」（2026年11月現在）で確認しています。互換品や、ほかの品番との組み合わせとわかる出品は除外しています。",
+      "※ 「セット刃」は外刃と内刃の両方、「外刃」は外刃だけ、「内刃」は内刃だけの品番です。",
+      "※ 交換の目安は、パナソニックの「パナソニック・ナショナル シェーバー替刃互換一覧表」（2026年11月現在）の表記（一体型セット刃は約1.5年、外刃は約1年、内刃は約2年）によります。「1か月あたり」は、最安をこの目安で割った計算上の値です。「一体型」と書かれていないセット刃は、この目安を当てはめず「1か月あたり」を出していません。",
+      "※ お使いのシェーバーで使えるかは、本体の品番と、パナソニックの公式情報でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "シェーバーの替刃の最安値比較（パナソニック純正）",
+    "hub_intro": "パナソニックのシェーバー用の純正替刃を、品番ごとに比べています。<b>セット刃（外刃と内刃の両方）・外刃だけ・内刃だけ</b>で中身が違うので、表を分けています。",
+    "hub_points": [
+      "値段だけを見ると内刃がいちばん安くなりますが、内刃には外刃が入っていません。同じ種類の刃どうしで比べてください。",
+      "本体によって使える品番が決まっています。本体の品番から探せる対応表を載せています。",
+      "一覧表では、外刃の ES9173・ES9175・ES9177・ES9179・ES9181 どうしと、セット刃の ES9032・ES9034・ES9036・ES9038・ES9040 どうしは「互換性があります」と書かれています。",
+      "交換の目安は、パナソニックの「パナソニック・ナショナル シェーバー替刃互換一覧表」（2026年11月現在）の表記（一体型セット刃は約1.5年、外刃は約1年、内刃は約2年）によります。「1か月あたり」は、最安をこの目安で割った計算上の値です。「一体型」と書かれていないセット刃は、この目安を当てはめず「1か月あたり」を出していません。",
+      "このページの「1個あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・刃の種類・JANコードはパナソニック公式の「パナソニック・ナショナル シェーバー替刃互換一覧表」（2026年11月現在）で確認しています。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "シェーバーの替刃 最安値比較（パナソニック純正・セット刃／外刃／内刃）",
+    "hub_desc": "パナソニック ラムダッシュなどの純正替刃（ES9032・ES9038・ES9040・ES9600・ES9013・ES9170 など）の最安値を、セット刃・外刃・内刃に分けて比較。本体の品番から探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "set",
+      "label": "パナソニック セット刃（外刃＋内刃）",
+      "note": "※ 外刃と内刃の両方が入った品番です。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "oneset",
+      "label": "パナソニック 一体型セット刃（外刃＋内刃）",
+      "note": "※ 外刃と内刃が一体になった品番です。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "spin",
+      "label": "パナソニック スピンネット用 セット刃（外刃＋内刃）",
+      "note": "※ 一覧表では、スピンネットの本体だけに載っている品番です。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "outer",
+      "label": "パナソニック 外刃のみ",
+      "note": "※ 外刃だけの品番です。内刃は入っていません。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "inner",
+      "label": "パナソニック 内刃のみ",
+      "note": "※ 内刃だけの品番です。外刃は入っていません。",
+      "pack_word": "個",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "es9012",
+      "name": "セット刃 ES9012（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9012",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9012"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441284928",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9013",
+      "name": "セット刃 ES9013（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9013",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9013"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441432756",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9015",
+      "name": "セット刃 ES9015（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9015",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9015"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549077460073",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9027",
+      "name": "セット刃 ES9027（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9027",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9027"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441870169",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9032",
+      "name": "セット刃 ES9032（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9032",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9032"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902704814715",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9038",
+      "name": "セット刃 ES9038（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9038",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9038"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980355190",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9040",
+      "name": "セット刃 ES9040（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9040",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9040"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980490839",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9310",
+      "name": "セット刃 ES9310（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9310",
+      "group": "set",
+      "note": "",
+      "must": [
+        "9310"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980885550",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9392",
+      "name": "セット刃 ES9392（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9392",
+      "group": "spin",
+      "note": "",
+      "must": [
+        "9392"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902710225239",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "es9510",
+      "name": "一体型セット刃 ES9510（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9510",
+      "group": "oneset",
+      "note": "",
+      "must": [
+        "9510"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980809655",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 18
+    },
+    {
+      "id": "es9600",
+      "name": "一体型セット刃 ES9600（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9600",
+      "group": "oneset",
+      "note": "",
+      "must": [
+        "9600"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980490822",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 18
+    },
+    {
+      "id": "es-9s51",
+      "name": "一体型セット刃 ES-9S51（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES-9S51",
+      "group": "oneset",
+      "note": "",
+      "must": [
+        "9S51"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4550719178140",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 18
+    },
+    {
+      "id": "es-9s62",
+      "name": "一体型セット刃 ES-9S62（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES-9S62",
+      "group": "oneset",
+      "note": "",
+      "must": [
+        "9S62"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4550719178157",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 18
+    },
+    {
+      "id": "es9610",
+      "name": "一体型セット刃 ES9610（外刃＋内刃）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9610",
+      "group": "oneset",
+      "note": "",
+      "must": [
+        "9610"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980809648",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 18
+    },
+    {
+      "id": "es9085",
+      "name": "外刃 ES9085（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9085",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9085"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441284935",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9087",
+      "name": "外刃 ES9087（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9087",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9087"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441432763",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9089",
+      "name": "外刃 ES9089（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9089",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9089"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549077460066",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9092",
+      "name": "外刃 ES9092（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9092",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9092"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980885543",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9173",
+      "name": "外刃 ES9173（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9173",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9173"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902704814647",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9179",
+      "name": "外刃 ES9179（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9179",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9179"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980355183",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9181",
+      "name": "外刃 ES9181（外刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9181",
+      "group": "outer",
+      "note": "",
+      "must": [
+        "9181"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980490846",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 12
+    },
+    {
+      "id": "es9064",
+      "name": "内刃 ES9064（内刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9064",
+      "group": "inner",
+      "note": "",
+      "must": [
+        "9064"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4989602849629",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 24
+    },
+    {
+      "id": "es9068",
+      "name": "内刃 ES9068（内刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9068",
+      "group": "inner",
+      "note": "",
+      "must": [
+        "9068"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441355239",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 24
+    },
+    {
+      "id": "es9170",
+      "name": "内刃 ES9170（内刃のみ）",
+      "amazon_name": "パナソニック シェーバー 替刃 ES9170",
+      "group": "inner",
+      "note": "",
+      "must": [
+        "9170"
+      ],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4547441920635",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "months": 24
+    }
+  ],
+  "month_label": "交換目安で割った1か月あたり",
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "シェーバーの品番から替刃を探す（対応表）",
+    "item_th": "使える純正の替刃",
+    "kind": "シェーバーの替刃",
+    "title": "パナソニック シェーバー替刃の対応表（本体品番から探す）",
+    "h1": "本体の品番から探す シェーバーの替刃対応表",
+    "desc": "パナソニックのシェーバーの本体品番（ES-LV9W・ES-LS9Q・ES-LT2B・ES-ST2S など）から、使える純正のセット刃・外刃・内刃と今日の最安がわかる対応表。",
+    "intro": "お手元のシェーバーの<b>本体の品番</b>から、使える<b>パナソニック純正の替刃</b>を探せます。セット刃は外刃と内刃の両方、外刃・内刃はそれぞれ片方だけの品番です。",
+    "notes": [
+      "※ 対応する本体は、パナソニック公式の「パナソニック・ナショナル シェーバー替刃互換一覧表」（2026年11月現在）で確認しています。このサイトで価格を比べている替刃が載っている行だけの対応表です。同じ一覧表では、外刃の ES9173・ES9175・ES9177・ES9179・ES9181 どうし、セット刃の ES9032・ES9034・ES9036・ES9038・ES9040 どうしは「互換性があります」と書かれていますが、この表には各本体の行にある品番だけを載せています。このページに無い本体は、パナソニックの公式サイトや取扱説明書でご確認ください。",
+      "※ メーカー純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "ラムダッシュ 6枚刃",
+        "rows": [
+          {
+            "bodies": [
+              "ES-L650D",
+              "ES-L650U",
+              "ES-L670U",
+              "ES-L690U"
+            ],
+            "items": [
+              "es9610"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-CLS5A",
+              "ES-CLS9AX",
+              "ES-CLS9N",
+              "ES-LS5A",
+              "ES-LS5B",
+              "ES-LS5C",
+              "ES-LS5P",
+              "ES-LS5Q",
+              "ES-LS9AX",
+              "ES-LS9BX",
+              "ES-LS9CX",
+              "ES-LS9N",
+              "ES-LS9P",
+              "ES-LS9Q"
+            ],
+            "items": [
+              "es9600"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-P650U",
+              "ES-P680U",
+              "ES-P690U"
+            ],
+            "items": [
+              "es-9s62"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "ラムダッシュ 5枚刃",
+        "rows": [
+          {
+            "bodies": [
+              "ES-L552D",
+              "ES-L552U",
+              "ES-L572D",
+              "ES-L572U",
+              "ES-NL5F2U",
+              "ES-NL5H2U"
+            ],
+            "items": [
+              "es-9s51"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-L550D",
+              "ES-L550U",
+              "ES-L551D",
+              "ES-L551U",
+              "ES-L570D",
+              "ES-L570W",
+              "ES-L571D",
+              "ES-L571U",
+              "ES-L580U"
+            ],
+            "items": [
+              "es9510"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-CLV5G",
+              "ES-CLV5U",
+              "ES-CLV7G",
+              "ES-CLV7U",
+              "ES-CLV9U",
+              "ES-L512W",
+              "ES-L532W",
+              "ES-LV5G",
+              "ES-LV5H",
+              "ES-LV5J",
+              "ES-LV5U",
+              "ES-LV5V",
+              "ES-LV5W",
+              "ES-LV7G",
+              "ES-LV7H",
+              "ES-LV7J",
+              "ES-LV7U",
+              "ES-LV7V",
+              "ES-LV7W",
+              "ES-LV9U",
+              "ES-LV9V",
+              "ES-LV9W",
+              "ES-NL5B2W",
+              "ES-NL5D2W"
+            ],
+            "items": [
+              "es9040",
+              "es9181",
+              "es9170"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-NP5D0U",
+              "ES-NP5F0U",
+              "ES-P530U",
+              "ES-P550U",
+              "ES-PV3A",
+              "ES-PV6A",
+              "ES-PV70",
+              "ES-PVHF"
+            ],
+            "items": [
+              "es9040",
+              "es9181",
+              "es9170"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-CLV5E",
+              "ES-CLV5F",
+              "ES-CLV5T",
+              "ES-CLV7E",
+              "ES-CLV7F",
+              "ES-CLV7T",
+              "ES-CLV8E",
+              "ES-CLV9E",
+              "ES-CLV9EX",
+              "ES-CLV9F",
+              "ES-CLV9FX",
+              "ES-CSV6S",
+              "ES-ELV7E",
+              "ES-ELV7T",
+              "ES-LV5E",
+              "ES-LV5F",
+              "ES-LV5T",
+              "ES-LV7E",
+              "ES-LV7F",
+              "ES-LV7T",
+              "ES-LV9E",
+              "ES-LV9EX",
+              "ES-LV9F",
+              "ES-LV9FX",
+              "ES-TLVFE"
+            ],
+            "items": [
+              "es9038",
+              "es9179",
+              "es9170"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-CLV5C",
+              "ES-CLV5D",
+              "ES-CLV7C",
+              "ES-CLV7D",
+              "ES-CLV8C",
+              "ES-CLV8D",
+              "ES-CLV9C",
+              "ES-CLV9CX",
+              "ES-CLV9D",
+              "ES-CLV9DX",
+              "ES-CSV6Q",
+              "ES-CSV6R",
+              "ES-CV70",
+              "ES-ELV7C",
+              "ES-ELV7D",
+              "ES-LV5C",
+              "ES-LV5D",
+              "ES-LV7C",
+              "ES-LV7D",
+              "ES-LV9C",
+              "ES-LV9CX",
+              "ES-LV9D",
+              "ES-LV9DX",
+              "ES-NLV5DKT",
+              "ES-NLV7DKT",
+              "ES-XLV9C"
+            ],
+            "items": [
+              "es9170"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9036・外刃 ES9177 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-CLV5A",
+              "ES-CLV5B",
+              "ES-CLV7A",
+              "ES-CLV7B",
+              "ES-CLV8A",
+              "ES-CLV8B",
+              "ES-CLV9A",
+              "ES-CLV9B",
+              "ES-CSV6N",
+              "ES-CSV6P",
+              "ES-ELV5B",
+              "ES-ELV7A",
+              "ES-ELV7AE3",
+              "ES-LV5A",
+              "ES-LV5B",
+              "ES-LV7A",
+              "ES-LV7B",
+              "ES-LV9A",
+              "ES-LV9B"
+            ],
+            "items": [
+              "es9038",
+              "es9179",
+              "es9170"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9036・セット刃 ES9034・外刃 ES9177・外刃 ES9175 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-CLV56",
+              "ES-CLV76",
+              "ES-CLV86",
+              "ES-CLV96",
+              "ES-CSV67",
+              "ES-ELV5",
+              "ES-ELV7",
+              "ES-ELV7E1",
+              "ES-ELV8",
+              "ES-ELV9",
+              "ES-ELV76",
+              "ES-ELV76E2",
+              "ES-FSV6",
+              "ES-LV50",
+              "ES-LV52",
+              "ES-LV54",
+              "ES-LV56",
+              "ES-LV67",
+              "ES-LV70",
+              "ES-LV72",
+              "ES-LV74",
+              "ES-LV76",
+              "ES-LV80",
+              "ES-LV82",
+              "ES-LV90",
+              "ES-LV92",
+              "ES-LV94",
+              "ES-LV96",
+              "ES-LVF6",
+              "ES-LVFX",
+              "ES-LVG8",
+              "ES-LVHX",
+              "ES-LVK8",
+              "ES-SV61",
+              "ES-NLV5X",
+              "ES-NLV7X",
+              "ES-NLV68",
+              "ES-NLV98",
+              "ES-YLV74"
+            ],
+            "items": [
+              "es9032",
+              "es9173",
+              "es9170"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "ラムダッシュ 4枚刃",
+        "rows": [
+          {
+            "bodies": [
+              "ES-LA10",
+              "ES-LA30",
+              "ES-LA50"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9020・外刃 ES9161 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LA12",
+              "ES-LF30",
+              "ES-LF70",
+              "ES-SF21",
+              "ES-SF23",
+              "ES-KSF2D"
+            ],
+            "items": [
+              "es9027",
+              "es9068"
+            ],
+            "note": "一覧表にはほかに 外刃 ES9167 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LA52",
+              "ES-LA54",
+              "ES-LA72",
+              "ES-LA74",
+              "ES-LA82",
+              "ES-LA84",
+              "ES-LA92",
+              "ES-LA94"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9025・外刃 ES9165 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LA70",
+              "ES-LA90"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9021・外刃 ES9163 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "ラムダッシュ 3枚刃",
+        "rows": [
+          {
+            "bodies": [
+              "ES-P330U",
+              "ES-L361D",
+              "ES-L361W",
+              "ES-L362D",
+              "ES-L362W",
+              "ES-L381W",
+              "ES-L382W"
+            ],
+            "items": [
+              "es9310",
+              "es9092",
+              "es9068"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-ELT4A",
+              "ES-ELT4AE3",
+              "ES-L360D",
+              "ES-L360W",
+              "ES-L380D",
+              "ES-L380W",
+              "ES-LT2A",
+              "ES-LT5A",
+              "ES-LT6B",
+              "ES-LT6C",
+              "ES-LT6P",
+              "ES-LT6Q",
+              "ES-LT7A",
+              "ES-LT8A",
+              "ES-LT8B",
+              "ES-LT8C",
+              "ES-LT8P",
+              "ES-LT8Q"
+            ],
+            "items": [
+              "es9015",
+              "es9089",
+              "es9068"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-AST2A",
+              "ES-CLT2",
+              "ES-CLT3E1",
+              "ES-CLT7E1",
+              "ES-CST2Q",
+              "ES-CST2R",
+              "ES-CST2S",
+              "ES-CST2T",
+              "ES-CST6Q",
+              "ES-CST6R",
+              "ES-CST6S",
+              "ES-CST6T",
+              "ES-CST8Q",
+              "ES-CST8R",
+              "ES-CST8S",
+              "ES-CST8T",
+              "ES-CT20",
+              "ES-GA21",
+              "ES-GA25",
+              "ES-L320D",
+              "ES-L320W",
+              "ES-L321D",
+              "ES-L321W",
+              "ES-L322D",
+              "ES-L322W",
+              "ES-L340D",
+              "ES-L340W",
+              "ES-L341D",
+              "ES-L341W",
+              "ES-L342D",
+              "ES-L342W",
+              "ES-LC20",
+              "ES-LT2B",
+              "ES-LT2C",
+              "ES-LT2P",
+              "ES-LT2Q",
+              "ES-LT4B",
+              "ES-LT4C",
+              "ES-LT4P",
+              "ES-LT4Q"
+            ],
+            "items": [
+              "es9013",
+              "es9087",
+              "es9068"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LT20",
+              "ES-LT22",
+              "ES-LT30",
+              "ES-LT50",
+              "ES-LT52",
+              "ES-LT70",
+              "ES-LT72",
+              "ES-MT21",
+              "ES-MT22",
+              "ES-ST2N",
+              "ES-ST2P",
+              "ES-ST2PKT",
+              "ES-ST2Q",
+              "ES-ST2R",
+              "ES-ST2S",
+              "ES-ST2T",
+              "ES-ST6N",
+              "ES-ST6P",
+              "ES-ST6Q",
+              "ES-ST6R",
+              "ES-ST6S",
+              "ES-ST6T",
+              "ES-ST8N",
+              "ES-ST8P",
+              "ES-ST8Q",
+              "ES-ST8R",
+              "ES-ST8S",
+              "ES-ST8T",
+              "ES-ST21",
+              "ES-ST23",
+              "ES-ST25",
+              "ES-ST27",
+              "ES-ST29",
+              "ES-ST37",
+              "ES-ST39",
+              "ES-TSTFN"
+            ],
+            "items": [
+              "es9013",
+              "es9087",
+              "es9068"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LC60"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9011・外刃 ES9065 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "メンズシェーバー（ES-ER・ES-R など）",
+        "rows": [
+          {
+            "bodies": [
+              "ES-ERT26E2",
+              "ES-ERT28",
+              "ES-RL13",
+              "ES-RL15",
+              "ES-RL32",
+              "ES-RL34",
+              "ES-RT1A",
+              "ES-RT1AU",
+              "ES-RT2N",
+              "ES-RT4AU",
+              "ES-RT4N",
+              "ES-RT17",
+              "ES-RT19",
+              "ES-RT26",
+              "ES-RT28",
+              "ES-RT36",
+              "ES-RT39",
+              "ES-RT46",
+              "ES-RT48",
+              "ES-SL21",
+              "ES-SL41"
+            ],
+            "items": [
+              "es9013",
+              "es9087",
+              "es9068"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-RT20",
+              "ES-RT30",
+              "ES-RT60"
+            ],
+            "items": [
+              "es9012",
+              "es9085",
+              "es9064"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-RP30"
+            ],
+            "items": [
+              "es9064"
+            ],
+            "note": "一覧表にはほかに 外刃 ES9863 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "品番が数字のシェーバー（ES8000番台・7000番台・6000番台など）",
+        "rows": [
+          {
+            "bodies": [
+              "ES8251",
+              "ES8255",
+              "ES8258"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9020・外刃 ES9161 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES8259"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9021・外刃 ES9163 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES8092",
+              "ES8093",
+              "ES8153",
+              "ES8154",
+              "ES8155",
+              "ES8156",
+              "ES8973",
+              "ES8990",
+              "ES8991"
+            ],
+            "items": [
+              "es9064"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9006・外刃 ES9063 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES8111",
+              "ES8111P",
+              "ES8115",
+              "ES8115P",
+              "ES8119",
+              "ES8119P",
+              "ES8954",
+              "ES8954P"
+            ],
+            "items": [
+              "es9013",
+              "es9087",
+              "es9068"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES8171",
+              "ES8175",
+              "ES8176",
+              "ES8191",
+              "ES8195",
+              "ES8196",
+              "ES8801",
+              "ES8801P",
+              "ES8992",
+              "ES8993"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9011・外刃 ES9065 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES8232",
+              "ES8232P",
+              "ES8237",
+              "ES8238",
+              "ES8238P"
+            ],
+            "items": [
+              "es9068"
+            ],
+            "note": "一覧表にはほかに セット刃 ES9014・外刃 ES9067 も載っています（このサイトでは価格を比べていません）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES8045",
+              "ES8046",
+              "ES8085",
+              "ES8086",
+              "ES8088",
+              "ES8815",
+              "ES8815P",
+              "ES8952",
+              "ES8953",
+              "ES8961"
+            ],
+            "items": [
+              "es9012",
+              "es9085",
+              "es9064"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES7043",
+              "ES7045",
+              "ES7046",
+              "ES7110",
+              "ES7110P",
+              "ES7111",
+              "ES7111P",
+              "ES7115",
+              "ES7115P",
+              "ES7911",
+              "ES7912",
+              "ES7912P",
+              "ES7961"
+            ],
+            "items": [
+              "es9012",
+              "es9085",
+              "es9064"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES6013",
+              "ES6013P",
+              "ES6015",
+              "ES6015P"
+            ],
+            "items": [
+              "es9012",
+              "es9085",
+              "es9064"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "EX7043"
+            ],
+            "items": [
+              "es9012",
+              "es9085",
+              "es9064"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "スピンネット",
+        "rows": [
+          {
+            "bodies": [
+              "ES500",
+              "ES501",
+              "ES503",
+              "ES504",
+              "ES505",
+              "ES521",
+              "ES522",
+              "ES551",
+              "ES552",
+              "ES553",
+              "ES561",
+              "ES565",
+              "ES567",
+              "ES568",
+              "ES569",
+              "ES570",
+              "ES575",
+              "ES601",
+              "ES602",
+              "ES603",
+              "ES605",
+              "ES606",
+              "ES607",
+              "ES611",
+              "ES612",
+              "ES620",
+              "ES626",
+              "ES627",
+              "ES630",
+              "ES631",
+              "ES635",
+              "ES641",
+              "ES643",
+              "ES651",
+              "ES652",
+              "ES653",
+              "ES655",
+              "ES669",
+              "ES670",
+              "ES671",
+              "ES673",
+              "ES674",
+              "ES675",
+              "ES676",
+              "ES677",
+              "ES678",
+              "ES679",
+              "ES683",
+              "ES685",
+              "ES686",
+              "ES688",
+              "ES689",
+              "ES690",
+              "ES691",
+              "ES692",
+              "ES693",
+              "ES694",
+              "ES695",
+              "ES696",
+              "ES697",
+              "ES699",
+              "ES810",
+              "ES6500",
+              "ES6500P",
+              "ES6510",
+              "ES6510P",
+              "ES6801",
+              "ES6801P",
+              "ES-KS30"
+            ],
+            "items": [
+              "es9392"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      }
+    ]
+  },
+  "qty_rewrite": [
+    [
+      "(ES-?9[0-9S]\\d\\d)",
+      "\\1/"
+    ]
+  ]
+}
