@@ -461,9 +461,10 @@ SETS_FROM = 1.7  # まとめ売りを探す問い合わせの下限（1 箱の�
 
 
 def _sets_from(cat: dict, fl: dict, sku: dict, hits: list[dict], today: str) -> int:
-    """まとめ売りだけを探し直すときの値段の下限（円）。1 回目の結果に採用できるまとめ売りが 1 件でもあれば 0（探し直さない）"""
+    """まとめ売りだけを探し直すときの値段の下限（円）。1 回目の結果に採用できるまとめ売りが 2 種類（2個・3個など）以上あれば 0（探し直さない）。
+    1 種類だけなら探し直す（デオシート プレミアム 54枚は、2 袋だけが見つかって 1 袋あたりがいちばん安い 6 袋のケースを逃していた）"""
     offers = [o for o in (match_offer(cat, fl, sku, h, today) for h in hits) if o]
-    if not offers or any(o["boxes"] > 1 for o in _sane(offers, sku["units"])):
+    if not offers or len({o["boxes"] for o in _sane(offers, sku["units"]) if o["boxes"] > 1}) > 1:
         return 0
     return int(min(o["price"] for o in offers) * SETS_FROM)
 
@@ -495,7 +496,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                 if env("YAHOO_VC_AFFILIATE_ID"):
                     params["affiliate_type"] = "vc"
                     params["affiliate_id"] = env("YAHOO_VC_AFFILIATE_ID")
-                # 安い順に 50 件。カタログに "sets_query": true があり、1 回目が 50 件ちょうどで全部 1 箱ずつなら、
+                # 安い順に 50 件。カタログに "sets_query": true があり、1 回目が 50 件ちょうどでまとめ売りが 1 種類以下なら、
                 # 1 箱の最安の SETS_FROM 倍以上の値段でもう 1 回取る（出品の多い商品は「5本セット」などが先頭の 50 件に入らないため）
                 hits = None
                 for query in ("first", "sets"):
