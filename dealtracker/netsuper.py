@@ -21,7 +21,7 @@ HEAVY = [
     ("laundry", "洗剤・柔軟剤・漂白剤", ["detergent", "top-powder", "topclear", "nanox", "newbeads", "acron", "emal", "bright", "widehaiter",
                               "flair", "iroka", "soflan", "softener", "sentakuso-haiter", "dish-detergent", "magica", "joy-jokin"]),
     ("litter", "猫砂・ペットシート", ["nekosuna", "deosand", "nyantomo", "petsheet", "deosheet"]),
-    ("paper", "紙製品", ["elleair-toilet", "elleair-tissue", "elleair-kitchen"]),
+    ("paper", "紙製品", ["elleair-toilet", "elleair-tissue", "nepia-tissue", "elleair-kitchen"]),
 ]
 
 
