@@ -344,12 +344,28 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     }
 
 
+LOW_SHOPS = 3  # 中央値よりずっと安い出品を残すのに要る、同じくらいの値段（±10%）の店の数
+
+
 def _sane(offers: list[dict], per_box_cups: int) -> list[dict]:
-    """1箱あたりの価格が、同じ商品の中央値から大きく外れる出品を除く（箱数の読み違い対策）"""
+    """1箱あたりの価格が、同じ商品の中央値から大きく外れる出品を除く（箱数の読み違い対策）。
+    ただし高い店が多い商品では本物の最安も中央値の 0.55 倍を下回る（2L の水 6 本など）ので、0.4 倍までは、
+    箱数の読み違いが起きない 1 箱の出品で、同じくらいの値段の店が LOW_SHOPS 以上あれば残す"""
     if len(offers) < 3:
         return offers
-    med = statistics.median(o["price"] * per_box_cups / o["cups"] for o in offers)
-    return [o for o in offers if 0.55 * med <= o["price"] * per_box_cups / o["cups"] <= 1.8 * med]
+
+    def per(o):
+        return o["price"] * per_box_cups / o["cups"]
+    med = statistics.median(per(o) for o in offers)
+
+    def ok(o):
+        p = per(o)
+        if 0.55 * med <= p <= 1.8 * med:
+            return True
+        if o["boxes"] != 1 or not 0.4 * med <= p < 0.55 * med:
+            return False
+        return len({x["shop"] for x in offers if x["boxes"] == 1 and 0.9 * p <= per(x) <= 1.1 * p}) >= LOW_SHOPS
+    return [o for o in offers if ok(o)]
 
 
 QUIET_DAYS = 3     # この日数分の記録で最安の単価が同じなら「値動きなし」
