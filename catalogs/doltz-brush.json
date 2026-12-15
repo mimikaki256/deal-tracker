@@ -212,7 +212,8 @@
         "0800",
         "0801",
         "0810",
-        "0861"
+        "0861",
+        "0860"
       ],
       "sets_are_packs": true,
       "skus": [
@@ -244,7 +245,8 @@
         "0800",
         "0801",
         "0820",
-        "0861"
+        "0861",
+        "0860"
       ],
       "sets_are_packs": true,
       "skus": [
@@ -276,12 +278,40 @@
         "0800",
         "0801",
         "0810",
-        "0820"
+        "0820",
+        "0860"
       ],
       "sets_are_packs": true,
       "skus": [
         {
           "jan": "4549980506189",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ],
+      "months": 3
+    },
+    {
+      "id": "ew0860",
+      "name": "替えブラシ EW0860（ポイント磨きブラシ・2本入）",
+      "amazon_name": "パナソニック ドルツ EW0860",
+      "group": "point",
+      "note": "（1箱2本）",
+      "must": [
+        "0860"
+      ],
+      "not": [
+        "0800",
+        "0801",
+        "0810",
+        "0820",
+        "0861"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980443569",
           "count": 2,
           "units": 2,
           "official": true
@@ -428,7 +458,8 @@
               "ew0801",
               "ew0820",
               "ew0810",
-              "ew0861"
+              "ew0861",
+              "ew0860"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -445,7 +476,8 @@
               "ew0801",
               "ew0820",
               "ew0810",
-              "ew0861"
+              "ew0861",
+              "ew0860"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -476,7 +508,8 @@
               "ew0801",
               "ew0820",
               "ew0810",
-              "ew0861"
+              "ew0861",
+              "ew0860"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -500,7 +533,8 @@
               "ew0801",
               "ew0820",
               "ew0810",
-              "ew0861"
+              "ew0861",
+              "ew0860"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -531,7 +565,8 @@
               "ew0801",
               "ew0820",
               "ew0810",
-              "ew0861"
+              "ew0861",
+              "ew0860"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -557,7 +592,8 @@
               "ew0801",
               "ew0820",
               "ew0810",
-              "ew0861"
+              "ew0861",
+              "ew0860"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
