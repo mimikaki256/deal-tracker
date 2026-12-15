@@ -5,7 +5,6 @@ import json
 import re
 import shutil
 import statistics
-import unicodedata
 import urllib.parse
 from datetime import datetime, timedelta
 
@@ -320,7 +319,7 @@ def build(con, conf, today: str, updated: str) -> int:
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated)
     uses = _uses(conf, cats, enriched, write, updated)
-    from . import capsules
+    from . import capsules, models
     _cross_units(conf, capsules.load_catalogs(conf))
     catalogs = []  # (カタログ, 商品ごとのまとめ)。データがあるものだけ
     for cg in capsules.load_catalogs(conf):
@@ -488,7 +487,10 @@ def build(con, conf, today: str, updated: str) -> int:
             + ([("../deals/index.html", "値下がり履歴（全カテゴリ）")] if gids else []) \
             + ([("../weekly/index.html", "週次まとめ")] if gids and weekly else []) \
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
+        # 家電：本体の型番から消耗品を探す入力欄（対応表のあるカタログが 1 つも無いうちは出さない）
+        bodies = [x["body"] for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
         body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
+                + (models.finder_html("../", updated, bodies[0], "本体の型番から消耗品を探す") if bodies else "")
                 + group_body_cards(g)
                 + zones((f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else ""),
                 (f'<h2>用途別の最安値</h2><ul class="guidelist">'
@@ -1131,17 +1133,12 @@ def _taiou(conf, catalogs, write, updated) -> int:
 
     型番は各カタログの対応表（メーカー公式で確認したもの）だけ。返り値は載せた型番の数（0 ならページを作らない）
     """
-    from . import capsules
+    from . import capsules, models
     rows = [x for cg, summ in catalogs for x in capsules.compat_index(cg, summ)]
     if not rows:
         return 0
-
-    def nat(b):
-        return [(0, int(t), "") if t.isdigit() else (1, 0, t) for t in re.findall(r"\d+|\D+", b.upper())]
-    rows.sort(key=lambda x: (nat(x["body"]), x["cat"]["id"]))
-
-    def key(b):
-        return re.sub(r"[\s\-‐－ー・]", "", unicodedata.normalize("NFKC", b)).upper()
+    rows.sort(key=lambda x: (models.natural(x["body"]), x["cat"]["id"]))
+    models.write_data(conf, models.entries(catalogs), write)
 
     def per(v):
         return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
@@ -1158,7 +1155,7 @@ def _taiou(conf, catalogs, write, updated) -> int:
             + (f'<div class="muted small">1{e(sm["pk"])}で買う最安 {per(sm["box"]["per_unit"])}円/{e(cg["price_unit"])}</div>' if sm
                else '<div class="muted small">今日の出品なし</div>') + '</li>'
             for fl, sm in x["items"])
-        return (f'<tr data-k="{e(key(x["body"]))}"><td><b>{e(x["body"])}</b><div class="muted small">{e(x["series"])}</div>'
+        return (f'<tr data-k="{e(models.model_key(x["body"]))}"><td><b>{e(x["body"])}</b><div class="muted small">{e(x["series"])}</div>'
                 + (f'<div class="muted small">{e(x["status"])}</div>' if x["status"] else "")
                 + f'</td><td><div class="small">{e(cp.get("kind", cg["hub_name"]))}</div><ul class="plain">{items}</ul>'
                 f'<div class="small"><a href="../{d}/{cp["dir"]}/index.html#{capsules.body_anchor(x["body"])}">{e(cp["crumb"])}で見る ›</a></div></td></tr>')
@@ -1168,17 +1165,12 @@ def _taiou(conf, catalogs, write, updated) -> int:
     desc = f'お手元の本体の型番から、使えるメーカー純正の消耗品（{"・".join(kinds)}）と今日の最安値を探せます。'
     body = f"""<h1>本体の型番から消耗品を探す</h1>
 <p>{e(desc)}本体の型番は、本体の側面・底面や取扱説明書で確かめてください。いまは{len(rows)}型番を載せています。</p>
-<p id="tf" hidden><label for="tq"><b>型番で絞り込む</b></label><br><input id="tq" type="search" placeholder="例：MD301、CSP、MK207" autocomplete="off" style="width:100%;max-width:22em;padding:6px;font-size:1rem"> <span id="tn" class="muted small"></span></p>
+{models.finder_html("../", updated, rows[0]["body"], table=True)}
 <div class="tablewrap"><table class="list compat"><thead><tr><th>本体の型番</th><th>使える純正の消耗品（今日の最安）</th></tr></thead>
 <tbody id="tb">{"".join(tr(x) for x in rows)}</tbody></table></div>
-<p id="t0" class="muted" hidden>その型番は、まだ載せていません。型番の一部（例：「MD」「CSP」）でも探せます。</p>
 <h2>メーカー・種類ごとの対応表</h2><ul class="guidelist">{lists}</ul>
 <p class="muted small">※ 対応する本体は、各メーカーの公式の製品情報で確認したものだけを載せています。載っていない本体や、ご不明な点は、各メーカーにお問い合わせください。メーカー純正品だけを載せています（互換品は含みません）。</p>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>
-<script>(function(){{var f=document.getElementById("tf"),q=document.getElementById("tq"),n=document.getElementById("tn"),z=document.getElementById("t0"),rs=document.querySelectorAll("#tb tr");f.hidden=false;
-function k(s){{return(s.normalize?s.normalize("NFKC"):s).replace(/[\\s\\-‐－ー・]/g,"").toUpperCase()}}
-function go(){{var v=k(q.value),c=0;rs.forEach(function(r){{var h=v&&r.getAttribute("data-k").indexOf(v)<0;r.hidden=h;if(!h)c++}});n.textContent=v?c+"件":"";z.hidden=c>0}}
-q.addEventListener("input",go);}})();</script>"""
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
     write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
                                    desc + "対応する本体はメーカー公式の情報で確認しています。", updated, [("本体の型番で探す", "taiou/")]))
     return len(rows)
@@ -1524,6 +1516,7 @@ main{padding-top:8px;padding-bottom:40px}h1{font-size:1.45rem;line-height:1.4}h2
 .card{display:block;background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:14px 16px;color:inherit;text-decoration:none}.card:hover{border-color:#0f5f73}.card h3{margin:0}
 .deal{background:#fff;border:1px solid #e7e2d8;border-radius:8px;padding:10px 14px;margin-bottom:8px}
 .badge{display:inline-block;font-size:.75rem;padding:1px 8px;border-radius:999px;background:#f1ede5;color:#4a453d;white-space:nowrap}
+.mfind{margin:1.2em 0}.mfind h2{margin-top:0}.mfind .sbox{margin:.6em 0 .3em}.mfind p{margin:.4em 0}.mfind ul:not(.plain){margin:.3em 0;padding-left:1.3em}.mcard{background:#fff;border:1px solid #0E6B66;border-radius:14px;padding:10px 16px;margin:.6em 0;overflow-wrap:anywhere}
 ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
 .list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}
 .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}

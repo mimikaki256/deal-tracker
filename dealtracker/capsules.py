@@ -698,6 +698,7 @@ q.addEventListener("input",f);s.addEventListener("change",f);f()}})();</script>
 
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
+    from . import models
     from .site import chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
@@ -837,6 +838,9 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     if cp:
         build_compat(conf, cat, summary, updated, write)
     compat_link = (f'<p><b><a href="{cp["dir"]}/index.html">{e(cp["link_label"])} ›</a></b></p>' if cp else "")
+    # 型番の入力欄（models.py）。型番ごとの行がある対応表のときだけ（「全モデル」などの説明だけの表には出さない）
+    bodies = [x["body"] for x in compat_index(cat, summary)]
+    finder = models.finder_html("../", updated, bodies[0], "本体の型番から探す") if bodies else ""
     # このカタログを含むブランド横断の比較ページ（config の cross_pages）へのリンク
     cross = [x for x in conf.get("cross_pages", []) if cat["id"] in x.get("catalogs", [])]
     cross_link = (f'<p class="small">ほかのブランドと比べる：'
@@ -844,7 +848,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                   + "</p>" if cross else "")
     trend = _trend_html(con, cat, today, chart_svg, e)
     hub = f"""<h1>{tx["hub_h1"]}</h1>
-<p>{tx["hub_intro"]}</p>{compat_link}{cross_link}
+<p>{tx["hub_intro"]}</p>{compat_link}{cross_link}{finder}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
@@ -914,7 +918,7 @@ def body_anchor(body: str) -> str:
 def compat_index(cat: dict, summary: list[dict]) -> list[dict]:
     """カタログの compat を本体の型番ごとに展開する（全カタログ横断の「本体の型番で探す」ページ用）
 
-    返す要素：body（型番）・status・series（compat の見出し）・cat・items（[(交換品, 今日のまとめ or None)]）・first
+    返す要素：body（型番）・status・series（compat の見出し）・cat・kind（消耗品の種類）・items（[(交換品, 今日のまとめ or None)]）・first
     """
     cp = cat.get("compat")
     if not cp:
@@ -928,5 +932,5 @@ def compat_index(cat: dict, summary: list[dict]) -> list[dict]:
                 continue
             for b in r["bodies"]:
                 out.append({"body": b, "status": r.get("status", ""), "series": sec["label"], "cat": cat,
-                            "first": r.get("first"), "items": [(fmap[f], best.get(f)) for f in r["items"]]})
+                            "kind": cp.get("kind", cat["hub_name"]), "first": r.get("first"), "items": [(fmap[f], best.get(f)) for f in r["items"]]})
     return out
