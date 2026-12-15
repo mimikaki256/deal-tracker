@@ -546,7 +546,12 @@ def build(con, conf, today: str, updated: str) -> int:
                 out.append(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
         return "".join(out)
 
-    gsections = list(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_cards(g)}'
+    def top_finder(g):
+        """トップの家電の見出しの下に、型番の入力欄（/kaden/ と同じ部品）"""
+        bodies = [x["body"] for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
+        return models.finder_html("", updated, bodies[0]) if bodies else ""
+
+    gsections = list(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_finder(g)}{top_cards(g)}'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
                          for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     calcs = [cg for cg, _ in catalogs if cg.get("calc")]
