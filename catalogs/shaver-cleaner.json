@@ -1,0 +1,323 @@
+{
+  "id": "shaver-cleaner",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "shaver-cleaner",
+  "about_label": "シェーバーの洗浄剤（パナソニック ES-4L03 3個入）",
+  "about_unit_note": "シェーバーの洗浄剤は1個あたり",
+  "nav_label": "シェーバーの洗浄剤",
+  "hub_name": "シェーバーの洗浄剤",
+  "card_title": "シェーバー洗浄充電器の洗浄剤（パナソニック ES-4L03）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "箱",
+  "require_all": [
+    "4L03"
+  ],
+  "qty_regex": "(?<!\\d)(3)(?:個|コ)(?!セット)",
+  "pack_regex": [
+    "(?<=3個入)[×X✕*]?(\\d{1,2})(?:個|箱|セット|パック|点)",
+    "(?<=3個入り)[×X✕*]?(\\d{1,2})(?:個|箱|セット|パック|点)",
+    "[×X✕*](\\d{1,2})(?:箱|個|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:箱|個|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})箱"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    150,
+    900
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "パナソニック シェーバー 洗浄剤 ES-4L03",
+  "amazon_hub_label": "Amazonでパナソニックの洗浄剤 ES-4L03を見る",
+  "exclude": [
+    "4本入",
+    "6本入",
+    "8本入",
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "パナソニック {name} の最安値（1個あたり）",
+    "item_intro": "パナソニックのシェーバー洗浄充電器専用の「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1個あたりの価格",
+    "item_desc": "パナソニックのシェーバー洗浄充電器専用「{name}」の最安値を1個あたりで比較。今日は{per}円/個から。1箱で買うのと何箱かまとめて買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 品番と入り数（3個入り）は、パナソニック公式サイトの製品ページ（panasonic.jp/consumables/products/ES-4L03.html）で確認しています。JANコードは販売ページの品番・入り数・JANの表記の多数一致で確認しています。何箱かは商品名から自動で読み取っており、読み取れない出品や、互換品・ほかの品番との組み合わせは除外しています。",
+      "※ 交換の目安は、パナソニックの「シェーバー替刃互換一覧表」の表記（洗浄液1回の交換で約30日間、1日1回使用の場合。パームインポッドでの使用時は約20日）によります。「1か月あたり」は、洗浄剤を1回に1個、約1か月使うとして計算した値です。",
+      "※ お使いのシェーバーで使えるかは、本体の取扱説明書やパナソニック公式サイトでご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "シェーバーの洗浄剤の最安値比較（1個あたり）",
+    "hub_intro": "パナソニックのシェーバー洗浄充電器専用の洗浄剤「ES-4L03」（3個入）を、<b>1個あたりの価格</b>で比べています。何箱かまとめた出品も、個数の合計で割った価格で比べられます。",
+    "hub_points": [
+      "1箱の値段ではなく、個数の合計（3個入×2箱＝6個など）で割って比べています。",
+      "メーカー純正品だけを比べています。",
+      "交換の目安は、パナソニックの「シェーバー替刃互換一覧表」の表記（洗浄液1回の交換で約30日間、1日1回使用の場合。パームインポッドでの使用時は約20日）によります。「1か月あたり」は、洗浄剤を1回に1個、約1か月使うとして計算した値です。",
+      "このページの「1個あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番と入り数はパナソニック公式サイトの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "シェーバーの洗浄剤 最安値比較（1個あたり・パナソニック ES-4L03）",
+    "hub_desc": "パナソニックのシェーバー洗浄充電器専用洗浄剤 ES-4L03（3個入）の最安値を1個あたりで比較。何箱で買うと安いか、送料無料の最安もわかります。"
+  },
+  "groups": [
+    {
+      "id": "panasonic",
+      "label": "パナソニック シェーバー洗浄充電器専用 洗浄剤",
+      "note": "※ 品番と入り数はパナソニック公式サイトで確認しています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "es-4l03",
+      "name": "洗浄剤 ES-4L03（シェーバー洗浄充電器専用・3個入）",
+      "amazon_name": "パナソニック シェーバー 洗浄剤 ES-4L03",
+      "group": "panasonic",
+      "note": "（1箱3個）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4984824994959",
+          "count": 3,
+          "units": 3,
+          "official": true
+        }
+      ],
+      "months": 1
+    }
+  ],
+  "month_label": "交換目安で割った1か月あたり",
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "シェーバーの品番から洗浄剤を探す（対応表）",
+    "item_th": "使える純正の洗浄剤",
+    "kind": "シェーバーの洗浄剤",
+    "title": "シェーバー洗浄剤 ES-4L03 の対応表（本体品番から探す・パナソニック）",
+    "h1": "本体の品番から探す シェーバーの洗浄剤対応表",
+    "desc": "パナソニックのシェーバーの本体品番（ES-LV9W・ES-LS9Q・ES-L690U・ES-P690U など）から、洗浄充電器専用洗浄剤 ES-4L03 が使えるかと、今日の1個あたり最安がわかる対応表。",
+    "intro": "お手元のシェーバーの<b>本体の品番</b>から、洗浄充電器専用の<b>パナソニック純正の洗浄剤 ES-4L03</b> が使えるかを確かめられます。洗浄剤には、今日の1個あたりの最安を添えています。",
+    "notes": [
+      "※ 対応する本体は、パナソニック公式の「パナソニック・ナショナル シェーバー替刃互換一覧表」（2026年11月現在）にある ES-4L03 の「適用品番」で確認しています。同じ一覧で、別の洗浄剤 ES035 の適用品番になっている本体もあります。このページに無い本体は、パナソニックの公式サイトや取扱説明書でご確認ください。",
+      "※ メーカー純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "パナソニック シェーバー（ES-4L03 の適用品番）",
+        "rows": [
+          {
+            "bodies": [
+              "ES-CLS9AX",
+              "ES-CLS9N",
+              "ES-CLT7E1",
+              "ES-CLV7A",
+              "ES-CLV7B",
+              "ES-CLV7C",
+              "ES-CLV7D",
+              "ES-CLV7E",
+              "ES-CLV7F",
+              "ES-CLV7G",
+              "ES-CLV7T",
+              "ES-CLV7U",
+              "ES-CLV9A",
+              "ES-CLV9B",
+              "ES-CLV9C",
+              "ES-CLV9CX",
+              "ES-CLV9D",
+              "ES-CLV9DX",
+              "ES-CLV9E",
+              "ES-CLV9EX",
+              "ES-CLV9F",
+              "ES-CLV9FX",
+              "ES-CLV9U",
+              "ES-CLV76",
+              "ES-CLV86",
+              "ES-CLV96"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-ELV7",
+              "ES-ELV7AE3",
+              "ES-ELV7E",
+              "ES-ELV7E1",
+              "ES-ELV7T",
+              "ES-ELV8",
+              "ES-ELV9",
+              "ES-ELV76E2"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-L380D",
+              "ES-L380W",
+              "ES-L381W",
+              "ES-L382W",
+              "ES-L532W",
+              "ES-L570D",
+              "ES-L570W",
+              "ES-L571D",
+              "ES-L571U",
+              "ES-L572D",
+              "ES-L572U",
+              "ES-L580U",
+              "ES-L670U",
+              "ES-L690U"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LS9AX",
+              "ES-LS9BX",
+              "ES-LS9CX",
+              "ES-LS9N",
+              "ES-LS9P",
+              "ES-LS9Q"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LT7A",
+              "ES-LT8A",
+              "ES-LT8B",
+              "ES-LT8C",
+              "ES-LT8P",
+              "ES-LT8Q",
+              "ES-LT72"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-LV7A",
+              "ES-LV7B",
+              "ES-LV7C",
+              "ES-LV7D",
+              "ES-LV7E",
+              "ES-LV7F",
+              "ES-LV7G",
+              "ES-LV7H",
+              "ES-LV7J",
+              "ES-LV7T",
+              "ES-LV7U",
+              "ES-LV7V",
+              "ES-LV7W",
+              "ES-LV9A",
+              "ES-LV9B",
+              "ES-LV9C",
+              "ES-LV9CX",
+              "ES-LV9D",
+              "ES-LV9DX",
+              "ES-LV9E",
+              "ES-LV9EX",
+              "ES-LV9F",
+              "ES-LV9FX",
+              "ES-LV9U",
+              "ES-LV9V",
+              "ES-LV9W",
+              "ES-LV72",
+              "ES-LV74",
+              "ES-LV76",
+              "ES-LV82",
+              "ES-LV92",
+              "ES-LV94",
+              "ES-LV96",
+              "ES-LVK8"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-NL5D2W",
+              "ES-NL5H2U",
+              "ES-NLV7DKT",
+              "ES-NLV98",
+              "ES-YLV74"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          },
+          {
+            "bodies": [
+              "ES-P650U",
+              "ES-P680U",
+              "ES-P690U"
+            ],
+            "items": [
+              "es-4l03"
+            ],
+            "note": "パームインポッドで使うときの交換目安は約20日です（パナソニックの一覧の記載）。",
+            "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/shaver/blade/img/shaver-blade-list.pdf",
+            "checked": "2026-12-15"
+          }
+        ]
+      }
+    ]
+  }
+}
