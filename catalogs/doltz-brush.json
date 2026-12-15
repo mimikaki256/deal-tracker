@@ -81,7 +81,7 @@
     "hub_intro": "パナソニックの電動歯ブラシ「ドルツ」用の純正の替えブラシを、品番ごとに<b>1本あたりの価格</b>で比べています。極細毛ブラシの EW0800（コンパクト）・EW0801（ラージ）、クリーン＆ホワイトブラシの EW0820、スリム用の EW0971・EW0973、イオン用の EW0913 を載せています。",
     "hub_points": [
       "どの品番も1箱に2本入りです。何箱かまとめた出品も、本数の合計で割って比べています。",
-      "EW0800・EW0801・EW0820・EW0913 は白（-W）と黒（-K）があり、同じページにまとめています。色は販売ページでご確認ください。",
+      "EW0800・EW0801・EW0820・EW0810・EW0913・EW0909 は白（-W）と黒（-K）があり、同じページにまとめています。色は販売ページでご確認ください。",
       "交換の目安は、パナソニックの「交換品互換一覧」の表記（衛生上3か月を目安、3か月以内でも毛先が広がったら交換）によります。「1か月あたり」は、1本の最安をこの目安の3か月で割った計算上の値です。",
       "本体によって使える替えブラシが違います。本体の品番から探せる対応表を載せています。",
       "このページの「1本あたり」は、送料・ポイントを含みません。"
@@ -102,6 +102,22 @@
     {
       "id": "white",
       "label": "パナソニック ドルツ クリーン＆ホワイトブラシ",
+      "note": "※ 品番と入り数はパナソニック公式サイトで確認しています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "total",
+      "label": "パナソニック ドルツ トータルケアブラシ",
+      "note": "※ 品番と入り数はパナソニック公式サイトで確認しています。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "point",
+      "label": "パナソニック ドルツ ポイント磨きブラシ",
       "note": "※ 品番と入り数はパナソニック公式サイトで確認しています。",
       "pack_word": "箱",
       "require_any": [],
@@ -216,6 +232,64 @@
       "months": 3
     },
     {
+      "id": "ew0810",
+      "name": "替えブラシ EW0810（トータルケアブラシ・2本入）",
+      "amazon_name": "パナソニック ドルツ EW0810",
+      "group": "total",
+      "note": "（1箱2本）",
+      "must": [
+        "0810"
+      ],
+      "not": [
+        "0800",
+        "0801",
+        "0820",
+        "0861"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980724859",
+          "count": 2,
+          "units": 2,
+          "official": true
+        },
+        {
+          "jan": "4549980724866",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ],
+      "months": 3
+    },
+    {
+      "id": "ew0861",
+      "name": "替えブラシ EW0861（極細毛ポイント磨きブラシ・2本入）",
+      "amazon_name": "パナソニック ドルツ EW0861",
+      "group": "point",
+      "note": "（1箱2本）",
+      "must": [
+        "0861"
+      ],
+      "not": [
+        "0800",
+        "0801",
+        "0810",
+        "0820"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980506189",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ],
+      "months": 3
+    },
+    {
       "id": "ew0971",
       "name": "替えブラシ EW0971（スリム用 密集極細毛ブラシ・2本入）",
       "amazon_name": "パナソニック ドルツ EW0971",
@@ -289,6 +363,35 @@
         }
       ],
       "months": 3
+    },
+    {
+      "id": "ew0909",
+      "name": "替えブラシ EW0909（イオン用 マルチフィットブラシ・2本入）",
+      "amazon_name": "パナソニック ドルツ EW0909",
+      "group": "ion",
+      "note": "（1箱2本）",
+      "must": [
+        "0909"
+      ],
+      "not": [
+        "0913"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549077460240",
+          "count": 2,
+          "units": 2,
+          "official": true
+        },
+        {
+          "jan": "4549077460233",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ],
+      "months": 3
     }
   ],
   "compat": {
@@ -300,14 +403,14 @@
     "title": "ドルツ 替えブラシ対応表（本体品番から探す・パナソニック電動歯ブラシ）",
     "h1": "本体の品番から探す ドルツの替えブラシ対応表",
     "desc": "パナソニックの電動歯ブラシ ドルツの本体品番（EW-DT73・EW-DP57・EW-DA48・EW-DM63 など）から、取りつけられる純正の替えブラシと今日の1本あたり最安がわかる対応表。",
-    "intro": "お手元のドルツの<b>本体の品番</b>から、取りつけられる<b>パナソニック純正の替えブラシ</b>を探せます。各替えブラシには、今日の1本あたりの最安を添えています。このサイトで価格を比べている EW0800・EW0801・EW0820・EW0971・EW0973・EW0913 だけの対応表です。",
+    "intro": "お手元のドルツの<b>本体の品番</b>から、取りつけられる<b>パナソニック純正の替えブラシ</b>を探せます。各替えブラシには、今日の1本あたりの最安を添えています。このサイトで価格を比べている EW0800・EW0801・EW0820・EW0810・EW0861・EW0971・EW0973・EW0913・EW0909 だけの対応表です。",
     "notes": [
       "※ 対応する本体は、パナソニック公式の「音波振動ハブラシ・ジェットウォッシャー交換品互換一覧」（2024年7月30日発行）で、「付属品」または「取りつけられる」の印が付いたものを確認しています。一覧に「EW-DT52・72」のように続けて書かれている品番は、1つずつに分けて載せています。「生産終了の本体」も同じ一覧の表記です。一覧の発行後に出た本体など、このページに無い本体は、パナソニックの公式サイトや取扱説明書でご確認ください。",
       "※ メーカー純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
     ],
     "sections": [
       {
-        "label": "ドルツ（EW0800・EW0801・EW0820 が取りつけられる本体）",
+        "label": "ドルツ（EW0800・EW0801・EW0820・EW0810・EW0861 が取りつけられる本体）",
         "rows": [
           {
             "bodies": [
@@ -323,7 +426,9 @@
             "items": [
               "ew0800",
               "ew0801",
-              "ew0820"
+              "ew0820",
+              "ew0810",
+              "ew0861"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -338,7 +443,9 @@
             "items": [
               "ew0800",
               "ew0801",
-              "ew0820"
+              "ew0820",
+              "ew0810",
+              "ew0861"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -367,7 +474,9 @@
             "items": [
               "ew0800",
               "ew0801",
-              "ew0820"
+              "ew0820",
+              "ew0810",
+              "ew0861"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -389,7 +498,9 @@
             "items": [
               "ew0800",
               "ew0801",
-              "ew0820"
+              "ew0820",
+              "ew0810",
+              "ew0861"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -418,7 +529,9 @@
             "items": [
               "ew0800",
               "ew0801",
-              "ew0820"
+              "ew0820",
+              "ew0810",
+              "ew0861"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -442,7 +555,9 @@
             "items": [
               "ew0800",
               "ew0801",
-              "ew0820"
+              "ew0820",
+              "ew0810",
+              "ew0861"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -497,7 +612,7 @@
         ]
       },
       {
-        "label": "ドルツ イオンタイプ（EW0913 が取りつけられる本体）",
+        "label": "ドルツ イオンタイプ（EW0913・EW0909 が取りつけられる本体）",
         "rows": [
           {
             "bodies": [
@@ -516,7 +631,8 @@
             ],
             "status": "生産終了の本体",
             "items": [
-              "ew0913"
+              "ew0913",
+              "ew0909"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
@@ -529,7 +645,8 @@
             ],
             "status": "生産終了の本体",
             "items": [
-              "ew0913"
+              "ew0913",
+              "ew0909"
             ],
             "source": "https://panasonic.jp/content/dam/panasonic/jp/ja/teeth/attach/img/brush_list_04.pdf",
             "checked": "2026-12-15"
