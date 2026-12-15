@@ -1,0 +1,600 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "pet",
+  "id": "miawmiaw-dry",
+  "dir": "miawmiaw-dry",
+  "about_label": "キャットフード（アイシア MiawMiaw カリカリ小粒 270g・580g・1.08kg）",
+  "about_unit_note": "キャットフード（ドライ）は100gあたり",
+  "nav_label": "キャットフード（MiawMiaw カリカリ小粒）",
+  "hub_name": "MiawMiaw カリカリ小粒",
+  "card_title": "キャットフード（アイシア MiawMiaw カリカリ小粒）",
+  "unit": "g",
+  "price_unit": "100g",
+  "price_per": 100,
+  "calc": {
+    "label": "1日に食べる量（g）",
+    "default": 50,
+    "step": 5,
+    "max": 500
+  },
+  "count_word": "袋",
+  "pack_word": "袋",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:袋|個|コ)(?!(?:限り|まで))",
+  "qty_rewrite": [],
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:袋|個|コ|セット|ケース|パック|点|入)",
+    "[×X✕*](\\d{1,2})(?![\\dGK.])",
+    "(\\d{1,2})(?:袋|個|コ|パック|点)(?:入り?)?セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:袋|個|コ)(?!(?:限り|まで))"
+  ],
+  "max_packs": 24,
+  "unit_price_range": [
+    0.7,
+    3.5
+  ],
+  "amazon_keyword": "アイシア {name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "MiawMiaw カリカリ小粒",
+  "amazon_hub_label": "AmazonでMiawMiaw カリカリ小粒を見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "アウトレット",
+    "おまけ",
+    "景品",
+    "種セット",
+    "種類",
+    "賞味期限切れ"
+  ],
+  "expiry_min_days": 60,
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "{name} の最安値（100gあたり）",
+    "item_intro": "アイシアのドライタイプのキャットフード「{name}」を、<b>100gあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・100gあたりの価格",
+    "item_desc": "アイシアのキャットフード「{name}」の最安値を100gあたりで比較。今日は{per}円/100gから。1袋で買うのと何袋かまとめて買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 商品名・内容量・JANコードは、アイシア公式サイトの商品詳細で確認しています。何袋かは商品名から自動で読み取っており、読み取れない出品や、ほかの味との組み合わせ・おまけ付きは除外しています。",
+      "※ 味や栄養の比較はしていません（このページは価格の比較です）。与える量と対象の年齢は、商品の表示を確かめてください。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "MiawMiaw（ミャウミャウ）カリカリ小粒の最安値比較（100gあたり）",
+    "hub_intro": "アイシアのドライタイプのキャットフード「MiawMiaw カリカリ小粒」（成猫用・シニア猫用・子ねこ用、270g・580g・1.08kg）を、<b>100gあたりの価格</b>で比べています。味と袋の大きさごとの最安と、送料無料の最安がわかります。",
+    "hub_points": [
+      "袋の大きさは<b>270g・580g・1.08kg</b>の3種類です（子ねこ用は270gと580g）。1袋の値段ではなく、100gあたりで比べると、どの大きさが安いかがわかります。",
+      "<b>子ねこ用・成猫用・シニア猫用は別の商品</b>です。見出しを分けているので、猫の年齢に合うものの中で比べてください。",
+      "袋が大きいほど送料がかかりやすい商品です。このページの「100gあたり」は、送料・ポイントを含みません。賞味期限は販売ページで確かめてください。",
+      "おやつは<a href=\"/churu/\">CIAO ちゅ～るの比較</a>、猫砂は<a href=\"/nekosuna/\">猫砂の比較</a>へ。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。商品名・内容量・JANコードはアイシア公式サイトの商品詳細で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "MiawMiaw カリカリ小粒 最安値比較（100gあたり）270g・580g・1.08kg",
+    "hub_desc": "アイシアのキャットフード MiawMiaw（ミャウミャウ）カリカリ小粒の最安値を100gあたりで比較。成猫用・シニア猫用・子ねこ用、270g・580g・1.08kg のどれで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "adult",
+      "label": "成猫用",
+      "note": "※ 商品名・内容量とJANコードは、アイシア公式サイトの商品詳細で確認しています。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "senior",
+      "label": "シニア猫用",
+      "note": "※ 商品名・内容量とJANコードは、アイシア公式サイトの商品詳細で確認しています。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "kitten",
+      "label": "子ねこ用",
+      "note": "※ 商品名・内容量とJANコードは、アイシア公式サイトの商品詳細で確認しています。",
+      "pack_word": "袋",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "maguro-270g",
+      "name": "MiawMiaw カリカリ小粒 まぐろ味 270g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 まぐろ味 270g",
+      "group": "adult",
+      "note": "（270g）",
+      "must": [
+        "まぐろ"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "かつお",
+        "ささみ",
+        "580G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261051",
+          "count": 1,
+          "units": 270,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "maguro-580g",
+      "name": "MiawMiaw カリカリ小粒 まぐろ味 580g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 まぐろ味 580g",
+      "group": "adult",
+      "note": "（580g）",
+      "must": [
+        "まぐろ"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "かつお",
+        "ささみ",
+        "270G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261112",
+          "count": 1,
+          "units": 580,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "maguro-108kg",
+      "name": "MiawMiaw カリカリ小粒 まぐろ味 1.08kg",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 まぐろ味 1.08kg",
+      "group": "adult",
+      "note": "（1.08kg）",
+      "must": [
+        "まぐろ"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "かつお",
+        "ささみ",
+        "270G",
+        "580G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261167",
+          "count": 1,
+          "units": 1080,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "katsuo-270g",
+      "name": "MiawMiaw カリカリ小粒 かつお味 270g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 かつお味 270g",
+      "group": "adult",
+      "note": "（270g）",
+      "must": [
+        "かつお"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "ささみ",
+        "580G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261068",
+          "count": 1,
+          "units": 270,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "katsuo-580g",
+      "name": "MiawMiaw カリカリ小粒 かつお味 580g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 かつお味 580g",
+      "group": "adult",
+      "note": "（580g）",
+      "must": [
+        "かつお"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "ささみ",
+        "270G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261129",
+          "count": 1,
+          "units": 580,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "katsuo-108kg",
+      "name": "MiawMiaw カリカリ小粒 かつお味 1.08kg",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 かつお味 1.08kg",
+      "group": "adult",
+      "note": "（1.08kg）",
+      "must": [
+        "かつお"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "ささみ",
+        "270G",
+        "580G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261174",
+          "count": 1,
+          "units": 1080,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "sasami-270g",
+      "name": "MiawMiaw カリカリ小粒 ささみ味 270g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 ささみ味 270g",
+      "group": "adult",
+      "note": "（270g）",
+      "must": [
+        "ささみ"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "かつお",
+        "580G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261075",
+          "count": 1,
+          "units": 270,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "sasami-580g",
+      "name": "MiawMiaw カリカリ小粒 ささみ味 580g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 ささみ味 580g",
+      "group": "adult",
+      "note": "（580g）",
+      "must": [
+        "ささみ"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "かつお",
+        "270G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261136",
+          "count": 1,
+          "units": 580,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "sasami-108kg",
+      "name": "MiawMiaw カリカリ小粒 ささみ味 1.08kg",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 ささみ味 1.08kg",
+      "group": "adult",
+      "note": "（1.08kg）",
+      "must": [
+        "ささみ"
+      ],
+      "not": [
+        "シニア",
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "かつお",
+        "270G",
+        "580G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261181",
+          "count": 1,
+          "units": 1080,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "senior-maguro-270g",
+      "name": "MiawMiaw カリカリ小粒 シニア猫用 まぐろ味 270g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 シニア猫用 まぐろ味 270g",
+      "group": "senior",
+      "note": "（270g）",
+      "must": [
+        "シニア",
+        "まぐろ"
+      ],
+      "not": [
+        "子ねこ",
+        "子猫",
+        "かつお",
+        "ささみ",
+        "580G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261082",
+          "count": 1,
+          "units": 270,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "senior-maguro-580g",
+      "name": "MiawMiaw カリカリ小粒 シニア猫用 まぐろ味 580g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 シニア猫用 まぐろ味 580g",
+      "group": "senior",
+      "note": "（580g）",
+      "must": [
+        "シニア",
+        "まぐろ"
+      ],
+      "not": [
+        "子ねこ",
+        "子猫",
+        "かつお",
+        "ささみ",
+        "270G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261143",
+          "count": 1,
+          "units": 580,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "senior-maguro-108kg",
+      "name": "MiawMiaw カリカリ小粒 シニア猫用 まぐろ味 1.08kg",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 シニア猫用 まぐろ味 1.08kg",
+      "group": "senior",
+      "note": "（1.08kg）",
+      "must": [
+        "シニア",
+        "まぐろ"
+      ],
+      "not": [
+        "子ねこ",
+        "子猫",
+        "かつお",
+        "ささみ",
+        "270G",
+        "580G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261198",
+          "count": 1,
+          "units": 1080,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "senior-katsuo-270g",
+      "name": "MiawMiaw カリカリ小粒 シニア猫用 かつお味 270g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 シニア猫用 かつお味 270g",
+      "group": "senior",
+      "note": "（270g）",
+      "must": [
+        "シニア",
+        "かつお"
+      ],
+      "not": [
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "ささみ",
+        "580G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261099",
+          "count": 1,
+          "units": 270,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "senior-katsuo-580g",
+      "name": "MiawMiaw カリカリ小粒 シニア猫用 かつお味 580g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 シニア猫用 かつお味 580g",
+      "group": "senior",
+      "note": "（580g）",
+      "must": [
+        "シニア",
+        "かつお"
+      ],
+      "not": [
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "ささみ",
+        "270G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261150",
+          "count": 1,
+          "units": 580,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "senior-katsuo-108kg",
+      "name": "MiawMiaw カリカリ小粒 シニア猫用 かつお味 1.08kg",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 シニア猫用 かつお味 1.08kg",
+      "group": "senior",
+      "note": "（1.08kg）",
+      "must": [
+        "シニア",
+        "かつお"
+      ],
+      "not": [
+        "子ねこ",
+        "子猫",
+        "まぐろ",
+        "ささみ",
+        "270G",
+        "580G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261204",
+          "count": 1,
+          "units": 1080,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kitten-270g",
+      "name": "MiawMiaw カリカリ小粒 子ねこ用 おにくとおさかなブレンド 270g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 子ねこ用 おにくとおさかなブレンド 270g",
+      "group": "kitten",
+      "note": "（270g）",
+      "must": [
+        "子"
+      ],
+      "not": [
+        "シニア",
+        "かつお味",
+        "ささみ味",
+        "まぐろ味",
+        "580G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261044",
+          "count": 1,
+          "units": 270,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kitten-580g",
+      "name": "MiawMiaw カリカリ小粒 子ねこ用 おにくとおさかなブレンド 580g",
+      "amazon_name": "アイシア MiawMiaw カリカリ小粒 子ねこ用 おにくとおさかなブレンド 580g",
+      "group": "kitten",
+      "note": "（580g）",
+      "must": [
+        "子"
+      ],
+      "not": [
+        "シニア",
+        "かつお味",
+        "ささみ味",
+        "まぐろ味",
+        "270G",
+        "1.08KG",
+        "1080G"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4580101261105",
+          "count": 1,
+          "units": 580,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
