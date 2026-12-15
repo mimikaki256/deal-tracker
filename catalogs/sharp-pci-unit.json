@@ -1,0 +1,1610 @@
+{
+  "id": "sharp-pci-unit",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "sharp-pci-unit",
+  "about_label": "プラズマクラスターイオン発生ユニット（シャープ純正・交換用）",
+  "about_unit_note": "プラズマクラスターイオン発生ユニットは1個あたり",
+  "nav_label": "イオン発生ユニット（シャープ）",
+  "hub_name": "シャープのイオン発生ユニット",
+  "card_title": "プラズマクラスターイオン発生ユニット（シャープ純正・交換用）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "箱",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})(?:個|コ)(?!セット)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|箱|袋|パック|セット|点)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|箱|袋|パック|点)セット",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})(?:箱|袋)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ)(?!入)"
+  ],
+  "qty_rewrite": [
+    [
+      "(C100S1|C100C2|C100S2|C75B0|C90MR|C100M|CB100|CB200|C90M2|C75S|C75P|C75C|CB20|CB15|CCM1|C840)(?=\\d)",
+      "\\g<1>_"
+    ],
+    [
+      "^(?=.*(?:C90M2|C100C2|C100S2))(?!.*2(?:個|コ)入)(.*?)(?<!\\d)2(?:個|コ)(?:セット)?(?!入)",
+      "\\g<1>2個入"
+    ],
+    [
+      "^(?=.*C840)(?!.*4(?:個|コ)入)(.*?)(?<!\\d)4(?:(?:個|コ)(?:1組|セット)?|セット)(?!入)",
+      "\\g<1>4個入"
+    ]
+  ],
+  "max_packs": 10,
+  "unit_price_range": [
+    1500,
+    16000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "シャープ プラズマクラスターイオン発生ユニット 交換用 純正",
+  "amazon_hub_label": "Amazonでシャープのイオン発生ユニットを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "純正同等",
+    "代用",
+    "代替"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "シャープ プラズマクラスター{name} の最安値",
+    "item_intro": "シャープの純正「プラズマクラスター{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "シャープ プラズマクラスター{name} 最安値・価格比較",
+    "item_desc": "シャープ純正の交換用「プラズマクラスター{name}」の最安値を比較。今日は{per}円/個から。送料無料の最安と、対応する本体の型番もわかります。",
+    "item_notes": [
+      "※ 品番・入り数・対応する本体・交換の目安は、シャープ公式のオンラインストア（cocorostore.jp.sharp）の商品ページで確認しています。JANコードは販売ページの品番とJANの表記の多数一致で確認しています。何箱かは商品名から自動で読み取っており、読み取れない出品や、互換品・ほかの品番とわかる出品は除外しています。",
+      "※ 公式の交換の目安は約2年です（1日24時間連続して運転した場合。総運転時間 約17,500時間）。「1か月あたり」は、最安を24か月で割った、1個あたりの計算上の値です。2個入り・4個入りの品番と、IZ-C90MR・IZ-C100S1 では計算していません。",
+      "※ お使いの本体で使えるかは、本体の型番と、シャープの公式情報や取扱説明書でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "シャープのプラズマクラスターイオン発生ユニットの最安値比較（純正・1個あたり）",
+    "hub_intro": "シャープの加湿空気清浄機・イオン発生機・エアコンなどで使う、交換用の純正<b>プラズマクラスターイオン発生ユニット</b>を、品番ごとに1個あたりの価格で比べています。",
+    "hub_points": [
+      "本体の型番によって使える品番が決まっています。値段の順番ではなく、まず本体の型番に合う品番を確かめてください。本体の型番から探せる対応表を載せています。",
+      "名前の似た品番があります。公式には、IZ-C75C は IG-FC1・IG-GC1 に、IZ-CB200 は IG-B20 に対応していないと書かれています。",
+      "IZ-C90M は公式の販売が終わっていて、公式の商品ページでは IZ-C90MR が後継商品と案内されています。",
+      "IZ-C100S1 は、機種によって必要な個数が違うと公式に書かれています。IZ-C840 は4個入りで、本体1台分です。",
+      "公式の交換の目安は約2年です（1日24時間連続して運転した場合。総運転時間 約17,500時間）。",
+      "このページの「1個あたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・入り数・対応する本体はシャープ公式のオンラインストア（cocorostore.jp.sharp）で確認しています。販売を終えた IZ-C90M や、出品の少ない品番は載せていません。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "シャープ プラズマクラスターイオン発生ユニット 最安値比較（純正・交換用）",
+    "hub_desc": "シャープの交換用プラズマクラスターイオン発生ユニット（IZ-C75S・IZ-C90MR・IZ-CB100・IZ-CB20・IZ-CCM1・IZ-C100S1 など）の最安値を1個あたりで比較。本体の型番から探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "single",
+      "label": "シャープ イオン発生ユニット（1個入り）",
+      "note": "※ 品番ごとに使える本体が違います。「1か月あたり」は、最安を公式の交換の目安（約2年。1日24時間運転の場合）の24か月で割った、1個あたりの値です。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "multi",
+      "label": "シャープ イオン発生ユニット（2個入り・4個入り）",
+      "note": "※ 1個あたりは、1箱の値段を入り数で割った値です。ばら売りではなく、箱の単位で買います。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "iz-c75s",
+      "name": "イオン発生ユニット IZ-C75S",
+      "amazon_name": "シャープ IZ-C75S",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C75S"
+      ],
+      "not": [
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        3400,
+        10500
+      ],
+      "skus": [
+        {
+          "jan": "4974019720814",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c75p",
+      "name": "イオン発生ユニット IZ-C75P",
+      "amazon_name": "シャープ IZ-C75P",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C75P"
+      ],
+      "not": [
+        "C75S",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        1700,
+        5200
+      ],
+      "skus": [
+        {
+          "jan": "4974019735887",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c75c",
+      "name": "イオン発生ユニット IZ-C75C",
+      "amazon_name": "シャープ IZ-C75C",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C75C"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        1700,
+        5200
+      ],
+      "skus": [
+        {
+          "jan": "4974019744896",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c75b0",
+      "name": "イオン発生ユニット IZ-C75B0",
+      "amazon_name": "シャープ IZ-C75B0",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C75B0"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        4100,
+        12700
+      ],
+      "skus": [
+        {
+          "jan": "4974019782324",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c90mr",
+      "name": "イオン発生ユニット IZ-C90MR",
+      "amazon_name": "シャープ IZ-C90MR",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C90MR"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1900,
+        5800
+      ],
+      "skus": [
+        {
+          "jan": "4550556199063",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c100m",
+      "name": "イオン発生ユニット IZ-C100M",
+      "amazon_name": "シャープ IZ-C100M",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C100M"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        3300,
+        10300
+      ],
+      "skus": [
+        {
+          "jan": "4974019148502",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c100s1",
+      "name": "イオン発生ユニット IZ-C100S1",
+      "amazon_name": "シャープ IZ-C100S1",
+      "group": "single",
+      "note": "",
+      "must": [
+        "C100S1"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2400,
+        7300
+      ],
+      "skus": [
+        {
+          "jan": "4974019939032",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-cb100",
+      "name": "イオン発生ユニット IZ-CB100",
+      "amazon_name": "シャープ IZ-CB100",
+      "group": "single",
+      "note": "",
+      "must": [
+        "CB100"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        4000,
+        12300
+      ],
+      "skus": [
+        {
+          "jan": "4974019657073",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-cb200",
+      "name": "イオン発生ユニット IZ-CB200",
+      "amazon_name": "シャープ IZ-CB200",
+      "group": "single",
+      "note": "",
+      "must": [
+        "CB200"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        5000,
+        15500
+      ],
+      "skus": [
+        {
+          "jan": "4974019641355",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-cb20",
+      "name": "イオン発生ユニット IZ-CB20",
+      "amazon_name": "シャープ IZ-CB20",
+      "group": "single",
+      "note": "",
+      "must": [
+        "CB20"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        1700,
+        5200
+      ],
+      "skus": [
+        {
+          "jan": "4974019641348",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-cb15",
+      "name": "イオン発生ユニット IZ-CB15",
+      "amazon_name": "シャープ IZ-CB15",
+      "group": "single",
+      "note": "",
+      "must": [
+        "CB15"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        1700,
+        5200
+      ],
+      "skus": [
+        {
+          "jan": "4974019658971",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-ccm1",
+      "name": "イオン発生ユニット IZ-CCM1",
+      "amazon_name": "シャープ IZ-CCM1",
+      "group": "single",
+      "note": "",
+      "must": [
+        "CCM1"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "months": 24,
+      "months_text": "2年",
+      "unit_price_range": [
+        1900,
+        5800
+      ],
+      "skus": [
+        {
+          "jan": "4974019683829",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c90m2",
+      "name": "イオン発生ユニット IZ-C90M2（2個入り）",
+      "amazon_name": "シャープ IZ-C90M2",
+      "group": "multi",
+      "note": "",
+      "must": [
+        "C90M2"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C100C2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1900,
+        5800
+      ],
+      "skus": [
+        {
+          "jan": "4974019871042",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c100c2",
+      "name": "イオン発生ユニット IZ-C100C2（2個入り）",
+      "amazon_name": "シャープ IZ-C100C2",
+      "group": "multi",
+      "note": "",
+      "must": [
+        "C100C2"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100S2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2100,
+        6500
+      ],
+      "skus": [
+        {
+          "jan": "4974019208336",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c100s2",
+      "name": "イオン発生ユニット IZ-C100S2（2個入り）",
+      "amazon_name": "シャープ IZ-C100S2",
+      "group": "multi",
+      "note": "",
+      "must": [
+        "C100S2"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C840",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2300,
+        7200
+      ],
+      "skus": [
+        {
+          "jan": "4974019939049",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "iz-c840",
+      "name": "イオン発生ユニット IZ-C840（4個入り）",
+      "amazon_name": "シャープ IZ-C840",
+      "group": "multi",
+      "note": "",
+      "must": [
+        "C840"
+      ],
+      "not": [
+        "C75S",
+        "C75P",
+        "C75C",
+        "C75B0",
+        "C90MR",
+        "C100M",
+        "C100S1",
+        "CB100",
+        "CB200",
+        "CB20",
+        "CB15",
+        "CCM1",
+        "C90M2",
+        "C100C2",
+        "C100S2",
+        "C75B4",
+        "C75SB1",
+        "C75SB2",
+        "C75SB3",
+        "C80S2",
+        "C820",
+        "C501Y",
+        "C1B10",
+        "C9B10"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        3800,
+        14400
+      ],
+      "skus": [
+        {
+          "jan": "4974019627427",
+          "count": 4,
+          "units": 4,
+          "official": true
+        }
+      ]
+    }
+  ],
+  "month_label": "交換目安で割った1か月あたり",
+  "compat": {
+    "dir": "taiou",
+    "crumb": "本体別の対応表",
+    "link_label": "本体の型番から探す（対応表）",
+    "item_th": "使える純正のユニット",
+    "body_th": "本体の型番",
+    "kind": "イオン発生ユニット",
+    "title": "シャープ プラズマクラスターイオン発生ユニットの対応表（本体の型番から探す）",
+    "h1": "本体の型番から探す シャープのイオン発生ユニット対応表",
+    "desc": "シャープの加湿空気清浄機（KI-LX75・KI-HX75 など）・イオン発生機（IG-C100 など）・エアコンの型番から、使える純正のプラズマクラスターイオン発生ユニットと今日の最安がわかる対応表。",
+    "intro": "お手元のシャープ製品の<b>本体の型番</b>から、使える<b>純正の交換用イオン発生ユニット</b>を探せます。",
+    "notes": [
+      "※ 対応する本体は、シャープ公式のオンラインストア（cocorostore.jp.sharp）の各ユニットの商品ページにある「対応する製品一覧」で確認しています。型番の末尾の色の記号（「-W」など）は省いています。必要な個数は機種によって違うことがあるので、公式の情報や取扱説明書でご確認ください。このページに無い本体は、シャープの公式サイトでご確認ください。",
+      "※ シャープ製の純正品だけを載せています（互換品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "シャープ（KI- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "KI-50SE4",
+              "KI-50SE5",
+              "KI-50SE6",
+              "KI-GS50",
+              "KI-GS70",
+              "KI-HS40",
+              "KI-HS50",
+              "KI-HS70",
+              "KI-JS40",
+              "KI-JS50",
+              "KI-JS70",
+              "KI-L75YX",
+              "KI-LD50",
+              "KI-LS40",
+              "KI-LS50",
+              "KI-LS70",
+              "KI-LX75",
+              "KI-M851",
+              "KI-N75YX",
+              "KI-ND50",
+              "KI-NS40",
+              "KI-NS50",
+              "KI-NS70",
+              "KI-NX75",
+              "KI-PD50",
+              "KI-PS40",
+              "KI-PS50",
+              "KI-RD50",
+              "KI-RS40",
+              "KI-RS50",
+              "KI-S50E2",
+              "KI-S50E3",
+              "KI-S50E5",
+              "KI-S50E6",
+              "KI-S50E7",
+              "KI-S50E8",
+              "KI-S50E9",
+              "KI-S70E4",
+              "KI-S70Y9",
+              "KI-SD50",
+              "KI-SS50",
+              "KI-TD50",
+              "KI-TS50",
+              "KI-UD50",
+              "KI-US50",
+              "KI-WS50",
+              "KI-X75E7",
+              "KI-X75E8"
+            ],
+            "items": [
+              "iz-c90mr"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90mr.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "KI-750Y8",
+              "KI-85Y40",
+              "KI-AX70",
+              "KI-AX80",
+              "KI-BX70",
+              "KI-BX85",
+              "KI-DX70",
+              "KI-DX85",
+              "KI-EX100",
+              "KI-EX55",
+              "KI-EX75",
+              "KI-F75E3",
+              "KI-FX100",
+              "KI-FX55",
+              "KI-FX75",
+              "KI-GX100",
+              "KI-GX75",
+              "KI-H75YX",
+              "KI-HX75",
+              "KI-J75YX",
+              "KI-JX75",
+              "KI-WF100",
+              "KI-WF75",
+              "KI-X75E4",
+              "KI-X75E5",
+              "KI-X75E6"
+            ],
+            "items": [
+              "iz-c75s"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75s.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "KI-75XE4",
+              "KI-75XE5",
+              "KI-75XE6",
+              "KI-P75YX",
+              "KI-PX100",
+              "KI-PX70",
+              "KI-PX75",
+              "KI-R75YX",
+              "KI-RX100",
+              "KI-RX70",
+              "KI-RX75",
+              "KI-S75YX",
+              "KI-SX100",
+              "KI-SX70",
+              "KI-SX75",
+              "KI-T75YX",
+              "KI-TX100",
+              "KI-TX70",
+              "KI-TX75",
+              "KI-U75YX",
+              "KI-UX100",
+              "KI-UX70",
+              "KI-UX75",
+              "KI-W75YX",
+              "KI-WX100",
+              "KI-WX70",
+              "KI-WX75",
+              "KI-X75E2",
+              "KI-X75E3",
+              "KI-X75E9"
+            ],
+            "items": [
+              "iz-c100c2"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c100c2.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "KI-BX50",
+              "KI-DX50"
+            ],
+            "items": [
+              "iz-c75p"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75p.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "KI-HP100",
+              "KI-JP100",
+              "KI-LP100",
+              "KI-NP100"
+            ],
+            "items": [
+              "iz-c100s2"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c100s2.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "シャープ（FP-・FU- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "FP-140EX",
+              "FU-M1400"
+            ],
+            "items": [
+              "iz-c90m2"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90m2.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FP-AT3",
+              "FP-FX2"
+            ],
+            "items": [
+              "iz-c90mr",
+              "iz-c90m2"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90mr.html",
+              "https://cocorostore.jp.sharp/iz-c90m2.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "FP-S120",
+              "FP-T120",
+              "FP-U120",
+              "FP-W120",
+              "FU-90KK-X1",
+              "FU-M1200"
+            ],
+            "items": [
+              "iz-c90mr"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90mr.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "シャープ（IG- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "IG-011RA",
+              "IG-CM1",
+              "IG-DL1S",
+              "IG-DM1S",
+              "IG-GBP1",
+              "IG-GTA20",
+              "IG-HBP1",
+              "IG-NM1S"
+            ],
+            "items": [
+              "iz-ccm1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-ccm1.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-1MB0A",
+              "IG-D230",
+              "IG-DK100",
+              "IG-DX100",
+              "IG-EK100",
+              "IG-FK100",
+              "IG-GK100"
+            ],
+            "items": [
+              "iz-c75s"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75s.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-2MC05"
+            ],
+            "items": [
+              "iz-c75b0"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75b0.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-840"
+            ],
+            "items": [
+              "iz-c840"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c840.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-A100",
+              "IG-B100",
+              "IG-C100"
+            ],
+            "items": [
+              "iz-cb100"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-cb100.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-B20",
+              "IG-C20"
+            ],
+            "items": [
+              "iz-cb20"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-cb20.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-B200"
+            ],
+            "items": [
+              "iz-cb200"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-cb200.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-BA15",
+              "IG-BC15",
+              "IG-CC15"
+            ],
+            "items": [
+              "iz-cb15"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-cb15.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-DC15",
+              "IG-EC15",
+              "IG-EX20",
+              "IG-FC15",
+              "IG-GC15"
+            ],
+            "items": [
+              "iz-c75c"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75c.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-DK1S",
+              "IG-GK1S"
+            ],
+            "items": [
+              "iz-c75p"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75p.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-HC15",
+              "IG-HTA20",
+              "IG-HTA30",
+              "IG-JC15",
+              "IG-KC15",
+              "IG-KTA20",
+              "IG-LC15"
+            ],
+            "items": [
+              "iz-c90mr",
+              "iz-c90m2"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90mr.html",
+              "https://cocorostore.jp.sharp/iz-c90m2.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-LTA20"
+            ],
+            "items": [
+              "iz-c90mr"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90mr.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IG-MX15",
+              "IG-NX15"
+            ],
+            "items": [
+              "iz-c100m"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c100m.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "シャープ（AY-・AC- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "AC-22JFX",
+              "AC-22LFX",
+              "AC-22NFX",
+              "AC-22PFX",
+              "AC-25JFX",
+              "AC-25LFX",
+              "AC-25NFX",
+              "AC-25PFX",
+              "AC-28JFX",
+              "AC-28LFX",
+              "AC-28NFX",
+              "AC-28PFX",
+              "AC-40JFX2",
+              "AC-40LFX2",
+              "AC-40NFX2",
+              "AC-40PFX2",
+              "AC-56JFX2",
+              "AC-56LFX2",
+              "AC-56NFX2",
+              "AC-56PFX2",
+              "AC-63JFX2",
+              "AC-63LFX2",
+              "AC-63NFX2",
+              "AC-63PFX2",
+              "AC-71JFX2",
+              "AC-71LFX2",
+              "AC-71NFX2",
+              "AC-71PFX2",
+              "AC-80JFX2",
+              "AC-80LFX2",
+              "AC-80NFX2",
+              "AC-80PFX2",
+              "AY-22NXE9",
+              "AY-22PXE1",
+              "AY-25NXE9",
+              "AY-25PXE1",
+              "AY-28NXE9",
+              "AY-28PXE1",
+              "AY-36NXE9",
+              "AY-36PXE1",
+              "AY-40NXE9",
+              "AY-40PXE1",
+              "AY-56NXE9",
+              "AY-56PXE1",
+              "AY-63NXE9",
+              "AY-63PXE1",
+              "AY-71NXE9",
+              "AY-71PXE1",
+              "AY-80NXE9",
+              "AY-80PXE1",
+              "AY-H22X",
+              "AY-H22XE6",
+              "AY-H25X",
+              "AY-H25XE6",
+              "AY-H28X",
+              "AY-H28XE6",
+              "AY-H36X",
+              "AY-H36XE6",
+              "AY-H40X2",
+              "AY-H40XE6",
+              "AY-H56X2",
+              "AY-H56XE6",
+              "AY-H63X2",
+              "AY-H71X2",
+              "AY-H80X2",
+              "AY-J22X",
+              "AY-J25X",
+              "AY-J28X",
+              "AY-J36X",
+              "AY-J40X2",
+              "AY-J56X2",
+              "AY-J63X2",
+              "AY-J63XE7",
+              "AY-J71X2",
+              "AY-J71XE7",
+              "AY-J80X2",
+              "AY-J80XE7",
+              "AY-L22X",
+              "AY-L22XE8",
+              "AY-L25X",
+              "AY-L25XE8",
+              "AY-L28X",
+              "AY-L28XE8",
+              "AY-L36X",
+              "AY-L36XE8",
+              "AY-L40X2",
+              "AY-L40XE8",
+              "AY-L56X2",
+              "AY-L56XE8",
+              "AY-L63X2",
+              "AY-L63XE8",
+              "AY-L71X2",
+              "AY-L71XE8",
+              "AY-L80X2",
+              "AY-L80XE8",
+              "AY-N22X",
+              "AY-N25X",
+              "AY-N28X",
+              "AY-N36X",
+              "AY-N40X2",
+              "AY-N56X2",
+              "AY-N63X2",
+              "AY-N71X2",
+              "AY-N80X2",
+              "AY-P22X",
+              "AY-P22YX",
+              "AY-P25X",
+              "AY-P25YX",
+              "AY-P28X",
+              "AY-P28YX",
+              "AY-P36X",
+              "AY-P36YX",
+              "AY-P40X2",
+              "AY-P40YX2",
+              "AY-P56X2",
+              "AY-P56YX2",
+              "AY-P63X2",
+              "AY-P63YX2",
+              "AY-P71X2",
+              "AY-P71YX2",
+              "AY-P80X2",
+              "AY-P80YX2"
+            ],
+            "items": [
+              "iz-c100s1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c100s1.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "AY-L22P",
+              "AY-L25P",
+              "AY-L28P",
+              "AY-L40P",
+              "AY-N22P",
+              "AY-N25P",
+              "AY-N28P",
+              "AY-N40P",
+              "AY-N56P2"
+            ],
+            "items": [
+              "iz-c100s1",
+              "iz-c100s2"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c100s1.html",
+              "https://cocorostore.jp.sharp/iz-c100s2.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      },
+      {
+        "label": "シャープ（CV-・DY-・HV-・IB-・PF- で始まる型番）",
+        "rows": [
+          {
+            "bodies": [
+              "CV-NH140",
+              "CV-PH140",
+              "CV-RH140",
+              "CV-TH150",
+              "HV-R120"
+            ],
+            "items": [
+              "iz-c90mr"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c90mr.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "DY-S01"
+            ],
+            "items": [
+              "iz-c100s1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c100s1.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IB-BS12"
+            ],
+            "items": [
+              "iz-ccm1"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-ccm1.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IB-HF6",
+              "IB-HU32",
+              "IB-HU33"
+            ],
+            "items": [
+              "iz-c75p"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75p.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "IB-ST72"
+            ],
+            "items": [
+              "iz-c75c"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75c.html"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "PF-ETC1",
+              "PF-FTC1",
+              "PF-FTH1",
+              "PF-GTH1",
+              "PF-HTC1",
+              "PF-HTH1",
+              "PF-JTH1"
+            ],
+            "items": [
+              "iz-c75s"
+            ],
+            "source": [
+              "https://cocorostore.jp.sharp/iz-c75s.html"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  }
+}
