@@ -352,14 +352,35 @@ def _sane(offers: list[dict], per_box_cups: int) -> list[dict]:
     return [o for o in offers if 0.55 * med <= o["price"] * per_box_cups / o["cups"] <= 1.8 * med]
 
 
+QUIET_DAYS = 3     # この日数分の記録で最安の単価が同じなら「値動きなし」
+URGENT_HOURS = 36  # これより古いものは値動きに関係なく先に取る（_current は 2 日以上前の出品を出さないため）
+
+
+def _quiet(con, today: str) -> set:
+    """直近 QUIET_DAYS 日分の記録で、1日の最安の単価が変わっていない (カタログID, JAN)。
+    記録が足りないものは入れない"""
+    since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=QUIET_DAYS + 3)).strftime("%Y-%m-%d")
+    days: dict = {}
+    for r in con.execute("SELECT o.catalog AS c, o.jan AS j, d.date AS dt, MIN(1.0 * d.min_price / d.cups) AS v "
+                         "FROM cap_daily d JOIN cap_offers o ON o.offer_code = d.offer_code "
+                         "WHERE d.date >= ? GROUP BY o.catalog, o.jan, d.date ORDER BY d.date", (since,)):
+        days.setdefault((r["c"], r["j"]), []).append(round(r["v"], 4))
+    return {k for k, v in days.items() if len(v) >= QUIET_DAYS and len(set(v[-QUIET_DAYS:])) == 1}
+
+
 def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interval_hours: float = 0) -> set:
     """今回取得する (カタログID, JAN) を選ぶ（BACKLOG S2：取得の分担）。
-    最後に取得できた時刻が古いもの（一度も取れていない・前回失敗したものが先頭）から max_per_run 件。
+    一度も取れていないもの → URGENT_HOURS より古いもの → 残りを古い順、で max_per_run 件。
+    1 日で回り切れていないとき（24 時間より古いものがあるとき）だけ、値動きの無いもの（_quiet）の経過時間を
+    半分に数えて後に回す（BACKLOG 7ac）。
     min_interval_hours 以内に取得できたものは今回は取らない。JAN が増えても1回の取得時間が伸びず、
     3時間ごとの実行で順番に回る（1日8回 × max_per_run ≥ JAN 数なら、全 JAN が24時間以内に1回は取れる）"""
     _schema(con)
     rec = {(r["catalog"], r["jan"]): r for r in con.execute("SELECT * FROM cap_fetch")}
     now = datetime.fromisoformat(ts)
+    tight = any(r["last_ok"] and now - datetime.fromisoformat(r["last_ok"]) > timedelta(hours=24)
+                for cat in catalogs for fl in cat["items"] for sku in fl["skus"] if (r := rec.get((cat["id"], sku["jan"]))))
+    quiet = _quiet(con, ts[:10]) if tight else set()
     cand = []
     for cat in catalogs:
         for fl in cat["items"]:
@@ -369,9 +390,27 @@ def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interva
                 ok = r["last_ok"] if r and r["last_ok"] else ""
                 if ok and min_interval_hours and now - datetime.fromisoformat(ok) < timedelta(hours=min_interval_hours):
                     continue
-                cand.append((ok, (r["last_try"] or "") if r else "", key))
+                age = (now - datetime.fromisoformat(ok)).total_seconds() / 3600 if ok else None
+                if age is None:
+                    rank = (0, 0.0)
+                elif age >= URGENT_HOURS:
+                    rank = (1, -age)
+                else:
+                    rank = (2, -age / 2 if key in quiet else -age)
+                cand.append((rank, (r["last_try"] or "") if r else "", key))
     cand.sort(key=lambda c: (c[0], c[1]))
     return {c[2] for c in cand[:max(max_per_run, 0)]}
+
+
+def freshness(con, catalogs: list[dict], ts: str) -> str:
+    """取得の遅れの集計（1行。Actions のログで、1 日で回り切っているかを見る）"""
+    _schema(con)
+    now = datetime.fromisoformat(ts)
+    rec = {(r["catalog"], r["jan"]): r["last_ok"] for r in con.execute("SELECT * FROM cap_fetch")}
+    keys = {(cat["id"], sku["jan"]) for cat in catalogs for fl in cat["items"] for sku in fl["skus"]}
+    ages = [(now - datetime.fromisoformat(rec[k])).total_seconds() / 3600 for k in keys if rec.get(k)]
+    return (f"未取得 {len(keys) - len(ages)}・24時間超 {sum(a > 24 for a in ages)}・48時間超 {sum(a > 48 for a in ages)}・"
+            f"最も古い {max(ages, default=0):.1f} 時間・値動きなし {len(_quiet(con, ts[:10]) & keys)}（全 {len(keys)}）")
 
 
 def order(con, catalogs: list[dict], only: set | None) -> list[dict]:
@@ -400,6 +439,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
         log("[catalog] YAHOO_CLIENT_ID が未設定のためスキップ")
         return 0
     total = 0
+    interval = float(os.environ.get("PRICELOG_API_INTERVAL", "2.4"))  # 並行作業のときは環境変数で広げる
     for cat in catalogs or []:
         for fl in cat["items"]:
             for sku in fl["skus"]:
@@ -416,6 +456,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     params["affiliate_id"] = env("YAHOO_VC_AFFILIATE_ID")
                 hits = None
                 for attempt in range(2):
+                    started = time.monotonic()
                     try:
                         hits = yahoo._request(params).get("hits", [])
                         break
@@ -425,7 +466,8 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                             continue
                         log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
                         break
-                time.sleep(float(os.environ.get("PRICELOG_API_INTERVAL", "2.2")))  # 並行作業のときは環境変数で広げる
+                # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
+                time.sleep(max(interval - (time.monotonic() - started), 0.5))
                 con.execute(
                     """INSERT INTO cap_fetch (catalog, jan, last_try, last_ok, hits) VALUES (?, ?, ?, ?, ?)
                        ON CONFLICT(catalog, jan) DO UPDATE SET last_try=excluded.last_try,

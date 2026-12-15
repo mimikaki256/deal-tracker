@@ -66,6 +66,7 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
         only = capsules.plan(con, cats, ts, fc.get("max_per_run", 200), fc.get("min_interval_hours", 0))
         total_jans = sum(len(fl["skus"]) for cg in cats for fl in cg["items"])
         print(f"[catalog] 今回の取得対象: {len(only)}/{total_jans} JAN")
+        print(f"[catalog] 取得前の遅れ: {capsules.freshness(con, cats, ts)}")
         deadline = time.monotonic() + fc.get("max_minutes", 9) * 60
         for cg in capsules.order(con, cats, only):  # catalogs/*.json（ドルチェ グストなど、JAN で固定した比較）
             print(f"[catalog:{cg['id']}] 取得中…")
@@ -74,6 +75,8 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
                 print(f"[catalog:{cg['id']}] 取得: {n}出品")
             except Exception as ex:  # カタログの失敗で、既存カテゴリや他のカタログの更新を止めない
                 print(f"[catalog:{cg['id']}] エラー: {ex}")
+        done = con.execute("SELECT COUNT(*) FROM cap_fetch WHERE last_ok=?", (ts,)).fetchone()[0]
+        print(f"[catalog] 取得できた数: {done}/{len(only)} JAN、取得後の遅れ: {capsules.freshness(con, cats, ts)}")
     return {i["item_code"] for i in observed}
 
 
