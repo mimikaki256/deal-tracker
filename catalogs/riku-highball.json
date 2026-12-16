@@ -139,6 +139,7 @@
       "name": "キリン 陸ハイボール 350ml 缶",
       "amazon_name": "キリン 陸ハイボール 350ml 缶",
       "group": "can350",
+      "ml": 350,
       "unit_price_range": [
         100,
         400
@@ -185,6 +186,7 @@
       "name": "キリン 陸ハイボール 500ml 缶",
       "amazon_name": "キリン 陸ハイボール 500ml 缶",
       "group": "can500",
+      "ml": 500,
       "unit_price_range": [
         130,
         520

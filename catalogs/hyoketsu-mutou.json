@@ -139,6 +139,7 @@
       "name": "キリン 氷結 無糖 レモン Alc.7% 350ml 缶",
       "amazon_name": "キリン 氷結 無糖 レモン Alc.7% 350ml 缶",
       "group": "can350",
+      "ml": 350,
       "unit_price_range": [
         100,
         400
@@ -198,6 +199,7 @@
       "name": "キリン 氷結 無糖 レモン Alc.7% 500ml 缶",
       "amazon_name": "キリン 氷結 無糖 レモン Alc.7% 500ml 缶",
       "group": "can500",
+      "ml": 500,
       "unit_price_range": [
         130,
         520
@@ -257,6 +259,7 @@
       "name": "キリン 氷結 無糖 レモン Alc.4% 350ml 缶",
       "amazon_name": "キリン 氷結 無糖 レモン Alc.4% 350ml 缶",
       "group": "can350",
+      "ml": 350,
       "unit_price_range": [
         100,
         400
@@ -327,6 +330,7 @@
       "name": "キリン 氷結 無糖 レモン Alc.4% 500ml 缶",
       "amazon_name": "キリン 氷結 無糖 レモン Alc.4% 500ml 缶",
       "group": "can500",
+      "ml": 500,
       "unit_price_range": [
         130,
         520
