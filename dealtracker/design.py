@@ -226,7 +226,8 @@ l.setAttribute("role","group");l.setAttribute("aria-label","ジャンル");
 D.genres.forEach(function(g,i){var q=el("button","g-"+g.id);q.type="button";q.innerHTML=g.icon;q.appendChild(el("b","",g.name));q.onclick=function(){show(i)};l.appendChild(q)});
 m.appendChild(l);m.appendChild(el("div","mr"));d.appendChild(h);d.appendChild(m);document.body.appendChild(d);
 d.addEventListener("click",function(v){if(v.target===d)d.close()});
-d.addEventListener("close",function(){var s=document.documentElement;s.classList.remove("mopen");s.style.paddingRight="";b.setAttribute("aria-expanded","false");b.focus()});
+function un(){var s=document.documentElement;s.classList.remove("mopen");s.style.paddingRight="";b.setAttribute("aria-expanded","false")}
+d.addEventListener("cancel",un);d.addEventListener("close",function(){un();b.focus()});
 var here=[location.href].concat([].map.call(document.querySelectorAll(".crumb a"),function(a){return a.href})),n=-1,f=0;
 D.genres.forEach(function(g,i){if(g.id==="home")f=i;if(here.some(function(u){return u.split("#")[0].indexOf(root+g.url)===0}))n=i});show(n<0?f:n)}
 function open(){if(busy||d&&d.open)return;busy=true;load().then(function(){busy=false;if(!d)make();
