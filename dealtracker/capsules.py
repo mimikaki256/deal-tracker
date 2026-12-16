@@ -738,8 +738,8 @@ def _amazon_url(conf, kw: str) -> str:
 
 
 # お酒のページに必ず出す注意（BACKLOG 0sake）。カタログの "alcohol": true で、一覧・商品ページの価格より上と、ページの下に出す
-ALCOHOL_TOP = '<p class="summary alc"><b>お酒は20歳になってから。20歳未満の方の飲酒は法律で禁止されています。</b></p>'
-ALCOHOL_BOTTOM = '<p class="alc">飲酒運転は絶対にやめましょう。妊娠中・授乳期の飲酒は、胎児・乳児の発育に悪影響を与えるおそれがあります。</p>'
+ALCOHOL_TOP = '<p class="snote">お酒は20歳になってから。20歳未満の方の飲酒は法律で禁止されています。</p>'
+ALCOHOL_BOTTOM = '<p>飲酒運転は絶対にやめましょう。妊娠中・授乳期の飲酒は、胎児・乳児の発育に悪影響を与えるおそれがあります。</p>'
 
 
 def _no_shops(conf, cat: dict) -> bool:

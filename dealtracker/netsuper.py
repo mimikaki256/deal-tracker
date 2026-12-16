@@ -39,7 +39,7 @@ def rows_of(conf, catalogs) -> tuple[list[dict], list[str]]:
     found: dict = {}  # (店, カタログ, 見出し) → [(商品のまとめ, その店の出品)]
     cats = {}
     for cg, summ in catalogs:
-        if cg["group"] != GROUP:
+        if cg["group"] != GROUP or cg.get("alcohol"):  # お酒は、注意書きのあるお酒のページだけで見せる
             continue
         cats[cg["id"]] = cg
         for s in summ:

@@ -434,10 +434,12 @@ def build(con, conf, today: str, updated: str) -> int:
 
     def sub_blocks(g, s, pre, tag):
         subs = sec_subs(g, s)
+        # お酒：価格の出るカードより上に20歳未満への注意、下に飲酒運転などの注意（BACKLOG 0sake）
+        top, bottom = (capsules.ALCOHOL_TOP, capsules.ALCOHOL_BOTTOM) if any(o.get("alcohol") for _, lst in subs for _, o in lst) else ("", "")
         if len(subs) <= 1:
-            return f'<div class="clist">{sub_cards(subs[0][1], pre) if subs else ""}</div>'
-        return "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{e(sub["name"])} <span class="muted small">{len(lst)}種類</span></{tag}>'
-                       f'<div class="clist">{sub_cards(lst, pre)}</div>' for sub, lst in subs)
+            return f'{top}<div class="clist">{sub_cards(subs[0][1], pre) if subs else ""}</div>{bottom}'
+        return top + "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{e(sub["name"])} <span class="muted small">{len(lst)}種類</span></{tag}>'
+                       f'<div class="clist">{sub_cards(lst, pre)}</div>' for sub, lst in subs) + bottom
 
     def group_body_cards(g):
         """大分類ページのカード。sections があれば小見出し（食品・飲料 / ペット など）ごとに分け、先頭に目次を付ける"""
@@ -1413,7 +1415,7 @@ def _amz_kw(conf, kw) -> str:
 def _amz_mini(conf, cg, s) -> str:
     """比較ページの行ごとの、Amazon の価格と比べる小さなリンク（その商品の Amazon 検索）"""
     tag = conf["site"].get("amazon_tag")
-    if not tag or not cg.get("amazon_keyword"):
+    if not tag or cg.get("alcohol") or not cg.get("amazon_keyword"):
         return ""
     kw = cg["amazon_keyword"].format(name=s["fl"].get("amazon_name", s["fl"]["name"]))
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
@@ -1682,7 +1684,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                      f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>'))
         for cg in g["catalogs"]:
             caps = caps_by_id.get(cg["id"])
-            if not caps:
+            if not caps or cg.get("alcohol"):  # お酒はランキングに出さない（注意書きのあるお酒のページだけで見せる）
                 continue
             u, pl = cg["unit"], cg["per_label"]
             xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:10]
