@@ -113,18 +113,19 @@
       "※ お使いのプリンターで使えるかは、本体の型番と、キヤノンの公式情報でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
     ],
     "hub_h1": "キヤノン純正インクの最安値比較（1個あたり）",
-    "hub_intro": "キヤノンの家庭用プリンターで使う<b>純正インク</b>を、品番ごとに<b>1個あたりの価格</b>で比べています。標準容量・大容量・マルチパックは中身の量や組み合わせが違うので、見出しを分けています。",
+    "hub_intro": "キヤノンの家庭用プリンターで使う<b>純正インク</b>を、品番ごとに<b>1個あたりの価格</b>で比べています。ボトルのインク（GI-30・GI-31・GI-35・GI-36）も載せています。標準容量・大容量・マルチパック・ボトルは中身の量や組み合わせが違うので、見出しを分けています。",
     "hub_points": [
       "プリンターの機種によって使える品番が決まっています。まず、お使いの機種に合う品番を確かめてください。本体の型番から探せる対応表を載せています。",
       "マルチパックの「1個あたり」は、パックの値段を色数（5色なら5個、6色なら6個）で割った値です。販売ページに「写真用紙つき」と書かれたパックもあります。",
       "インクの中身の量は、標準容量と大容量、色によって違います。「1個あたり」は、同じ見出しの中で、同じ品番の買い方を比べるための値です。標準容量と大容量のどちらが割安かは、この値だけではわかりません。",
       "5色パックと6色パックは、グレーなどの色が入るかどうかの違いです。機種によって使えるパックが違います。",
+      "インクボトル（GI シリーズ）は、ボトルから本体のタンクに注ぐ機種用です。カートリッジとは中身の量が違うので、1個あたりの値段をカートリッジと比べることはできません。",
       "メーカー純正品だけを比べています。互換インク・リサイクルインク・詰め替えインクは含めていません。エコリカのリサイクルインクは、<a href=\"../ecorica-canon/index.html\">別のページ</a>で比べています。",
       "このページの価格は、送料・ポイントを含みません。"
     ],
     "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・JANコード・対応機種は、キヤノン公式サイト（personal.canon.jp）で確認しています。当サイトは、商品を実際に購入・使用していません。",
-    "hub_title": "キヤノン純正インク 最安値比較（マルチパック・大容量・FINEカートリッジ）",
-    "hub_desc": "キヤノンの純正インク（BCI-331+330、BCI-381+380、BCI-371+370、BCI-351+350、BC-365・366、BC-345・346、BC-360・361、BC-340・341、BC-385・386 など）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
+    "hub_title": "キヤノン純正インク 最安値比較（マルチパック・大容量・FINEカートリッジ・ボトル）",
+    "hub_desc": "キヤノンの純正インク（BCI-331+330、BCI-381+380、BCI-371+370、BCI-351+350、BC-365・366、BC-345・346、BC-360・361、BC-340・341、BC-385・386、ボトルの GI-30・GI-31 など）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
   },
   "groups": [
     {
@@ -179,6 +180,14 @@
       "id": "fine-xl",
       "label": "キヤノン FINEカートリッジ（大容量 XL）",
       "note": "※ 1個入りです。標準容量とは中身の量が違います。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "bottle",
+      "label": "キヤノン インクボトル（GI シリーズ）",
+      "note": "※ 1本入りのボトルです。ボトルから本体のタンクに注ぐ機種用で、カートリッジとは中身の量も使い方も違うため、値段をカートリッジと見比べることはできません。中身の量（mL）は公式の製品ページに書かれていないため、量あたりの値段は出していません。",
       "pack_word": "箱",
       "require_any": [],
       "forbid": []
@@ -1433,6 +1442,668 @@
           "official": true
         }
       ]
+    },
+    {
+      "id": "bci-300pgbk",
+      "name": "BCI-300PGBK（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-300PGBK",
+      "group": "black",
+      "note": "（1個）",
+      "must": [
+        "300"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "BCI-301",
+        "BCI301",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4549292185317",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "bci-350pgbk",
+      "name": "BCI-350PGBK（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 BCI-350PGBK",
+      "group": "black",
+      "note": "（1個）",
+      "must": [
+        "350"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "BCI-351",
+        "BCI351",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4960999904573",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "xki-n20pgbk",
+      "name": "XKI-N20PGBK（ブラック・標準容量）",
+      "amazon_name": "キヤノン 純正 XKI-N20PGBK",
+      "group": "black",
+      "note": "（1個）",
+      "must": [
+        "N20"
+      ],
+      "not": [
+        "XL",
+        "大容量",
+        "XKI-N21",
+        "XKIN21",
+        "マルチパック"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        400,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4549292185072",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-30pgbk",
+      "name": "GI-30PGBK（ブラック・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-30PGBK",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "30"
+      ],
+      "not": [
+        "30C",
+        "30M",
+        "30Y",
+        "30-C",
+        "30-M",
+        "30-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292132304",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-30c",
+      "name": "GI-30C（シアン・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-30C",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "30"
+      ],
+      "not": [
+        "30PGBK",
+        "30BK",
+        "30M",
+        "30Y",
+        "30-PGBK",
+        "30-BK",
+        "30-M",
+        "30-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292132328",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-30m",
+      "name": "GI-30M（マゼンタ・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-30M",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "30"
+      ],
+      "not": [
+        "30PGBK",
+        "30BK",
+        "30C",
+        "30Y",
+        "30-PGBK",
+        "30-BK",
+        "30-C",
+        "30-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292132342",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-30y",
+      "name": "GI-30Y（イエロー・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-30Y",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "30"
+      ],
+      "not": [
+        "30PGBK",
+        "30BK",
+        "30C",
+        "30M",
+        "30-PGBK",
+        "30-BK",
+        "30-C",
+        "30-M",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292132366",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-31pgbk",
+      "name": "GI-31PGBK（ブラック・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-31PGBK",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "31"
+      ],
+      "not": [
+        "31C",
+        "31M",
+        "31Y",
+        "31-C",
+        "31-M",
+        "31-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292169508",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-31c",
+      "name": "GI-31C（シアン・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-31C",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "31"
+      ],
+      "not": [
+        "31PGBK",
+        "31BK",
+        "31M",
+        "31Y",
+        "31-PGBK",
+        "31-BK",
+        "31-M",
+        "31-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292169706",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-31m",
+      "name": "GI-31M（マゼンタ・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-31M",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "31"
+      ],
+      "not": [
+        "31PGBK",
+        "31BK",
+        "31C",
+        "31Y",
+        "31-PGBK",
+        "31-BK",
+        "31-C",
+        "31-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292169720",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-31y",
+      "name": "GI-31Y（イエロー・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-31Y",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "31"
+      ],
+      "not": [
+        "31PGBK",
+        "31BK",
+        "31C",
+        "31M",
+        "31-PGBK",
+        "31-BK",
+        "31-C",
+        "31-M",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292169744",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-36bk",
+      "name": "GI-36BK（ブラック・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-36BK",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "36"
+      ],
+      "not": [
+        "36PGBK",
+        "36C",
+        "36M",
+        "36Y",
+        "36-PGBK",
+        "36-C",
+        "36-M",
+        "36-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292168877",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-36c",
+      "name": "GI-36C（シアン・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-36C",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "36"
+      ],
+      "not": [
+        "36PGBK",
+        "36BK",
+        "36M",
+        "36Y",
+        "36-PGBK",
+        "36-BK",
+        "36-M",
+        "36-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292168891",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-36m",
+      "name": "GI-36M（マゼンタ・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-36M",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "36"
+      ],
+      "not": [
+        "36PGBK",
+        "36BK",
+        "36C",
+        "36Y",
+        "36-PGBK",
+        "36-BK",
+        "36-C",
+        "36-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292168914",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-36y",
+      "name": "GI-36Y（イエロー・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-36Y",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "36"
+      ],
+      "not": [
+        "36PGBK",
+        "36BK",
+        "36C",
+        "36M",
+        "36-PGBK",
+        "36-BK",
+        "36-C",
+        "36-M",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292168938",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-35bk",
+      "name": "GI-35BK（ブラック・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-35BK",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "35"
+      ],
+      "not": [
+        "35PGBK",
+        "35C",
+        "35M",
+        "35Y",
+        "35-PGBK",
+        "35-C",
+        "35-M",
+        "35-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292222326",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-35c",
+      "name": "GI-35C（シアン・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-35C",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "35"
+      ],
+      "not": [
+        "35PGBK",
+        "35BK",
+        "35M",
+        "35Y",
+        "35-PGBK",
+        "35-BK",
+        "35-M",
+        "35-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292222296",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-35m",
+      "name": "GI-35M（マゼンタ・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-35M",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "35"
+      ],
+      "not": [
+        "35PGBK",
+        "35BK",
+        "35C",
+        "35Y",
+        "35-PGBK",
+        "35-BK",
+        "35-C",
+        "35-Y",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292222302",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gi-35y",
+      "name": "GI-35Y（イエロー・インクボトル）",
+      "amazon_name": "キヤノン 純正 GI-35Y",
+      "group": "bottle",
+      "note": "（1個）",
+      "must": [
+        "35"
+      ],
+      "not": [
+        "35PGBK",
+        "35BK",
+        "35C",
+        "35M",
+        "35-PGBK",
+        "35-BK",
+        "35-C",
+        "35-M",
+        "色セット",
+        "カラーセット",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        9000
+      ],
+      "skus": [
+        {
+          "jan": "4549292222319",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
     }
   ],
   "compat": {
@@ -1608,15 +2279,17 @@
               "bci-351-350-5c",
               "bci-351-350-6c",
               "bci-351xl-350xl-5c",
-              "bci-351xl-350xl-6c"
+              "bci-351xl-350xl-6c",
+              "bci-350pgbk"
             ],
             "source": [
               "https://personal.canon.jp/product/supply/ink/6552B003",
               "https://personal.canon.jp/product/supply/ink/6552B004",
               "https://personal.canon.jp/product/supply/ink/6552B001",
-              "https://personal.canon.jp/product/supply/ink/6552B002"
+              "https://personal.canon.jp/product/supply/ink/6552B002",
+              "https://personal.canon.jp/product/supply/ink/6495B001"
             ],
-            "checked": "2026-12-15"
+            "checked": "2026-12-16"
           },
           {
             "bodies": [
@@ -1629,25 +2302,29 @@
             ],
             "items": [
               "bci-351-350-5c",
-              "bci-351xl-350xl-5c"
+              "bci-351xl-350xl-5c",
+              "bci-350pgbk"
             ],
             "source": [
               "https://personal.canon.jp/product/supply/ink/6552B003",
-              "https://personal.canon.jp/product/supply/ink/6552B001"
+              "https://personal.canon.jp/product/supply/ink/6552B001",
+              "https://personal.canon.jp/product/supply/ink/6495B001"
             ],
-            "checked": "2026-12-15"
+            "checked": "2026-12-16"
           },
           {
             "bodies": [
               "TS7530"
             ],
             "items": [
-              "bci-301-300-5c"
+              "bci-301-300-5c",
+              "bci-300pgbk"
             ],
             "source": [
-              "https://personal.canon.jp/product/supply/ink/5335C001"
+              "https://personal.canon.jp/product/supply/ink/5335C001",
+              "https://personal.canon.jp/product/supply/ink/5126C001"
             ],
-            "checked": "2026-12-15"
+            "checked": "2026-12-16"
           },
           {
             "bodies": [
@@ -1656,13 +2333,15 @@
             ],
             "items": [
               "xki-n21-n20-6c",
-              "xki-n21-n20-5c"
+              "xki-n21-n20-5c",
+              "xki-n20pgbk"
             ],
             "source": [
               "https://personal.canon.jp/product/supply/ink/5333C001",
-              "https://personal.canon.jp/product/supply/ink/5333C002"
+              "https://personal.canon.jp/product/supply/ink/5333C002",
+              "https://personal.canon.jp/product/supply/ink/5107C001"
             ],
-            "checked": "2026-12-15"
+            "checked": "2026-12-16"
           },
           {
             "bodies": [
@@ -1673,12 +2352,14 @@
               "XK140"
             ],
             "items": [
-              "xki-n21-n20-5c"
+              "xki-n21-n20-5c",
+              "xki-n20pgbk"
             ],
             "source": [
-              "https://personal.canon.jp/product/supply/ink/5333C002"
+              "https://personal.canon.jp/product/supply/ink/5333C002",
+              "https://personal.canon.jp/product/supply/ink/5107C001"
             ],
-            "checked": "2026-12-15"
+            "checked": "2026-12-16"
           },
           {
             "bodies": [
@@ -1798,13 +2479,15 @@
             ],
             "items": [
               "bc-341",
-              "bc-341xl"
+              "bc-341xl",
+              "gi-30pgbk"
             ],
             "source": [
               "https://personal.canon.jp/product/supply/ink/5215B001",
-              "https://personal.canon.jp/product/supply/ink/5214B001"
+              "https://personal.canon.jp/product/supply/ink/5214B001",
+              "https://personal.canon.jp/product/supply/ink/3384C001"
             ],
-            "checked": "2026-12-15"
+            "checked": "2026-12-16"
           },
           {
             "bodies": [
@@ -1839,6 +2522,96 @@
               "https://personal.canon.jp/product/supply/ink/6222C001"
             ],
             "checked": "2026-12-15"
+          }
+        ]
+      },
+      {
+        "label": "キヤノン プリンター（インクボトルを使う機種）",
+        "rows": [
+          {
+            "bodies": [
+              "G6030",
+              "G5030",
+              "G7030"
+            ],
+            "items": [
+              "gi-30pgbk",
+              "gi-30c",
+              "gi-30m",
+              "gi-30y"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/3384C001",
+              "https://personal.canon.jp/product/supply/ink/3397C001",
+              "https://personal.canon.jp/product/supply/ink/3398C001",
+              "https://personal.canon.jp/product/supply/ink/3399C001"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "G3360",
+              "G3370",
+              "G1330",
+              "G3390"
+            ],
+            "items": [
+              "gi-31pgbk",
+              "gi-31c",
+              "gi-31m",
+              "gi-31y"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/4527C001",
+              "https://personal.canon.jp/product/supply/ink/4540C001",
+              "https://personal.canon.jp/product/supply/ink/4541C001",
+              "https://personal.canon.jp/product/supply/ink/4542C001"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "GX7130",
+              "GX7030",
+              "GX6030",
+              "GX6530",
+              "GX5530",
+              "GX5130",
+              "GX5030",
+              "GX4030"
+            ],
+            "items": [
+              "gi-36bk",
+              "gi-36c",
+              "gi-36m",
+              "gi-36y"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/4410C001",
+              "https://personal.canon.jp/product/supply/ink/4424C001",
+              "https://personal.canon.jp/product/supply/ink/4425C001",
+              "https://personal.canon.jp/product/supply/ink/4426C001"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "GX2030",
+              "GX1030"
+            ],
+            "items": [
+              "gi-35bk",
+              "gi-35c",
+              "gi-35m",
+              "gi-35y"
+            ],
+            "source": [
+              "https://personal.canon.jp/product/supply/ink/6284C001",
+              "https://personal.canon.jp/product/supply/ink/6281C001",
+              "https://personal.canon.jp/product/supply/ink/6282C001",
+              "https://personal.canon.jp/product/supply/ink/6283C001"
+            ],
+            "checked": "2026-12-16"
           }
         ]
       }
