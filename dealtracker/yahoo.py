@@ -18,8 +18,11 @@ class YahooError(RuntimeError):
 
 
 # この実行での問い合わせの集計（取得が時間切れになった原因を、ログで見分けるため。BACKLOG 7ac）
-STATS = {"requests": 0, "limited": 0, "waited": 0.0, "busy": 0.0, "slowest": 0.0}
+STATS = {"requests": 0, "limited": 0, "before_catalogs": 0, "waited": 0.0, "busy": 0.0, "slowest": 0.0}
 LIMIT_WAIT = 65  # 429（回数制限）のあとに待つ秒数
+# 問い合わせの開始から開始までの最短の間隔（秒）。60 秒に 30 回ほどで 429 になる（2026-12-17 のログ：ガジェットの取得で
+# 出た 6 回とも、直前の 60 秒が 29〜30 回。1.2 秒の休み＋応答 0.8 秒＝約 2 秒間隔だった）ので、25 回までにする
+MIN_GAP = 2.4
 
 
 def stats_text() -> str:
@@ -159,15 +162,20 @@ def to_item(raw: dict, cat: dict) -> dict | None:
     }
 
 
+def _pause(started: float, yconf: dict) -> None:
+    time.sleep(max(MIN_GAP - (time.monotonic() - started), yconf.get("sleep_sec", 1.2), 1.1))
+
+
 def fetch_category(cat: dict, yconf: dict, log=print) -> list[dict]:
     found: dict[str, dict] = {}
     for kw in cat["searches"]:
         for page in range(1, yconf.get("pages", 1) + 1):
+            started = time.monotonic()
             try:
                 raws = search(kw, cat, yconf, page)
             except YahooError as e:
                 log(f"  [yahoo:{cat['id']}] '{kw}' p{page}: エラー {e}")
-                time.sleep(max(yconf.get("sleep_sec", 1.2), 1.1))
+                _pause(started, yconf)
                 break
             kept = 0
             for raw in raws:
@@ -176,7 +184,7 @@ def fetch_category(cat: dict, yconf: dict, log=print) -> list[dict]:
                     found[item["item_code"]] = item
                     kept += 1
             log(f"  [yahoo:{cat['id']}] '{kw}' p{page}: {len(raws)}件中 {kept}件 採用")
-            time.sleep(max(yconf.get("sleep_sec", 1.2), 1.1))
+            _pause(started, yconf)
             if len(raws) < yconf.get("hits", 30):
                 break
     return list(found.values())

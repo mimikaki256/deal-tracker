@@ -375,7 +375,7 @@ def _sane(offers: list[dict], per_box_cups: int) -> list[dict]:
 
 QUIET_DAYS = 3     # この日数分の記録で最安の単価が同じなら「値動きなし」
 URGENT_HOURS = 36  # これより古いものは値動きに関係なく先に取る（_current は 2 日以上前の出品を出さないため）
-SLOW_INTERVAL = 4.5  # 429 が出たあとの問い合わせの間隔（秒）。その回の残りはこの間隔にする
+SLOW_INTERVAL = 4.5  # カタログの取得中に 429 が出たあとの問い合わせの間隔（秒）。その回の残りはこの間隔にする
 
 
 def _quiet(con, today: str) -> set:
@@ -529,8 +529,8 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     except yahoo.YahooError as ex:
                         log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
                     # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
-                    # 429 が出た回は、残りの間隔を広げる（同じ間隔で続けると 7〜17 商品ごとに 429 が出て、65 秒ずつ待つことになる）
-                    gap = max(interval, SLOW_INTERVAL) if yahoo.STATS["limited"] else interval
+                    # カタログの取得中に 429 が出た回は、残りの間隔を広げる（同じ間隔で続けると 7〜17 商品ごとに 429 が出て、65 秒ずつ待つことになる）
+                    gap = max(interval, SLOW_INTERVAL) if yahoo.STATS["limited"] > yahoo.STATS["before_catalogs"] else interval
                     time.sleep(max(gap - (time.monotonic() - started), 0.5))
                     if part is not None:
                         hits = (hits or []) + part

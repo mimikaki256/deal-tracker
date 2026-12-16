@@ -60,7 +60,8 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
     print(f"取得: {len(observed)}商品")
     if not dummy:
         import time
-        from dealtracker import capsules
+        from dealtracker import capsules, yahoo
+        yahoo.STATS["before_catalogs"] = yahoo.STATS["limited"]  # ガジェットの取得で出た 429 では、カタログの間隔を広げない
         cats = capsules.load_catalogs(conf)
         fc = conf.get("catalog_fetch", {})
         only = capsules.plan(con, cats, ts, fc.get("max_per_run", 200), fc.get("min_interval_hours", 0))
