@@ -153,6 +153,12 @@
       "pack_word": "袋"
     },
     {
+      "id": "kenko",
+      "label": "AllWell 成猫の腎臓の健康維持用・ひざ・関節の健康維持用",
+      "note": "※ 容量とJANコードは、ユニ・チャーム ペットの公式サイトの製品ページ（jp.unicharmpet.com、容量別の画像とJANコード）で確認しています。",
+      "pack_word": "袋"
+    },
+    {
       "id": "senior",
       "label": "AllWell 10歳以上・15歳以上用",
       "note": "※ 容量とJANコードは、ユニ・チャーム ペットの公式サイトの製品ページ（jp.unicharmpet.com、容量別の画像とJANコード）で確認しています。",
@@ -344,6 +350,80 @@
           "jan": "4520699691915",
           "count": 2.4,
           "units": 2.4,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "hayagui-chicken",
+      "name": "AllWell 早食いが気になる猫用 チキン味",
+      "amazon_name": "AllWell 早食いが気になる猫用 チキン味",
+      "group": "care",
+      "note": "",
+      "must": [],
+      "not": [
+        "フィッシュ味"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4520699663981",
+          "count": 0.75,
+          "units": 0.75,
+          "official": true
+        },
+        {
+          "jan": "4520699662472",
+          "count": 1.5,
+          "units": 1.5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "jinzo",
+      "name": "AllWell 成猫の腎臓の健康維持用 フィッシュ味",
+      "amazon_name": "AllWell 成猫の腎臓の健康維持用 フィッシュ味",
+      "group": "kenko",
+      "note": "",
+      "must": [],
+      "not": [
+        "チキン味",
+        "ひざ"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4520699693353",
+          "count": 1.5,
+          "units": 1.5,
+          "official": true
+        },
+        {
+          "jan": "4520699693612",
+          "count": 2.4,
+          "units": 2.4,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "hiza",
+      "name": "AllWell ひざ・関節の健康維持用 フィッシュ味",
+      "amazon_name": "AllWell ひざ・関節の健康維持用 フィッシュ味",
+      "group": "kenko",
+      "note": "",
+      "must": [],
+      "not": [
+        "チキン味",
+        "腎臓"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4520699699065",
+          "count": 1.5,
+          "units": 1.5,
           "official": true
         }
       ]
