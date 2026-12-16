@@ -767,7 +767,8 @@ q.addEventListener("input",f)})();</script>"""
 
 def _finder_html(toc: list, has_calc: bool, has_trend: bool, e) -> str:
     """一覧ページの上に置く「見出しへ飛ぶボタン」と「このページの商品を絞り込む」欄"""
-    chips = [(f"#{sid}", f"{label}（{n}）") for sid, label, n, _ in toc] if len(toc) > 1 else []
+    from .design import short_labels
+    chips = [(f"#{t[0]}", f"{s}（{t[2]}）") for t, s in zip(toc, short_labels([t[1] for t in toc]))] if len(toc) > 1 else []
     chips += ([("#calc", "1か月の費用")] if has_calc else []) + ([("#trend", "最安の推移")] if has_trend else [])
     out = ('<nav class="subtoc" aria-label="このページの見出し">' + "".join(f'<a href="{h}">{e(t)}</a>' for h, t in chips) + '</nav>'
            if chips else "")
@@ -833,7 +834,7 @@ def _diff_text(per_unit: float, genuine_per_unit: float) -> str:
 
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
-    from . import models
+    from . import design, models
     from .site import chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
@@ -1000,8 +1001,44 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                   + "・".join(f'<a href="../{e(x["id"])}/index.html">{e(x["label"])} ›</a>' for x in cross)
                   + "</p>" if cross else "")
     trend = _trend_html(con, cat, today, chart_svg, e)
-    hub = f"""<h1>{tx["hub_h1"]}</h1>
-<p>{tx["hub_intro"]}</p>{compat_link}{cross_link}{finder}
+    # 先頭：きょうの最安（1 箱などで買う場合の単価の順）。型番で買う物が決まる消耗品では出さず、型番の入力欄を先頭にする
+    top = ""
+    mode = design.answer_mode(cat)
+    xs = sorted(summary, key=lambda s: s["box"]["per_cup"])
+
+    def amount(o):
+        """65ml・580g のように書く（0.065L・0.58kg とは書かない）"""
+        return f'{round(o["cups"] * 1000)}g' if u == "kg" and o["cups"] < 1 else _qty(o["cups"], u)
+
+    def row(s):
+        o = s["box"]
+        return {"img": o.get("image_url") or s["img"], "name": s["fl"]["name"], "href": f'{s["fl"]["id"]}/index.html', "per": _pc(o["per_unit"]), "unit": pu,
+                "total": f'{yen(o["price"])}（{amount(o)}分）', "shop": o["shop"], "free": o["shipping"] == 2, "url": o["url"]}
+    if mode in ("group", "item"):
+        best: dict = {}
+        for s in xs:
+            best.setdefault(s["fl"][("group" if mode == "group" else "id")], s)
+        ids = [x["id"] for x in (cat["groups"] if mode == "group" else cat["items"])]
+        top = design.sizes([row(best[i]) for i in ids if i in best], pl)
+    elif mode == "one" and xs:
+        main, lines = row(xs[0]), []
+        many = min([s["bulk"] for s in summary if s["bulk"]], key=lambda o: o["per_cup"], default=None)
+        if many and many["per_cup"] < xs[0]["box"]["per_cup"] and _pc(many["per_unit"]) != main["per"]:
+            ms = next(s for s in summary if s["bulk"] is many)
+            main["label"] = f'きょうの最安（1{ms["pk"]}で買う場合）'
+            lines.append(f'まとめ買いなら <b>{_pc(many["per_unit"])}円/{pu}</b>（<a href="{ms["fl"]["id"]}/index.html">{e(ms["fl"]["name"])}</a> {amount(many)}分 {yen(many["price"])}）')
+        if not main["free"]:
+            fr = min([(o["per_cup"], o["price"], s["fl"]["name"], s["fl"]["id"], o) for s in summary for o in s["offers"] if o["shipping"] == 2 and o["boxes"] == 1],
+                     key=lambda x: x[:2], default=None)
+            if fr:
+                lines.append(f'送料無料で一番安いのは <b>{_pc(fr[4]["per_unit"])}円/{pu}</b>（<a href="{fr[3]}/index.html">{e(fr[2])}</a> {amount(fr[4])}分 {yen(fr[1])}）')
+        main["lines"] = lines
+        hs = _history(con, cid, xs[0]["fl"]["id"], today)
+        top = design.answer(main, [row(s) for s in xs[1:3]],
+                            design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'))
+    intro = design.fold(tx["hub_intro"], not top)
+    hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
+{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>

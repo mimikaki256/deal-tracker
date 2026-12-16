@@ -8,9 +8,10 @@ import statistics
 import urllib.parse
 from datetime import datetime, timedelta
 
+from . import design
 from . import db as dbm
 from . import picks as picksm
-from .capsules import _pc
+from .capsules import _pc, _qty
 from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -148,13 +149,14 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>{e(full_title)}</title>
 <meta name="description" content="{e(desc or site['description'])}">{'<meta name="robots" content="noindex,follow">' if noindex else ''}
+<link rel="icon" href="{r}assets/favicon.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
 {crumb_ld}{site.get('head_html', '')}{f'<meta name="google-adsense-account" content="{e(site["adsense_client"])}">' if site.get("adsense_client") else ''}
 </head><body>
 <header><div class="wrap">
-<a class="logo" href="{r}index.html">{e(site.get('name', site['title']))}</a>
+<a class="logo" href="{r}index.html">{design.LOGO}{e(site.get('name', site['title']))}</a>
 <nav>{cats}<a href="{r}deals/index.html">値下がり</a><a href="{r}guide/index.html">選び方ガイド</a><a href="{r}search/index.html">検索</a></nav>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}{"・もしもアフィリエイト" if site.get("moshimo_rakuten_id") else ""}等）を利用しています。</div>
@@ -226,6 +228,7 @@ def build(con, conf, today: str, updated: str) -> int:
         shutil.rmtree(SITE_DIR)
     (SITE_DIR / "assets").mkdir(parents=True)
     (SITE_DIR / "assets" / "style.css").write_text(CSS, encoding="utf-8")
+    (SITE_DIR / "assets" / "favicon.svg").write_text(design.FAVICON, encoding="utf-8")
     static = SITE_DIR.parent / "static"  # Search Console の確認ファイルなど、そのままルートに置くもの
     if static.is_dir():
         for f in static.iterdir():
@@ -251,7 +254,7 @@ def build(con, conf, today: str, updated: str) -> int:
         })
 
     heads = _guide_heads()
-    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_), {c["id"] for c in conf["categories"]}))  # 上のほうに、該当する選び方ガイドと目次を出す
+    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
     count = 0
 
     # 商品ページ
@@ -310,7 +313,7 @@ def build(con, conf, today: str, updated: str) -> int:
         sections = _grouped_tables(xs, cat, 1, conf=conf)
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
-        body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
+        body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>{_answer(con, cat, xs, today, 1)}{design.LEAD}'
                 f'<p>{e(cat["name"])}を{_dim(cat)}ごとに、'
                 f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{_picks_html(conf, cat, "all", xs, 1)}{sections}'
                 f'{_cat_trend(con, cat, today)}')
@@ -451,7 +454,7 @@ def build(con, conf, today: str, updated: str) -> int:
             return '<p class="muted">準備中です。</p>'
         toc = fold_toc([(s["id"], s["name"], [(f'{s["id"]}-{sub["id"]}', sub["name"]) for sub, _ in sec_subs(g, s)]) for s, _ in parts])
         return (toc
-                + "".join(f'<h2 id="{s["id"]}"><a href="{s["id"]}/index.html">{e(s["name"])}</a></h2>{sub_blocks(g, s, "../", "h3")}'
+                + "".join(f'<h2 id="{s["id"]}">{design.badge(s["id"])}<a href="{s["id"]}/index.html">{e(s["name"])}</a></h2>{sub_blocks(g, s, "../", "h3")}'
                           f'<p class="small"><a href="{s["id"]}/index.html">{e(s["name"])}をすべて見る ›</a></p>' for s, html in parts))
 
     def section_pages(g):
@@ -470,7 +473,7 @@ def build(con, conf, today: str, updated: str) -> int:
             desc = f'{g["name"]}のうち{s["name"]}（{names}）の価格を{units + "あたりで" if units else ""}比較します。'
             others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
             xs = [x for x in cross if x["group"] == g["id"] and x.get("section") == s["id"]]
-            body = (f'<h1>{e(s["name"])}の価格比較</h1><p>{e(desc)}</p>'
+            body = (f'<h1>{design.badge(s["id"])}{e(s["name"])}の価格比較</h1><p>{e(desc)}</p>'
                     + sub_toc(g, s) + sub_blocks(g, s, "../../", "h2")
                     + (f'<h2>ブランドをまたいで比べる</h2><ul class="guidelist">'
                        + "".join(f'<li><a href="../../{x["id"]}/index.html"><b>{e(x["label"])}</b></a></li>' for x in xs)
@@ -504,7 +507,7 @@ def build(con, conf, today: str, updated: str) -> int:
             + ([("../guide/index.html", "選び方ガイド")] if guides else [])
         # 家電：本体の型番から消耗品を探す入力欄（対応表のあるカタログが 1 つも無いうちは出さない）
         mrows = [x for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
-        body = (f'<h1>{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
+        body = (f'<h1>{design.badge(g["id"])}{e(g["name"])}の価格比較</h1><p>{e(g["desc"])}</p>'
                 + (models.finder_html("../", updated, mrows[0]["body"], "家電の型番で、使える消耗品を探す", what=models.kinds_text(mrows)) if mrows else "")
                 + (f'<p><b><a href="../{netsuper.PATH}index.html">{e(netsuper.LABEL)} ›</a></b></p>' if bundle and g["id"] == netsuper.GROUP else "")
                 + group_body_cards(g)
@@ -558,7 +561,7 @@ def build(con, conf, today: str, updated: str) -> int:
         for sec in g["sections"]:
             tiles = "".join(sub_tile(g, sec, sub, lst) for sub, lst in sec_subs(g, sec))
             if tiles:
-                out.append(f'<h3 class="subh"><a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
+                out.append(f'<h3 class="subh">{design.badge(sec["id"])}<a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
         return "".join(out)
 
     def top_finder(g):
@@ -566,7 +569,7 @@ def build(con, conf, today: str, updated: str) -> int:
         mrows = [x for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
         return models.finder_html("", updated, mrows[0]["body"], "家電の型番で、使える消耗品を探す", what=models.kinds_text(mrows), level=3) if mrows else ""
 
-    gsections = list(f'<h2><a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_finder(g)}{top_cards(g)}'
+    gsections = list(f'<h2>{design.badge(g["id"])}<a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_finder(g)}{top_cards(g)}'
                         f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
                          for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     calcs = [cg for cg, _ in catalogs if cg.get("calc")]
@@ -615,12 +618,33 @@ def build(con, conf, today: str, updated: str) -> int:
             if not use_groups or use_groups[-1][0] != u["category"]:
                 use_groups.append((u["category"], []))
             use_groups[-1][1].append(u)
-    body = (f'<section class="hero"><h1>{e(conf["site"].get("tagline", conf["site"]["title"]))}</h1><p>{e(conf["site"]["description"])}</p>'
-            f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す（例：まぐろ、MD301）" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
-            f'<p class="muted small">最終更新: {e(updated)}</p></section>{entry}'
-            + zones(f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0) if recent else "<p class=muted>直近の検知はありません。</p>"}'
-            f'{"<p class=small><a href=deals/index.html><b>値下がり履歴をすべて見る ›</b></a></p>" if len(recent) > 8 else ""}'
-            + ('<p class="small"><a href="ranking/index.html"><b>ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）›</b></a></p>' if ranking else ""),
+    # きょうの最安：ジャンルごとに決まった数だけ、載せるカタログを日替わりで選ぶ（互換品は出さない）
+    cands: dict = {}
+    for cg, summ in catalogs:
+        xs = sorted([s for s in summ if s["box"].get("image_url")], key=lambda s: s["box"]["per_cup"])
+        if xs and not cg.get("compatible"):
+            s, o = xs[0], xs[0]["box"]
+            cands.setdefault(design.genre(cg), []).append(
+                {"genre": design.genre(cg), "id": cg["id"], "img": o["image_url"], "sub": cg["hub_name"], "name": s["fl"]["name"],
+                 "href": f'{cg["dir"]}/index.html', "per": _pc(o["per_unit"]), "unit": cg["price_unit"], "total": f'{yen(o["price"])}（' + (f'{round(o["cups"] * 1000)}g' if cg["unit"] == "kg" and o["cups"] < 1 else _qty(o["cups"], cg["unit"])) + '分）'})
+    for c in conf["categories"]:
+        for x in _cheap(c, [x for x in enriched if x["cat"]["id"] == c["id"]], 1):
+            cands.setdefault(design.genre(c), []).append(
+                {"genre": design.genre(c), "id": c["id"], "img": x["it"]["image_url"], "sub": c["name"], "name": shorten_name(x["it"]["name"], 40),
+                 "href": f'{c["id"]}/index.html', "per": unit_fmt(x["up"]), "unit": c["unit_label"].removeprefix("円/"), "total": yen(x["it"]["last_price"])})
+    todays = {k: design.rotate(v, 2, today, lambda c: c["id"]) for k, v in cands.items()}
+    picked = [todays[k][i] for k, i in (("food", 0), ("gadget", 0), ("home", 0), ("pet", 0), ("kaden", 0), ("food", 1), ("gadget", 1), ("home", 1))
+              if len(todays.get(k, [])) > i]
+    today_html = ('<div class="sech"><h2>きょうの最安</h2>' + ('<a href="ranking/index.html">ランキングを見る ›</a>' if ranking else "") + '</div>'
+                  '<p class="muted small">それぞれの種類で、1本・1GBなどの単位あたりが一番安い出品です（Yahoo!ショッピング・送料は別の場合があります）。種類は日替わりです。</p>'
+                  + design.cards(picked)) if picked else ""
+    tagline = "".join(f"<span>{e(x)}</span>" for x in re.split(r"(?<=、)", conf["site"].get("tagline", conf["site"]["title"])))
+    body = (f'<section class="hero2"><div class="in"><div><h1>{tagline}</h1><p>価格を毎日記録して、1本・1GBあたりで比べています。</p>'
+            f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
+            f'<p class="upd">最終更新: {e(updated)}</p></div>{design.ART}</div></section>{design.genre_nav([k for k in design.GENRES if k in cands])}'
+            f'{today_html}<div class="sech"><h2>目的から選ぶ</h2></div>{entry}'
+            + zones((f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0)}'
+            f'{"<p class=small><a href=deals/index.html><b>値下がり履歴をすべて見る ›</b></a></p>" if len(recent) > 8 else ""}' if recent else ""),
             *gsections,
             # 0e (c)：用途別は個別ページを並べず、カテゴリごとのまとまり（件数と代表例）だけ。個別は /use/ と大分類ページからたどる
             (f'<h2>用途別の最安値</h2><div class="cards">'
@@ -813,6 +837,8 @@ def _with_guides(heads, rel, html_) -> str:
     if top == "use" and len(parts) == 3:  # 用途別ページ：その用途のカテゴリのガイド
         top = next((u["category"] for u in USES if u["id"] == parts[1]), top)
     bar = _guide_bar(_guides_for(heads, top), "../" * (len(parts) - 1))
+    if bar and design.LEAD in html_:  # 先頭に「きょうの最安」などがあるページは、決めた場所に入れる
+        return html_.replace(design.LEAD, design.LEAD + bar, 1)
     m = re.search(r"</h1>\s*<p[ >].*?</p>", html_, flags=re.S) if bar else None
     return html_[:m.end()] + bar + html_[m.end():] if m else html_
 
@@ -862,6 +888,8 @@ def _with_toc(rel, html_, cat_ids) -> str:
     if len(chips) < 3:
         return html_
     nav = ('<nav class="subtoc" id="toc" aria-label="このページの目次">' + "".join(f'<a href="#{k}">{x}</a>' for k, x in chips) + '</nav>')
+    if design.LEAD in body:
+        return html_[:a] + body.replace(design.LEAD, nav, 1) + html_[b:]
     lead = re.match(r'\s*(?:<p[ >].*?</p>)?\s*(?:<nav class="gbar".*?</nav>)?', body, flags=re.S)
     return html_[:a] + body[:lead.end()] + nav + body[lead.end():] + html_[b:]
 
@@ -902,6 +930,39 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
             f'価格は記録した時点のもので、仕様・価格は販売ページでご確認ください。</p>{out}</section>')
 
 
+def _cheap(cat, xs, n: int) -> list:
+    """単価が安い順に n 件（写真があり、容量がわかる出品だけ。同じ型番は 1 件にまとめる）"""
+    out, seen = [], set()
+    for x in sorted([x for x in xs if x["up"] and x["it"]["image_url"]], key=lambda x: x["up"]):
+        k = amazon_kw(x["it"]["name"])
+        if k not in seen:
+            seen.add(k)
+            out.append(x)
+        if len(out) == n:
+            break
+    return out
+
+
+def _answer(con, cat, xs, today: str, depth: int, kind: str = "all") -> str:
+    """ガジェットの一覧ページの先頭の「きょうの最安」（単価がいちばん安い出品と、2・3 番目）"""
+    top = _cheap(cat, xs, 3)
+    if not top:
+        return ""
+    r, unit = "../" * depth, cat["unit_label"].removeprefix("円/")
+
+    def row(x):
+        it = x["it"]
+        return {"img": it["image_url"], "name": shorten_name(it["name"], 48), "href": f'{r}item/{slug(it["item_code"])}/index.html',
+                "per": unit_fmt(x["up"]), "unit": unit, "total": yen(it["last_price"]), "shop": it["shop"],
+                "free": bool(it["postage_included"]), "url": it["affiliate_url"]}
+    since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d")
+    pts = [(h["date"], h["min_price"]) for h in dbm.history(con, top[0]["it"]["item_code"], since)]
+    main = row(top[0])
+    main["lines"] = [f'容量・本数・出力は商品名から読み取っています。メーカーと仕様は販売ページで確認してください。'
+                     + (f'規格を確かめた型番だけで選ぶなら<a href="#picks-{kind}">選び方ガイドの基準で選んだ候補</a>へ。' if picksm.select(cat["id"], kind, xs) else "")]
+    return design.answer(main, [row(x) for x in top[1:]], design.spark(pts, "この商品の価格の推移"))
+
+
 def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
@@ -921,7 +982,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                  f'{_picks_html(conf, cat, k["id"], ks, 1, h=3)}'
                  f'{tables or "<p class=muted>まだデータがありません。</p>"}'
                  f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
-        body = (f'<h1>{e(k["name"])} 価格比較・最安値</h1>'
+        body = (f'{design.tag(design.genre(cat), "../../")}<h1>{e(k["name"])} 価格比較・最安値</h1>{_answer(con, cat, ks, today, 2, k["id"])}{design.LEAD}'
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
                 f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
@@ -937,7 +998,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
             if unknown else "")
     names = "・".join(k["short"] for k in cat["kinds"])
-    body = (f'<h1>{e(cat["name"])} 価格比較・最安値</h1>'
+    body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>'
             f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1本あたり" if cat["metric"] == "cell" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
             f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
             f'<div class="clist">{cards}</div>{note}{secs}')
@@ -1443,7 +1504,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
             continue
         toc = "".join(f'<a href="#{e(it[0])}">{e(it[1])}</a>' for it in x["items"] if f'id="{it[0]}"' in sections)
         lists = "".join(f'<li><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
-        body = f"""<h1>{e(x["h1"])}</h1>
+        body = f"""{design.tag(design.genre(x), "../")}<h1>{e(x["h1"])}</h1>
 <p>{x["intro"]}</p>
 <nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
 <div class="summary"><b>見かた</b><ul>
@@ -1837,4 +1898,5 @@ section.ser,#calc,#trend{scroll-margin-top:12px}
 @media(max-width:520px){.caphead{gap:14px}.caphead>img,.caphead>.noimg{width:84px;height:84px;padding:4px}}
 """
 
+CSS += design.CSS
 CSS_VER = _css_ver()
