@@ -15,10 +15,16 @@
       リンク先はそのフォルダにあれば切れとしない。部分的に生成したサイト（fetch --catalog の後の確認など）で、
       生成していない既存ページへのリンクが全部切れと出るのを避ける
 
-終了コード：リンク切れがあれば 1、無ければ 0。
+  python scripts/site_check.py alcohol [<dir>]
+      お酒のカタログの確認。(1) catalogs/*.json で section が "sake" なのに "alcohol": true が無いもの、またはその逆。
+      (2) 印のあるカタログの生成済みの一覧・商品ページ（<dir>/<カタログの dir>/ の全 HTML）に、20 歳未満の飲酒と
+      飲酒運転の注意書きが無いもの。diff と links（--pages なし）のときも、いっしょに確かめる
+
+終了コード：リンク切れ・お酒のカタログの誤りがあれば 1、無ければ 0。
 """
 import argparse
 import difflib
+import html
 import html.parser
 import json
 import os
@@ -164,6 +170,45 @@ def check_links(site: Path, base_url: str, only: list[str] | None = None, also: 
     return 1
 
 
+SAKE_SECTION = "sake"
+SAKE_NOTES = ("お酒は20歳になってから。20歳未満の方の飲酒は法律で禁止されています。", "飲酒運転は絶対にやめましょう。")
+
+
+def _visible_text(page: str) -> str:
+    """HTML の本文の文字だけ（head・script・style・コメント・タグ・空白を除く）。注意書きが本当に表示される場所にあるかを見る"""
+    page = re.sub(r"<!--.*?-->|<(head|script|style|template)\b.*?</\1>", "", page, flags=re.S | re.I)
+    return re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", page)))
+
+
+def check_alcohol(site: Path, catalogs: Path = ROOT / "catalogs") -> int:
+    """お酒のカタログの印（section と alcohol）の付け忘れと、生成済みページの注意書きの抜けを確かめる"""
+    errors, marked, npages = [], [], 0
+    for f in sorted(catalogs.glob("*.json")):
+        cat = json.loads(f.read_text(encoding="utf-8"))
+        sake, flag = cat.get("section") == SAKE_SECTION, cat.get("alcohol") is True
+        if sake and not flag:
+            errors.append(f'{f.name}：section が "{SAKE_SECTION}" なのに "alcohol": true が無い')
+        elif flag and not sake:
+            errors.append(f'{f.name}："alcohol": true なのに section が "{SAKE_SECTION}" でない（{cat.get("section")}）')
+        if (sake or flag) and cat.get("enabled"):
+            marked.append(cat)
+    for cat in marked:
+        pages = sorted((site / cat["dir"]).rglob("*.html"))
+        if not pages:
+            print(f"  （{cat['id']} は生成済みのページが無いので、注意書きは確かめていない）")
+        for p in pages:
+            npages += 1
+            text = _visible_text(p.read_text(encoding="utf-8"))
+            missing = [n for n in SAKE_NOTES if n not in text]
+            if missing:
+                errors.append(f"/{p.relative_to(site).as_posix()}：注意書きが無い（{' / '.join(missing)}）")
+    print(f"\n== お酒の確認：印のあるカタログ {len(marked)}・ページ {npages}")
+    print(f"お酒の誤り {len(errors)} 件" if errors else "お酒の誤り 0")
+    for x in errors:
+        print("  ", x)
+    return 1 if errors else 0
+
+
 def _base_url() -> str:
     return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["site"]["base_url"].rstrip("/")
 
@@ -181,11 +226,16 @@ def main():
     lk.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     lk.add_argument("--pages", nargs="+", help="このglob（サイトのフォルダからの相対）に当たるページから出るリンクだけを見る")
     lk.add_argument("--also", help="リンク先が <dir> に無いとき、こちらのフォルダ（既存の site/ など）にあれば切れとしない")
+    al = sub.add_parser("alcohol")
+    al.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     a = ap.parse_args()
 
+    if a.cmd == "alcohol":
+        raise SystemExit(check_alcohol(Path(a.dir)))
     base_url = _base_url()
     if a.cmd == "links":
-        raise SystemExit(check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None))
+        bad = check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None)
+        raise SystemExit(bad if a.pages else max(bad, check_alcohol(Path(a.dir))))
 
     db = Path(a.db)
     if not db.is_file():
@@ -211,7 +261,7 @@ def main():
         _git("worktree", "remove", "--force", str(wt))
     after = _build(ROOT, db, work, today, updated, "after")
     diff_dirs(before, after, a.show)
-    raise SystemExit(check_links(after, base_url))
+    raise SystemExit(max(check_links(after, base_url), check_alcohol(after)))
 
 
 if __name__ == "__main__":
