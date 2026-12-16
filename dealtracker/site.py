@@ -1461,7 +1461,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
 
         def per(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
-        sections, n_rows = "", 0
+        sections, n_rows, no_single = "", 0, False
         for fid, fname, *members in x["items"]:
             if members:  # 明示した「カタログ/商品ID」の一覧（商品 ID がカタログごとに違うとき。例 /hamigaki/）
                 want = set(members[0])
@@ -1478,6 +1478,9 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
             for i, (cg, s) in enumerate(rows, 1):
                 box, bulk = ({**o, "per_cup": o["per_cup"] / k[cg["id"]], "cups": f'{round(o["cups"] * k[cg["id"]], 3):g}'} if o and k[cg["id"]] != 1 else o
                              for o in (s["box"], s["bulk"]))
+                # 1 個売りの出品が無い商品は、box に何個かのまとめ売り（ケースなど）が入っている。「1個で買う」の列には出さない
+                if box["boxes"] > 1:
+                    box, bulk, no_single = None, bulk or box, True
                 href = f'../{cg["dir"]}/{s["fl"]["id"]}/index.html'
                 if x.get("row_label") == "item":  # 行の見出しを商品名に（シリーズ名は下に小さく）
                     head, sub = s["fl"]["name"], cg["hub_name"]
@@ -1494,8 +1497,8 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                        else '<div class="noimg" style="width:48px;height:48px"></div>')
                 trs += (f'<tr><td class="num">{i}</td><td class="thumb">{pic}</td><td><a href="{href}"><b>{e(head)}</b></a>'
                         f'<div class="muted small">{e(sub)}</div>{_amz_mini(conf, cg, s)}</td>'
-                        f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>'
-                        f'<td class="num">' + (f'{per(bulk["per_cup"] * pp)}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
+                        + (f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>' if box else '<td class="num">―</td>')
+                        + '<td class="num">' + (f'{per(bulk["per_cup"] * pp)}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
                         + f'</td><td class="num">{s["n"]}</td></tr>')
             sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th></th><th>{"商品" if x.get("row_label") == "item" else "シリーズ"}</th>'
                          f'<th>1{pw}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th><th>出品数</th></tr></thead>'
@@ -1509,7 +1512,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
 <nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
 <div class="summary"><b>見かた</b><ul>
 <li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、{pl}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
-<li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。</li>
+<li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。{f"1{pw}だけの出品が今日は見つからない商品は、左の列を「―」にして、まとめ売りの最安だけを出しています。" if no_single else ""}</li>
 <li>{x.get("note") or f"{pl}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
 {sections}
 <h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
