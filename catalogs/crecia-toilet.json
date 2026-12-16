@@ -1,0 +1,579 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "id": "crecia-toilet",
+  "dir": "crecia-toilet",
+  "about_label": "トイレットペーパー（日本製紙クレシア スコッティ・クリネックス）",
+  "about_unit_note": "トイレットペーパーは10mあたり",
+  "nav_label": "トイレットペーパー（スコッティ・クリネックス）",
+  "hub_name": "トイレットペーパー（スコッティ・クリネックス）",
+  "card_title": "トイレットペーパー（日本製紙クレシア スコッティ・クリネックス）",
+  "unit": "m",
+  "price_unit": "10m",
+  "price_per": 10,
+  "count_word": "ロール",
+  "pack_word": "パック",
+  "require_all": [],
+  "qty_regex": "(\\d{1,3})(?:ロール|R(?!O)|巻(?!き?タイプ))",
+  "qty_rewrite": [
+    [
+      "(\\d{2,3}(?:\\.5)?M)(8|12)(?:個入?|コ入?)(?![×X✕*]?セット)",
+      "\\1\\2ロール"
+    ],
+    [
+      "1セット\\((?=\\d{1,2}パック)",
+      "("
+    ],
+    [
+      "(?:単品内容量|内容量)/?\\d{1,2}個",
+      ""
+    ],
+    [
+      "(\\d{1,2})ロールで\\d{2}ロール分",
+      "\\1ロール"
+    ]
+  ],
+  "pack_regex": [
+    "[×X✕*]\\(?(\\d{1,2})(?:個|コ|袋|パック|PK|P|点|セット|箱|ケース|束)",
+    "[×X✕*]\\(?(\\d{1,2})(?![\\d.MRロ箱組枚Wカ巻CS])",
+    "(\\d{1,2})(?:個|コ|袋|パック|点)(?:入り?)?セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:パック|P|袋)(?!入り?\\d)",
+    "(\\d{1,2})(?:個|コ)(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    0.5,
+    8
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "スコッティ フラワーパック トイレットペーパー",
+  "amazon_hub_label": "Amazonでスコッティ トイレットペーパーを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "アウトレット",
+    "おまけ",
+    "景品",
+    "ノベルティ",
+    "ティッシュペーパー5箱",
+    "トイレクリーナー",
+    "倍巻2種"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "{name} の最安値（10mあたり）",
+    "item_intro": "日本製紙クレシアのトイレットペーパー「{name}」を、<b>10mあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・10mあたりの価格",
+    "item_desc": "日本製紙クレシア「{name}」の最安値を10mあたりで比較。今日は{per}円/10mから。1パックで買うのと何パックかまとめて買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 1ロールの長さ・ロール数・JANコードは、日本製紙クレシア公式サイトの商品情報（crecia.co.jp/products/）で確認し、販売ページの表記でも確かめています。何パックかは商品名から自動で読み取っており、読み取れない出品や、ほかの商品との組み合わせ・選べるセットは除外しています。",
+      "※ 紙の質や使い心地の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "スコッティ・クリネックス トイレットペーパーの最安値比較（10mあたり）",
+    "hub_intro": "日本製紙クレシアのトイレットペーパー（スコッティ フラワーパック・スコッティ ナチュラル・クリネックス）を、<b>10mあたりの価格</b>で比べています。ロール数も1ロールの長さも違う商品を、<b>長さの合計で割った価格</b>で比べられます。大王製紙の商品は<a href=\"/elleair-toilet/\">エリエール トイレットペーパーの比較</a>へ。",
+    "hub_points": [
+      "スコッティ フラワーパックの1ロールの長さは、ダブルで<b>37.5m（1.5倍）・50m（2倍）・75m（3倍）</b>、シングルで<b>75m・100m・150m</b>です。パックの値段ではなく、長さの合計（75m×4ロール＝300mなど）で割って比べています。",
+      "<b>シングルとダブルの10mあたりはそのまま比べられません</b>。見出しを分けています。",
+      "かさばる商品のため、送料で総額が大きく変わります。このページの「10mあたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1ロールの長さ・ロール数・JANコードは日本製紙クレシア公式サイトの商品情報（crecia.co.jp/products/）で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "スコッティ・クリネックス トイレットペーパー 最安値比較（10mあたり）",
+    "hub_desc": "日本製紙クレシアのトイレットペーパー（スコッティ フラワーパック 1.5倍・2倍・3倍長持ち、クリネックス）の最安値を10mあたりで比較。どの巻きの長さ・何パックで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "scd",
+      "label": "スコッティ ダブル",
+      "note": "※ 1ロールの長さ・ロール数とJANコードは日本製紙クレシア公式サイトの商品情報（crecia.co.jp/products/）で確認しています。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": [
+        "シングル"
+      ]
+    },
+    {
+      "id": "scs",
+      "label": "スコッティ シングル",
+      "note": "※ 1ロールの長さ・ロール数とJANコードは日本製紙クレシア公式サイトの商品情報（crecia.co.jp/products/）で確認しています。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": [
+        "ダブル"
+      ]
+    },
+    {
+      "id": "kld",
+      "label": "クリネックス ダブル",
+      "note": "※ 1ロールの長さ・ロール数とJANコードは日本製紙クレシア公式サイトの商品情報（crecia.co.jp/products/）で確認しています。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": [
+        "シングル"
+      ]
+    },
+    {
+      "id": "kls",
+      "label": "クリネックス シングル",
+      "note": "※ 1ロールの長さ・ロール数とJANコードは日本製紙クレシア公式サイトの商品情報（crecia.co.jp/products/）で確認しています。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": [
+        "ダブル"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "flower3-d4",
+      "name": "スコッティ フラワーパック 3倍長持ち ダブル 75m 4ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち ダブル 4ロール",
+      "group": "scd",
+      "note": "（1ロール75m）",
+      "must": [],
+      "not": [
+        "無香料"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750227302",
+          "count": 4,
+          "units": 300,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower3-d4-mukou",
+      "name": "スコッティ フラワーパック 3倍長持ち ダブル 無香料 75m 4ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち ダブル 無香料 4ロール",
+      "group": "scd",
+      "note": "（1ロール75m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750227364",
+          "count": 4,
+          "units": 300,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower3-d8",
+      "name": "スコッティ フラワーパック 3倍長持ち ダブル 75m 8ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち ダブル 8ロール",
+      "group": "scd",
+      "note": "（1ロール75m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750227470",
+          "count": 8,
+          "units": 600,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower3-d12",
+      "name": "スコッティ フラワーパック 3倍長持ち ダブル 75m 12ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち ダブル 12ロール",
+      "group": "scd",
+      "note": "（1ロール75m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750227401",
+          "count": 12,
+          "units": 900,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower2-d12",
+      "name": "スコッティ フラワーパック 2倍長持ち ダブル 50m 12ロール",
+      "amazon_name": "スコッティ フラワーパック 2倍長持ち ダブル 12ロール",
+      "group": "scd",
+      "note": "（1ロール50m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750263102",
+          "count": 12,
+          "units": 600,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower15-d8",
+      "name": "スコッティ フラワーパック 1.5倍長持ち ダブル 37.5m 8ロール",
+      "amazon_name": "スコッティ フラワーパック 1.5倍長持ち ダブル 8ロール",
+      "group": "scd",
+      "note": "（1ロール37.5m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750263508",
+          "count": 8,
+          "units": 300,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "natural3-d4",
+      "name": "スコッティ ナチュラル 3倍長持ち ダブル 無香料 75m 4ロール",
+      "amazon_name": "スコッティ ナチュラル 3倍長持ち ダブル 無香料 4ロール",
+      "group": "scd",
+      "note": "（1ロール75m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750227234",
+          "count": 4,
+          "units": 300,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower3-s4",
+      "name": "スコッティ フラワーパック 3倍長持ち シングル 150m 4ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち シングル 4ロール",
+      "group": "scs",
+      "note": "（1ロール150m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750140045",
+          "count": 4,
+          "units": 600,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower3-s8",
+      "name": "スコッティ フラワーパック 3倍長持ち シングル 150m 8ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち シングル 8ロール",
+      "group": "scs",
+      "note": "（1ロール150m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750140106",
+          "count": 8,
+          "units": 1200,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower3-s12",
+      "name": "スコッティ フラワーパック 3倍長持ち シングル 150m 12ロール",
+      "amazon_name": "スコッティ フラワーパック 3倍長持ち シングル 12ロール",
+      "group": "scs",
+      "note": "（1ロール150m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750140120",
+          "count": 12,
+          "units": 1800,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower2-s12",
+      "name": "スコッティ フラワーパック 2倍長持ち シングル 100m 12ロール",
+      "amazon_name": "スコッティ フラワーパック 2倍長持ち シングル 12ロール",
+      "group": "scs",
+      "note": "（1ロール100m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750153106",
+          "count": 12,
+          "units": 1200,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "flower15-s8",
+      "name": "スコッティ フラワーパック 1.5倍長持ち シングル 75m 8ロール",
+      "amazon_name": "スコッティ フラワーパック 1.5倍長持ち シングル 8ロール",
+      "group": "scs",
+      "note": "（1ロール75m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750153502",
+          "count": 8,
+          "units": 600,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "kl-long-d8",
+      "name": "クリネックス 長持ち ダブル 45m 8ロール",
+      "amazon_name": "クリネックス 長持ち ダブル 8ロール",
+      "group": "kld",
+      "note": "（1ロール45m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750282745",
+          "count": 8,
+          "units": 360,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "kl-print-d8",
+      "name": "クリネックス 長持ち プリント フローラルハーブ ダブル 37.5m 8ロール",
+      "amazon_name": "クリネックス 長持ち プリント フローラルハーブ ダブル 8ロール",
+      "group": "kld",
+      "note": "（1ロール37.5m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750249014",
+          "count": 8,
+          "units": 300,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "kl-shower-d8",
+      "name": "クリネックス 長持ち シャワートイレ用 ダブル 35m 8ロール",
+      "amazon_name": "クリネックス 長持ち シャワートイレ用 ダブル 8ロール",
+      "group": "kld",
+      "note": "（1ロール35m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750287023",
+          "count": 8,
+          "units": 280,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "systie-blue-d4",
+      "name": "クリネックス システィ リラックスブルー ダブル 35m 4ロール",
+      "amazon_name": "クリネックス システィ リラックスブルー ダブル 4ロール",
+      "group": "kld",
+      "note": "（1ロール35m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750251277",
+          "count": 4,
+          "units": 140,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "systie-pink-d4",
+      "name": "クリネックス システィ ハピネスピンク ダブル 35m 4ロール",
+      "amazon_name": "クリネックス システィ ハピネスピンク ダブル 4ロール",
+      "group": "kld",
+      "note": "（1ロール35m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750251291",
+          "count": 4,
+          "units": 140,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "systie-pink-d8",
+      "name": "クリネックス システィ ハピネスピンク ダブル 35m 8ロール",
+      "amazon_name": "クリネックス システィ ハピネスピンク ダブル 8ロール",
+      "group": "kld",
+      "note": "（1ロール35m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750251314",
+          "count": 8,
+          "units": 280,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "softy-d4",
+      "name": "クリネックス ソフティ ダブル 35m 4ロール",
+      "amazon_name": "クリネックス ソフティ ダブル 4ロール",
+      "group": "kld",
+      "note": "（1ロール35m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750211585",
+          "count": 4,
+          "units": 140,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "gokujo-d4",
+      "name": "クリネックス 極上のおもてなし ダブル 30m 4ロール",
+      "amazon_name": "クリネックス 極上のおもてなし ダブル 4ロール",
+      "group": "kld",
+      "note": "（1ロール30m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750228101",
+          "count": 4,
+          "units": 120,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "cottonel-d4",
+      "name": "クリネックス コトネル ダブル 30m 4ロール",
+      "amazon_name": "クリネックス コトネル ダブル 4ロール",
+      "group": "kld",
+      "note": "（1ロール30m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750228019",
+          "count": 4,
+          "units": 120,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    },
+    {
+      "id": "kl-long-s8",
+      "name": "クリネックス 長持ち シングル 82.5m 8ロール",
+      "amazon_name": "クリネックス 長持ち シングル 8ロール",
+      "group": "kls",
+      "note": "（1ロール82.5m）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4901750182731",
+          "count": 8,
+          "units": 660,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        1,
+        14
+      ]
+    }
+  ]
+}
