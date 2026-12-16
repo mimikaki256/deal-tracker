@@ -1,0 +1,169 @@
+{
+  "id": "shoshuriki-cleanmist",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "shoshuriki-cleanmist",
+  "about_label": "トリガータイプの消臭スプレー（エステー 消臭力 CLEANMIST クリーンミスト）",
+  "about_unit_note": "消臭力 CLEANMISTは100mLあたり",
+  "nav_label": "消臭スプレー（消臭力 CLEANMIST）",
+  "hub_name": "消臭スプレー（消臭力 CLEANMIST）",
+  "card_title": "消臭スプレー（エステー 消臭力 CLEANMIST クリーンミスト 280mL）",
+  "unit": "mL",
+  "price_unit": "100mL",
+  "price_per": 100,
+  "count_word": "本",
+  "pack_word": "本",
+  "require_all": [
+    "消臭力"
+  ],
+  "sets_query": true,
+  "qty_regex": "(\\d{1,2})(?:個|コ|本)",
+  "pack_regex": [
+    "1セット\\(1(?:個|コ|本)(?:入り?)?[×X✕*](\\d{1,2})(?:個|コ|本|セット)?\\)",
+    "1セット\\((\\d{1,2})(?:個|コ|本|袋|箱|パック)(?:入り?)?\\)",
+    "【(\\d{1,2})(?:個|コ|本|袋|箱|点|パック)(?:セット)?】",
+    "[×X✕*](\\d{1,2})(?:個|コ|本|袋|箱|点|パック|セット|P|入)",
+    "(\\d{1,2})(?:個|コ|本|袋|箱|点|パック|P)(?:入り?)?セット",
+    "(\\d{1,2})セット",
+    "[×X✕*](\\d{1,2})(?![\\d.A-Z])",
+    "(\\d{1,2})(?:個|コ|本|袋|箱|点|パック)(?!入)"
+  ],
+  "max_packs": 24,
+  "unit_price_range": [
+    0.8,
+    6
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "エステー 消臭力 CLEANMIST クリーンミスト 280mL",
+  "amazon_hub_label": "Amazonで消臭力 CLEANMISTを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "詰合",
+    "アソート",
+    "組み合わせ",
+    "組合せ",
+    "お試し",
+    "サンプル",
+    "アウトレット",
+    "おまけ付",
+    "景品",
+    "ギフト",
+    "業務用",
+    "プラグ",
+    "シュパッ",
+    "つけかえ",
+    "330ML",
+    "400ML",
+    "香り違い",
+    "2種",
+    "3種",
+    "4種",
+    "各1",
+    "365ML"
+  ],
+  "name_strip": [],
+  "flavor_words": [
+    "フレッシュソープ",
+    "アクアシトラス",
+    "無香"
+  ],
+  "text": {
+    "item_h1": "{name} の最安値（100mLあたり）",
+    "item_title": "{name} 最安値・100mLあたりの価格",
+    "item_intro": "エステーの消臭スプレー「{name}」を、<b>100mLあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_desc": "エステー「{name}」の最安値を100mLあたりで比較。今日は{per}円/100mLから。1本で買うのと何本セットで買うのとでどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 香りと内容量（280mL）は、エステー公式の製品サイト（products.st-c.co.jp）で確認しています。JANコードは、公式の製品ページの画像のファイル名にある番号と、販売ページの商品名の表記が合うことを確かめています。何本セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの香りとの組み合わせ・選べるセットは除外しています。",
+      "※ 消臭の性能や香りの比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "消臭力 CLEANMIST（クリーンミスト）の最安値比較（100mLあたり）",
+    "hub_intro": "エステーの消臭スプレー「消臭力 CLEANMIST（クリーンミスト）」（280mL）を、香りごとに<b>100mLあたりの価格</b>で比べています。1本と何本セットのどれが安いか、送料無料の最安がわかります。",
+    "hub_points": [
+      "載せている商品は<b>どれも1本280mL</b>です。同じ量なので、香りごとの値段の差がそのまま比べられます。",
+      "1本の値段が小さいため、<b>送料で総額が大きく変わります</b>。「送料無料」の印と、販売ページの送料を確かめてください。",
+      "公式サイトによると、1回1秒のスプレーで約250回使えます。",
+      "トイレ用のスプレーは<a href=\"/shoshuriki-spray/\">消臭力 トイレ用スプレーの比較</a>へ。このページの「100mLあたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。香りと内容量はエステー公式の製品サイト（products.st-c.co.jp）で確認しています。JANコードは、公式の製品ページの画像のファイル名にある番号と、販売ページの商品名の表記が合うことを確かめています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "消臭力 CLEANMIST 280mL 最安値比較（100mLあたり）",
+    "hub_desc": "エステー 消臭力 CLEANMIST（クリーンミスト、280mL）の最安値を香りごとに100mLあたりで比較。何本セットで買うと安いか、送料無料の最安がわかります。"
+  },
+  "groups": [
+    {
+      "id": "cleanmist",
+      "label": "消臭力 CLEANMIST 280mL",
+      "note": "※ 香りと内容量（280mL）は、エステー公式の製品サイト（products.st-c.co.jp）で確認しています。",
+      "pack_word": "本",
+      "require_any": [
+        "ミスト",
+        "MIST"
+      ],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "fresh-soap",
+      "name": "消臭力 CLEANMIST フレッシュソープ 280ml",
+      "amazon_name": "エステー 消臭力 CLEANMIST フレッシュソープ 280ml",
+      "group": "cleanmist",
+      "note": "（1本280mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070129713",
+          "count": 1,
+          "units": 280,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "tobacco",
+      "name": "消臭力 CLEANMIST タバコ用 アクアシトラス 280ml",
+      "amazon_name": "エステー 消臭力 CLEANMIST タバコ用 アクアシトラス 280ml",
+      "group": "cleanmist",
+      "note": "（1本280mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070129720",
+          "count": 1,
+          "units": 280,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "mukou",
+      "name": "消臭力 CLEANMIST 無香性 280ml",
+      "amazon_name": "エステー 消臭力 CLEANMIST 無香性 280ml",
+      "group": "cleanmist",
+      "note": "（1本280mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070129737",
+          "count": 1,
+          "units": 280,
+          "official": false
+        }
+      ]
+    }
+  ]
+}
