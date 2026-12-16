@@ -749,14 +749,26 @@ ALCOHOL_TOP = '<p class="snote">お酒は20歳になってから。20歳未満�
 ALCOHOL_BOTTOM = '<p>飲酒運転は絶対にやめましょう。妊娠中・授乳期の飲酒は、胎児・乳児の発育に悪影響を与えるおそれがあります。</p>'
 
 
-def _no_shops(conf, cat: dict) -> bool:
-    """Amazon・楽天のリンクを出さないカタログ。お酒は、各社の規約でのお酒の扱いを確かめられるまで置かない（BACKLOG 0sake）"""
-    return bool(cat.get("alcohol")) or not conf["site"].get("amazon_tag")
+def rakuten_ok(cat: dict) -> bool:
+    """楽天（もしも経由）のリンクを出してよいカタログか。お酒は、もしもの運営ガイドラインでの扱いを確かめられるまで置かない
+    （Amazon は、公式の紹介料率表に「お酒」の区分があり、ユーザーが 2026-12-17 に「置く」と決めた。BACKLOG 0sake）"""
+    return not cat.get("alcohol")
+
+
+def _rakuten(conf, cat: dict, kw: str, cls: str) -> str:
+    return rakuten_link(conf, kw, cls, "楽天市場の価格と比べる") if rakuten_ok(cat) else ""
+
+
+def _not_recorded(cat: dict) -> str:
+    """Amazon などのボタンの下に書く、価格を記録していないことの説明"""
+    if rakuten_ok(cat):
+        return "Amazon・楽天市場の価格は当サイトでは記録していません。ボタンから各サイトで確かめて比べてください"
+    return "Amazonの価格は当サイトでは記録していません。ボタンからAmazonで確かめて比べてください"
 
 
 def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
     """Amazon で現在の価格を見るボタン（価格は表示しない。規約上、Amazonの価格は記録・比較しない）"""
-    if _no_shops(conf, cat):
+    if not conf["site"].get("amazon_tag"):
         return ""
     nm = fl.get("amazon_name", fl["name"])  # 商品名に「（本数で売られている出品）」などが付くときの、Amazon の検索語
     base = cat["amazon_keyword"].format(name=nm)
@@ -766,9 +778,9 @@ def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
         f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{c}{cw}入り</a>' for c in sizes)
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(cat.get("amazon_item_name", "{name}").format(name=nm))}） ›</a>'
-            + rakuten_link(conf, base, "rktbtn", "楽天市場の価格と比べる")
+            + _rakuten(conf, cat, base, "rktbtn")
             + (f'<p class="small">Amazonをサイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
-            + '<p class="muted small">Amazon・楽天市場の価格は当サイトでは記録していません。ボタンから各サイトで確かめて比べてください（上の最安値はYahoo!ショッピングの価格です）。'
+            + f'<p class="muted small">{_not_recorded(cat)}（上の最安値はYahoo!ショッピングの価格です）。'
               'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')
 
 
@@ -778,20 +790,20 @@ def _amz_label(label: str) -> str:
 
 
 def _amazon_hub(conf, cat: dict, e) -> str:
-    if _no_shops(conf, cat):
+    if not conf["site"].get("amazon_tag"):
         return ""
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, cat["amazon_hub_keyword"]))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(_amz_label(cat["amazon_hub_label"]))}） ›</a>'
-            f'{rakuten_link(conf, cat["amazon_hub_keyword"], "rktbtn", "楽天市場の価格と比べる")}'
-            f'<p class="muted small">Amazon・楽天市場の価格は当サイトでは記録していません。ボタンから各サイトで確かめて比べてください。下の表はYahoo!ショッピングの価格です。</p></div>')
+            f'{_rakuten(conf, cat, cat["amazon_hub_keyword"], "rktbtn")}'
+            f'<p class="muted small">{_not_recorded(cat)}。下の表はYahoo!ショッピングの価格です。</p></div>')
 
 
 def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
     """一覧の表の行ごとの、Amazon の価格と比べる小さなボタン（その商品の Amazon 検索）"""
-    if _no_shops(conf, cat) or not cat.get("amazon_keyword"):
+    if not conf["site"].get("amazon_tag") or not cat.get("amazon_keyword"):
         return ""
     kw = cat["amazon_keyword"].format(name=fl.get("amazon_name", fl["name"]))
-    return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
+    return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + _rakuten(conf, cat, kw, "amzmini")
 
 
 FINDER_MIN = 10  # 商品がこれ以上ある一覧ページにだけ、絞り込みの欄を出す

@@ -19,7 +19,7 @@
       お酒のカタログの確認。(1) catalogs/*.json で section が "sake" なのに "alcohol": true が無いもの、またはその逆。
       (2) 印のあるカタログの生成済みの一覧・商品ページ（<dir>/<カタログの dir>/ の全 HTML）に、20 歳未満の飲酒と
       飲酒運転の注意書きが無いもの。(3) お酒の中分類と種類ごとのページ（<dir>/daily/sake/ の全 HTML）も同じように見て、
-      さらに本文に Amazon・楽天へのリンクが無いこと。diff と links（--pages なし）のときも、いっしょに確かめる
+      さらに本文に楽天（もしも）へのリンクが無いこと。diff と links（--pages なし）のときも、いっしょに確かめる
 
 終了コード：リンク切れ・お酒のカタログの誤りがあれば 1、無ければ 0。
 """
@@ -201,9 +201,9 @@ def check_alcohol(site: Path, catalogs: Path = ROOT / "catalogs") -> int:
             npages += 1
             page = p.read_text(encoding="utf-8")
             main_ = re.search(r"<main\b.*?</main>", page, flags=re.S)
-            shop = re.search(r'href="https?://[^"]*(?:amazon\.co\.jp|rakuten\.co\.jp|af\.moshimo\.com)[^"]*"', main_.group(0) if main_ else page)
+            shop = re.search(r'href="https?://[^"]*(?:rakuten\.co\.jp|af\.moshimo\.com)[^"]*"', main_.group(0) if main_ else page)
             if shop:
-                errors.append(f"/{p.relative_to(site).as_posix()}：お酒のページに Amazon・楽天へのリンクがある（{shop.group(0)[:60]}）")
+                errors.append(f"/{p.relative_to(site).as_posix()}：お酒のページに楽天へのリンクがある（{shop.group(0)[:60]}）")
             text = _visible_text(page)
             missing = [n for n in SAKE_NOTES if n not in text]
             if missing:

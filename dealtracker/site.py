@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import design
 from . import db as dbm
 from . import picks as picksm
-from .capsules import _pc, _qty
+from .capsules import _pc, _qty, _rakuten
 from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -1538,11 +1538,11 @@ def _amz_kw(conf, kw) -> str:
 def _amz_mini(conf, cg, s) -> str:
     """比較ページの行ごとの、Amazon の価格と比べる小さなリンク（その商品の Amazon 検索）"""
     tag = conf["site"].get("amazon_tag")
-    if not tag or cg.get("alcohol") or not cg.get("amazon_keyword"):
+    if not tag or not cg.get("amazon_keyword"):
         return ""
     kw = cg["amazon_keyword"].format(name=s["fl"].get("amazon_name", s["fl"]["name"]))
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
-    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
+    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + _rakuten(conf, cg, kw, "amzmini")
 
 
 def _cross_units(conf, cats) -> None:
