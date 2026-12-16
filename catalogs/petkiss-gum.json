@@ -23,7 +23,9 @@
     "(?<!\\d)(\\d{1,2})セット",
     "(?<!\\d)(\\d{1,2})(?:個|袋|箱)(?!入)"
   ],
-  "max_packs": 24,
+  "sets_query": true,
+  "one_size": true,
+  "max_packs": 36,
   "unit_price_range": [
     1,
     20
