@@ -4,11 +4,11 @@
   "group": "daily",
   "section": "home",
   "dir": "shoshuriki-stick",
-  "about_label": "スティックタイプの消臭芳香剤（エステー 消臭力 プレミアムアロマ スティック）",
+  "about_label": "スティックタイプの消臭芳香剤（エステー 消臭力 プレミアムアロマ・エピュア スティック）",
   "about_unit_note": "消臭力 スティックは10mLあたり",
   "nav_label": "スティック芳香剤（消臭力 プレミアムアロマ）",
   "hub_name": "スティック芳香剤（消臭力）",
-  "card_title": "スティック芳香剤（エステー 消臭力 プレミアムアロマ スティック つめかえ・本体）",
+  "card_title": "スティック芳香剤（エステー 消臭力 プレミアムアロマ・エピュア・寝室用 つめかえ・本体）",
   "unit": "mL",
   "price_unit": "10mL",
   "price_per": 10,
@@ -101,7 +101,8 @@
     "カシミヤウッド",
     "イノセントフローラル",
     "ティーラウンジ",
-    "ピースフルウッド"
+    "ピースフルウッド",
+    "トワイライト"
   ],
   "text": {
     "item_h1": "{name} の最安値（10mLあたり）",
@@ -114,11 +115,11 @@
     ],
     "hub_h1": "消臭力 プレミアムアロマ スティックの最安値比較（10mLあたり）",
     "hub_title": "消臭力 プレミアムアロマ スティック 最安値比較（10mLあたり）",
-    "hub_intro": "エステーのスティックタイプの消臭芳香剤「消臭力 プレミアムアロマ 玄関・リビング用 Stick」のつめかえ・本体と、「消臭力 Épure（エピュア）」のつめかえを、香りごとに<b>10mLあたりの価格</b>で比べています。",
-    "hub_desc": "エステー 消臭力 プレミアムアロマ スティックのつめかえ・本体とエピュアのつめかえの最安値を香りごとに10mLあたりで比較。何個セットで買うと安いかがわかります。",
+    "hub_intro": "エステーのスティックタイプの消臭芳香剤「消臭力 プレミアムアロマ」の玄関・リビング用と寝室用（For Sleep）、「消臭力 Épure（エピュア）」のつめかえ・本体を、香りごとに<b>10mLあたりの価格</b>で比べています。",
+    "hub_desc": "エステー 消臭力 スティック（プレミアムアロマの玄関・リビング用と寝室用、エピュア）のつめかえ・本体の最安値を香りごとに10mLあたりで比較。何個セットで買うと安いかがわかります。",
     "hub_points": [
       "<b>内容量は香りや種類によって50mL・65mL・75mLがあります</b>。1個の値段ではなく、内容量で割った価格で比べています。",
-      "本体には容器が付くため、つめかえとは分けて並べています。エピュアの本体は比べていません。",
+      "本体には容器が付くため、つめかえとは分けて並べています。",
       "置き型（400mL）は<a href=\"/shoshuriki-room/\">玄関・リビング用の比較</a>へ。小林製薬のスティックは<a href=\"/sawaday-stick/\">Sawaday 香るStickの比較</a>へ。",
       "このページの「10mLあたり」は、容量の合計で割った価格です。送料・ポイントは含みません。"
     ],
@@ -194,6 +195,79 @@
       ],
       "forbid": [
         "本体"
+      ]
+    },
+    {
+      "id": "epure-body",
+      "label": "Épure（エピュア）スティック 本体",
+      "note": "※ 内容量はエステー公式の製品サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "消臭力",
+        "スティック",
+        "STICK",
+        "お部屋"
+      ],
+      "forbid": [
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "つめ替",
+        "詰めかえ",
+        "付替",
+        "付け替",
+        "つけかえ",
+        "替え",
+        "カエ",
+        "かえ"
+      ]
+    },
+    {
+      "id": "sleep-refill",
+      "label": "プレミアムアロマ For Sleep 寝室用スティック つめかえ",
+      "note": "※ 内容量はエステー公式の製品サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "つめ替",
+        "詰めかえ",
+        "付替",
+        "付け替",
+        "つけかえ",
+        "替え",
+        "カエ",
+        "かえ",
+        "替"
+      ],
+      "forbid": [
+        "本体"
+      ]
+    },
+    {
+      "id": "sleep-body",
+      "label": "プレミアムアロマ For Sleep 寝室用スティック 本体",
+      "note": "※ 内容量はエステー公式の製品サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "消臭力",
+        "スティック",
+        "STICK",
+        "お部屋"
+      ],
+      "forbid": [
+        "つめかえ",
+        "詰め替",
+        "詰替",
+        "つめ替",
+        "詰めかえ",
+        "付替",
+        "付け替",
+        "つけかえ",
+        "替え",
+        "カエ",
+        "かえ"
       ]
     }
   ],
@@ -410,6 +484,132 @@
           "jan": "4901070132881",
           "count": 1,
           "units": 75,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "epure-innocent-body",
+      "name": "消臭力 Épure（エピュア）スティック 本体 イノセントフローラル 75ml",
+      "amazon_name": "エステー 消臭力 エピュア スティック 本体 イノセントフローラル 75ml",
+      "group": "epure-body",
+      "note": "（1個75mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070132836",
+          "count": 1,
+          "units": 75,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "epure-tealounge-body",
+      "name": "消臭力 Épure（エピュア）スティック 本体 ザ・ティーラウンジ 75ml",
+      "amazon_name": "エステー 消臭力 エピュア スティック 本体 ザ・ティーラウンジ 75ml",
+      "group": "epure-body",
+      "note": "（1個75mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070132843",
+          "count": 1,
+          "units": 75,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "epure-peaceful-body",
+      "name": "消臭力 Épure（エピュア）スティック 本体 ピースフルウッド 75ml",
+      "amazon_name": "エステー 消臭力 エピュア スティック 本体 ピースフルウッド 75ml",
+      "group": "epure-body",
+      "note": "（1個75mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070132850",
+          "count": 1,
+          "units": 75,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sleep-lavender-refill",
+      "name": "消臭力 プレミアムアロマ For Sleep 寝室用 スティック つめかえ ドリーミングラベンダー 50ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ For Sleep 寝室用 スティック つめかえ ドリーミングラベンダー 50ml",
+      "group": "sleep-refill",
+      "note": "（1個50mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070131709",
+          "count": 1,
+          "units": 50,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sleep-chamomile-refill",
+      "name": "消臭力 プレミアムアロマ For Sleep 寝室用 スティック つめかえ ヒーリングカモミール 50ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ For Sleep 寝室用 スティック つめかえ ヒーリングカモミール 50ml",
+      "group": "sleep-refill",
+      "note": "（1個50mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070131839",
+          "count": 1,
+          "units": 50,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sleep-lavender-body",
+      "name": "消臭力 プレミアムアロマ For Sleep 寝室用 スティック 本体 ドリーミングラベンダー 50ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ For Sleep 寝室用 スティック 本体 ドリーミングラベンダー 50ml",
+      "group": "sleep-body",
+      "note": "（1個50mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070131686",
+          "count": 1,
+          "units": 50,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sleep-chamomile-body",
+      "name": "消臭力 プレミアムアロマ For Sleep 寝室用 スティック 本体 ヒーリングカモミール 50ml",
+      "amazon_name": "エステー 消臭力 プレミアムアロマ For Sleep 寝室用 スティック 本体 ヒーリングカモミール 50ml",
+      "group": "sleep-body",
+      "note": "（1個50mL）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4901070131822",
+          "count": 1,
+          "units": 50,
           "official": false
         }
       ]
