@@ -374,6 +374,7 @@ def _sane(offers: list[dict], per_box_cups: int) -> list[dict]:
 
 QUIET_DAYS = 3     # この日数分の記録で最安の単価が同じなら「値動きなし」
 URGENT_HOURS = 36  # これより古いものは値動きに関係なく先に取る（_current は 2 日以上前の出品を出さないため）
+SLOW_INTERVAL = 4.5  # 429 が出たあとの問い合わせの間隔（秒）。その回の残りはこの間隔にする
 
 
 def _quiet(con, today: str) -> set:
@@ -444,8 +445,10 @@ def freshness(con, catalogs: list[dict], ts: str) -> str:
     rec = {(r["catalog"], r["jan"]): r["last_ok"] for r in con.execute("SELECT * FROM cap_fetch")}
     keys = {(cat["id"], sku["jan"]) for cat in catalogs for fl in cat["items"] for sku in fl["skus"]}
     ages = [(now - datetime.fromisoformat(rec[k])).total_seconds() / 3600 for k in keys if rec.get(k)]
-    return (f"未取得 {len(keys) - len(ages)}・24時間超 {sum(a > 24 for a in ages)}・48時間超 {sum(a > 48 for a in ages)}・"
-            f"最も古い {max(ages, default=0):.1f} 時間・値動きなし {len(_quiet(con, ts[:10]) & keys)}（全 {len(keys)}）")
+    quiet = _quiet(con, ts[:10]) & keys  # plan() で後に回しているので、24 時間超のうち何件かを分けて出す
+    late = sum(1 for k in quiet if rec.get(k) and now - datetime.fromisoformat(rec[k]) > timedelta(hours=24))
+    return (f"未取得 {len(keys) - len(ages)}・24時間超 {sum(a > 24 for a in ages)}（うち値動きなし {late}）・48時間超 {sum(a > 48 for a in ages)}・"
+            f"最も古い {max(ages, default=0):.1f} 時間・値動きなし {len(quiet)}（全 {len(keys)}）")
 
 
 def order(con, catalogs: list[dict], only: set | None) -> list[dict]:
@@ -525,7 +528,9 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     except yahoo.YahooError as ex:
                         log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
                     # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
-                    time.sleep(max(interval - (time.monotonic() - started), 0.5))
+                    # 429 が出た回は、残りの間隔を広げる（同じ間隔で続けると 7〜17 商品ごとに 429 が出て、65 秒ずつ待つことになる）
+                    gap = max(interval, SLOW_INTERVAL) if yahoo.STATS["limited"] else interval
+                    time.sleep(max(gap - (time.monotonic() - started), 0.5))
                     if part is not None:
                         hits = (hits or []) + part
                     elif query == "sets":
@@ -727,9 +732,19 @@ def _amazon_url(conf, kw: str) -> str:
     return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": conf["site"]["amazon_tag"]})
 
 
+# お酒のページに必ず出す注意（BACKLOG 0sake）。カタログの "alcohol": true で、一覧・商品ページの価格より上と、ページの下に出す
+ALCOHOL_TOP = '<p class="summary alc"><b>お酒は20歳になってから。20歳未満の方の飲酒は法律で禁止されています。</b></p>'
+ALCOHOL_BOTTOM = '<p class="alc">飲酒運転は絶対にやめましょう。妊娠中・授乳期の飲酒は、胎児・乳児の発育に悪影響を与えるおそれがあります。</p>'
+
+
+def _no_shops(conf, cat: dict) -> bool:
+    """Amazon・楽天のリンクを出さないカタログ。お酒は、各社の規約でのお酒の扱いを確かめられるまで置かない（BACKLOG 0sake）"""
+    return bool(cat.get("alcohol")) or not conf["site"].get("amazon_tag")
+
+
 def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
     """Amazon で現在の価格を見るボタン（価格は表示しない。規約上、Amazonの価格は記録・比較しない）"""
-    if not conf["site"].get("amazon_tag"):
+    if _no_shops(conf, cat):
         return ""
     nm = fl.get("amazon_name", fl["name"])  # 商品名に「（本数で売られている出品）」などが付くときの、Amazon の検索語
     base = cat["amazon_keyword"].format(name=nm)
@@ -751,7 +766,7 @@ def _amz_label(label: str) -> str:
 
 
 def _amazon_hub(conf, cat: dict, e) -> str:
-    if not conf["site"].get("amazon_tag"):
+    if _no_shops(conf, cat):
         return ""
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, cat["amazon_hub_keyword"]))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(_amz_label(cat["amazon_hub_label"]))}） ›</a>'
@@ -761,7 +776,7 @@ def _amazon_hub(conf, cat: dict, e) -> str:
 
 def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
     """一覧の表の行ごとの、Amazon の価格と比べる小さなボタン（その商品の Amazon 検索）"""
-    if not conf["site"].get("amazon_tag") or not cat.get("amazon_keyword"):
+    if _no_shops(conf, cat) or not cat.get("amazon_keyword"):
         return ""
     kw = cat["amazon_keyword"].format(name=fl.get("amazon_name", fl["name"]))
     return f'<a class="amzmini" href="{e(_amazon_url(conf, kw))}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
@@ -853,6 +868,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     from .site import chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
+    alc_top, alc_bottom = (ALCOHOL_TOP, ALCOHOL_BOTTOM) if cat.get("alcohol") else ("", "")
     cur = _current(con, cid, today, cat["price_per"])
     if not cur:
         return []
@@ -941,7 +957,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
         body = f"""<div class="caphead">{pic(img, 120)}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
-{answer}
+{alc_top}{answer}
 {amz}
 {versus}
 <h2>買う量ごとの最安</h2>
@@ -952,7 +968,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>{u}数</th><th>価格</th><th>{pl}あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
-{notes}"""
+{notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
                    tx["item_desc"].format(name=fl["name"], per=_pc(box['per_unit']), pack=pk), updated,
@@ -1053,7 +1069,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                             design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'))
     intro = design.fold(tx["hub_intro"], not top)
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
-{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
+{alc_top}{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
@@ -1063,7 +1079,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {trend}
 {_amazon_hub(conf, cat, e)}
 <p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>
-{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
+{alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
                                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")]))
     return summary
