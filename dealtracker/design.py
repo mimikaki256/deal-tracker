@@ -25,7 +25,10 @@ GENRES = {
              "svg": '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.2"/><path d="M8.500 6.200h3M12 10.600v2.400l1.700 1"/>'},
 }
 LOGO = '''<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0E6B66"/><path d="M8 12h7v7h7v6h6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30.5" cy="27.5" r="4.2" fill="#FFC94A"/></svg>'''
-FAVICON = LOGO.replace('<svg class="mark"', '<svg xmlns="http://www.w3.org/2000/svg"').replace(' aria-hidden="true"', "")
+# ブラウザのタブ用（16px でも見えるように、LOGO より線を太く、段を少なくしている）。static/ の favicon.ico・apple-touch-icon.png も同じ絵
+FAVICON = ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" rx="9" fill="#0F7A73"/>'
+           '<path d="M7.5 10.5h8.5v9h9v8.5h4" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'
+           '<circle cx="30" cy="28.5" r="6" fill="#FFC94A"/></svg>')
 ART = '''<svg class="art" viewBox="0 0 430 270" role="img" aria-label="価格が下がっていくグラフと値札の絵">
 <ellipse cx="215" cy="252" rx="196" ry="10" fill="#BFDDD5"/>
 <rect x="46" y="26" width="300" height="184" rx="18" fill="#fff" stroke="#B9D6CE" stroke-width="2"/>
