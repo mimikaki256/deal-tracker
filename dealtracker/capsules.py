@@ -424,11 +424,13 @@ def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interva
                     rank = (2, -(age / 2 if key in quiet else age) - ahead)
                 cand.append((rank, (r["last_try"] or "") if r else "", key))
     cand.sort(key=lambda c: (c[0], c[1]))
-    # max_per_run は問い合わせの回数の上限。まとめ売りを探し直すカタログ（sets_query）は 1 JAN で 2 回と数える
+    # max_per_run は問い合わせの回数の上限。まとめ売りを探し直すカタログ（sets_query）は 1 JAN で 2 回と数える。
+    # ただし前回の結果が 50 件に届かなかった JAN は、探し直しが起きない（fetch を参照）ので 1 回
     cost = {cat["id"]: 2 if cat.get("sets_query") else 1 for cat in catalogs}
     out, used = set(), 0
     for _, _, key in cand:
-        used += cost[key[0]]
+        hits = rec[key]["hits"] if key in rec else None
+        used += 1 if hits is not None and hits < 50 else cost[key[0]]
         if used > max_per_run:
             break
         out.add(key)
