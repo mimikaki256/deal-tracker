@@ -21,6 +21,7 @@ OFFICIAL = [
     ("シャープ（掃除機の付属品・消耗品）", "https://cocorostore.jp.sharp/options/souji"),
     ("ダイキン（フィルタ・別売品）", "https://ec.daikinaircon.com/betubai2/index.html"),
     ("キヤノン（インクカートリッジの検索）", "https://personal.canon.jp/product/supply/ink"),
+    ("ブラザー（インクカートリッジ）", "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge/"),
     ("クリンスイ（カートリッジ交換ガイド）", "https://cleansui.com/cartridge-guide"),
     ("トレビーノ（カセッティシリーズのカートリッジ）", "https://www.torayvino.com/cartridge/cassetty/"),
     ("ブリタ（フィルターカートリッジ）", "https://www.brita.co.jp/%E8%A3%BD%E5%93%81%E4%B8%80%E8%A6%A7/%E3%83%95%E3%82%A3%E3%83%AB%E3%82%BF%E3%83%BC%E3%82%AB%E3%83%BC%E3%83%88%E3%83%AA%E3%83%83%E3%82%B8"),
