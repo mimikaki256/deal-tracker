@@ -1,6 +1,7 @@
 {
   "id": "boncurry",
   "enabled": true,
+  "answer": "group",
   "group": "daily",
   "section": "food",
   "dir": "boncurry",

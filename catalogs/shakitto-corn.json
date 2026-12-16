@@ -1,6 +1,7 @@
 {
   "id": "shakitto-corn",
   "enabled": true,
+  "answer": "group",
   "group": "daily",
   "section": "food",
   "dir": "shakitto-corn",

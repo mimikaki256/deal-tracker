@@ -1,6 +1,7 @@
 {
   "id": "itoen-teabag",
   "enabled": true,
+  "answer": "group",
   "group": "daily",
   "section": "food",
   "dir": "itoen-teabag",
