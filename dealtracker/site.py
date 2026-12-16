@@ -169,7 +169,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}{rakuten_impression(conf, body)}
-{SWIPE_JS}
+{SWIPE_JS}{TOC_JS}
 </body></html>"""
 
 
@@ -205,6 +205,13 @@ SWIPE_JS = r"""<script>(function(){function f(){[].forEach.call(document.querySe
 var h=w.previousElementSibling,need=w.scrollWidth>w.clientWidth+4,has=h&&h.className==="swipehint";
 if(need&&!has){var p=document.createElement("p");p.className="swipehint";p.textContent="← 横にスライドすると価格が見られます →";w.parentNode.insertBefore(p,w)}
 else if(!need&&has){h.remove()}})}f();addEventListener("resize",f)})();</script>"""
+
+
+# 目次のある長いページで、目次が画面の上に隠れたら右下に「目次」ボタンを出す
+TOC_JS = r"""<script>(function(){var t=document.querySelector("#toc,.subtoc,.guide .toc");if(!t)return;if(!t.id)t.id="toc";
+var b=document.createElement("a");b.className="totoc";b.href="#"+t.id;b.textContent="↑ 目次";b.hidden=true;document.body.appendChild(b);
+function f(){b.hidden=!(t.offsetHeight&&t.getBoundingClientRect().bottom<0&&document.documentElement.scrollHeight>innerHeight*3)}
+addEventListener("scroll",f,{passive:true});addEventListener("resize",f);f()})();</script>"""
 
 
 def thumb(item, depth, size=72):
@@ -244,7 +251,7 @@ def build(con, conf, today: str, updated: str) -> int:
         })
 
     heads = _guide_heads()
-    write = lambda rel, html_: _write(rel, _with_guides(heads, rel, html_))  # 一覧・ランキングの上のほうに、該当する選び方ガイドを出す
+    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_), {c["id"] for c in conf["categories"]}))  # 上のほうに、該当する選び方ガイドと目次を出す
     count = 0
 
     # 商品ページ
@@ -442,8 +449,8 @@ def build(con, conf, today: str, updated: str) -> int:
         parts = [(s, html) for s, html in parts if html]
         if not parts:
             return '<p class="muted">準備中です。</p>'
-        toc = " ・ ".join(f'<a href="#{s["id"]}">{e(s["name"])}</a>' for s, _ in parts)
-        return (f'<p class="small">{toc}</p>'
+        toc = fold_toc([(s["id"], s["name"], [(f'{s["id"]}-{sub["id"]}', sub["name"]) for sub, _ in sec_subs(g, s)]) for s, _ in parts])
+        return (toc
                 + "".join(f'<h2 id="{s["id"]}"><a href="{s["id"]}/index.html">{e(s["name"])}</a></h2>{sub_blocks(g, s, "../", "h3")}'
                           f'<p class="small"><a href="{s["id"]}/index.html">{e(s["name"])}をすべて見る ›</a></p>' for s, html in parts))
 
@@ -808,6 +815,55 @@ def _with_guides(heads, rel, html_) -> str:
     bar = _guide_bar(_guides_for(heads, top), "../" * (len(parts) - 1))
     m = re.search(r"</h1>\s*<p[ >].*?</p>", html_, flags=re.S) if bar else None
     return html_[:m.end()] + bar + html_[m.end():] if m else html_
+
+
+def fold_toc(parts) -> str:
+    """長いページの目次。parts は [(アンカー, 大きな見出し, [(アンカー, 中の見出し)])]。
+    中の見出しがある行はたたんでおき、タップで開く（スマホで目次だけが長くならないように）"""
+    rows = ""
+    for a, name, subs in parts:
+        if len(subs) > 1:
+            rows += (f'<details><summary>{e(name)}<span class="muted small">{len(subs)}</span></summary><p class="subtoc"><a href="#{a}">{e(name)}の先頭へ</a>'
+                     + "".join(f'<a href="#{b}">{e(x)}</a>' for b, x in subs) + '</p></details>')
+        else:
+            rows += f'<a class="tl" href="#{a}">{e(name)}</a>'
+    return f'<nav class="ftoc" id="toc" aria-label="目次"><b>目次</b><p class="muted small">見たいジャンルをタップすると、その場所へ移動します。</p>{rows}</nav>'
+
+
+def _with_toc(rel, html_, cat_ids) -> str:
+    """見出しが 3 つ以上ある長い一覧ページのうち、目次がまだ無いものに、見出しから作った目次を入れる。
+
+    対象は、カテゴリ・用途別・週次まとめ・型番の対応表など。商品ごとのページ（カタログの下）と記事・固定ページは除く
+    """
+    parts = rel.split("/")
+    if (parts[-1] != "index.html" or len(parts) < 2 or parts[0] in ("item", "guide", "about", "operator", "privacy", "search", "calc")
+            or (len(parts) == 3 and parts[0] not in cat_ids | {"use", "weekly"} and parts[1] != "taiou") or re.search(r'class="(?:subtoc|toc|ftoc)"', html_)):
+        return html_
+    a, b = html_.find("</h1>"), html_.find("</main>")
+    if a < 0 or b < 0:
+        return html_
+    a += 5
+    body = html_[a:b]
+    if body.count("<tr") + body.count("<li") + 4 * body.count("<figure") < 40:
+        return html_
+    tags, chips = (r"h[23]" if parts[0] == "weekly" else r"h2"), []
+
+    def mark(m):
+        attrs, text = m.group(2), re.sub(r"<[^>]+>", "", m.group(3)).strip()
+        if "mhead" in attrs:  # 型番の入力欄の見出し
+            return m.group(0)
+        text = re.sub(r"の最安単価の推移（.*?）$", "", text)
+        short = re.sub(r"（[^（）]{16,}）", "", text) or text
+        i = re.search(r'id="([^"]+)"', attrs)
+        k = i.group(1) if i else f"t{len(chips) + 1}"
+        chips.append((k, short))
+        return m.group(0) if i else f'<{m.group(1)} id="{k}"{attrs}>{m.group(3)}</{m.group(1)}>'
+    body = re.sub(rf"<({tags})([^>]*)>(.*?)</\1>", mark, body, flags=re.S)
+    if len(chips) < 3:
+        return html_
+    nav = ('<nav class="subtoc" id="toc" aria-label="このページの目次">' + "".join(f'<a href="#{k}">{x}</a>' for k, x in chips) + '</nav>')
+    lead = re.match(r'\s*(?:<p[ >].*?</p>)?\s*(?:<nav class="gbar".*?</nav>)?', body, flags=re.S)
+    return html_[:a] + body[:lead.end()] + nav + body[lead.end():] + html_[b:]
 
 
 def _guide_card(g, pre="") -> str:
@@ -1249,6 +1305,15 @@ def _taiou(conf, catalogs, write, updated) -> int:
                 f'<div class="small"><a href="../{d}/{cp["dir"]}/index.html#{capsules.body_anchor(x["body"])}">{e(cp["crumb"])}で見る ›</a></div>'
                 + (f'<div class="small"><a href="../{models.model_path(x["body"])}">{e(x["body"])} のページを見る ›</a></div>' if models.has_page(x) else "")
                 + '</td></tr>')
+    trs, heads, last = "", "", None
+    for x in rows:  # 頭文字が変わる行に目印を付け、上の頭文字の目次から飛べるようにする
+        c = models.model_key(x["body"])[:1]
+        if c != last:
+            heads += f'<a href="#i-{ord(c):x}">{e("数字" if c.isdigit() else c)}</a>' if not (c.isdigit() and (last or "").isdigit()) else ""
+            trs += tr(x).replace("<tr ", f'<tr id="i-{ord(c):x}" ', 1)
+            last = c
+        else:
+            trs += tr(x)
     kinds = list(dict.fromkeys(x["cat"]["compat"].get("kind", x["cat"]["hub_name"]) for x in rows))
     lists = "".join(f'<li><a href="../{cg["dir"]}/{cg["compat"]["dir"]}/index.html">{e(cg["compat"]["h1"])}</a></li>'
                     for cg, _ in catalogs if cg.get("compat"))
@@ -1256,9 +1321,10 @@ def _taiou(conf, catalogs, write, updated) -> int:
     body = f"""<h1>本体の型番から消耗品を探す</h1>
 <p>{e(desc)}本体の型番は、本体の側面・底面や取扱説明書で確かめてください。いまは{len(rows)}型番を載せています。</p>
 {models.finder_html("../", updated, rows[0]["body"], table=True)}
+<h2>消耗品の種類から選ぶ</h2><ul class="guidelist">{lists}</ul>
+<h2>型番の一覧</h2><nav class="subtoc" id="toc" aria-label="型番の頭文字">{heads}</nav>
 <div class="tablewrap"><table class="list compat"><thead><tr><th>本体の型番</th><th>使える純正の消耗品（今日の最安）</th></tr></thead>
-<tbody id="tb">{"".join(tr(x) for x in rows)}</tbody></table></div>
-<h2>メーカー・種類ごとの対応表</h2><ul class="guidelist">{lists}</ul>
+<tbody id="tb">{trs}</tbody></table></div>
 <p class="muted small">※ 対応する本体は、各メーカーの公式の製品情報で確認したものだけを載せています。載っていない本体や、ご不明な点は、各メーカーにお問い合わせください。メーカー純正品だけを載せています（互換品は含みません）。</p>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
     write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
@@ -1467,6 +1533,30 @@ fetch("data.json?v={e(updated[:16]).replace(" ", "T")}").then(function(x){{retur
     return len(out)
 
 
+def _rank_groups(g, blocks) -> list[tuple]:
+    """ランキングの表を、大分類の中の中分類（食品・飲料／ペット など）と、その中のまとまり（コーヒー など）に分ける。
+    返り値は [(アンカー, 名前, [(アンカー, 名前, [表])])]。中分類の無い大分類は 1 つのまとまりにする"""
+    if not blocks:
+        return []
+    secs = g.get("sections") or []
+    if not secs:
+        return [(f'g-{g["id"]}', g["name"], [(f'g-{g["id"]}-all', g["name"], blocks)])]
+    out = []
+    for s in secs:
+        items, subs, used = [b for b in blocks if b[0].get("section") == s["id"]], [], set()
+        for sub in s.get("subs", []):
+            got = sorted([b for b in items if b[0]["id"] in sub["ids"]], key=lambda b: sub["ids"].index(b[0]["id"]))
+            used |= {b[0]["id"] for b in got}
+            if got:
+                subs.append((f'g-{s["id"]}-{sub["id"]}', sub["name"], got))
+        rest = [b for b in items if b[0]["id"] not in used]
+        if rest:
+            subs.append((f'g-{s["id"]}-other', "その他", rest))
+        if subs:
+            out.append((f'g-{s["id"]}', g["name"] if len(secs) == 1 else s["name"], subs))
+    return out
+
+
 def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write, updated) -> bool:
     """ランキングページ（/ranking/）：今週の値下げ額の大きい順（値下がり検知と同じ基準の検知だけ）と、
     カテゴリの容量ごとの単価1位・カタログの1単位あたりが安い順。データから毎回作る"""
@@ -1486,8 +1576,9 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
         f'<td class="num">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
     sections = ""
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
+    toc = [("drops", "今週の値下げ額ランキング", [])]
     for g in glist:
-        part = ""
+        blocks = []  # (カテゴリかカタログ, アンカー, 短い名前, 中身)
         for cat, kd in [(c, k) for c in g["cats"] for k in (c.get("kinds") or [None])]:
             xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"] and (kd is None or x["kind"] == kd["id"])]
             if not xs:
@@ -1512,10 +1603,11 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div>{_amz_kw(conf, amazon_kw(x["it"]["name"]))}</td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or kv[1]["it"]["capacity_gb"] or 9e9))))
-            part += (f'<h3>{e(cname)}（{kl}ごとの1位）</h3>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
+            rid = "r-" + cdir.replace("/", "-")
+            blocks.append((cat, rid, cname, f'<HH id="{rid}">{e(cname)}（{kl}ごとの1位）</HH>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>')
+                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>'))
         for cg in g["catalogs"]:
             caps = caps_by_id.get(cg["id"])
             if not caps:
@@ -1526,18 +1618,27 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{_amz_mini(conf, cg, s)}</td>'
                 f'<td class="num"><b>{_pc(s["best"]["per_unit"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
                 f'<td class="num">{_pc(s["box"]["per_unit"])}円</td></tr>' for i, s in enumerate(xs, 1))
-            part += (f'<h3>{e(cg["hub_name"])}（{pl}あたりが安い順）</h3>'
+            rid = f'r-{cg["id"]}'
+            blocks.append((cg, rid, cg["hub_name"], f'<HH id="{rid}">{e(cg["hub_name"])}（{pl}あたりが安い順）</HH>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
                      f'<th>1つで買う場合<br>（{pl}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>')
-        if part:
-            sections += f'<h2>{e(g["name"])}</h2>{part}'
+                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>'))
+        for sid, sname, subs in _rank_groups(g, blocks):
+            # 中のまとまりが 1 つだけなら、まとまりの見出しは出さず、目次から直接それぞれの表へ飛ばす
+            one = len(subs) == 1
+            toc.append((sid, sname, [(b[1], b[2]) for b in subs[0][2]] if one else [(x[0], x[1]) for x in subs]))
+            sections += f'<h2 id="{sid}">{e(sname)}</h2>'
+            for xid, xname, bs in subs:
+                if not one:
+                    sections += (f'<h3 id="{xid}" class="subh">{e(xname)}</h3>'
+                                 + ('<p class="subtoc">' + "".join(f'<a href="#{b[1]}">{e(b[2])}</a>' for b in bs) + '</p>' if len(bs) > 1 else ""))
+                sections += "".join(b[3].replace("<HH", "<h3" if one else "<h4").replace("</HH>", "</h3>" if one else "</h4>") for b in bs)
     if not sections:
         return False
     body = (f'<h1>ランキング（今週の値下げ額・単位あたりの安さ）</h1>'
             f'<p>毎日の価格データから自動で作っています。「今週の値下げ額」は、値下がり検知（30日最安値・急な値下がり）で見つかった出品を、'
             f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1GB・1杯・1本・100mLあたりなどが安い順です。</p>'
-            f'<h2>今週の値下げ額ランキング</h2>'
+            f'{fold_toc(toc)}<h2 id="drops">今週の値下げ額ランキング</h2>'
             + (f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
                f'<tbody>{drop_html}</tbody></table></div>' if drops else '<p class="muted">この7日間の値下がり検知はありません。</p>')
             + sections
@@ -1604,6 +1705,11 @@ CSS = """
 .gwrap{max-width:760px}.gside{margin-top:2em}.gside .sidetoc{display:none}.gside .sbx,.gside .toc{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 16px;margin:0 0 14px;font-size:.92rem;line-height:1.6}
 .gside .sbx a{display:block;padding:9px 0;border-top:1px solid var(--line);font-weight:700}.gside .sbx b{display:block;padding-bottom:6px}.gside .toc ol{margin:.4em 0 0;padding-left:1.4em}.gside .toc li{margin:7px 0}
 @media(min-width:1080px){.gwrap{max-width:none;display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:36px;align-items:start}.gside{margin-top:0;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}.gside .sidetoc{display:block}.gwrap .guide .toc{display:none}}
+.ftoc{margin:16px 0;padding:14px 16px;background:var(--card);border:1px solid var(--line);border-radius:12px}.ftoc>b{font-size:1.05rem}.ftoc>.small{margin:2px 0 8px}
+.ftoc summary,.ftoc .tl{margin:0;display:flex;align-items:center;gap:8px;min-height:46px;border-top:1px solid var(--line);font-weight:700;cursor:pointer;list-style:none;color:var(--ink);text-decoration:none}.ftoc summary::-webkit-details-marker{display:none}
+.ftoc summary:after{content:"＋";margin-left:auto;color:var(--acc)}.ftoc details[open] summary:after{content:"－"}.ftoc .tl:after{content:"›";margin-left:auto;color:var(--acc)}.ftoc .subtoc{margin:0 0 14px}.ftoc .subtoc a{margin:0}
+h2[id],h3[id],h4[id],tr[id],#toc{scroll-margin-top:12px}h4{font-size:1.02rem;margin:1.6em 0 .5em}
+.totoc{position:fixed;right:14px;bottom:18px;z-index:20;display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;background:var(--acc);color:#fff;font-weight:700;font-size:.9rem;text-decoration:none;box-shadow:0 2px 10px rgba(0,0,0,.25)}.totoc[hidden]{display:none}
 .gbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:12px 0 16px;padding:10px 12px;background:var(--ibg);border:1px solid var(--line);border-radius:12px;font-size:.92rem}.gbar b{flex:0 0 auto;color:var(--sub)}
 .gbar a{display:inline-flex;align-items:center;min-height:40px;padding:4px 14px;background:var(--card);border:1px solid var(--line);border-radius:10px;font-weight:700;line-height:1.4}
 .guide .vs{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:1em 0}.guide .vs>div{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:var(--card);line-height:1.55;font-size:.9rem}.guide .vs h3{margin:0 0 .3em;font-size:1rem}.guide .vs .tag{display:inline-block;font-size:.75rem;font-weight:700;border-radius:999px;padding:1px 8px;background:#eaf3f5;color:var(--acc);margin-bottom:4px}.guide .vs ul{margin:.3em 0 0;padding-left:1.1em}
