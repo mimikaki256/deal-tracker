@@ -524,7 +524,7 @@ def build(con, conf, today: str, updated: str) -> int:
                 ranked = ranked or bool(fl)
                 panes += (f'<section class="pane" id="f-{e(f["id"])}">' + (f'<h2>{e(f["name"])}</h2>' if len(forms) > 1 else "")
                           + (f'<p class="small fnote">{e(f["note"])}</p>' if f.get("note") else "")
-                          + (f'<p class="muted small">ブランド・シリーズごとに、1個（1箱・1袋など）で買うときにいちばん安い1つを、安い順に5つまで並べています。</p>{fl}' if fl else "")
+                          + (f'<p class="muted small">ブランド・シリーズごとに、1個（1箱・1袋など）で買うときにいちばん安い1つを、安い順に{"5つまで" if f["xs"] else ""}並べています。</p>{fl}' if fl else "")
                           + (f'<h3>ブランドから選ぶ</h3><div class="clist">{sub_cards(f["got"], pre)}</div>' if f["got"] else "") + '</section>')
             chips = ('<nav class="fchips" aria-label="形で分ける">' + "".join(f'<a href="#f-{e(f["id"])}">{e(f["name"])}</a>' for f in forms) + '</nav>'
                      if len(forms) > 1 else "")
