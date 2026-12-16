@@ -5,7 +5,7 @@
   "section": "parts",
   "dir": "epson-ink",
   "about_label": "プリンターの純正インク（エプソン）",
-  "about_unit_note": "プリンターのインクは1個あたり（4色・6色パックは色数で割った値）",
+  "about_unit_note": "プリンターのインクは1個あたり（4色・6色パックなどは色数で割った値）",
   "nav_label": "プリンターの純正インク（エプソン）",
   "hub_name": "プリンターの純正インク（エプソン）",
   "card_title": "プリンターの純正インク（エプソン）",
@@ -18,7 +18,8 @@
     "[×X✕*](\\d{1,2})(?:個|コ|箱|パック|セット|点|本)",
     "(?<!\\d)(\\d{1,2})(?:個|コ|箱|パック|点|本)(?:セット|組)",
     "(?<!\\d)(\\d{1,2})セット",
-    "(?<!\\d)(\\d{1,2})箱"
+    "(?<!\\d)(\\d{1,2})箱",
+    "★(\\d{1,2})個パック"
   ],
   "max_packs": 10,
   "unit_price_range": [
@@ -123,18 +124,19 @@
       "※ お使いのプリンターで使えるかは、本体の型番と、エプソンの公式情報でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
     ],
     "hub_h1": "エプソン純正インクの最安値比較（1個あたり）",
-    "hub_intro": "エプソンのプリンター・複合機で使う<b>純正インクの4色パック・6色パック</b>を、品番ごとに<b>1個あたりの価格</b>で比べています。増量タイプ・黒のみ増量のパック・インクボトルは、見出しを分けて載せています。",
+    "hub_intro": "エプソンのプリンター・複合機で使う<b>純正インクの4色パック・6色パックと、色ごとの単品</b>を、品番ごとに<b>1個あたりの価格</b>で比べています。増量タイプ・黒のみ増量のパック・インクボトルは、見出しを分けて載せています。",
     "hub_points": [
       "プリンターの機種によって使える品番が決まっています。本体の型番から探せる対応表を載せています。エプソンの品番には、カメ（KAM）・サツマイモ（SAT）・クマノミ（KUI）のように目印の名前が付いているものがあります。",
       "パックの「1個あたり」は、パックの値段を色数（4色なら4個、6色なら6個）で割った値です。",
-      "品番の最後に L が付くパックは増量タイプ、M が付くパックは黒だけが増量タイプです（公式の表記）。標準のパックとは中身の量が違うため、見出しを分けています。「1個あたり」は、同じ品番の買い方を比べるための値で、標準と増量のどちらが割安かは、この値だけではわかりません。",
-      "TAK-4CL はインクボトルです。カートリッジとは別のものなので、1個あたりの値段をカートリッジと比べることはできません。",
+      "1色だけ減ったときは単品、何色も減ったときはパックというように、必要な色で比べてください。単品の品番は、BK がブラック、C がシアン、M がマゼンタ、Y がイエロー、LC がライトシアン、LM がライトマゼンタです（公式の表記）。",
+      "品番の最後に L が付くパックと単品は増量タイプ、M が付くパックは黒だけが増量タイプです（公式の表記）。標準のものとは中身の量が違うため、見出しを分けています。「1個あたり」は、同じ品番の買い方を比べるための値で、標準と増量のどちらが割安かは、この値だけではわかりません。",
+      "TAK-4CL と KETA-5CL はインクボトルです。カートリッジとは別のものなので、1個あたりの値段をカートリッジと比べることはできません。",
       "メーカー純正品だけを比べています。互換インク・リサイクルインク・詰め替えインクは含めていません。",
       "このページの価格は、送料・ポイントを含みません。"
     ],
     "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・色数・対応機種は、エプソンの公式サイト（www.epson.jp）の消耗品のページで確認しています。当サイトは、商品を実際に購入・使用していません。",
-    "hub_title": "エプソン純正インク 最安値比較（カメ・サツマイモ・IC6CL80 など6色・4色パック）",
-    "hub_desc": "エプソンの純正インク（KAM-6CL カメ、SAT-6CL サツマイモ、KUI-6CL クマノミ、ITH-6CL イチョウ、IC6CL80、IC6CL70、IC4CL69 など）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
+    "hub_title": "エプソン純正インク 最安値比較（カメ・サツマイモ・IC6CL80 など パック・単品）",
+    "hub_desc": "エプソンの純正インク（KAM-6CL カメ、SAT-6CL サツマイモ、KUI-6CL クマノミ、ITH-6CL イチョウ、IC6CL80、IC6CL70、IC4CL69 などのパックと色ごとの単品）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
   },
   "groups": [
     {
@@ -174,6 +176,33 @@
       "label": "エプソン インクボトル（4色パック）",
       "note": "※ 1個あたりは、パックの値段を 4 本で割った値です。カートリッジとは別のもので、値段をカートリッジと見比べることはできません。",
       "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "bottle5",
+      "label": "エプソン インクボトル（5色パック）",
+      "note": "※ 1個あたりは、パックの値段を 5 本で割った値です。カートリッジとは別のもので、値段をカートリッジと見比べることはできません。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": [],
+      "exclude_skip": [
+        "ケンダマ"
+      ]
+    },
+    {
+      "id": "single",
+      "label": "エプソン 色ごとの単品",
+      "note": "※ 1個入りです。色と品番を確かめて選んでください。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "single-l",
+      "label": "エプソン 色ごとの単品（増量）",
+      "note": "※ 1個入りです。標準の単品とは中身の量が違います。",
+      "pack_word": "箱",
       "require_any": [],
       "forbid": []
     }
@@ -903,6 +932,2367 @@
           "official": false
         }
       ]
+    },
+    {
+      "id": "kam-bk",
+      "name": "KAM-BK（カメ ブラック）",
+      "amazon_name": "エプソン 純正 KAM-BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-C",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM",
+        "KAM-BK-L",
+        "KAM-BKL",
+        "増量",
+        "大容量",
+        "ブラックL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617330948",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-c",
+      "name": "KAM-C（カメ シアン）",
+      "amazon_name": "エプソン 純正 KAM-C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM",
+        "KAM-C-L",
+        "KAM-CL",
+        "増量",
+        "大容量",
+        "シアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617330955",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-m",
+      "name": "KAM-M（カメ マゼンタ）",
+      "amazon_name": "エプソン 純正 KAM-M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM",
+        "KAM-M-L",
+        "KAM-ML",
+        "増量",
+        "大容量",
+        "マゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617330962",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-y",
+      "name": "KAM-Y（カメ イエロー）",
+      "amazon_name": "エプソン 純正 KAM-Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-M",
+        "KAM-LC",
+        "KAM-LM",
+        "KAM-Y-L",
+        "KAM-YL",
+        "増量",
+        "大容量",
+        "イエローL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617330979",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-lc",
+      "name": "KAM-LC（カメ ライトシアン）",
+      "amazon_name": "エプソン 純正 KAM-LC",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LM",
+        "KAM-LC-L",
+        "増量",
+        "大容量",
+        "ライトシアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617330986",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-lm",
+      "name": "KAM-LM（カメ ライトマゼンタ）",
+      "amazon_name": "エプソン 純正 KAM-LM",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM-L",
+        "増量",
+        "大容量",
+        "ライトマゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617330993",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sat-bk",
+      "name": "SAT-BK（サツマイモ ブラック）",
+      "amazon_name": "エプソン 純正 SAT-BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "SAT-C",
+        "SAT-M",
+        "SAT-Y",
+        "SAT-LC",
+        "SAT-LM",
+        "SAT-BK-L",
+        "SAT-BKL",
+        "増量",
+        "大容量",
+        "ブラックL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617361348",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sat-c",
+      "name": "SAT-C（サツマイモ シアン）",
+      "amazon_name": "エプソン 純正 SAT-C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "SAT-BK",
+        "SAT-M",
+        "SAT-Y",
+        "SAT-LC",
+        "SAT-LM",
+        "SAT-C-L",
+        "SAT-CL",
+        "増量",
+        "大容量",
+        "シアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617361355",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sat-m",
+      "name": "SAT-M（サツマイモ マゼンタ）",
+      "amazon_name": "エプソン 純正 SAT-M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "SAT-BK",
+        "SAT-C",
+        "SAT-Y",
+        "SAT-LC",
+        "SAT-LM",
+        "SAT-M-L",
+        "SAT-ML",
+        "増量",
+        "大容量",
+        "マゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617361362",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sat-y",
+      "name": "SAT-Y（サツマイモ イエロー）",
+      "amazon_name": "エプソン 純正 SAT-Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "SAT-BK",
+        "SAT-C",
+        "SAT-M",
+        "SAT-LC",
+        "SAT-LM",
+        "SAT-Y-L",
+        "SAT-YL",
+        "増量",
+        "大容量",
+        "イエローL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617361379",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sat-lc",
+      "name": "SAT-LC（サツマイモ ライトシアン）",
+      "amazon_name": "エプソン 純正 SAT-LC",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "SAT-BK",
+        "SAT-C",
+        "SAT-M",
+        "SAT-Y",
+        "SAT-LM",
+        "SAT-LC-L",
+        "増量",
+        "大容量",
+        "ライトシアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617361386",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sat-lm",
+      "name": "SAT-LM（サツマイモ ライトマゼンタ）",
+      "amazon_name": "エプソン 純正 SAT-LM",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "SAT-BK",
+        "SAT-C",
+        "SAT-M",
+        "SAT-Y",
+        "SAT-LC",
+        "SAT-LM-L",
+        "増量",
+        "大容量",
+        "ライトマゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617361393",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "ith-bk",
+      "name": "ITH-BK（イチョウ ブラック）",
+      "amazon_name": "エプソン 純正 ITH-BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ITH-C",
+        "ITH-M",
+        "ITH-Y",
+        "ITH-LC",
+        "ITH-LM",
+        "ITH-BK-L",
+        "ITH-BKL",
+        "増量",
+        "大容量",
+        "ブラックL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617266797",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "ith-c",
+      "name": "ITH-C（イチョウ シアン）",
+      "amazon_name": "エプソン 純正 ITH-C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ITH-BK",
+        "ITH-M",
+        "ITH-Y",
+        "ITH-LC",
+        "ITH-LM",
+        "ITH-C-L",
+        "ITH-CL",
+        "増量",
+        "大容量",
+        "シアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617266803",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "ith-m",
+      "name": "ITH-M（イチョウ マゼンタ）",
+      "amazon_name": "エプソン 純正 ITH-M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ITH-BK",
+        "ITH-C",
+        "ITH-Y",
+        "ITH-LC",
+        "ITH-LM",
+        "ITH-M-L",
+        "ITH-ML",
+        "増量",
+        "大容量",
+        "マゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617266810",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "ith-y",
+      "name": "ITH-Y（イチョウ イエロー）",
+      "amazon_name": "エプソン 純正 ITH-Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ITH-BK",
+        "ITH-C",
+        "ITH-M",
+        "ITH-LC",
+        "ITH-LM",
+        "ITH-Y-L",
+        "ITH-YL",
+        "増量",
+        "大容量",
+        "イエローL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617266827",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "ith-lc",
+      "name": "ITH-LC（イチョウ ライトシアン）",
+      "amazon_name": "エプソン 純正 ITH-LC",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ITH-BK",
+        "ITH-C",
+        "ITH-M",
+        "ITH-Y",
+        "ITH-LM",
+        "ITH-LC-L",
+        "増量",
+        "大容量",
+        "ライトシアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617266834",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "ith-lm",
+      "name": "ITH-LM（イチョウ ライトマゼンタ）",
+      "amazon_name": "エプソン 純正 ITH-LM",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ITH-BK",
+        "ITH-C",
+        "ITH-M",
+        "ITH-Y",
+        "ITH-LC",
+        "ITH-LM-L",
+        "増量",
+        "大容量",
+        "ライトマゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617266841",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icbk80",
+      "name": "ICBK80（ブラック）",
+      "amazon_name": "エプソン 純正 ICBK80",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICC80",
+        "ICM80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80",
+        "ICBK80L",
+        "ICBK80-L",
+        "増量",
+        "大容量",
+        "ブラックL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617193932",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icc80",
+      "name": "ICC80（シアン）",
+      "amazon_name": "エプソン 純正 ICC80",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICM80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80",
+        "ICC80L",
+        "ICC80-L",
+        "増量",
+        "大容量",
+        "シアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617193949",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icm80",
+      "name": "ICM80（マゼンタ）",
+      "amazon_name": "エプソン 純正 ICM80",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80",
+        "ICM80L",
+        "ICM80-L",
+        "増量",
+        "大容量",
+        "マゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617193956",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icy80",
+      "name": "ICY80（イエロー）",
+      "amazon_name": "エプソン 純正 ICY80",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICM80",
+        "ICLC80",
+        "ICLM80",
+        "ICY80L",
+        "ICY80-L",
+        "増量",
+        "大容量",
+        "イエローL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617193963",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "iclc80",
+      "name": "ICLC80（ライトシアン）",
+      "amazon_name": "エプソン 純正 ICLC80",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICM80",
+        "ICY80",
+        "ICLM80",
+        "ICLC80L",
+        "ICLC80-L",
+        "増量",
+        "大容量",
+        "ライトシアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617193970",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "iclm80",
+      "name": "ICLM80（ライトマゼンタ）",
+      "amazon_name": "エプソン 純正 ICLM80",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICM80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80L",
+        "ICLM80-L",
+        "増量",
+        "大容量",
+        "ライトマゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617193987",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icbk69",
+      "name": "ICBK69（ブラック）",
+      "amazon_name": "エプソン 純正 ICBK69",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICC69",
+        "ICM69",
+        "ICY69",
+        "ICLC69",
+        "ICLM69",
+        "ICBK69L",
+        "ICBK69-L",
+        "増量",
+        "大容量",
+        "ブラックL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617143524",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icc69",
+      "name": "ICC69（シアン）",
+      "amazon_name": "エプソン 純正 ICC69",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK69",
+        "ICM69",
+        "ICY69",
+        "ICLC69",
+        "ICLM69",
+        "ICC69L",
+        "ICC69-L",
+        "増量",
+        "大容量",
+        "シアンL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617143548",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icm69",
+      "name": "ICM69（マゼンタ）",
+      "amazon_name": "エプソン 純正 ICM69",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK69",
+        "ICC69",
+        "ICY69",
+        "ICLC69",
+        "ICLM69",
+        "ICM69L",
+        "ICM69-L",
+        "増量",
+        "大容量",
+        "マゼンタL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617143555",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icy69",
+      "name": "ICY69（イエロー）",
+      "amazon_name": "エプソン 純正 ICY69",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK69",
+        "ICC69",
+        "ICM69",
+        "ICLC69",
+        "ICLM69",
+        "ICY69L",
+        "ICY69-L",
+        "増量",
+        "大容量",
+        "イエローL"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        500,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4988617143562",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-bk-l",
+      "name": "KAM-BK-L（カメ ブラック・増量）",
+      "amazon_name": "エプソン 純正 KAM-BK-L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-C",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617330849",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-c-l",
+      "name": "KAM-C-L（カメ シアン・増量）",
+      "amazon_name": "エプソン 純正 KAM-C-L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617330856",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-m-l",
+      "name": "KAM-M-L（カメ マゼンタ・増量）",
+      "amazon_name": "エプソン 純正 KAM-M-L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-Y",
+        "KAM-LC",
+        "KAM-LM"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617330863",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-y-l",
+      "name": "KAM-Y-L（カメ イエロー・増量）",
+      "amazon_name": "エプソン 純正 KAM-Y-L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-M",
+        "KAM-LC",
+        "KAM-LM"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617330917",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-lc-l",
+      "name": "KAM-LC-L（カメ ライトシアン・増量）",
+      "amazon_name": "エプソン 純正 KAM-LC-L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LM"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617330924",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kam-lm-l",
+      "name": "KAM-LM-L（カメ ライトマゼンタ・増量）",
+      "amazon_name": "エプソン 純正 KAM-LM-L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "KAM-BK",
+        "KAM-C",
+        "KAM-M",
+        "KAM-Y",
+        "KAM-LC"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617330931",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icbk80l",
+      "name": "ICBK80L（ブラック・増量）",
+      "amazon_name": "エプソン 純正 ICBK80L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICC80",
+        "ICM80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617193994",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icc80l",
+      "name": "ICC80L（シアン・増量）",
+      "amazon_name": "エプソン 純正 ICC80L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICM80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617194007",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icm80l",
+      "name": "ICM80L（マゼンタ・増量）",
+      "amazon_name": "エプソン 純正 ICM80L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICY80",
+        "ICLC80",
+        "ICLM80"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617194014",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icy80l",
+      "name": "ICY80L（イエロー・増量）",
+      "amazon_name": "エプソン 純正 ICY80L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICM80",
+        "ICLC80",
+        "ICLM80"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617194021",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "iclc80l",
+      "name": "ICLC80L（ライトシアン・増量）",
+      "amazon_name": "エプソン 純正 ICLC80L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICM80",
+        "ICY80",
+        "ICLM80"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617194038",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "iclm80l",
+      "name": "ICLM80L（ライトマゼンタ・増量）",
+      "amazon_name": "エプソン 純正 ICLM80L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICBK80",
+        "ICC80",
+        "ICM80",
+        "ICY80",
+        "ICLC80"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617194045",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "icbk69l",
+      "name": "ICBK69L（ブラック・増量）",
+      "amazon_name": "エプソン 純正 ICBK69L",
+      "group": "single-l",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "選んで",
+        "選べる",
+        "各色",
+        "全色",
+        "色セット",
+        "色組",
+        "色パック",
+        "6CL",
+        "5CL",
+        "4CL",
+        "4色",
+        "5色",
+        "6色",
+        "ICC69",
+        "ICM69",
+        "ICY69",
+        "ICLC69",
+        "ICLM69"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        900,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617143586",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kak-6cl",
+      "name": "KAK-6CL（カキゴオリ 6色パック）",
+      "amazon_name": "エプソン 純正 KAK-6CL",
+      "group": "multi6",
+      "note": "（6色 各1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "単品",
+        "KNI-",
+        "5色",
+        "4CL",
+        "増量",
+        "大容量",
+        "KAK-6CL-L"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        500,
+        2300
+      ],
+      "skus": [
+        {
+          "jan": "4988617517356",
+          "count": 6,
+          "units": 6,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "kni-6cl-l",
+      "name": "KNI-6CL-L（カニ 6色パックL・増量）",
+      "amazon_name": "エプソン 純正 KNI-6CL-L",
+      "group": "multi6-l",
+      "note": "（6色 各1個）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "単品",
+        "KAK-",
+        "5色",
+        "4CL",
+        "KNI-6CL-M",
+        "黒のみ",
+        "ブラックのみ"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        800,
+        3500
+      ],
+      "skus": [
+        {
+          "jan": "4988617517189",
+          "count": 6,
+          "units": 6,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "keta-5cl",
+      "name": "KETA-5CL（ケンダマ・タケトンボ 5色パック・インクボトル）",
+      "amazon_name": "エプソン 純正 KETA-5CL",
+      "group": "bottle5",
+      "note": "（5色 各1本）",
+      "must": [],
+      "not": [
+        "SAT-",
+        "ITH-",
+        "KUI-",
+        "KAM-",
+        "CL80",
+        "CL70",
+        "CL69",
+        "RDH-",
+        "MUG-",
+        "TAK-",
+        "選択",
+        "単品",
+        "4CL",
+        "6CL"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        500,
+        2300
+      ],
+      "skus": [
+        {
+          "jan": "4988617365483",
+          "count": 5,
+          "units": 5,
+          "official": false
+        }
+      ]
     }
   ],
   "compat": {
@@ -918,7 +3308,7 @@
     "intro": "お手元の<b>プリンターの型番</b>から、使える<b>エプソン純正のインク</b>を探せます。各品番には、今日の最安を添えています。",
     "notes": [
       "※ 対応する機種は、エプソンの公式サイト（www.epson.jp）の消耗品のページの、各インクの「対応製品」で確認しています。型番は公式の表記のままで、末尾の「W」「B」「R」などは本体の色を表すことがあります。",
-      "※ このサイトで価格を比べている品番だけの対応表です。色ごとの単品など、載せていない純正インクもあります。ここに無い機種や品番は、エプソンの公式サイトや取扱説明書でご確認ください。純正品だけを載せています（互換品・リサイクル品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+      "※ このサイトで価格を比べている品番だけの対応表です。載せていない純正インクもあります。ここに無い機種や品番は、エプソンの公式サイトや取扱説明書でご確認ください。純正品だけを載せています（互換品・リサイクル品は含みません）。当サイトは、商品を実際に購入・使用していません。"
     ],
     "sections": [
       {
@@ -949,12 +3339,36 @@
             "items": [
               "kam-6cl",
               "kam-6cl-m",
-              "kam-6cl-l"
+              "kam-6cl-l",
+              "kam-bk",
+              "kam-c",
+              "kam-m",
+              "kam-y",
+              "kam-lc",
+              "kam-lm",
+              "kam-bk-l",
+              "kam-c-l",
+              "kam-m-l",
+              "kam-y-l",
+              "kam-lc-l",
+              "kam-lm-l"
             ],
             "source": [
               "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-6cl.htm",
               "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-6cl-m.htm",
-              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-6cl-l.htm"
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-6cl-l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-bk.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-c.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-m.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-y.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-lc.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-lm.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-bk-l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-c-l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-m-l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-y-l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-lc-l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kam-lm-l.htm"
             ],
             "checked": "2026-12-16"
           },
@@ -972,10 +3386,22 @@
               "EP-816A"
             ],
             "items": [
-              "sat-6cl"
+              "sat-6cl",
+              "sat-bk",
+              "sat-c",
+              "sat-m",
+              "sat-y",
+              "sat-lc",
+              "sat-lm"
             ],
             "source": [
-              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-6cl.htm"
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-6cl.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-bk.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-c.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-m.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-y.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-lc.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/sat-lm.htm"
             ],
             "checked": "2026-12-16"
           },
@@ -990,10 +3416,22 @@
               "EP-811AW"
             ],
             "items": [
-              "ith-6cl"
+              "ith-6cl",
+              "ith-bk",
+              "ith-c",
+              "ith-m",
+              "ith-y",
+              "ith-lc",
+              "ith-lm"
             ],
             "source": [
-              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-6cl.htm"
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-6cl.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-bk.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-c.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-m.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-y.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-lc.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ith-lm.htm"
             ],
             "checked": "2026-12-16"
           },
@@ -1039,12 +3477,36 @@
             "items": [
               "ic6cl80",
               "ic6cl80m",
-              "ic6cl80l"
+              "ic6cl80l",
+              "icbk80",
+              "icc80",
+              "icm80",
+              "icy80",
+              "iclc80",
+              "iclm80",
+              "icbk80l",
+              "icc80l",
+              "icm80l",
+              "icy80l",
+              "iclc80l",
+              "iclm80l"
             ],
             "source": [
               "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ic6cl80.htm",
               "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ic6cl80m.htm",
-              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ic6cl80l.htm"
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ic6cl80l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icbk80.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icc80.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icm80.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icy80.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/iclc80.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/iclm80.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icbk80l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icc80l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icm80l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icy80l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/iclc80l.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/iclm80l.htm"
             ],
             "checked": "2026-12-16"
           },
@@ -1107,10 +3569,20 @@
               "PX-S505"
             ],
             "items": [
-              "ic4cl69"
+              "ic4cl69",
+              "icbk69",
+              "icc69",
+              "icm69",
+              "icy69",
+              "icbk69l"
             ],
             "source": [
-              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ic4cl69.htm"
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/ic4cl69.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icbk69.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icc69.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icm69.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icy69.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/icbk69l.htm"
             ],
             "checked": "2026-12-16"
           },
@@ -1143,7 +3615,18 @@
           {
             "bodies": [
               "EP-M552T",
-              "EP-M553T",
+              "EP-M553T"
+            ],
+            "items": [
+              "tak-4cl"
+            ],
+            "source": [
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/tak-4cl.htm"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
               "EW-M752T",
               "EW-M752TB",
               "EW-M754TB",
@@ -1153,10 +3636,44 @@
               "EW-M757TW"
             ],
             "items": [
-              "tak-4cl"
+              "tak-4cl",
+              "keta-5cl"
             ],
             "source": [
-              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/tak-4cl.htm"
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/tak-4cl.htm",
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/keta-5cl.htm"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "EP-717A",
+              "EP-719A",
+              "EP-817A",
+              "EP-819A"
+            ],
+            "items": [
+              "kak-6cl"
+            ],
+            "source": [
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kak-6cl.htm"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "EP-887AB",
+              "EP-887AP",
+              "EP-887AW",
+              "EP-889AB",
+              "EP-889AP",
+              "EP-889AW"
+            ],
+            "items": [
+              "kni-6cl-l"
+            ],
+            "source": [
+              "https://www.epson.jp/products/supply/shoumouhin/data/shoumouhin/kni-6cl-l.htm"
             ],
             "checked": "2026-12-16"
           }
