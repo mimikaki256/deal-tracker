@@ -439,17 +439,6 @@ def build(con, conf, today: str, updated: str) -> int:
         return "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{e(sub["name"])} <span class="muted small">{len(lst)}種類</span></{tag}>'
                        f'<div class="clist">{sub_cards(lst, pre)}</div>' for sub, lst in subs)
 
-    def sub_examples(lst):
-        """まとまりの代表例。括弧の中にブランド名があればそれを使う（例：おしゃれ着用洗剤（アクロン）→ アクロン）"""
-        out = []
-        for _, o in lst:
-            n = o.get("hub_name") or o["name"]
-            m = re.search(r"（(.+?)）", n)
-            x = m.group(1) if m else n
-            if x not in out:
-                out.append(x)
-        return "、".join(out[:4]) + (" ほか" if len(out) > 4 else "")
-
     def group_body_cards(g):
         """大分類ページのカード。sections があれば小見出し（食品・飲料 / ペット など）ごとに分け、先頭に目次を付ける"""
         if not g.get("sections"):
@@ -588,33 +577,11 @@ def build(con, conf, today: str, updated: str) -> int:
                                   + '<h2>ほかの入口</h2><ul class="mxs">' + "".join(f'<li><a href="../{u}">{e(n)}</a></li>' for n, u in mlinks) + '</ul>', 1,
                                   f'{"・".join(m["name"] for m in menu)}の種類の一覧です。種類を選ぶと、単位あたりの値段の比較へ移ります。', updated, [("種類からさがす", "menu/")]))
 
-    def sub_tile(g, sec, sub, lst):
-        """トップの日用品・食品・ペットのまとまりのカード。ガジェットのカード（.crow）と同じ形：写真・名前と件数・最安の単価"""
-        b = sub_best(lst)
-        return (f'<a class="card crow subtile" href="{g["id"]}/{sec["id"]}/#{sec["id"]}-{sub["id"]}">{_pic(b[0] if b else "", 64)}'
-                f'<div class="cmain"><h3>{e(sub["name"])}</h3><p class="muted small">{len(lst)}種類：{e(sub_examples(lst))}</p></div>'
-                + (f'<div class="cprice"><span class="muted small">{e(b[2])}</span><b>{e(b[1])}</b><span class="small">{e(b[3])}</span></div>' if b else "")
-                + '</a>')
-
-    def top_cards(g):
-        """トップのカード。sections のある大分類（日用品・食品・ペット）は、小見出し（中分類ページへのリンク）ごとに分ける"""
-        if not g.get("sections"):
-            return f'<div class="cards">{group_cards(g, "")}</div>'
-        out = []
-        for sec in g["sections"]:
-            tiles = "".join(sub_tile(g, sec, sub, lst) for sub, lst in sec_subs(g, sec))
-            if tiles:
-                out.append(f'<h3 class="subh">{design.badge(sec["id"])}<a href="{g["id"]}/{sec["id"]}/index.html">{e(sec["name"])}</a></h3><div class="cards">{tiles}</div>')
-        return "".join(out)
-
     def top_finder(g):
         """トップの家電の見出しの下に、型番の入力欄（/kaden/ と同じ部品）"""
         mrows = [x for cg, summ in catalogs if cg["group"] == models.GROUP == g["id"] for x in capsules.compat_index(cg, summ)]
         return models.finder_html("", updated, mrows[0]["body"], "家電の型番で、使える消耗品を探す", what=models.kinds_text(mrows), level=3) if mrows else ""
 
-    gsections = list(f'<h2>{design.badge(g["id"])}<a href="{g["id"]}/index.html">{e(g["name"])}</a></h2>{top_finder(g)}{top_cards(g)}'
-                        f'<p class="small"><a href="{g["id"]}/index.html">{e(g["name"])}をすべて見る ›</a></p>'
-                         for g in glist if g["cats"] or any(cg["id"] in caps_by_id for cg in g["catalogs"]))
     calcs = [cg for cg, _ in catalogs if cg.get("calc")]
 
     def calc_kind(cg):
@@ -683,12 +650,10 @@ def build(con, conf, today: str, updated: str) -> int:
                   + design.cards(picked)) if picked else ""
     tagline = "".join(f"<span>{e(x)}</span>" for x in re.split(r"(?<=、)", conf["site"].get("tagline", conf["site"]["title"])))
     body = (f'<section class="hero2"><div class="in"><div><h1>{tagline}</h1><p>価格を毎日記録して、1本・1GBあたりで比べています。</p>'
-            f'<form class="sbox" action="search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す" aria-label="サイト内検索"> <button type="submit">検索</button></form>'
-            f'<p class="upd">最終更新: {e(updated)}</p></div>{design.ART}</div></section>{design.genre_nav([k for k in design.GENRES if k in cands])}'
+            f'<p class="upd">最終更新: {e(updated)}</p></div>{design.ART}</div></section>{design.picker(menu, {g["id"]: top_finder(g) for g in glist})}'
             f'{today_html}<div class="sech"><h2>目的から選ぶ</h2></div>{entry}'
             + zones((f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0)}'
             f'{"<p class=small><a href=deals/index.html><b>値下がり履歴をすべて見る ›</b></a></p>" if len(recent) > 8 else ""}' if recent else ""),
-            *gsections,
             # 0e (c)：用途別は個別ページを並べず、カテゴリごとのまとまり（件数と代表例）だけ。個別は /use/ と大分類ページからたどる
             (f'<h2>用途別の最安値</h2><div class="cards">'
                + "".join(f'<a class="card subtile" href="use/index.html#{e(cid)}"><h3>{e(cats[cid]["name"])}</h3>'
