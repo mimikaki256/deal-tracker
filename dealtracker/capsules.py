@@ -698,7 +698,12 @@ def _pack_word(cat: dict, fl: dict) -> str:
     return g.get("pack_word") or cat["pack_word"]
 
 
+COUNT_UNITS = ("本", "缶", "個", "枚")  # 数えるだけの単位
+
+
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
+    if sku.get("loose") and sku["units"] == 1 and cat["unit"] in COUNT_UNITS:  # 1本・1缶が単位のもの（「1缶1本」とは書かない）
+        return f"{cat['unit']}数は出品ごと" + sku.get("note", "")
     if sku.get("loose"):  # 1本ごとの JAN（本数は出品ごと）
         return f"1{cat['count_word']}{_qty(sku['units'], cat['unit'])}、本数は出品ごと" + sku.get("note", "")
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
@@ -899,6 +904,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         singles = [o for o in offers if o["boxes"] == 1]
         box = singles[0] if singles else best  # 1箱で買う場合の、1杯あたり最安
         bulk = best if best["boxes"] > 1 and best["per_cup"] < box["per_cup"] else None
+        one = box["boxes"] == 1  # False＝1個だけの出品が無く、box にまとめ売り（ケースなど）が入っている。「1個で買う最安」とは書かない
         by_total: dict = {}
         for o in offers:
             if o["cups"] not in by_total or o["price"] < by_total[o["cups"]]["price"]:
@@ -921,14 +927,15 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         def line(o):
             return f'{_pc(o["per_unit"])}円/{pu}（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}'
         answer = (f'<div class="summary answer"><h2>今日の答え</h2><ul>'
-                  f'<li><b>1{pk}で買うなら、{pl}あたり一番安い</b>：{line(box)}</li>'
+                  + (f'<li><b>1{pk}で買うなら、{pl}あたり一番安い</b>：{line(box)}</li>' if one else
+                     f'<li><b>{pl}あたり一番安い（{box["boxes"]}{pk}のまとめ買い）</b>：{line(box)}</li><li>1{pk}だけの出品は、今日は見つかりません。</li>')
                   + (f'<li><b>まとめ買い（{bulk["boxes"]}{pk}）なら</b>：{line(bulk)}</li>' if bulk else "")
                   + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{_pc(small["per_unit"])}円/{pu}・{e(small["shop"])}） {ship(small)} {buy(small)}</li>'
                      if small is not box else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
                   + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
                      f'（1{u}で約{_mlabel(fl)}使える目安で、1{pk}で買う最安 {_pc(box["per_cup"])}円/{u} を月数で割った値）</li>'
-                     if fl.get("months") and cat.get("month_label") else "")
+                     if one and fl.get("months") and cat.get("month_label") else "")
                   + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span></li></ul></div>')
         amz = _amazon_cta(conf, cat, fl, e)
         rows_total = "".join(
@@ -943,13 +950,13 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         g_item = next(g for g in cat["groups"] if g["id"] == fl["group"])
         versus = ""  # 互換品のカタログだけ：純正品との差・注意・対応機種
         if cat.get("compatible"):
-            if fid in genuine:
+            if one and fid in genuine:
                 gc, gf, go = genuine[fid]
                 versus = (f'<div class="tablewrap"><table class="list"><thead><tr><th>1{pk}で買う最安</th><th>{pl}あたり</th><th>価格</th></tr></thead><tbody>'
                           f'<tr><td>この商品（互換品）</td><td class="num"><b>{_pc(box["per_unit"])}円</b></td><td class="num">{yen(box["price"])}</td></tr>'
                           f'<tr><td><a href="../../{gc["dir"]}/{gf["id"]}/index.html">純正品：{e(gf["name"])}</a></td><td class="num">{_pc(go["per_unit"])}円</td><td class="num">{yen(go["price"])}</td></tr>'
                           f'</tbody></table></div><p><b>{_diff_text(box["per_unit"], go["per_unit"])}</b>（{pl}あたり。送料・ポイントは含みません）</p>')
-            versus = (f'<h2>純正品との単価の差</h2>{versus or "<p>同じ品番の純正品は、いまの価格が取れていないため、差を出していません。</p>"}'
+            versus = (f'<h2>純正品との単価の差</h2>{versus or "<p>1個で買う場合の価格が、この商品か純正品のどちらかで取れていないため、差を出していません。</p>"}'
                       f'<p class="small">保証や相談先の違いは<a href="../../guide/genuine-vs-compatible/index.html">純正品と互換品の違い</a>で説明しています。</p>'
                       + "".join(f"<p>※ {e(x)}</p>" for x in fl.get("cautions", []))
                       + (f'<h2>対応するプリンター</h2><p>{e("、".join(fl["fits"]))}</p><p class="muted small">出典：<a href="{e(fl["source"])}" target="_blank" rel="noopener">メーカー公式の製品ページ</a>（{e(fl["checked"])} 確認）</p>'
@@ -989,23 +996,31 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         def month_td(s):
             if not monthly:
                 return ""
-            m = s["fl"].get("months")
+            m = s["fl"].get("months") if s["box"]["boxes"] == 1 else None
             return (f'<td class="num">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{_mlabel(s["fl"])}</div></td>'
                     if m else '<td class="num muted">―</td>')
 
         def packs_short(fl):
+            if all(s.get("loose") for s in fl["skus"]) and fl["skus"][0]["units"] == 1 and u in COUNT_UNITS:
+                return f"{u}数は出品ごと"
             if all(s.get("loose") for s in fl["skus"]):
                 return f"1{cw}{_qty(fl['skus'][0]['units'], u)}・本数は出品ごと"
             return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
+
+        def price_tds(s):
+            """「1個で買う最安」と「まとめ買いの最安」の 2 列。1個だけの出品が無い商品は、左を「―」にして、まとめ売りを右に出す"""
+            box, bulk = (s["box"], s["bulk"]) if s["box"]["boxes"] == 1 else (None, s["box"])
+            return ((f'<td class="num"><b>{_pc(box["per_unit"])}円</b><div class="muted small">{box["cups"]}{u}分 {yen(box["price"])}</div></td>'
+                     if box else '<td class="num muted">―</td>')
+                    + (f'<td class="num">{_pc(bulk["per_unit"])}円<div class="muted small">{bulk["boxes"]}{pk} {yen(bulk["price"])}</div></td>'
+                       if bulk else '<td class="num muted">―</td>'))
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(s["img"], 48)}</td><td class="nm"><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
             f'<div class="muted small">{e(packs_short(s["fl"]))}</div>{_amazon_mini(conf, cat, s["fl"], e)}</td>'
-            f'<td class="num"><b>{_pc(s["box"]["per_unit"])}円</b><div class="muted small">{s["box"]["cups"]}{u}分 {yen(s["box"]["price"])}</div></td>'
-            + (f'<td class="num">{_pc(s["bulk"]["per_unit"])}円<div class="muted small">{s["bulk"]["boxes"]}{pk} {yen(s["bulk"]["price"])}</div></td>'
-               if s["bulk"] else '<td class="num muted">―</td>')
+            + price_tds(s)
             + month_td(s)
             + ((f'<td class="num">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
-                if s["fl"]["id"] in genuine else '<td class="num muted">―</td>') if cat.get("compatible") else "")
+                if s["fl"]["id"] in genuine and s["box"]["boxes"] == 1 else '<td class="num muted">―</td>') if cat.get("compatible") else "")
             + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
@@ -1053,10 +1068,12 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         top = design.sizes([row(best[i]) for i in ids if i in best], pl)
     elif mode == "one" and xs:
         main, lines = row(xs[0]), []
+        if xs[0]["box"]["boxes"] > 1:
+            main["label"] = f'きょうの最安（{xs[0]["box"]["boxes"]}{xs[0]["pk"]}のまとめ買い）'
         many = min([s["bulk"] for s in summary if s["bulk"]], key=lambda o: o["per_cup"], default=None)
         if many and many["per_cup"] < xs[0]["box"]["per_cup"] and _pc(many["per_unit"]) != main["per"]:
             ms = next(s for s in summary if s["bulk"] is many)
-            main["label"] = f'きょうの最安（1{ms["pk"]}で買う場合）'
+            main.setdefault("label", f'きょうの最安（1{ms["pk"]}で買う場合）')
             lines.append(f'まとめ買いなら <b>{_pc(many["per_unit"])}円/{pu}</b>（<a href="{ms["fl"]["id"]}/index.html">{e(ms["fl"]["name"])}</a> {amount(many)}分 {yen(many["price"])}）')
         if not main["free"]:
             fr = min([(o["per_cup"], o["price"], s["fl"]["name"], s["fl"]["id"], o) for s in summary for o in s["offers"] if o["shipping"] == 2 and o["boxes"] == 1],
