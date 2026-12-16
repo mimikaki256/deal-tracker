@@ -334,6 +334,10 @@ def build(con, conf, today: str, updated: str) -> int:
     uses = _uses(conf, cats, enriched, write, updated)
     from . import capsules, models, netsuper
     _cross_units(conf, capsules.load_catalogs(conf))
+    # 今日のデータがあるカタログが 2 つ未満の比較ページは作られない（_cross）ので、カタログのページからリンクしない
+    live = {cg["id"] for cg in capsules.load_catalogs(conf) if capsules._current(con, cg["id"], today)}
+    for x in conf.get("cross_pages", []):
+        x["_off"] = sum(c in live for c in x["catalogs"]) < 2
     catalogs = []  # (カタログ, 商品ごとのまとめ)。データがあるものだけ
     for cg in capsules.load_catalogs(conf):
         summ = capsules.build_pages(con, conf, cg, today, updated, write)

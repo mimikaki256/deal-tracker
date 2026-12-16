@@ -1011,7 +1011,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     bodies = [x["body"] for x in compat_index(cat, summary)]
     finder = models.finder_html("../", updated, bodies[0], f'本体の型番で、使える{cp.get("kind", cat["hub_name"])}を探す') if bodies else ""
     # このカタログを含むブランド横断の比較ページ（config の cross_pages）へのリンク
-    cross = [x for x in conf.get("cross_pages", []) if cat["id"] in x.get("catalogs", [])]
+    cross = [x for x in conf.get("cross_pages", []) if cat["id"] in x.get("catalogs", []) and not x.get("_off")]
     cross_link = (f'<p class="small">ほかのブランドと比べる：'
                   + "・".join(f'<a href="../{e(x["id"])}/index.html">{e(x["label"])} ›</a>' for x in cross)
                   + "</p>" if cross else "")
