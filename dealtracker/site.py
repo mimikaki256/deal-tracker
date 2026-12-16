@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import design
 from . import db as dbm
 from . import picks as picksm
-from .capsules import _pc, _qty, _rakuten
+from .capsules import _pc, _per100, _qty, _rakuten
 from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -875,12 +875,14 @@ def _catalog_card(cg, caps, pre="") -> str:
     """カタログ（1杯・1本あたり比較）のカード"""
     cb = min(caps, key=lambda s: s["box"]["per_cup"])
     cu, cpk = cg["unit"], cg["pack_word"]
+    per100 = _per100(cg, cb["fl"], cb["box"])  # お酒など、容量（ml）を書いたカタログだけ
     # 1行のリスト：写真（いちばん安い商品）・名前と件数・最安単価（.clist の中ではリスト、.cards の中ではカードとして表示）
     return (f'<a class="card crow" href="{pre}{cg["dir"]}/index.html">{_pic(cb.get("img"), 80)}'
             f'<div class="cmain"><h3>{e(cg["card_title"])}</h3>'
             f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を{cg["per_label"]}あたりで比較</p></div>'
             f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{_pc(cb["box"]["per_unit"])}円/{cg["price_unit"]}</b>'
-            f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
+            + (f'<span class="muted small">{per100}</span>' if per100 else "")
+            + f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
 
 
 # 選び方ガイドの分類（0h）。記事の先頭に <!-- tag: gadget|daily|kaden|howto --> があればそれを使い、無ければ slug をこの表で上から判定する。
