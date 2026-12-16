@@ -1,6 +1,6 @@
 """見た目の部品（2026-12-16 のデザイン）：ロゴ、ジャンルの色とアイコン、トップの絵、「きょうの最安」のカード。
 
-- ジャンルは 5 つ（GENRES）。大分類 daily は中分類（食品・飲料／日用品／ペット）で分ける
+- ジャンルは 6 つ（GENRES）。大分類 daily は中分類（食品・飲料／お酒／日用品／ペット）で分ける
 - 一覧ページの先頭の大きなカード（answer）は、そのページの商品どうしが「どれを買ってもよい」ときだけ出す（answer_mode）。
   本体の型番で買う物が決まる消耗品は、最安の 1 つを大きく出すと別の機種用を買うおそれがあるので、型番の入力欄を先頭にする
 - 「おすすめ」「人気」とは書かない。価格は取得できた出品の中での単位あたりの最安
@@ -17,6 +17,8 @@ GENRES = {
               "svg": '<path d="M7 3h7l4 4.500V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8.500 6.500v3M11.500 6.500v3M14.500 7.500v2M8.500 16.500h6"/>'},
     "food": {"name": "食品・飲料", "c": "#B9560F", "b": "#FCEBDB", "url": "daily/food/", "ex": "水・コーヒーなど",
             "svg": '<path d="M9 3h6M10 3v3.5L7.5 10v9.5A1.5 1.5 0 0 0 9 21h6a1.5 1.5 0 0 0 1.5-1.5V10L14 6.5V3M7.5 13h9"/>'},
+    "sake": {"name": "お酒", "c": "#8A6A00", "b": "#FBF0CC", "url": "daily/sake/", "ex": "ビール・缶チューハイなど",
+            "svg": '<path d="M6 8h9v11a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2V8ZM15 11h2.500a1.500 1.500 0 0 1 1.500 1.500v3a1.500 1.500 0 0 1-1.500 1.500H15M9 12v5M12 12v5M6 8a2.500 2.500 0 0 1 1-4.500 3 3 0 0 1 5-.5 2.500 2.500 0 0 1 3 5"/>'},
     "home": {"name": "日用品", "c": "#0E6B66", "b": "#DCEFEB", "url": "daily/home/", "ex": "洗剤・紙製品など",
             "svg": '<path d="M8 9h8l1.5 3v7.5A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5V12L8 9ZM10 9V5.5h4.5L17 7M10 3h4"/>'},
     "pet": {"name": "ペット", "c": "#A23C66", "b": "#F9E4EC", "url": "daily/pet/", "ex": "おやつ・猫砂など",
@@ -41,6 +43,8 @@ ART = '''<svg class="art" viewBox="0 0 430 270" role="img" aria-label="価格が
 <g><rect x="84" y="200" width="78" height="50" rx="8" fill="#2F3E50"/><rect x="92" y="208" width="40" height="22" rx="4" fill="#F1F4F7"/><path d="M98 219h26" stroke="#2B5FB0" stroke-width="4" stroke-linecap="round"/><g fill="#FFC94A"><rect x="94" y="238" width="7" height="12"/><rect x="105" y="238" width="7" height="12"/><rect x="116" y="238" width="7" height="12"/><rect x="127" y="238" width="7" height="12"/></g></g>
 <g><path d="M318 178h60l10 18v46a8 8 0 0 1-8 8h-64a8 8 0 0 1-8-8v-46Z" fill="#E99A5B"/><path d="M308 196h80" stroke="#C9752F" stroke-width="3"/><path d="M338 178h20v30l-10-7-10 7Z" fill="#FBE3CD"/></g>
 </svg>'''
+MENU_ORDER = ["food", "sake", "home", "pet", "gadget", "kaden"]  # 「種類からさがす」とトップに並べる順
+SAKE_NOTE = "お酒は20歳になってから。20歳未満の方の飲酒は法律で禁止されています。"
 LEAD = "<!--lead-->"  # この場所に、選び方ガイドへのリンクと目次を入れる（site._with_guides・_with_toc）
 
 
@@ -176,6 +180,52 @@ def genre_nav(ids) -> str:
         f'<small>{e(GENRES[k]["ex"])}</small></span></a>' for k in ids) + '</nav>')
 
 
+def tiles(m: dict, pre: str) -> str:
+    """1 つのジャンルの種類（写真＋短い名前）。m は {id, name, url, items: [(名前, URL, 写真)]}。pre はルートへの相対パス"""
+    def pic(u):
+        return (f'<img src="{e(u)}" alt="" width="60" height="60" loading="lazy" decoding="async">' if u
+                else '<span class="np" aria-hidden="true"></span>')
+    return ((f'<p class="snote">{SAKE_NOTE}</p>' if m["id"] == "sake" else "")
+            + '<ul class="kt">' + "".join(f'<li><a href="{pre}{e(u)}">{pic(img)}<b>{e(n)}</b></a></li>' for n, u, img in m["items"]) + '</ul>'
+            + f'<p class="kall"><a href="{pre}{m["url"]}index.html">{e(m["name"])}をすべて見る ›</a></p>')
+
+
+# 「種類からさがす」（全ページのヘッダー）。中身は assets/menu.json から、開くときに読む。読めないときは /menu/ へ移る
+MENU_JS = r"""(function(){
+var b=document.querySelector(".mbtn");if(!b||!window.HTMLDialogElement||!window.fetch)return;
+var root=new URL("../",b.href).href,D=null,d=null,busy=false;
+function el(t,c,x){var n=document.createElement(t);if(c)n.className=c;if(x)n.textContent=x;return n}
+function load(){return D?Promise.resolve(D):fetch(b.getAttribute("data-src")).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(x){return D=x})}
+function link(n,u,img,c){var a=el("a",c);a.href=root+u;
+if(img!==undefined){var p;if(img){p=el("img");p.src=img;p.alt="";p.width=p.height=46;p.loading="lazy"}else p=el("span","np");a.appendChild(p)}
+a.appendChild(el("b","",n));return a}
+function show(i){var g=D.genres[i],r=d.querySelector(".mr");r.textContent="";r.scrollTop=0;
+[].forEach.call(d.querySelectorAll(".ml button"),function(x,j){x.setAttribute("aria-pressed",i===j)});
+r.appendChild(el("h3","",g.name));if(g.note)r.appendChild(el("p","snote",g.note));
+var l=el("div","mk");g.items.forEach(function(x){l.appendChild(link(x[0],x[1],x[2]))});r.appendChild(l);
+r.appendChild(link(g.name+"をすべて見る",g.url,undefined,"mall"));
+r.appendChild(el("h3","mo","ほかの入口"));l=el("div","mx");D.links.forEach(function(x){l.appendChild(link(x[0],x[1]))});r.appendChild(l)}
+function make(){d=el("dialog","menu");d.setAttribute("aria-labelledby","menut");
+var h=el("div","mh"),t=el("h2","","種類からさがす"),x=el("button","mc","× 閉じる"),m=el("div","mb"),l=el("div","ml");
+t.id="menut";x.type="button";x.onclick=function(){d.close()};h.appendChild(t);h.appendChild(x);
+l.setAttribute("role","group");l.setAttribute("aria-label","ジャンル");
+D.genres.forEach(function(g,i){var q=el("button","g-"+g.id);q.type="button";q.innerHTML=g.icon;q.appendChild(el("b","",g.name));q.onclick=function(){show(i)};l.appendChild(q)});
+m.appendChild(l);m.appendChild(el("div","mr"));d.appendChild(h);d.appendChild(m);document.body.appendChild(d);
+d.addEventListener("click",function(v){if(v.target===d)d.close()});
+d.addEventListener("close",function(){var s=document.documentElement;s.classList.remove("mopen");s.style.paddingRight="";b.setAttribute("aria-expanded","false");b.focus()});
+var here=[location.href].concat([].map.call(document.querySelectorAll(".crumb a"),function(a){return a.href})),n=-1,f=0;
+D.genres.forEach(function(g,i){if(g.id==="home")f=i;if(here.some(function(u){return u.split("#")[0].indexOf(root+g.url)===0}))n=i});show(n<0?f:n)}
+function open(){if(busy||d&&d.open)return;busy=true;load().then(function(){busy=false;if(!d)make();
+var s=document.documentElement,w=innerWidth-s.clientWidth;s.classList.add("mopen");if(w>0)s.style.paddingRight=w+"px";
+d.showModal();b.setAttribute("aria-expanded","true");var c=d.querySelector('.ml [aria-pressed="true"]');if(c)c.focus()}).catch(function(){location.href=b.href})}
+b.setAttribute("role","button");b.setAttribute("aria-haspopup","dialog");b.setAttribute("aria-expanded","false");
+b.addEventListener("click",function(v){if(v.ctrlKey||v.metaKey||v.shiftKey||v.button)return;v.preventDefault();open()});
+b.addEventListener("keydown",function(v){if(v.key===" "){v.preventDefault();open()}});
+})();
+"""
+MENU_VER = hashlib.sha1(MENU_JS.encode()).hexdigest()[:8]
+
+
 CSS = "\n" + "".join(f'.g-{k}{{--gc:{g["c"]};--gb:{g["b"]}}}' for k, g in GENRES.items()) + """
 .mark{width:34px;height:34px;flex:none;margin-right:10px}header .logo{display:inline-flex;align-items:center}.ic{width:24px;height:24px;display:block}
 .gi{display:inline-grid;place-items:center;width:34px;height:34px;margin-right:10px;border-radius:10px;background:var(--gb);color:var(--gc);vertical-align:-3px}.gi .ic{width:21px;height:21px}
@@ -202,5 +252,22 @@ CSS = "\n" + "".join(f'.g-{k}{{--gc:{g["c"]};--gb:{g["b"]}}}' for k, g in GENRES
 .gnav{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.gnav a{grid-column:span 2;flex-direction:column;gap:6px;padding:12px 4px;text-align:center}.gnav a:nth-child(n+4){grid-column:span 3}.gnav b{font-size:.86rem}.gnav small{font-size:.7rem}
 .pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pc .ph{height:146px}.pc .ph img{width:104px;height:104px}.pc .tag{left:7px;top:7px;font-size:.72rem}.pc .bd{padding:10px 11px 12px}.pc .nm{font-size:.86rem}.up{font-size:1.35rem}.sech h2{font-size:1.2rem}
 .ans{display:block;padding:14px 16px 16px}.ans .ph{float:right;margin:30px -4px 4px 10px}.ans .ph img{width:108px;height:108px}.ans .nm{font-size:1rem}.ans .big{font-size:2.3rem}.ans .act{clear:both;padding-top:12px}.run{grid-template-columns:minmax(0,1fr);gap:8px}.run a{gap:10px;padding:10px 12px}.run img{width:52px;height:52px}.run .t{font-size:.88rem}.run .p{font-size:1.12rem}}
+header .wrap{flex-wrap:nowrap;gap:16px;justify-content:flex-start}header .logo{flex:none;min-height:44px}
+.mbtn{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:.95rem;line-height:1.3;text-decoration:none;white-space:nowrap}.mbtn:hover{background:var(--acch);color:#fff}.mbtn svg{width:18px;height:18px;flex:none}
+.hs{flex:1;min-width:0;display:flex;max-width:560px;margin-left:auto;border:1px solid var(--iline);border-radius:12px;overflow:hidden;background:var(--ibg)}.hs:focus-within{outline:3px solid var(--acc);outline-offset:2px}
+.hs input{flex:1;min-width:0;min-height:44px;border:0;background:none;padding:0 14px;font:inherit;font-size:1rem;line-height:1.4;color:var(--ink);outline:0}.hs button{flex:none;min-height:44px;border:0;padding:0 18px;background:#DCEFEB;color:var(--acc);font:inherit;font-weight:700;font-size:.95rem;cursor:pointer}.hs button:hover{background:#c9e4de}
+.mopen{overflow:hidden}.menu{width:min(960px,calc(100vw - 48px));max-width:none;height:min(720px,calc(100dvh - 48px));max-height:none;margin:auto;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink)}.menu[open]{display:flex;flex-direction:column}.menu::backdrop{background:rgba(20,28,30,.55)}
+.menu button{font:inherit;cursor:pointer}.mh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}.mh h2{margin:0;padding:0;border:0;font-size:1.1rem}.mh .mc{min-height:44px;padding:0 16px;border:1px solid var(--iline);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:.92rem}
+.mb{flex:1;min-height:0;display:flex}.ml{flex:none;width:200px;overflow:auto;overscroll-behavior:contain;background:#E9E8E2}.ml button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-bottom:1px solid #D9D7CF;border-left:4px solid transparent;background:none;color:var(--gc);text-align:left;font-size:.95rem;line-height:1.4}.ml button b{color:var(--ink)}.ml [aria-pressed=true]{background:var(--card);border-left-color:var(--gc)}.ml button:focus-visible{outline-offset:-4px}
+.mr{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 28px}.mr h3{margin:0 0 6px;font-size:1.1rem}.mr .mo{margin-top:28px}.mr a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.45}.mr a:hover b{color:var(--acc)}.mr a:after{content:"›";margin-left:auto;color:var(--acc);font-size:1.2rem}.mr a b{min-width:0;overflow-wrap:anywhere}.mr img,.mr .np{flex:none;width:46px;height:46px}.mr .mall b{color:var(--acc)}.mr a:focus-visible{outline-offset:-3px}
+.mk,.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.np{display:block;border-radius:10px;background:#EFEDE6}
+.snote{margin:6px 0 12px;padding:10px 14px;background:#FBF0CC;border-radius:12px;color:var(--ink);font-size:.92rem;font-weight:700;line-height:1.6}
+.kt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(124px,1fr));gap:12px}.kt li{min-width:0;display:flex}.kt a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 8px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;text-align:center;font-size:.9rem;line-height:1.4}.kt a:hover{border-color:var(--acc)}.kt img,.kt .np{width:72px;height:72px;object-fit:contain;flex:none}.kt b{max-width:100%;overflow-wrap:anywhere}
+.kall{margin:10px 0 0}.kall a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.95rem}
+.mxs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:0 28px}.mxs a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-weight:700;text-decoration:none}
+@media(max-width:760px){header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:space-between}header .logo{font-size:1.06rem;letter-spacing:.02em}header .mark{width:32px;height:32px;margin-right:8px}.mbtn{min-height:44px;padding:0 12px;font-size:.875rem}.hs{flex:1 0 100%;max-width:none}
+.menu{width:100vw;height:100dvh;margin:0;border-radius:0}.mh{padding-left:16px}.ml{width:112px}.ml button{flex-direction:column;justify-content:center;gap:3px;padding:10px 6px 10px 2px;text-align:center;font-size:.82rem}.mr{padding:12px 16px 28px}.mk,.mx{grid-template-columns:minmax(0,1fr)}
+.kt{grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.kt a{padding:9px 3px;gap:5px;border-radius:12px;font-size:.75rem;line-height:1.35}.kt img,.kt .np{width:56px;height:56px}}
+@media(max-width:350px){header .mark{margin-right:5px;width:28px}header .logo{font-size:.95rem}.mbtn{padding:0 9px;font-size:.8rem}.kt{grid-template-columns:repeat(3,minmax(0,1fr))}.ml{width:96px}}
 @media(max-width:350px){.hero2 h1{font-size:1.28rem}.run img{display:none}.gnav b{font-size:.78rem}.sech{flex-wrap:wrap}}
 """

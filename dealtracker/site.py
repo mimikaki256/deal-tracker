@@ -90,7 +90,7 @@ def groups(conf) -> list[dict]:
     tops = ([c["id"] for c in conf["categories"]] + [cg["dir"] for cg in load_catalogs(conf)]
             + [g["id"] for g in conf.get("groups", [])]
             + [x["id"] for x in conf.get("cross_pages", [])]
-            + ["about", "assets", "deals", "guide", "item", "netsuper", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
+            + ["about", "assets", "deals", "guide", "item", "menu", "netsuper", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
     dup = sorted({t for t in tops if tops.count(t) > 1})
     if dup:
         raise ValueError(f"URL（最上位のフォルダ）が重なるカテゴリ／カタログ: {dup}")
@@ -157,21 +157,22 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{design.LOGO}{e(site.get('name', site['title']))}</a>
-<nav>{cats}<a href="{r}deals/index.html">値下がり</a><a href="{r}guide/index.html">選び方ガイド</a><a href="{r}search/index.html">検索</a></nav>
+<a class="mbtn" href="{r}menu/index.html" data-src="{r}assets/menu.json?v={re.sub(r"[^0-9]", "", updated)}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>種類からさがす</a>
+<form class="hs" action="{r}search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す" aria-label="サイト内検索"><button type="submit">検索</button></form>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}{"・もしもアフィリエイト" if site.get("moshimo_rakuten_id") else ""}等）を利用しています。</div>
 <main class="wrap">
 {crumb_html}{body}
 </main>
 {band}<footer><div class="wrap">
-<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a></p>
+<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a><a href="{r}search/index.html">検索</a><a href="{r}menu/index.html">種類からさがす</a></p>
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}{rakuten_impression(conf, body)}
-{SWIPE_JS}{TOC_JS}
+{SWIPE_JS}{TOC_JS}<script src="{r}assets/menu.js?v={design.MENU_VER}" defer></script>
 </body></html>"""
 
 
@@ -229,6 +230,7 @@ def build(con, conf, today: str, updated: str) -> int:
     (SITE_DIR / "assets").mkdir(parents=True)
     (SITE_DIR / "assets" / "style.css").write_text(CSS, encoding="utf-8")
     (SITE_DIR / "assets" / "favicon.svg").write_text(design.FAVICON, encoding="utf-8")
+    (SITE_DIR / "assets" / "menu.js").write_text(design.MENU_JS, encoding="utf-8")
     static = SITE_DIR.parent / "static"  # Search Console の確認ファイルなど、そのままルートに置くもの
     if static.is_dir():
         for f in static.iterdir():
@@ -549,6 +551,43 @@ def build(con, conf, today: str, updated: str) -> int:
         img = best[4] or next((c[4] for c in sorted(cands, key=lambda c: (c[0] != main, c[1])) if c[4]), "")
         return img, best[2], best[3], best[5]
 
+    def sub_pic(lst):
+        """まとまりの写真。単価の代表が無いとき（互換品だけなど）は、最初に見つかった写真"""
+        b = sub_best(lst)
+        return (b[0] if b else "") or next((s["img"] for k, o in lst if k == "cg" for s in caps_by_id[o["id"]] if s.get("img")), "")
+
+    def genre_menu():
+        """「種類からさがす」の中身。ジャンル（design.MENU_ORDER）ごとの種類（名前, ルートからの URL, 写真）。中身の無いジャンルは出さない。
+        名前は config の subs（中分類の無いガジェットはカテゴリ）の short、無ければ name"""
+        out = []
+        for k in design.MENU_ORDER:
+            xs = []
+            for g in glist:
+                if g["id"] == k and not g.get("sections"):
+                    xs += [(o.get("short") or o.get("hub_name") or o["name"], f'{o.get("dir") or o["id"]}/', sub_pic([(t, o)]))
+                           for t, o in [("cat", c) for c in g["cats"]] + [("cg", cg) for cg in g["catalogs"] if cg["id"] in caps_by_id]]
+                for s in g.get("sections", []):
+                    if k != (s["id"] if g["id"] == "daily" else g["id"]):
+                        continue
+                    subs = sec_subs(g, s)
+                    xs += [(sub.get("short") or sub["name"], f'{g["id"]}/{s["id"]}/' + (f'#{s["id"]}-{sub["id"]}' if len(subs) > 1 else ""), sub_pic(lst))
+                           for sub, lst in subs]
+            if xs:
+                out.append({"id": k, "name": design.GENRES[k]["name"], "url": design.GENRES[k]["url"], "items": xs})
+        return out
+
+    menu = genre_menu()
+    mlinks = ([("値下がり履歴", "deals/")] + ([("ランキング", "ranking/")] if ranking else []) + ([("選び方ガイド", "guide/")] if guides else [])
+              + ([("本体の型番から消耗品を探す", "taiou/")] if taiou else []) + ([("用途別の最安値", "use/")] if uses else [])
+              + ([("週次まとめ", "weekly/")] if weekly else []) + [(g["name"], f'{g["id"]}/') for g in glist])
+    _write("assets/menu.json", json.dumps(
+        {"genres": [{**m, "icon": design.icon(m["id"]), **({"note": design.SAKE_NOTE} if m["id"] == "sake" else {})} for m in menu], "links": mlinks},
+        ensure_ascii=False, separators=(",", ":")))
+    write("menu/index.html", page(conf, "種類からさがす", "<h1>種類からさがす</h1><p>さがしている物の種類を選ぶと、単位あたりの値段の比較へ移ります。</p>"
+                                  + "".join(f'<h2 id="{m["id"]}">{design.badge(m["id"])}{e(m["name"])}</h2>{design.tiles(m, "../")}' for m in menu)
+                                  + '<h2>ほかの入口</h2><ul class="mxs">' + "".join(f'<li><a href="../{u}">{e(n)}</a></li>' for n, u in mlinks) + '</ul>', 1,
+                                  f'{"・".join(m["name"] for m in menu)}の種類の一覧です。種類を選ぶと、単位あたりの値段の比較へ移ります。', updated, [("種類からさがす", "menu/")]))
+
     def sub_tile(g, sec, sub, lst):
         """トップの日用品・食品・ペットのまとまりのカード。ガジェットのカード（.crow）と同じ形：写真・名前と件数・最安の単価"""
         b = sub_best(lst)
@@ -716,7 +755,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if s.get("adsense_client"):  # 広告枠の販売者の宣言。番号は公開情報
         _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
