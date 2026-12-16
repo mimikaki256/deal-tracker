@@ -622,11 +622,13 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
             continue
         monthly = bool(cat.get("month_label")) and all(f.get("months") for f in fls)
         best: dict = {}
+        vals = []  # (日付, 商品, 値)
         for r in rows:
             fl = fmap.get(r["flavor"])
             if not fl or fl["group"] != g["id"]:
                 continue
             v = r["v"] / fl["months"] if monthly else r["v"] * sc
+            vals.append((r["date"], r["flavor"], v))
             if r["date"] not in best or v < best[r["date"]]:
                 best[r["date"]] = v
         series = [{"date": dt, "min_price": round(best[dt], 1)} for dt in sorted(best)]
@@ -639,8 +641,19 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
             out += head + f'<p class="muted small">記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分。2日分以上たまるとグラフを表示します。</p>'
             continue
         a, b = series[0]["min_price"], series[-1]["min_price"]
-        out += (head + f'<p class="small">{ul}あたりの最安：{series[0]["date"][5:].replace("-", "/")} {_pc(a)}円 → '
-                f'<b>{series[-1]["date"][5:].replace("-", "/")} {_pc(b)}円</b>（{(b - a) / a * 100:+.1f}%）</p>'
+        # 途中で載せた商品があると、値段が変わっていなくても最安が下がって見える。変化率は、最初の日からある商品だけで出す
+        d0, d1 = series[0]["date"], series[-1]["date"]
+        old = {f for dt, f, _ in vals if dt == d0}
+        added = len({f for _, f, _ in vals} - old)
+        if added:
+            same = [v for dt, f, v in vals if dt == d1 and f in old]
+            note = f'途中から記録した {added} 商品を含む。' + (
+                f'最初の日からある {len(old)} 商品だけで比べると {_pc(a)}円 → {_pc(round(min(same), 1))}円、{(round(min(same), 1) - a) / a * 100:+.1f}%'
+                if same else "記録する商品が変わったため、変化率は出していません")
+        else:
+            note = f"{(b - a) / a * 100:+.1f}%"
+        out += (head + f'<p class="small">{ul}あたりの最安：{d0[5:].replace("-", "/")} {_pc(a)}円 → '
+                f'<b>{d1[5:].replace("-", "/")} {_pc(b)}円</b>（{note}）</p>'
                 f'<figure class="diagram">{chart_svg(series, h=160, dec=1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
                 f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
     if not out:
