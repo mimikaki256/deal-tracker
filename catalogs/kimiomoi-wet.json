@@ -47,6 +47,7 @@
     "(?<!\\d)(\\d{1,2})(?:個|コ|袋|箱|パック)(?!入)"
   ],
   "max_packs": 40,
+  "sets_query": true,
   "unit_price_range": [
     1.5,
     30
