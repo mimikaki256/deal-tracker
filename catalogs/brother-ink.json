@@ -1,0 +1,638 @@
+{
+  "id": "brother-ink",
+  "enabled": true,
+  "group": "kaden",
+  "section": "parts",
+  "dir": "brother-ink",
+  "about_label": "プリンターの純正インク（ブラザー）",
+  "about_unit_note": "プリンターのインクは1個あたり（4色パックは色数で割った値）",
+  "nav_label": "プリンターの純正インク（ブラザー）",
+  "hub_name": "プリンターの純正インク（ブラザー）",
+  "card_title": "プリンターの純正インク（ブラザー）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "パック",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)([124-9]|1\\d|20)(?:色(?!対応)|個|本|コ)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ|箱|パック|セット|点|本)",
+    "(?<!\\d)(\\d{1,2})(?:個|コ|箱|パック|点|本)(?:セット|組)",
+    "(?<!\\d)(\\d{1,2})セット",
+    "(?<!\\d)(\\d{1,2})箱"
+  ],
+  "qty_rewrite": [
+    [
+      "ブラック[/・]?2(?:個|本)セット",
+      "ブラック2個入"
+    ]
+  ],
+  "max_packs": 10,
+  "unit_price_range": [
+    700,
+    3000
+  ],
+  "sets_query": true,
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "ブラザー 純正 インクカートリッジ",
+  "amazon_hub_label": "Amazonでブラザーの純正インクを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "バラ売り",
+    "バラウリ",
+    "パッケージ破棄",
+    "互換",
+    "汎用",
+    "非純正",
+    "純正品ではありません",
+    "リサイクル",
+    "再生",
+    "詰め替え",
+    "詰替",
+    "つめかえ",
+    "エコリカ",
+    "ECORICA",
+    "ジット",
+    "JIT",
+    "プレジール",
+    "サンワサプライ",
+    "エレコム",
+    "純正同等",
+    "純正品同等",
+    "同等品",
+    "代用",
+    "箱なし",
+    "箱無し",
+    "箱ナシ",
+    "箱潰れ",
+    "箱つぶれ",
+    "外箱なし",
+    "バルク",
+    "開封",
+    "期限切",
+    "使用済",
+    "空カートリッジ",
+    "インクのみ",
+    "並行輸入",
+    "海外",
+    "福袋",
+    "ブラザー対応",
+    "BROTHER対応",
+    "様限定",
+    "法人限定",
+    "個人宅届け不可",
+    "個人宅配送不可",
+    "リセッター",
+    "リインク"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "ブラザー純正インク {name} の最安値（1個あたり）",
+    "item_intro": "ブラザーのプリンター用の純正インク「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "ブラザー純正 {name} 最安値・価格比較",
+    "item_desc": "ブラザーの純正インク「{name}」の最安値を比較。今日は1個あたり{per}円から。送料無料の最安、まとめ買いの最安、対応するプリンターもわかります。",
+    "item_notes": [
+      "※ 品番・個数・対応機種は、ブラザーの公式オンラインショップ（direct.brother.co.jp）の商品ページで確認しています。公式の商品ページに JANコードの記載が無いため、JANコードは、複数の販売ページの品番の表記と合うことを確かめて使っています。何パックかは商品名から自動で読み取っており、読み取れない出品や、互換品・リサイクル品・詰め替えインクと書かれた出品は除外しています。",
+      "※ 純正品かどうかの判定は、JANコードと商品名によるものです。ご購入の前に、販売ページで純正品の表記をご確認ください。",
+      "※ お使いのプリンターで使えるかは、本体の型番と、ブラザーの公式情報でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "ブラザー純正インクの最安値比較（1個あたり）",
+    "hub_intro": "ブラザーのプリンター・複合機で使う<b>純正インク</b>（LC411・LC3111）を、品番ごとに<b>1個あたりの価格</b>で比べています。4色パック・ブラック2個パック・色ごとの単品を、見出しを分けて載せています。",
+    "hub_points": [
+      "プリンターの機種によって使える品番が決まっています。LC411 と LC3111 は使える機種が違います。本体の型番から探せる対応表を載せています。",
+      "4色パックの「1個あたり」は、パックの値段を 4 個（ブラック・シアン・マゼンタ・イエロー 各1個）で割った値です。",
+      "1色だけ減ったときは単品、4色とも減ったときは4色パックというように、必要な色で比べてください。ブラックは単品と2個パックの両方があります。",
+      "インクの中身の量は、色や品番によって違うことがあります。「1個あたり」は、同じ品番の買い方を比べるための値です。",
+      "メーカー純正品だけを比べています。互換インク・リサイクルインク・詰め替えインクは含めていません。",
+      "このページの価格は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・個数・対応機種は、ブラザーの公式オンラインショップ（direct.brother.co.jp）で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "ブラザー純正インク 最安値比較（LC411・LC3111 の4色パック・単品）",
+    "hub_desc": "ブラザーの純正インク LC411・LC3111（4色パック、ブラック2個パック、ブラック・シアン・マゼンタ・イエローの単品）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
+  },
+  "groups": [
+    {
+      "id": "multi",
+      "label": "ブラザー 4色パック",
+      "note": "※ 1個あたりは、パックの値段を 4 個で割った値です。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "black2",
+      "label": "ブラザー ブラック 2個パック",
+      "note": "※ 1個あたりは、パックの値段を 2 個で割った値です。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "single",
+      "label": "ブラザー 色ごとの単品",
+      "note": "※ 1個入りです。色と品番を確かめて選んでください。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "lc411-4pk",
+      "name": "LC411-4PK（4色パック）",
+      "amazon_name": "ブラザー 純正 LC411-4PK",
+      "group": "multi",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "LC3111",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4977766813808",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc411bk-2pk",
+      "name": "LC411BK-2PK（ブラック 2個パック）",
+      "amazon_name": "ブラザー 純正 LC411BK-2PK",
+      "group": "black2",
+      "note": "（ブラック2個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "4色",
+        "LC3111",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4977766813792",
+          "count": 2,
+          "units": 2,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc411bk",
+      "name": "LC411BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC411BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC411C",
+        "LC411M",
+        "LC411Y",
+        "LC3111",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766810487",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc411c",
+      "name": "LC411C（シアン）",
+      "amazon_name": "ブラザー 純正 LC411C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC411BK",
+        "LC411M",
+        "LC411Y",
+        "LC3111",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766810494",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc411m",
+      "name": "LC411M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC411M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC411BK",
+        "LC411C",
+        "LC411Y",
+        "LC3111",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766810500",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc411y",
+      "name": "LC411Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC411Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC411BK",
+        "LC411C",
+        "LC411M",
+        "LC3111",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766810517",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3111-4pk",
+      "name": "LC3111-4PK（4色パック）",
+      "amazon_name": "ブラザー 純正 LC3111-4PK",
+      "group": "multi",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "LC411",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4977766779203",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3111bk-2pk",
+      "name": "LC3111BK-2PK（ブラック 2個パック）",
+      "amazon_name": "ブラザー 純正 LC3111BK-2PK",
+      "group": "black2",
+      "note": "（ブラック2個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "4色",
+        "LC411",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        700,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4977766779197",
+          "count": 2,
+          "units": 2,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3111bk",
+      "name": "LC3111BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC3111BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC3111C",
+        "LC3111M",
+        "LC3111Y",
+        "LC411",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766775731",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3111c",
+      "name": "LC3111C（シアン）",
+      "amazon_name": "ブラザー 純正 LC3111C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC3111BK",
+        "LC3111M",
+        "LC3111Y",
+        "LC411",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766775588",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3111m",
+      "name": "LC3111M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC3111M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC3111BK",
+        "LC3111C",
+        "LC3111Y",
+        "LC411",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766775595",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3111y",
+      "name": "LC3111Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC3111Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "2個パック",
+        "2本パック",
+        "LC3111BK",
+        "LC3111C",
+        "LC3111M",
+        "LC411",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        800,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766775601",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    }
+  ],
+  "compat": {
+    "dir": "taiou",
+    "crumb": "機種別の対応表",
+    "link_label": "プリンターの型番から純正インクを探す（対応表）",
+    "item_th": "使える純正インク",
+    "body_th": "プリンターの型番",
+    "kind": "プリンターのインク",
+    "title": "ブラザー インク対応表（プリンターの型番から探す・純正）",
+    "h1": "プリンターの型番から探す ブラザー純正インクの対応表",
+    "desc": "ブラザーのプリンターの型番（DCP-J928N・DCP-J526N・MFC-J739DN・DCP-J982N など）から、使える純正インクの品番と今日の最安がわかる対応表。",
+    "intro": "お手元の<b>プリンターの型番</b>から、使える<b>ブラザー純正のインク</b>を探せます。各品番には、今日の最安を添えています。",
+    "notes": [
+      "※ 対応する機種は、ブラザーの公式オンラインショップ（direct.brother.co.jp）の各インクの商品ページにある「対応機種」で確認しています。公式に「DCP-J928N-W/B」のように書かれている機種は、末尾の「-W」「-B」（本体の色）がある型番と無い型番の両方を載せています。",
+      "※ このサイトで価格を比べている品番だけの対応表です。ここに無い機種や品番は、ブラザーの公式サイトや取扱説明書でご確認ください。純正品だけを載せています（互換品・リサイクル品は含みません）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "sections": [
+      {
+        "label": "ブラザー インクジェットプリンター・複合機",
+        "rows": [
+          {
+            "bodies": [
+              "DCP-J928N",
+              "DCP-J928N-W",
+              "DCP-J928N-B",
+              "DCP-J926N",
+              "DCP-J926N-W",
+              "DCP-J926N-B",
+              "DCP-J915N",
+              "DCP-J914N",
+              "DCP-J528N",
+              "DCP-J526N",
+              "DCP-J1800N",
+              "MFC-J939DN",
+              "MFC-J939DWN",
+              "MFC-J905N",
+              "MFC-J904N",
+              "MFC-J739DN",
+              "MFC-J739DWN"
+            ],
+            "items": [
+              "lc411-4pk",
+              "lc411bk-2pk",
+              "lc411bk",
+              "lc411c",
+              "lc411m",
+              "lc411y"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/g/g8ZCB0400447/",
+              "https://direct.brother.co.jp/shop/g/g8ZCB0400147/",
+              "https://direct.brother.co.jp/shop/g/g8ZCB0100147/",
+              "https://direct.brother.co.jp/shop/g/g8ZCB0200147/",
+              "https://direct.brother.co.jp/shop/g/g8ZCB0200247/",
+              "https://direct.brother.co.jp/shop/g/g8ZCB0200347/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "DCP-J987N",
+              "DCP-J982N",
+              "DCP-J981N",
+              "DCP-J978N",
+              "DCP-J973N",
+              "DCP-J972N",
+              "DCP-J587N",
+              "DCP-J582N",
+              "DCP-J577N",
+              "DCP-J572N",
+              "MFC-J998DN",
+              "MFC-J998DWN",
+              "MFC-J903N",
+              "MFC-J898N",
+              "MFC-J893N",
+              "MFC-J738DN",
+              "MFC-J738DWN"
+            ],
+            "items": [
+              "lc3111-4pk",
+              "lc3111bk-2pk",
+              "lc3111bk",
+              "lc3111c",
+              "lc3111m",
+              "lc3111y"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/g/g8ZCA0400447/",
+              "https://direct.brother.co.jp/shop/g/g8ZCA0400147/",
+              "https://direct.brother.co.jp/shop/g/g8ZCA0100147/",
+              "https://direct.brother.co.jp/shop/g/g8ZCA0200147/",
+              "https://direct.brother.co.jp/shop/g/g8ZCA0200247/",
+              "https://direct.brother.co.jp/shop/g/g8ZCA0200347/"
+            ],
+            "checked": "2026-12-16"
+          }
+        ]
+      }
+    ]
+  }
+}
