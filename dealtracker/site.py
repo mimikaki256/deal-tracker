@@ -427,10 +427,130 @@ def build(con, conf, today: str, updated: str) -> int:
     def sub_cards(lst, pre):
         return "".join(_cat_card(o, enriched, pre) if k == "cat" else _catalog_card(o, caps_by_id[o["id"]], pre) for k, o in lst)
 
+    def sub_head(g, s, sub, lst, pre):
+        """まとまりの見出し。まとまりのページがあるときは、そこへのリンクにする"""
+        path = f'{g["id"]}/{s["id"]}/{sub["id"]}/'
+        return f'<a href="{pre}{path}index.html">{e(sub["name"])} ›</a>' if sub_url(g, s, sub, lst) == path else e(sub["name"])
+
     def sub_toc(g, s):
         subs = sec_subs(g, s)
         return ('<p class="subtoc">' + "".join(f'<a href="#{s["id"]}-{sub["id"]}">{e(sub["name"])}</a>' for sub, _ in subs) + '</p>'
                 if len(subs) > 1 else "")
+
+    def sub_forms(s, sub, lst):
+        """まとまりの中の「形」（config の subs[].forms）。どの物どうしを安い順に並べてよいかは、config に書いたものだけを使う（推測しない）：
+          {"id", "name", "ids": [カタログ id], "cross": [比較ページ id], "lists": [[id, 見出し, [行]]], "omit", "note"}
+        lists の 1 行は "カタログ/商品 id か group の id"（"|" でつなぐと、その中でいちばん安い 1 つを 1 行にする）。
+        omit は、比較ページから安い順を出すときに外す物（"カタログ/商品 id か group の id"。粉末・ドラム式専用など、用途や形が違う物）。
+        forms が無いまとまりは、カタログの半分以上がこのまとまりにある比較ページ（cross_pages）を、そのまま「形」として使う。
+        どの形にも入っていないカタログは、最後の「そのほか」に出す"""
+        here = {o["id"]: (k, o) for k, o in lst}
+        xs = {x["id"]: x for x in cross}
+        forms = sub.get("forms")
+        if forms is None:
+            forms = [{"id": x["id"], "name": re.sub(r"の(?:ブランド|シリーズ|メーカー)比較.*$", "", x["label"]), "cross": [x["id"]], "ids": x["catalogs"]}
+                     for x in cross if 2 * sum(c in here for c in x["catalogs"]) >= len(x["catalogs"])]
+        out, used = [], set()
+        for f in forms:
+            got = [here[i] for i in f.get("ids", []) if i in here]
+            used |= {i for i in f.get("ids", []) if i in here}
+            fx = [xs[i] for i in f.get("cross", []) if i in xs]
+            if got or fx:
+                out.append({**f, "got": got, "xs": fx})
+        rest = [here[i] for i in here if i not in used]
+        if rest:
+            out.append({"id": "other", "name": "そのほか" if out else sub["name"], "got": rest, "xs": []})
+        return out
+
+    def form_lists(f, pre):
+        """1 つの形の「安い順」。比較ページがあるものは、ブランドごとの最安だけを短く出して、全商品の表は比較ページへ送る（同じ表を 2 つ作らない）"""
+        html_, omit = "", set(f.get("omit", []))
+        for x in f["xs"]:
+            have = [(cg, caps) for cg, caps in catalogs if cg["id"] in x["catalogs"]]
+            for it in x["items"]:
+                rows, k = _cross_rows(have, x["unit"], it)
+                best = {}
+                for cg, sm in rows:  # カタログ（ブランド）ごとに最安の 1 つ
+                    if omit & {f'{cg["id"]}/{sm["fl"]["id"]}', f'{cg["id"]}/{sm["fl"].get("group")}'}:
+                        continue
+                    best.setdefault(cg["id"], (cg, sm, sm["box"]["per_cup"] / k[cg["id"]] * x["price_per"]))
+                html_ += _form_list(it[1], x["_pl"], x["price_unit"], list(best.values())[:5], pre, x.get("row_label") != "item")
+            html_ += f'<p class="fmore"><a href="{pre}{x["id"]}/index.html">{e(x["label"])}：全商品を見る ›</a></p>'
+        for _, head, members in f.get("lists", []):
+            rows, u = [], None
+            for m in members:
+                cid, _, pick = m.partition("/")
+                cg = next((o for k, o in f["got"] if k == "cg" and o["id"] == cid), None)
+                # 型番・対応機種で決まる物は、書き間違えても安い順に出さない
+                if not cg or design.answer_mode(cg) == "none":
+                    continue
+                want = set(pick.split("|")) if pick else None
+                got = [sm for sm in caps_by_id[cid] if want is None or sm["fl"]["id"] in want or sm["fl"].get("group") in want]
+                if got:
+                    u = u or cg
+                    sm = min(got, key=lambda sm: sm["box"]["per_cup"])
+                    rows.append((cg, sm, sm["box"]["per_cup"] / _unit_scale(cg["unit"], u["unit"]) * u["price_per"]))
+            if rows:
+                html_ += _form_list(head, u["per_label"], u["price_unit"], sorted(rows, key=lambda r: r[2]), pre)
+        return html_
+
+    def sub_url(g, s, sub, lst, many=True):
+        """まとまりへのリンク先（ルートから）。薄いページ・重複を作らないための基準：
+        - カタログが 1 つだけ → そのカタログの一覧ページ（同じ中身になるので、まとまりのページは作らない）
+        - 安い順（比較ページか forms の lists）が出せるか、カタログが 4 つ以上 → まとまりのページ
+        - それ以外（安い順の無い 2〜3 個の一覧）→ 中分類ページの見出し（#food-coffee など）"""
+        if len(lst) == 1:
+            return f'{lst[0][1].get("dir") or lst[0][1]["id"]}/'
+        if sub["id"] != "other" and (len(lst) >= 4 or any(form_lists(f, "") for f in sub_forms(s, sub, lst))):
+            return f'{g["id"]}/{s["id"]}/{sub["id"]}/'
+        return f'{g["id"]}/{s["id"]}/' + (f'#{s["id"]}-{sub["id"]}' if many else "")
+
+    def sub_pages(g, s):
+        """まとまりごとのページ（/<大分類>/<中分類>/<まとまり>/）。形のボタン → 安い順 → ブランドから選ぶ。作ったページのパスを返す"""
+        out, pre, subs = [], "../../../", sec_subs(g, s)
+        urls = {sub["id"]: sub_url(g, s, sub, lst) for sub, lst in subs}
+        for sub, lst in subs:
+            path = f'{g["id"]}/{s["id"]}/{sub["id"]}/'
+            if urls[sub["id"]] != path:
+                continue
+            forms = sub_forms(s, sub, lst)
+            name = re.sub(r"（.*?）", "", sub["name"])
+            alc = any(o.get("alcohol") for _, o in lst)
+            model = any(k == "cg" and design.answer_mode(o) == "none" for k, o in lst) and g["id"] == models.GROUP
+            mrows = [x for cg, summ in catalogs if model and cg["id"] in sub["ids"] for x in capsules.compat_index(cg, summ)]
+            panes, ranked = "", False
+            for f in forms:
+                fl = form_lists(f, pre)
+                ranked = ranked or bool(fl)
+                panes += (f'<section class="pane" id="f-{e(f["id"])}">' + (f'<h2>{e(f["name"])}</h2>' if len(forms) > 1 else "")
+                          + (f'<p class="small fnote">{e(f["note"])}</p>' if f.get("note") else "")
+                          + (f'<p class="muted small">ブランド・シリーズごとに、1個（1箱・1袋など）で買うときにいちばん安い1つを、安い順に5つまで並べています。</p>{fl}' if fl else "")
+                          + (f'<h3>ブランドから選ぶ</h3><div class="clist">{sub_cards(f["got"], pre)}</div>' if f["got"] else "") + '</section>')
+            chips = ('<nav class="fchips" aria-label="形で分ける">' + "".join(f'<a href="#f-{e(f["id"])}">{e(f["name"])}</a>' for f in forms) + '</nav>'
+                     if len(forms) > 1 else "")
+            n = sum(len(caps_by_id[o["id"]]) for k, o in lst if k == "cg")
+            kinds = "・".join(f["name"] for f in forms if f["id"] != "other")
+            what = (f'{name}{f"（{kinds}）" if len(forms) > 1 and kinds else ""}の{len(lst)}シリーズ・{n}商品を、'
+                    + ("ブランドをまたいで単位あたりの値段が安い順に比べられます。" if ranked else "シリーズごとに単位あたりの値段で比べられます。"))
+            lead = f"{len(lst)}シリーズ・{n}商品を、" + what.split("商品を、", 1)[1]
+            heads_ = {h["slug"]: h for k, o in lst for h in _guides_for(heads, o.get("dir") or o["id"])}
+            others = "".join(f'<li><a href="{pre}{urls[sb["id"]].replace("#", "index.html#") if "#" in urls[sb["id"]] else urls[sb["id"]] + "index.html"}">{e(sb.get("short") or sb["name"])}</a></li>'
+                             for sb, _ in subs if sb["id"] != sub["id"])
+            body = (f'{design.tag(s["id"] if g["id"] == "daily" else g["id"], pre)}<h1>{e(name)}</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>'
+                    + _guide_bar(list(heads_.values())[:2], pre)
+                    + (models.finder_html(pre, updated, mrows[0]["body"], "本体の型番で探す", what=models.kinds_text(mrows)) if mrows else "")
+                    + f'<div class="forms">{chips}{panes}</div>{design.FORM_JS if chips else ""}'
+                    + (f'<h2>{e(s["name"])}のほかの種類</h2><ul class="mxs">{others}</ul>' if others else "")
+                    + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
+                    + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
+            title = f"{name}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
+            write(f"{path}index.html", page(conf, title, body, 3, what + "価格は毎日記録しています。", updated,
+                                            [*group_trail(conf, {"group": g["id"], "section": s["id"]}), (name, path)]))
+            sub_pages_made.append((name, path, s["name"], f'{sub["name"]} {sub.get("short", "")} {kinds}'))
+            out.append(path)
+        return out
+
+    sub_pages_made = []
 
     def sub_blocks(g, s, pre, tag):
         subs = sec_subs(g, s)
@@ -438,7 +558,7 @@ def build(con, conf, today: str, updated: str) -> int:
         top, bottom = (capsules.ALCOHOL_TOP, capsules.ALCOHOL_BOTTOM) if any(o.get("alcohol") for _, lst in subs for _, o in lst) else ("", "")
         if len(subs) <= 1:
             return f'{top}<div class="clist">{sub_cards(subs[0][1], pre) if subs else ""}</div>{bottom}'
-        return top + "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{e(sub["name"])} <span class="muted small">{len(lst)}種類</span></{tag}>'
+        return top + "".join(f'<{tag} id="{s["id"]}-{sub["id"]}" class="subh">{sub_head(g, s, sub, lst, pre)} <span class="muted small">{len(lst)}種類</span></{tag}>'
                        f'<div class="clist">{sub_cards(lst, pre)}</div>' for sub, lst in subs) + bottom
 
     def group_body_cards(g):
@@ -483,6 +603,7 @@ def build(con, conf, today: str, updated: str) -> int:
                   page(conf, f"{s['name']}の価格比較・最安値（{g['name']}）", body, 2, desc, updated,
                        [group_crumb(conf, g["id"]), (s["name"], f"{g['id']}/{s['id']}/")]))
             out.append(f"{g['id']}/{s['id']}/")
+            out += sub_pages(g, s)
         return out
 
     # 大分類ページ
@@ -561,7 +682,7 @@ def build(con, conf, today: str, updated: str) -> int:
                     if k != (s["id"] if g["id"] == "daily" else g["id"]):
                         continue
                     subs = sec_subs(g, s)
-                    xs += [(sub.get("short") or sub["name"], f'{g["id"]}/{s["id"]}/' + (f'#{s["id"]}-{sub["id"]}' if len(subs) > 1 else ""), sub_pic(lst))
+                    xs += [(sub.get("short") or sub["name"], sub_url(g, s, sub, lst, len(subs) > 1), sub_pic(lst))
                            for sub, lst in subs]
             if xs:
                 out.append({"id": k, "name": design.GENRES[k]["name"], "url": design.GENRES[k]["url"], "items": xs})
@@ -714,7 +835,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
     write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
 
-    _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle)
+    _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle, sub_pages_made)
 
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
@@ -843,6 +964,8 @@ def _with_guides(heads, rel, html_) -> str:
     parts = rel.split("/")
     if parts[0] in ("item", "guide", "index.html") or parts[-1] != "index.html":
         return html_
+    if '<div class="forms">' in html_:  # 種類ごとのページは、その種類のガイドを自分で出す
+        return html_
     top = parts[0]
     if top == "use" and len(parts) == 3:  # 用途別ページ：その用途のカテゴリのガイド
         top = next((u["category"] for u in USES if u["id"] == parts[1]), top)
@@ -873,7 +996,7 @@ def _with_toc(rel, html_, cat_ids) -> str:
     """
     parts = rel.split("/")
     if (parts[-1] != "index.html" or len(parts) < 2 or parts[0] in ("item", "guide", "about", "operator", "privacy", "search", "calc")
-            or (len(parts) == 3 and parts[0] not in cat_ids | {"use", "weekly"} and parts[1] != "taiou") or re.search(r'class="(?:subtoc|toc|ftoc)"', html_)):
+            or (len(parts) == 3 and parts[0] not in cat_ids | {"use", "weekly"} and parts[1] != "taiou") or re.search(r'class="(?:subtoc|toc|ftoc|forms)"', html_)):
         return html_
     a, b = html_.find("</h1>"), html_.find("</main>")
     if a < 0 or b < 0:
@@ -1452,6 +1575,40 @@ def _unit_scale(cat_unit: str, page_unit: str) -> float:
     return scale
 
 
+def _cross_rows(have, u, it) -> tuple[list, dict]:
+    """横断比較の 1 つの見出し（config の items の 1 行）の商品を、1 個で買うときの単価の安い順に並べる。
+    have は [(カタログ, 商品ごとのまとめ)]、u はページの単位。返り値は ([(カタログ, 商品)], {カタログ id: 単位をそろえる倍率})"""
+    fid, _, *members = it
+    if members:  # 明示した「カタログ/商品ID」の一覧（商品 ID がカタログごとに違うとき。例 /hamigaki/）
+        want = set(members[0])
+        rows = [(cg, s) for cg, summ in have for s in summ if f'{cg["id"]}/{s["fl"]["id"]}' in want]
+    else:
+        rows = [(cg, s) for cg, summ in have for s in summ if s["fl"]["id"] == fid]
+    # カタログごとに単位が違うとき（L と mL など）は、ページの単位にそろえてから並べる
+    k = {cg["id"]: _unit_scale(cg["unit"], u) for cg, _ in rows}
+    rows.sort(key=lambda r: r[1]["box"]["per_cup"] / k[r[0]["id"]])
+    return rows, k
+
+
+def _form_list(head, unit_label, unit, rows, pre, series=False) -> str:
+    """種類ごとのページの「安い順」（ブランド・シリーズごとにいちばん安い 1 つ）。rows は [(カタログ, 商品, 単価)]（並べ替え済み）。
+    series は、商品名が「単3形」のようにどのシリーズでも同じとき、シリーズ名を大きく出す。
+    2 つ以上のブランド・シリーズが並ばないときは比較にならないので出さない"""
+    if len(rows) < 2:
+        return ""
+    out = ""
+    for i, (cg, s, v) in enumerate(rows, 1):
+        b = s["box"]
+        big, sub = (cg["hub_name"], s["fl"]["name"]) if series else (s["fl"]["name"], cg["hub_name"])
+        amount = f'{round(b["cups"] * 1000)}g' if cg["unit"] == "kg" and b["cups"] < 1 else _qty(b["cups"], cg["unit"])
+        img = f'<img src="{e(s["img"])}" alt="" width="64" height="64" loading="lazy" decoding="async">' if s.get("img") else ""
+        out += (f'<a href="{pre}{cg["dir"]}/{s["fl"]["id"]}/index.html"><span class="rk">{i}</span>{img}'
+                f'<span class="t"><span class="n">{e(big)}</span><small class="sr">{e(sub)}</small>'
+                f'<small>{e(amount)}分{f"（{b["boxes"]}{e(s["pk"])}まとめ）" if b["boxes"] > 1 else ""} {yen(b["price"])}・{"送料無料" if b["shipping"] == 2 else "送料別"}</small></span>'
+                f'<span class="p">{_pc(v)}<small>円/{e(unit)}</small></span></a>')
+    return (f'<p class="runh"><b>{e(head)}</b><span class="muted small">{e(unit_label)}あたりの安い順</span></p><div class="run fr">{out}</div>')
+
+
 def _cross(conf, catalogs, write, updated) -> list[dict]:
     """カタログ横断の比較ページ（config の cross_pages。例 /denchi/：乾電池のサイズごとに、シリーズ別の1本あたり最安を並べる）
 
@@ -1472,17 +1629,11 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
         def per(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
         sections, n_rows, no_single = "", 0, False
-        for fid, fname, *members in x["items"]:
-            if members:  # 明示した「カタログ/商品ID」の一覧（商品 ID がカタログごとに違うとき。例 /hamigaki/）
-                want = set(members[0])
-                rows = [(cg, s) for cg, summ in have for s in summ if f'{cg["id"]}/{s["fl"]["id"]}' in want]
-            else:
-                rows = [(cg, s) for cg, summ in have for s in summ if s["fl"]["id"] == fid]
+        for it in x["items"]:
+            fid, fname = it[:2]
+            rows, k = _cross_rows(have, u, it)
             if not rows:
                 continue
-            # カタログごとに単位が違うとき（L と mL など）は、ページの単位にそろえてから並べる
-            k = {cg["id"]: _unit_scale(cg["unit"], u) for cg, _ in rows}
-            rows.sort(key=lambda r: r[1]["box"]["per_cup"] / k[r[0]["id"]])
             n_rows += len(rows)
             trs = ""
             for i, (cg, s) in enumerate(rows, 1):
@@ -1532,7 +1683,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
     return made
 
 
-def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross=(), bundle=()) -> int:
+def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross=(), bundle=(), subs=()) -> int:
     """サイト内検索（/search/）。全ページの見出し・型番・味の名前・JAN を search/data.json に書き、ブラウザ側の JS で探す
 
     data.json の 1 件：t 見出し・u ルートからのパス・c 種類・s 補足・p 価格の表示・x 検索だけに使う語・o 並び順（小さいほど上）
@@ -1570,6 +1721,8 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
                 add(f'{x["body"]}（本体）', models.model_path(x["body"]) if models.has_page(x) else f'{d}/{cp["dir"]}/#{capsules.body_anchor(x["body"])}',
                     "型番", f'{x["series"]}{"・" + x["status"] if x["status"] else ""}　使える{cp.get("kind", cg["hub_name"])}：'
                     + "、".join(fl["name"] for fl, _ in x["items"]), o=2)
+    for name, path, sec, words in subs:  # 種類ごとのページ（/daily/food/coffee/ など）
+        add(name, path, "分類", sec, x=words, o=0)
     for xp in cross:
         add(xp["label"], f'{xp["id"]}/', "比較", xp["desc"], x=xp["title"], o=0)
     if bundle:

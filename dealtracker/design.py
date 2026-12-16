@@ -194,6 +194,17 @@ a.addEventListener("keydown",function(v){var k=v.key,n=t.length;if(k==="ArrowRig
 var h=t.map(function(a){return a.hash}).indexOf(location.hash);sel(h<0?t.map(function(a){return a.className.indexOf(" on")>0}).indexOf(true):h)})();</script>"""
 
 
+# 種類ごとのページの「形」のボタン（インスタント／スティック…）。選んだ形だけを出す。JS が動かないときは全部を縦に並べ、ボタンはその場所へのリンク
+FORM_JS = r"""<script>(function(){var w=document.querySelector(".forms"),l=w.querySelector(".fchips"),t=[].slice.call(l.children);w.classList.add("js");l.setAttribute("role","tablist");
+function q(a){return document.getElementById(a.hash.slice(1))}
+function sel(i,f){t.forEach(function(a,j){var o=i===j;a.classList.toggle("on",o);q(a).classList.toggle("on",o);a.setAttribute("aria-selected",o);a.tabIndex=o?0:-1});if(f)t[i].focus()}
+function go(i,f){sel(i,f);if(history.replaceState)history.replaceState(null,"",t[i].hash)}
+t.forEach(function(a,i){a.setAttribute("role","tab");a.id="t"+a.hash.slice(1);a.setAttribute("aria-controls",a.hash.slice(1));q(a).setAttribute("role","tabpanel");q(a).setAttribute("aria-labelledby",a.id);
+a.addEventListener("click",function(v){v.preventDefault();go(i)});
+a.addEventListener("keydown",function(v){var k=v.key,n=t.length;if(k==="ArrowRight")go((i+1)%n,1);else if(k==="ArrowLeft")go((i+n-1)%n,1);else if(k===" "||k==="Enter")go(i);else return;v.preventDefault()})});
+function h(){var i=t.map(function(a){return a.hash}).indexOf(location.hash);return i<0?0:i}sel(h());addEventListener("hashchange",function(){sel(h())})})();</script>"""
+
+
 def tiles(m: dict, pre: str) -> str:
     """1 つのジャンルの種類（写真＋短い名前）。m は {id, name, url, items: [(名前, URL, 写真)]}。pre はルートへの相対パス"""
     def pic(u):
@@ -263,7 +274,7 @@ CSS = "\n" + "".join(f'.g-{k}{{--gc:{g["c"]};--gb:{g["b"]}}}' for k, g in GENRES
 .more{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:14px 0}.more summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary:after{content:"＋";margin-left:auto;color:var(--acc)}.more[open] summary:after{content:"－"}.more p{margin:0 0 14px}
 @media(max-width:1000px){.ans{grid-template-columns:150px minmax(0,1fr)}.ans .ph img{width:150px;height:150px}.ans .act{grid-column:1/-1}}
 @media(max-width:760px){.hero2 .in{display:block;padding:12px 0}.hero2 h1{font-size:1.12rem;margin:0}.hero2 p:not(.upd){display:none}.hero2 .upd{margin:2px 0 0}.hero2 .art{display:none}
-.pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pc .ph{height:146px}.pc .ph img{width:104px;height:104px}.pc .tag{left:7px;top:7px;font-size:.72rem}.pc .bd{padding:10px 11px 12px}.pc .nm{font-size:.86rem}.up{font-size:1.35rem}.sech h2{font-size:1.2rem}
+.pg{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.pc .ph{height:146px}.pc .ph img{width:104px;height:104px}.pc .tag{left:7px;top:7px;font-size:.75rem}.pc .bd{padding:10px 11px 12px}.pc .nm{font-size:.86rem}.up{font-size:1.35rem}.sech h2{font-size:1.2rem}
 .ans{display:block;padding:14px 16px 16px}.ans .ph{float:right;margin:30px -4px 4px 10px}.ans .ph img{width:108px;height:108px}.ans .nm{font-size:1rem}.ans .big{font-size:2.3rem}.ans .act{clear:both;padding-top:12px}.run{grid-template-columns:minmax(0,1fr);gap:8px}.run a{gap:10px;padding:10px 12px}.run img{width:52px;height:52px}.run .t{font-size:.88rem}.run .p{font-size:1.12rem}}
 header .wrap{flex-wrap:nowrap;gap:16px;justify-content:flex-start}header .logo{flex:none;min-height:44px}
 .mbtn{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 18px;border-radius:12px;background:var(--acc);color:#fff;font-weight:700;font-size:.95rem;line-height:1.3;text-decoration:none;white-space:nowrap}.mbtn:hover{background:var(--acch);color:#fff}.mbtn svg{width:18px;height:18px;flex:none}
@@ -279,6 +290,8 @@ header .wrap{flex-wrap:nowrap;gap:16px;justify-content:flex-start}header .logo{f
 .pick{margin:24px 0 8px}.pick h2{margin:0 0 14px;padding:0;border:0;font-size:1.4rem}.pick h3{margin:22px 0 10px;font-size:1.1rem}.pick.js .pane:not(.on){display:none}.pick .mfind{margin-top:18px}
 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.tabs.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:60px;padding:8px 6px;background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--gc);text-decoration:none;font-size:.95rem;line-height:1.35}.tabs a:hover{border-color:var(--gc)}.tabs b{color:var(--ink)}.tabs .ic{flex:none}.pick.js .tabs .on{background:var(--gb);border-color:var(--gc)}
 .kall{margin:10px 0 0}.kall a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.95rem}
+.fchips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}.fchips a{margin:0;max-width:100%;white-space:normal;display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;border:1px solid var(--iline);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.92rem;line-height:1.4;text-decoration:none}.fchips a:hover{border-color:var(--acc)}.forms.js .fchips .on{background:var(--acc);border-color:var(--acc);color:#fff}.forms.js .pane:not(.on),.forms.js .pane>h2{display:none}.forms .pane{scroll-margin-top:12px}.forms .pane>h2{margin-top:22px}.forms .pane>h3{margin:28px 0 12px}
+.fr .rk{font-size:.85rem}.run .t small{font-size:.78rem;line-height:1.5}.fr .sr{overflow-wrap:anywhere}.fmore{margin:0 0 22px}.fmore a{display:flex;align-items:center;justify-content:center;min-height:48px;padding:8px 16px;border:2px solid var(--acc);border-radius:12px;background:var(--card);color:var(--acc);font-weight:700;line-height:1.5;text-align:center;text-decoration:none}.fmore a:hover{background:var(--ibg)}
 .mxs{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:0 28px}.mxs a{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--line);font-weight:700;text-decoration:none}
 @media(max-width:900px){.tabs a{flex-direction:column;gap:3px}}
 @media(max-width:760px){.pick{margin-top:18px}.pick h2{font-size:1.25rem;margin-bottom:12px}.pick h3{margin:16px 0 8px;font-size:1rem}.tabs,.tabs.n5{grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.tabs a{grid-column:span 2;font-size:.82rem;padding:8px 2px}.tabs.n5 a:nth-child(n+4){grid-column:span 3}

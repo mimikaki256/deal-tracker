@@ -18,7 +18,8 @@
   python scripts/site_check.py alcohol [<dir>]
       お酒のカタログの確認。(1) catalogs/*.json で section が "sake" なのに "alcohol": true が無いもの、またはその逆。
       (2) 印のあるカタログの生成済みの一覧・商品ページ（<dir>/<カタログの dir>/ の全 HTML）に、20 歳未満の飲酒と
-      飲酒運転の注意書きが無いもの。diff と links（--pages なし）のときも、いっしょに確かめる
+      飲酒運転の注意書きが無いもの。(3) お酒の中分類と種類ごとのページ（<dir>/daily/sake/ の全 HTML）も同じように見て、
+      さらに本文に Amazon・楽天へのリンクが無いこと。diff と links（--pages なし）のときも、いっしょに確かめる
 
 終了コード：リンク切れ・お酒のカタログの誤りがあれば 1、無ければ 0。
 """
@@ -192,13 +193,18 @@ def check_alcohol(site: Path, catalogs: Path = ROOT / "catalogs") -> int:
             errors.append(f'{f.name}："alcohol": true なのに section が "{SAKE_SECTION}" でない（{cat.get("section")}）')
         if (sake or flag) and cat.get("enabled"):
             marked.append(cat)
-    for cat in marked:
-        pages = sorted((site / cat["dir"]).rglob("*.html"))
+    for cid, d in [(cat["id"], cat["dir"]) for cat in marked] + ([("お酒の中分類・種類ごとのページ", f"daily/{SAKE_SECTION}")] if marked else []):
+        pages = sorted((site / d).rglob("*.html"))
         if not pages:
-            print(f"  （{cat['id']} は生成済みのページが無いので、注意書きは確かめていない）")
+            print(f"  （{cid} は生成済みのページが無いので、注意書きは確かめていない）")
         for p in pages:
             npages += 1
-            text = _visible_text(p.read_text(encoding="utf-8"))
+            page = p.read_text(encoding="utf-8")
+            main_ = re.search(r"<main\b.*?</main>", page, flags=re.S)
+            shop = re.search(r'href="https?://[^"]*(?:amazon\.co\.jp|rakuten\.co\.jp|af\.moshimo\.com)[^"]*"', main_.group(0) if main_ else page)
+            if shop:
+                errors.append(f"/{p.relative_to(site).as_posix()}：お酒のページに Amazon・楽天へのリンクがある（{shop.group(0)[:60]}）")
+            text = _visible_text(page)
             missing = [n for n in SAKE_NOTES if n not in text]
             if missing:
                 errors.append(f"/{p.relative_to(site).as_posix()}：注意書きが無い（{' / '.join(missing)}）")
