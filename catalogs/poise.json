@@ -1,5 +1,6 @@
 {
   "id": "poise",
+  "answer": "group",
   "enabled": true,
   "group": "daily",
   "section": "home",

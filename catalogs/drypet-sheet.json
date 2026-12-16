@@ -1,5 +1,6 @@
 {
   "id": "drypet-sheet",
+  "answer": "group",
   "enabled": true,
   "group": "daily",
   "section": "home",
