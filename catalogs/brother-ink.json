@@ -129,24 +129,32 @@
       "※ お使いのプリンターで使えるかは、本体の型番と、ブラザーの公式情報でご確認ください（対応表も載せています）。当サイトは、商品を実際に購入・使用していません。"
     ],
     "hub_h1": "ブラザー純正インクの最安値比較（1個あたり）",
-    "hub_intro": "ブラザーのプリンター・複合機で使う<b>純正インク</b>（LC411・LC3111）を、品番ごとに<b>1個あたりの価格</b>で比べています。4色パック・ブラック2個パック・色ごとの単品を、見出しを分けて載せています。",
+    "hub_intro": "ブラザーのプリンター・複合機で使う<b>純正インク</b>（LC411・LC511・LC3111・LC414・LC412・LC512・LC3117・LC3119）を、品番ごとに<b>1個あたりの価格</b>で比べています。4色パック・ブラック2個パック・色ごとの単品と、大容量のものを、見出しを分けて載せています。",
     "hub_points": [
-      "プリンターの機種によって使える品番が決まっています。LC411 と LC3111 は使える機種が違います。本体の型番から探せる対応表を載せています。",
+      "プリンターの機種によって使える品番が決まっています。たとえば LC411・LC511・LC3111 は使える機種が違います。本体の型番から探せる対応表を載せています。",
       "4色パックの「1個あたり」は、パックの値段を 4 個（ブラック・シアン・マゼンタ・イエロー 各1個）で割った値です。",
       "1色だけ減ったときは単品、4色とも減ったときは4色パックというように、必要な色で比べてください。ブラックは単品と2個パックの両方があります。",
-      "インクの中身の量は、色や品番によって違うことがあります。「1個あたり」は、同じ品番の買い方を比べるための値です。",
+      "インクの中身の量は、色や品番によって違うことがあります。LC412XL・LC512XL・LC3119 は、公式の商品ページに「大容量」と書かれているインクです。「1個あたり」は、同じ品番の買い方を比べるための値で、標準と大容量のどちらが割安かは、この値だけではわかりません。",
       "メーカー純正品だけを比べています。互換インク・リサイクルインク・詰め替えインクは含めていません。",
       "このページの価格は、送料・ポイントを含みません。"
     ],
     "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・個数・対応機種は、ブラザーの公式オンラインショップ（direct.brother.co.jp）で確認しています。当サイトは、商品を実際に購入・使用していません。",
-    "hub_title": "ブラザー純正インク 最安値比較（LC411・LC3111 の4色パック・単品）",
-    "hub_desc": "ブラザーの純正インク LC411・LC3111（4色パック、ブラック2個パック、ブラック・シアン・マゼンタ・イエローの単品）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
+    "hub_title": "ブラザー純正インク 最安値比較（LC411・LC511・LC3111 など4色パック・単品）",
+    "hub_desc": "ブラザーの純正インク LC411・LC511・LC3111・LC414・LC412・LC512・LC3117・LC3119（4色パック、ブラック2個パック、色ごとの単品）の最安値を1個あたりで比較。プリンターの型番から使えるインクを探せる対応表つき。"
   },
   "groups": [
     {
       "id": "multi",
       "label": "ブラザー 4色パック",
       "note": "※ 1個あたりは、パックの値段を 4 個で割った値です。",
+      "pack_word": "パック",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "multi-xl",
+      "label": "ブラザー 4色パック（大容量）",
+      "note": "※ 1個あたりは、パックの値段を 4 個で割った値です。標準の容量とは中身の量が違うため、分けて載せています。",
       "pack_word": "パック",
       "require_any": [],
       "forbid": []
@@ -163,6 +171,14 @@
       "id": "single",
       "label": "ブラザー 色ごとの単品",
       "note": "※ 1個入りです。色と品番を確かめて選んでください。",
+      "pack_word": "箱",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "single-xl",
+      "label": "ブラザー 色ごとの単品（大容量）",
+      "note": "※ 1個入りです。標準の容量とは中身の量が違います。",
       "pack_word": "箱",
       "require_any": [],
       "forbid": []
@@ -542,6 +558,1698 @@
           "official": false
         }
       ]
+    },
+    {
+      "id": "lc511-4pk",
+      "name": "LC511-4PK（4色パック）",
+      "amazon_name": "ブラザー 純正 LC511-4PK",
+      "group": "multi",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "LC411",
+        "LC3111",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        650,
+        2000
+      ],
+      "skus": [
+        {
+          "jan": "4977766842129",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc511bk-2pk",
+      "name": "LC511BK-2PK（ブラック 2個パック）",
+      "amazon_name": "ブラザー 純正 LC511BK-2PK",
+      "group": "black2",
+      "note": "（ブラック2個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "4色",
+        "LC411",
+        "LC3111",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        650,
+        2000
+      ],
+      "skus": [
+        {
+          "jan": "4977766842105",
+          "count": 2,
+          "units": 2,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc511bk",
+      "name": "LC511BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC511BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC511C",
+        "LC511M",
+        "LC511Y",
+        "LC411",
+        "LC3111",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2200
+      ],
+      "skus": [
+        {
+          "jan": "4977766839013",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc511c",
+      "name": "LC511C（シアン）",
+      "amazon_name": "ブラザー 純正 LC511C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC511BK",
+        "LC511M",
+        "LC511Y",
+        "LC411",
+        "LC3111",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2200
+      ],
+      "skus": [
+        {
+          "jan": "4977766839020",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc511m",
+      "name": "LC511M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC511M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC511BK",
+        "LC511C",
+        "LC511Y",
+        "LC411",
+        "LC3111",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2200
+      ],
+      "skus": [
+        {
+          "jan": "4977766839037",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc511y",
+      "name": "LC511Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC511Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC511BK",
+        "LC511C",
+        "LC511M",
+        "LC411",
+        "LC3111",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        700,
+        2200
+      ],
+      "skus": [
+        {
+          "jan": "4977766839044",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc414bk",
+      "name": "LC414BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC414BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC414C",
+        "LC414M",
+        "LC414Y",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1700,
+        4500
+      ],
+      "skus": [
+        {
+          "jan": "4977766810562",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc414c",
+      "name": "LC414C（シアン）",
+      "amazon_name": "ブラザー 純正 LC414C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC414BK",
+        "LC414M",
+        "LC414Y",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1700,
+        4500
+      ],
+      "skus": [
+        {
+          "jan": "4977766810579",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc414m",
+      "name": "LC414M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC414M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC414BK",
+        "LC414C",
+        "LC414Y",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1700,
+        4500
+      ],
+      "skus": [
+        {
+          "jan": "4977766810586",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc414y",
+      "name": "LC414Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC414Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC414BK",
+        "LC414C",
+        "LC414M",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1700,
+        4500
+      ],
+      "skus": [
+        {
+          "jan": "4977766810593",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412-4pk",
+      "name": "LC412-4PK（4色パック）",
+      "amazon_name": "ブラザー 純正 LC412-4PK",
+      "group": "multi",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        1000,
+        2800
+      ],
+      "skus": [
+        {
+          "jan": "4977766816007",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412bk",
+      "name": "LC412BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC412BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412C",
+        "LC412M",
+        "LC412Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1200,
+        3200
+      ],
+      "skus": [
+        {
+          "jan": "4977766815963",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412c",
+      "name": "LC412C（シアン）",
+      "amazon_name": "ブラザー 純正 LC412C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412BK",
+        "LC412M",
+        "LC412Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1200,
+        3200
+      ],
+      "skus": [
+        {
+          "jan": "4977766815970",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412m",
+      "name": "LC412M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC412M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412BK",
+        "LC412C",
+        "LC412Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1200,
+        3200
+      ],
+      "skus": [
+        {
+          "jan": "4977766815987",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412y",
+      "name": "LC412Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC412Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412BK",
+        "LC412C",
+        "LC412M",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1200,
+        3200
+      ],
+      "skus": [
+        {
+          "jan": "4977766815994",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412xl-4pk",
+      "name": "LC412XL-4PK（4色パック・大容量）",
+      "amazon_name": "ブラザー 純正 LC412XL-4PK",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        2200,
+        5500
+      ],
+      "skus": [
+        {
+          "jan": "4977766816052",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412xlbk",
+      "name": "LC412XLBK（ブラック・大容量）",
+      "amazon_name": "ブラザー 純正 LC412XLBK",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412XLC",
+        "LC412XLM",
+        "LC412XLY",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        4000,
+        9500
+      ],
+      "skus": [
+        {
+          "jan": "4977766816014",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412xlc",
+      "name": "LC412XLC（シアン・大容量）",
+      "amazon_name": "ブラザー 純正 LC412XLC",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412XLBK",
+        "LC412XLM",
+        "LC412XLY",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2000,
+        5000
+      ],
+      "skus": [
+        {
+          "jan": "4977766816021",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412xlm",
+      "name": "LC412XLM（マゼンタ・大容量）",
+      "amazon_name": "ブラザー 純正 LC412XLM",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412XLBK",
+        "LC412XLC",
+        "LC412XLY",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2000,
+        5000
+      ],
+      "skus": [
+        {
+          "jan": "4977766816038",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc412xly",
+      "name": "LC412XLY（イエロー・大容量）",
+      "amazon_name": "ブラザー 純正 LC412XLY",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC412XLBK",
+        "LC412XLC",
+        "LC412XLM",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC512",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2000,
+        5000
+      ],
+      "skus": [
+        {
+          "jan": "4977766816045",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512-4pk",
+      "name": "LC512-4PK（4色パック）",
+      "amazon_name": "ブラザー 純正 LC512-4PK",
+      "group": "multi",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        1400,
+        3800
+      ],
+      "skus": [
+        {
+          "jan": "4977766848299",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512bk",
+      "name": "LC512BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC512BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512C",
+        "LC512M",
+        "LC512Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1500,
+        4200
+      ],
+      "skus": [
+        {
+          "jan": "4977766842778",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512c",
+      "name": "LC512C（シアン）",
+      "amazon_name": "ブラザー 純正 LC512C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512BK",
+        "LC512M",
+        "LC512Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1500,
+        4200
+      ],
+      "skus": [
+        {
+          "jan": "4977766842785",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512m",
+      "name": "LC512M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC512M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512BK",
+        "LC512C",
+        "LC512Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1500,
+        4200
+      ],
+      "skus": [
+        {
+          "jan": "4977766842792",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512y",
+      "name": "LC512Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC512Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512BK",
+        "LC512C",
+        "LC512M",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1500,
+        4200
+      ],
+      "skus": [
+        {
+          "jan": "4977766842808",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512xl-4pk",
+      "name": "LC512XL-4PK（4色パック・大容量）",
+      "amazon_name": "ブラザー 純正 LC512XL-4PK",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        2500,
+        6000
+      ],
+      "skus": [
+        {
+          "jan": "4977766848305",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512xlbk",
+      "name": "LC512XLBK（ブラック・大容量）",
+      "amazon_name": "ブラザー 純正 LC512XLBK",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512XLC",
+        "LC512XLM",
+        "LC512XLY",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        4000,
+        9500
+      ],
+      "skus": [
+        {
+          "jan": "4977766842815",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512xlc",
+      "name": "LC512XLC（シアン・大容量）",
+      "amazon_name": "ブラザー 純正 LC512XLC",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512XLBK",
+        "LC512XLM",
+        "LC512XLY",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2300,
+        6000
+      ],
+      "skus": [
+        {
+          "jan": "4977766842822",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512xlm",
+      "name": "LC512XLM（マゼンタ・大容量）",
+      "amazon_name": "ブラザー 純正 LC512XLM",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512XLBK",
+        "LC512XLC",
+        "LC512XLY",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2300,
+        6000
+      ],
+      "skus": [
+        {
+          "jan": "4977766842839",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc512xly",
+      "name": "LC512XLY（イエロー・大容量）",
+      "amazon_name": "ブラザー 純正 LC512XLY",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC512XLBK",
+        "LC512XLC",
+        "LC512XLM",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC3117",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2300,
+        6000
+      ],
+      "skus": [
+        {
+          "jan": "4977766842846",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3117-4pk",
+      "name": "LC3117-4PK（4色パック）",
+      "amazon_name": "ブラザー 純正 LC3117-4PK",
+      "group": "multi",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        1000,
+        2600
+      ],
+      "skus": [
+        {
+          "jan": "4977766769488",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3117bk",
+      "name": "LC3117BK（ブラック）",
+      "amazon_name": "ブラザー 純正 LC3117BK",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3117C",
+        "LC3117M",
+        "LC3117Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766761864",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3117c",
+      "name": "LC3117C（シアン）",
+      "amazon_name": "ブラザー 純正 LC3117C",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3117BK",
+        "LC3117M",
+        "LC3117Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766761871",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3117m",
+      "name": "LC3117M（マゼンタ）",
+      "amazon_name": "ブラザー 純正 LC3117M",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3117BK",
+        "LC3117C",
+        "LC3117Y",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766761888",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3117y",
+      "name": "LC3117Y（イエロー）",
+      "amazon_name": "ブラザー 純正 LC3117Y",
+      "group": "single",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3117BK",
+        "LC3117C",
+        "LC3117M",
+        "XL",
+        "大容量",
+        "増量",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3119",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        1000,
+        3000
+      ],
+      "skus": [
+        {
+          "jan": "4977766761895",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3119-4pk",
+      "name": "LC3119-4PK（4色パック・大容量）",
+      "amazon_name": "ブラザー 純正 LC3119-4PK",
+      "group": "multi-xl",
+      "note": "（BK/C/M/Y 各1個）",
+      "must": [],
+      "not": [
+        "2PK",
+        "ブラック2個パック",
+        "5色",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "選択"
+      ],
+      "sets_are_packs": false,
+      "unit_price_range": [
+        2200,
+        5500
+      ],
+      "skus": [
+        {
+          "jan": "4977766769495",
+          "count": 4,
+          "units": 4,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3119bk",
+      "name": "LC3119BK（ブラック・大容量）",
+      "amazon_name": "ブラザー 純正 LC3119BK",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3119C",
+        "LC3119M",
+        "LC3119Y",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        3700,
+        9500
+      ],
+      "skus": [
+        {
+          "jan": "4977766761901",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3119c",
+      "name": "LC3119C（シアン・大容量）",
+      "amazon_name": "ブラザー 純正 LC3119C",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3119BK",
+        "LC3119M",
+        "LC3119Y",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2100,
+        5500
+      ],
+      "skus": [
+        {
+          "jan": "4977766761918",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3119m",
+      "name": "LC3119M（マゼンタ・大容量）",
+      "amazon_name": "ブラザー 純正 LC3119M",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3119BK",
+        "LC3119C",
+        "LC3119Y",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2100,
+        5500
+      ],
+      "skus": [
+        {
+          "jan": "4977766761925",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "lc3119y",
+      "name": "LC3119Y（イエロー・大容量）",
+      "amazon_name": "ブラザー 純正 LC3119Y",
+      "group": "single-xl",
+      "note": "（1個）",
+      "must": [],
+      "not": [
+        "4PK",
+        "2PK",
+        "4色",
+        "4SET",
+        "3色セット",
+        "COLOR-SET",
+        "4個パック",
+        "2個パック",
+        "2本パック",
+        "LC3119BK",
+        "LC3119C",
+        "LC3119M",
+        "LC411",
+        "LC3111",
+        "LC511",
+        "LC414",
+        "LC412",
+        "LC512",
+        "LC3117",
+        "選択"
+      ],
+      "sets_are_packs": true,
+      "unit_price_range": [
+        2100,
+        5500
+      ],
+      "skus": [
+        {
+          "jan": "4977766761932",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
     }
   ],
   "compat": {
@@ -553,10 +2261,10 @@
     "kind": "プリンターのインク",
     "title": "ブラザー インク対応表（プリンターの型番から探す・純正）",
     "h1": "プリンターの型番から探す ブラザー純正インクの対応表",
-    "desc": "ブラザーのプリンターの型番（DCP-J928N・DCP-J526N・MFC-J739DN・DCP-J982N など）から、使える純正インクの品番と今日の最安がわかる対応表。",
+    "desc": "ブラザーのプリンターの型番（DCP-J928N・DCP-J526N・DCP-J929N・MFC-J739DN・DCP-J982N・DCP-J1200N など）から、使える純正インクの品番と今日の最安がわかる対応表。",
     "intro": "お手元の<b>プリンターの型番</b>から、使える<b>ブラザー純正のインク</b>を探せます。各品番には、今日の最安を添えています。",
     "notes": [
-      "※ 対応する機種は、ブラザーの公式オンラインショップ（direct.brother.co.jp）の各インクの商品ページにある「対応機種」で確認しています。公式に「DCP-J928N-W/B」のように書かれている機種は、末尾の「-W」「-B」（本体の色）がある型番と無い型番の両方を載せています。",
+      "※ 対応する機種は、ブラザーの公式オンラインショップ（direct.brother.co.jp）の各インクの商品ページにある「対応機種」で確認しています。LC411・LC3111 以外は、品番ごとの一覧ページの「対応機種」の表示によります。公式に「DCP-J928N-W/B」のように書かれている機種は、末尾の「-W」「-B」（本体の色）がある型番と無い型番の両方を載せています。",
       "※ このサイトで価格を比べている品番だけの対応表です。ここに無い機種や品番は、ブラザーの公式サイトや取扱説明書でご確認ください。純正品だけを載せています（互換品・リサイクル品は含みません）。当サイトは、商品を実際に購入・使用していません。"
     ],
     "sections": [
@@ -636,6 +2344,120 @@
               "https://direct.brother.co.jp/shop/g/g8ZCA0200147/",
               "https://direct.brother.co.jp/shop/g/g8ZCA0200247/",
               "https://direct.brother.co.jp/shop/g/g8ZCA0200347/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "DCP-J929N",
+              "DCP-J929N-W",
+              "DCP-J929N-B",
+              "DCP-J916N",
+              "DCP-J529N",
+              "MFC-J943DN",
+              "MFC-J943DWN",
+              "MFC-J908N",
+              "MFC-J742DN",
+              "MFC-J742DWN"
+            ],
+            "items": [
+              "lc511-4pk",
+              "lc511bk-2pk",
+              "lc511bk",
+              "lc511c",
+              "lc511m",
+              "lc511y"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge-lc511/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "DCP-J1203N",
+              "DCP-J1200N"
+            ],
+            "items": [
+              "lc414bk",
+              "lc414c",
+              "lc414m",
+              "lc414y"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge-lc414/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "MFC-J7300CDW",
+              "MFC-J7100CDW"
+            ],
+            "items": [
+              "lc412-4pk",
+              "lc412bk",
+              "lc412c",
+              "lc412m",
+              "lc412y",
+              "lc412xl-4pk",
+              "lc412xlbk",
+              "lc412xlc",
+              "lc412xlm",
+              "lc412xly"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge-lc412/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "DCP-J7205CDW",
+              "MFC-J7310CDW",
+              "MFC-J7210CDW",
+              "MFC-J7110CDW"
+            ],
+            "items": [
+              "lc512-4pk",
+              "lc512bk",
+              "lc512c",
+              "lc512m",
+              "lc512y",
+              "lc512xl-4pk",
+              "lc512xlbk",
+              "lc512xlc",
+              "lc512xlm",
+              "lc512xly"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge-lc512/"
+            ],
+            "checked": "2026-12-16"
+          },
+          {
+            "bodies": [
+              "MFC-J6983CDW",
+              "MFC-J6980CDW",
+              "MFC-J6583CDW",
+              "MFC-J6580CDW",
+              "MFC-J5630CDW"
+            ],
+            "items": [
+              "lc3117-4pk",
+              "lc3117bk",
+              "lc3117c",
+              "lc3117m",
+              "lc3117y",
+              "lc3119-4pk",
+              "lc3119bk",
+              "lc3119c",
+              "lc3119m",
+              "lc3119y"
+            ],
+            "source": [
+              "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge-lc3117/",
+              "https://direct.brother.co.jp/shop/r/r-printer-supply-ink-cartridge-lc3119/"
             ],
             "checked": "2026-12-16"
           }
