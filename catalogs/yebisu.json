@@ -295,6 +295,17 @@
             6,
             24
           ]
+        },
+        {
+          "jan": "4901880872755",
+          "count": 1,
+          "units": 1,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6,
+            24
+          ]
         }
       ]
     },
