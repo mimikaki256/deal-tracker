@@ -824,8 +824,11 @@ def build(con, conf, today: str, updated: str) -> int:
     s = conf["site"]
     amz_note = (f"<p>Amazonのアソシエイトとして、{e(s.get('name', s['title']))}は適格販売により収入を得ています。</p>"
                 if s.get("amazon_tag") else "")
+    n_jan = len({sku["jan"] for cg, _ in catalogs for fl in cg["items"] for sku in fl["skus"]})
     about = f"""<h1>このサイトについて</h1>
-<p>当サイトは、Yahoo!ショッピング等の公開APIから SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイ{"".join("・" + e(cg["about_label"]) for cg, _ in catalogs)}の価格を定期的に自動取得し、価格推移・容量あたり{"（" + "、".join(cg["about_unit_note"] for cg, _ in catalogs if cg.get("about_unit_note")) + "）" if any(cg.get("about_unit_note") for cg, _ in catalogs) else ""}の価格・値下がりを集計しています。</p>
+<p>当サイトは、Yahoo!ショッピング等の公開APIから、下の表の種類の商品の価格を定期的に自動取得し、価格推移・単位あたりの価格・値下がりを集計しています。JANコードで特定して比べている商品は、{len(catalogs)} シリーズ・{n_jan:,} 品番です（ガジェットは商品名から容量などを読み取っています）。</p>
+<p>量の違う商品を同じ基準で比べられるように、1本・1枚・100mL・100g・1GB など、<b>単位あたりの価格</b>に直しています。どの単位で比べているかは、それぞれのページの見出しと表に書いています。</p>
+<div class="tablewrap"><table class="spec">{"".join(f'<tr><th><a href="../{m["url"]}index.html">{e(m["name"])}</a></th><td>{"・".join(e(n) for n, _, _ in m["items"])}</td></tr>' for m in menu)}</table></div>
 <h2>広告について</h2><p>当サイトは、バリューコマース{"・Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <p>Amazonの商品は、価格の記録・比較の対象にしていません。Amazonへのリンクは、商品を探すための検索リンクです。{"楽天市場へのリンクも検索リンクで、楽天市場の価格は、いまは記録・比較していません。" if s.get("moshimo_rakuten_id") else ""}</p>
 <h2>判定の仕組み</h2><ul>
