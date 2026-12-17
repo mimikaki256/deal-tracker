@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import design
 from . import db as dbm
 from . import picks as picksm
-from .capsules import _pc, _per100, _qty, _rakuten
+from .capsules import _around, _pc, _per100, _qty, _rakuten
 from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -138,6 +138,12 @@ def _crumbs(conf, trail, r) -> tuple[str, str]:
 THIN_DAYS = 3  # 価格の記録がこの日数未満の商品ページは noindex（BACKLOG 9）
 
 
+# 文字の形（Google Fonts）の CSS は圧縮しても約 90KB あり、普通に読み込むとページの表示がそれを待つ。印刷用として読み込み、届いたら全体に使う（待たずに表示する）
+_FONT = "https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;700;900&amp;display=swap"
+FONT = (f'<link rel="stylesheet" href="{_FONT}" media="print" onload="this.media=\'all\'">'
+        f'<noscript><link rel="stylesheet" href="{_FONT}"></noscript>')
+
+
 def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=False, band="", ld=None):
     """ld は、そのページの構造化データ（JSON-LD。パンくずとは別のもの）。canonical と SNS 用の情報は、書き出すとき（_write）に URL から付ける"""
     r = "../" * depth
@@ -153,7 +159,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <meta name="description" content="{e(desc or site['description'])}">{'<meta name="robots" content="noindex,follow">' if noindex else ''}
 <link rel="icon" href="{r}favicon.ico" sizes="32x32"><link rel="icon" href="{r}assets/favicon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="{r}apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
+{FONT}
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
 {crumb_ld}{json_ld(ld)}{site.get('head_html', '')}{f'<meta name="google-adsense-account" content="{e(site["adsense_client"])}">' if site.get("adsense_client") else ''}
 </head><body>
@@ -271,6 +277,9 @@ def build(con, conf, today: str, updated: str) -> int:
     # 商品ページ
     names = [item_title(x["it"]["name"]) for x in enriched]
     same = {n for n in names if names.count(n) > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
+    peers: dict = {}  # 同じカテゴリ・種類・容量の出品（単価の安い順）
+    for x in sorted([x for x in enriched if x["up"]], key=lambda x: x["up"]):
+        peers.setdefault(_peer_key(x), []).append(x)
     for x in enriched:
         it, cat = x["it"], x["cat"]
         rows = dbm.history(con, it["item_code"],
@@ -291,7 +300,7 @@ def build(con, conf, today: str, updated: str) -> int:
             stats_html = (f'<div class="stats"><div><span>現在</span><b>{yen(it["last_price"])}</b></div>'
                           f'<div><span>90日最安</span><b>{yen(st["min"])}</b></div>'
                           f'<div><span>90日中央値</span><b>{yen(st["median"])}</b></div>'
-                          f'<div><span>90日最高</span><b>{yen(st["max"])}</b></div></div>')
+                          f'<div><span>90日最高</span><b>{yen(max(st["max"], it["last_price"]))}</b></div></div>')
         body = f"""
 <article class="item">
 <div class="itemhead">{thumb(it, 2, 120, main=True)}<div>
@@ -308,10 +317,11 @@ def build(con, conf, today: str, updated: str) -> int:
 <table class="spec">{spec_html}</table>
 <p class="muted small">商品名: {e(it['name'])}</p>
 <p class="muted small">※ スペックは商品名から自動抽出したものです。正確な仕様は販売ページでご確認ください。</p>
+{_peers_html(x, peers)}
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
-              page(conf, (lambda n: f'{n}（{it["shop"]}）' if n in same else n)(item_title(it["name"])) + " の価格推移", body, 2,
-                   f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
+              page(conf, (lambda n: f'{n}（{it["shop"]}）' if n in same else n)(item_title(it["name"])) + " の価格推移と最安値", body, 2,
+                   _item_desc(x, st, len(rows), today), updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
                     (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"],
@@ -332,13 +342,13 @@ def build(con, conf, today: str, updated: str) -> int:
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
         trend = _cat_trend(con, cat, today)
-        body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>{_answer(con, cat, xs, today, 1)}{design.LEAD}'
+        body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>{_answer(con, cat, xs, today, 1)}{design.LEAD}{_price_guide(cat, [("", xs)], today)}'
                 f'<p>{e(cat["name"])}を{_dim(cat)}ごとに、'
                 f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{_picks_html(conf, cat, "all", xs, 1)}{sections}'
                 f'{trend}')
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 1,
-                   f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
+                   f"{cat['name']}の価格を{_dim(cat)}別に比較。{_price_desc(cat, xs, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")]))
 
     # 値下がり履歴
@@ -1164,6 +1174,90 @@ def item_title(name: str, limit: int = 40) -> str:
     return f"{ms[0]} {rest}"
 
 
+def _peer_key(x) -> tuple:
+    cat, it = x["cat"], x["it"]
+    return cat["id"], x["kind"], it["capacity_gb"] if cat["metric"] == "capacity" else _bucket(cat, it)
+
+
+def _peers_html(x, peers: dict) -> str:
+    """商品ページの下に出す、同じ容量（容量帯）のほかの商品。安い 4 つと、単価の順で次に並ぶ 4 つ（どの商品にもリンクが付くように）"""
+    cat, k = x["cat"], _peer_key(x)
+    if not x["up"] or k[2] in (None, "その他"):
+        return ""
+    ps = peers[k]
+    xs = {p["it"]["item_code"]: p for p in [p for p in ps if p is not x][:4] + _around(ps, next(i for i, p in enumerate(ps) if p is x), 4)}
+    if not xs:
+        return ""
+    label = capacity_label(k[2], None) if cat["metric"] == "capacity" else k[2]
+    kind = next((c for c in cat.get("kinds", []) if c["id"] == x["kind"]), None)
+    up = f'{cat["id"]}/{kind["id"]}/' if kind else f'{cat["id"]}/'
+    return (f'<h2>{e(kind["name"] if kind else cat["name"])} {e(str(label))}のほかの商品（単価の安い順）</h2><ul class="mxs sibs peers">'
+            + "".join(f'<li><a href="../{slug(p["it"]["item_code"])}/index.html">{e(shorten_name(p["it"]["name"], 44))}'
+                      f'<span>{yen(p["it"]["last_price"])}・{unit_fmt(p["up"])}{e(cat["unit_label"])}</span></a></li>'
+                      for p in sorted(xs.values(), key=lambda p: p["up"]))
+            + f'</ul><p class="small"><a href="../../{up}index.html">{e(kind["name"] if kind else cat["name"])}をすべて比べる ›</a></p>')
+
+
+def _md(day: str) -> str:
+    return f"{int(day[5:7])}月{int(day[8:10])}日"
+
+
+def _item_desc(x, st, days: int, today: str) -> str:
+    """商品ページの説明文。検索結果に出るので、その日の値段・単価・記録した中での最安を書く（days は値段を記録した日の数）"""
+    it = x["it"]
+    per = f'（{unit_fmt(x["up"])}{x["cat"]["unit_label"]}）' if x["up"] else ""
+    low = f'記録した{days}日分の中での最安は{yen(st["min"])}。' if st and days >= THIN_DAYS else ""
+    return f'{shorten_name(it["name"], 50)}の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
+
+
+_GUIDE_METRICS = ("capacity", "mah", "wh", "w")  # 1 台ごとに買うもの。ディスク・充電池は枚数・本数で値段が変わるので、値段の目安は出さない
+
+
+def _price_groups(cat, xs) -> dict:
+    """{容量（容量帯）: 値段の安い順}。出品が 3 つ以上ある区分だけ（1〜2 つでは目安にならない）"""
+    out: dict = {}
+    for x in xs:
+        k = _peer_key(x)[2]
+        if x["up"] and k not in (None, "その他"):
+            out.setdefault(k, []).append(x["it"]["last_price"])
+    return {k: sorted(out[k]) for k in sorted(out, key=_group_order) if len(out[k]) >= 3}
+
+
+def _price_desc(cat, xs, today: str) -> str:
+    """説明文に入れる「1TBは19,800円から」（出品の多い 2 区分）"""
+    gs = _price_groups(cat, xs) if cat["metric"] in _GUIDE_METRICS else {}
+    top = sorted(sorted(gs, key=lambda k: -len(gs[k]))[:2], key=_group_order)
+    if not top:
+        return ""
+    lab = lambda k: capacity_label(k, None) if cat["metric"] == "capacity" else k
+    return f'{_md(today)}の最安は' + "、".join(f"{lab(k)}が{yen(gs[k][0])}" for k in top) + "。"
+
+
+def _price_guide(cat, cols: list, today: str, name: str = "") -> str:
+    """「SSD いくら」への答え：容量ごとの値段の目安（いちばん安い値段と、真ん中の値段）。cols は [(種類の名前, 出品)]。種類が 1 つなら件数も出す"""
+    if cat["metric"] not in _GUIDE_METRICS:
+        return ""
+    gs = [(n, _price_groups(cat, xs)) for n, xs in cols]
+    gs = [(n, g) for n, g in gs if g]
+    keys = sorted({k for _, g in gs for k in g}, key=_group_order)
+    if len(keys) < 2:
+        return ""
+    lab = lambda k: e(str(capacity_label(k, None) if cat["metric"] == "capacity" else k))
+    mid = lambda v: yen(int(statistics.median(v)))
+    if len(cols) == 1:
+        head = "<th>いちばん安い値段</th><th>真ん中の値段</th><th>出品数</th>"
+        rows = "".join(f'<tr><td>{lab(k)}</td><td class="num"><b>{yen(g[k][0])}</b></td><td class="num">{mid(g[k])}</td><td class="num">{len(g[k])}</td></tr>'
+                       for _, g in gs for k in keys)
+    else:
+        head = "".join(f"<th>{e(n)}</th>" for n, _ in gs)
+        rows = "".join(f"<tr><td>{lab(k)}</td>" + "".join(
+            f'<td class="num"><b>{yen(g[k][0])}</b></td>' if k in g else '<td class="num muted">―</td>' for _, g in gs) + "</tr>"
+            for k in keys)
+    return (f'<h2 id="nedan">{e(name or cat["name"])}の値段の目安（{_dim(cat)}ごと）</h2>'
+            f'<p class="muted small">{_md(today)}に記録している出品の、いちばん安い値段{"と真ん中の値段（中央値）" if len(cols) == 1 else ""}です。出品が3つ以上ある{_dim(cat)}だけを載せています。送料別の出品も含みます。</p>'
+            f'<div class="tablewrap"><table class="list nedan"><thead><tr><th>{_dim(cat)}</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
+
+
 def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
@@ -1188,6 +1282,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
                 f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
+                f'{_price_guide(cat, [("", ks)], today, k["name"])}'
                 f'{_picks_html(conf, cat, k["id"], ks, 2)}'
                 f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
                 f'{trend}'
@@ -1195,7 +1290,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                           for u in USES if u["category"] == cat["id"] and u.get("kind") == k["id"]))
         write(f"{cat['id']}/{k['id']}/index.html",
               page(conf, f"{k['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 2,
-                   f"{k['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
+                   f"{k['name']}の価格を容量別に比較。{_price_desc(cat, ks, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")]))
     note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
             if unknown else "")
@@ -1203,7 +1298,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>'
             f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1本あたり" if cat["metric"] == "cell" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
             f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
-            f'<div class="clist">{cards}</div>{note}{secs}')
+            f'<div class="clist">{cards}</div>{note}{_price_guide(cat, [(k["short"], by[k["id"]]) for k in cat["kinds"]], today)}{secs}')
     write(f"{cat['id']}/index.html",
           page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
                f"{cat['name']}の価格を種類（{names}）・容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
@@ -1291,8 +1386,8 @@ _W_ORDER = ["〜29W", "30〜64W", "65〜99W", "100W以上"]
 
 
 def _group_order(k):
-    """容量・容量帯の並び順。Wh・W の区分は小さい順（文字列の順だと 1,000 が 500 より先になるため）"""
-    order = _WH_ORDER + _W_ORDER + ["〜999mAh", "1,000〜1,999mAh", "2,000mAh以上", "容量の表記なし"]
+    """容量・容量帯の並び順。mAh・Wh・W の区分は小さい順（文字列の順だと 1,000 が 500 より先になるため）"""
+    order = _WH_ORDER + _W_ORDER + ["〜5,000mAh台", "10,000mAh前後", "15,000mAh前後", "20,000mAh前後", "25,000mAh以上", "〜999mAh", "1,000〜1,999mAh", "2,000mAh以上", "容量の表記なし"]
     return (k is None, order.index(k) if k in order else k)
 
 
@@ -2129,7 +2224,8 @@ h2.subh,h3.subh{scroll-margin-top:12px}h3.subh{font-size:1.1rem;margin:1.6em 0 .
 section.ser,#calc,#trend{scroll-margin-top:12px}
 .zone{padding:56px 0;background:var(--card);box-shadow:0 0 0 100vmax var(--card);clip-path:inset(0 -100vmax)}.zone.alt{background:var(--bg);box-shadow:0 0 0 100vmax var(--bg)}
 .zone>h2:first-child{margin-top:0}.zone>:last-child{margin-bottom:0}main>.zone:last-child{margin-bottom:-64px}
-.clist{display:flex;flex-direction:column;gap:10px}
+.subtoc+.clist{margin-top:14px}.clist{display:flex;flex-direction:column;gap:10px}.crumb a{white-space:normal;overflow-wrap:anywhere}
+.sibs.peers a{flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;padding:8px 0;line-height:1.5}.list.nedan{min-width:0}.list.nedan th,.list.nedan td{text-align:right;white-space:nowrap;padding:8px 10px}.list.nedan th:first-child,.list.nedan td:first-child{text-align:left}@media(max-width:600px){.list.nedan th,.list.nedan td{padding:8px 5px;font-size:.82rem}.list.nedan th{white-space:normal;font-size:12px}}
 .clist .crow{display:grid;grid-template-columns:80px minmax(0,1fr) minmax(150px,auto);gap:18px;align-items:center;padding:14px 20px}
 .crow>img,.crow>.noimg{width:80px;height:80px;object-fit:contain;background:#fff;border-radius:10px}.cards .crow>img,.cards .crow>.noimg{width:64px;height:64px;margin-bottom:8px}
 .crow h3{margin:0;font-size:1.05rem;line-height:1.45}.crow .cmain p{margin:4px 0 0}

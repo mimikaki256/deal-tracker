@@ -1008,6 +1008,38 @@ def _related(conf, cat: dict, e) -> str:
             + "".join(f'<li><a href="../{byid[i]["dir"]}/index.html">{e(byid[i]["hub_name"])}</a></li>' for i in xs) + '</ul>')
 
 
+_DESC_PRICE = re.compile(r"(?:1\{pack\}なら)?今日は[^。]*?\{per\}円[^。]*?から。")
+
+
+def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
+    """商品ページの説明文。検索結果に出るので、カタログの「今日は○円/100gから。」を、日付・値段・量・送料のわかる文に置き換える"""
+    per, amount = _pc(box["per_unit"]), _qty(box["cups"], cat["unit"]) + "分"
+    if cat["unit"] == "kg" and box["cups"] < 1:
+        amount = f'{round(box["cups"] * 1000)}g分'
+    price = f'{box["price"]:,}'
+    inner = "・".join([amount, *([f'{per}円/{cat["price_unit"]}'] if per != price else []), SHIP.get(box["shipping"], SHIP[1])[0]])
+    s = f'{int(today[5:7])}月{int(today[8:10])}日の最安は{price}円（{inner}）。'
+    tpl = _DESC_PRICE.sub(lambda m: s.replace("{", "{{").replace("}", "}}"), cat["text"]["item_desc"], count=1)
+    return tpl.format(name=fl["name"], per=per, pack=pk)
+
+
+def _size_lines(cat: dict, fl: dict, offers: list[dict], box: dict, pk: str) -> list[tuple[str, dict]]:
+    """1 ページに複数の容量を載せている商品の「120g入りを1個で買うなら」。検索では容量まで書かれるので、どの容量にも答えを出す。
+    先頭の「1個で買うなら一番安い」と同じ出品の容量は除く"""
+    sizes: dict = {}
+    for s in fl["skus"]:
+        if not s.get("loose"):
+            sizes.setdefault(float(s["units"]), s["count"])
+    if len(sizes) < 2:
+        return []
+    out = []
+    for units, count in sorted(sizes.items()):
+        o = next((o for o in offers if o["boxes"] == 1 and abs(float(o["cups"]) - units) < 1e-6), None)
+        if o and o is not box:
+            out.append((f'{count}{cat["count_word"]}入りを1{pk}で買うなら', o))
+    return out
+
+
 def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str) -> dict | None:
     """商品ページの構造化データ。同じ量（box と同じ本数・個数）の出品だけをまとめる（量の違う出品の値段を混ぜると、最安値が別の物の値段になる）。
     お酒は、広告・検索の扱いが制限されることがあるので付けない"""
@@ -1101,12 +1133,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 
         def line(o):
             return f'{_pc(o["per_unit"])}円/{pu}（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}{sub100(fl, o)}'
+        by_size = _size_lines(cat, fl, offers, box, pk)
         answer = (f'<div class="summary answer"><h2>今日の答え</h2><ul>'
                   + (f'<li><b>1{pk}で買うなら、{pl}あたり一番安い</b>：{line(box)}</li>' if one else
                      f'<li><b>{pl}あたり一番安い（{box["boxes"]}{pk}のまとめ買い）</b>：{line(box)}</li><li>1{pk}だけの出品は、今日は見つかりません。</li>')
                   + (f'<li><b>まとめ買い（{bulk["boxes"]}{pk}）なら</b>：{line(bulk)}</li>' if bulk else "")
+                  + "".join(f"<li><b>{e(t)}</b>：{line(o)}</li>" for t, o in by_size)
                   + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{_pc(small["per_unit"])}円/{pu}・{e(small["shop"])}） {ship(small)} {buy(small)}{sub100(fl, small)}</li>'
-                     if small is not box else "")
+                     if small is not box and all(small is not o for _, o in by_size) else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
                   + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
                      f'（1{u}で約{_mlabel(fl)}使える目安で、1{pk}で買う最安 {_pc(box["per_cup"])}円/{u} を月数で割った値）</li>'
@@ -1154,7 +1188,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=_title_name(cat, fl)), body, 2,
-                   tx["item_desc"].format(name=fl["name"], per=_pc(box['per_unit']), pack=pk), updated,
+                   _item_desc(cat, fl, box, pk, today), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
                    ld=_product_ld(cat, fl, offers, box, img)))
 
