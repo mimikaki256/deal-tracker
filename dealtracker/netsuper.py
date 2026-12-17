@@ -18,7 +18,7 @@ OFFER_MIN = 2          # 店の出品がこの数に満たない見出しは載�
 HEAVY = [
     ("drink", "水・お茶・炭酸水・ジュース・豆乳", ["water", "ocha", "tansan", "cider", "calpis", "bireleys", "super-h2o", "dodecamin", "tropicana",
                                   "salty-lychee", "loves-sports", "gogo-royal-milk", "mets", "pocari", "ichinichi-yasai", "yasai-seikatsu", "kagome-tomato-juice",
-                                  "juujitsu-yasai", "marusan-tonyu", "marukome-amazake"]),
+                                  "juujitsu-yasai", "delmonte-tomato-juice", "tomato-juice-can", "kikkoman-tonyu", "marusan-tonyu", "marukome-amazake"]),
     ("laundry", "洗剤・柔軟剤・漂白剤", ["detergent", "top-powder", "topclear", "nanox", "newbeads", "acron", "emal", "bright", "widehaiter",
                               "flair", "iroka", "soflan", "softener", "sentakuso-haiter", "eri-sode", "dish-detergent", "magica", "joy-jokin", "mama-lemon"]),
     ("litter", "猫砂・ペットシート", ["nekosuna", "deosand", "kimiomoi-sand", "nyantomo", "petsheet", "deosheet", "deotoilet-sheet", "kimiomoi-sheet"]),
