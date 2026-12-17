@@ -163,6 +163,11 @@ SHIP_NOTE_RE = re.compile(r"【(?=[^】]*(?:メール便|ネコポス|ゆうパ�
 SALE_RE = re.compile(r"ブラックフライデー|ホワイトデー")
 
 
+# 「(1ケース販売)「商品名」24個の詰合せ」：同じ商品だけのケースなのに「詰合せ」の除外語で外れるので、「商品名×24個セット」と読む。
+# 「」が 1 つだけで、商品名全体がこの形のときだけ（違う商品の詰め合わせは今までどおり外す）
+SAME_CASE_RE = re.compile(r"^\((?:\d{0,2}ケース|まとめ)販売\)「([^「」]+)」(\d{1,3})個の詰め?合わ?せ$")
+
+
 # 購入数の制限の表記（「お1人様2箱限り」「お一人様3個まで」「1注文につき2ケースまで」など）
 LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき)?|1回(?:の注文)?(?:につき)?)(?:につき)?\d{1,2}"
                       r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)")
@@ -357,7 +362,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     jan, caps, cups = sku["jan"], sku["count"], sku["units"]
     qty_re = _lb(cat["qty_regex"])
     name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name", "")))).strip()
-    n = SALE_RE.sub("", SHIP_NOTE_RE.sub("", _norm(name)))
+    n = SAME_CASE_RE.sub(r"\1×\2個セット", SALE_RE.sub("", SHIP_NOTE_RE.sub("", _norm(name))))
     for pat in cat.get("name_strip", []):  # 店が商品名の後ろに並べる検索用の語（「(アイスコーヒー カプセル DP3 DP2)」など）を、判定の前に取り除く
         n = re.sub(pat, "", n)
     if (raw.get("janCode") or "") != jan or not all(_norm(k) in n for k in cat.get("require_all", [])):
