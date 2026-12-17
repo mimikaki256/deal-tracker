@@ -138,12 +138,14 @@ def _crumbs(conf, trail, r) -> tuple[str, str]:
 THIN_DAYS = 3  # 価格の記録がこの日数未満の商品ページは noindex（BACKLOG 9）
 
 
-def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=False, band=""):
+def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=False, band="", ld=None):
+    """ld は、そのページの構造化データ（JSON-LD。パンくずとは別のもの）。canonical と SNS 用の情報は、書き出すとき（_write）に URL から付ける"""
     r = "../" * depth
     site = conf["site"]
     crumb_html, crumb_ld = _crumbs(conf, crumbs, r)
     cats = "".join(f'<a href="{r}{g["id"]}/index.html">{e(g["nav"])}</a>' for g in groups(conf))
-    full_title = f"{title} | {site['title']}" if title != site["title"] else title
+    # 検索結果で商品名が切れないように、サイトの紹介文（site.title）はトップだけに出し、ほかはサイト名だけを付ける（BACKLOG 0seo）
+    full_title = f"{title} | {site.get('name', site['title'])}" if title != site["title"] else title
     return f"""<!DOCTYPE html>
 <html lang="ja"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
@@ -153,7 +155,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap">
 <link rel="stylesheet" href="{r}assets/style.css?v={CSS_VER}">
-{crumb_ld}{site.get('head_html', '')}{f'<meta name="google-adsense-account" content="{e(site["adsense_client"])}">' if site.get("adsense_client") else ''}
+{crumb_ld}{json_ld(ld)}{site.get('head_html', '')}{f'<meta name="google-adsense-account" content="{e(site["adsense_client"])}">' if site.get("adsense_client") else ''}
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{design.LOGO}{e(site.get('name', site['title']))}</a>
@@ -174,6 +176,10 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 {site.get('footer_html', '')}{rakuten_impression(conf, body)}
 {SWIPE_JS}{TOC_JS}<script src="{r}assets/menu.js?v={design.MENU_VER}" defer></script>
 </body></html>"""
+
+
+def json_ld(d) -> str:
+    return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False).replace("</", "<" + chr(92) + "/")}</script>\n' if d else ""
 
 
 def zones(*blocks) -> str:
@@ -217,9 +223,11 @@ function f(){b.hidden=!(t.offsetHeight&&t.getBoundingClientRect().bottom<0&&docu
 addEventListener("scroll",f,{passive:true});addEventListener("resize",f);f()})();</script>"""
 
 
-def thumb(item, depth, size=72):
+def thumb(item, depth, size=72, main=False):
+    """商品の写真。main=True はページの主役の写真（すぐ読み込み、商品名を alt に入れる）。一覧の写真は横に商品名があるので alt は空"""
     if item["image_url"]:
-        return f'<img src="{e(item["image_url"])}" alt="" width="{size}" height="{size}" loading="lazy">'
+        return (f'<img src="{e(item["image_url"])}" alt="{e(shorten_name(item["name"], 60)) if main else ""}" width="{size}" height="{size}"'
+                f'{"" if main else chr(32) + "loading=" + chr(34) + "lazy" + chr(34)}>')
     return f'<div class="noimg" style="width:{size}px;height:{size}px"></div>'
 
 
@@ -236,6 +244,7 @@ def build(con, conf, today: str, updated: str) -> int:
         for f in static.iterdir():
             if f.is_file():
                 shutil.copy2(f, SITE_DIR / f.name)
+    _SITE.update(conf["site"])
     window = conf["deals"]["window_days"]
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=conf["site"]["show_days"])).strftime("%Y-%m-%d")
     cats = {c["id"]: c for c in conf["categories"]}
@@ -260,6 +269,8 @@ def build(con, conf, today: str, updated: str) -> int:
     count = 0
 
     # 商品ページ
+    names = [shorten_name(x["it"]["name"], 40) for x in enriched]
+    same = {n for n in names if names.count(n) > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
     for x in enriched:
         it, cat = x["it"], x["cat"]
         rows = dbm.history(con, it["item_code"],
@@ -283,7 +294,7 @@ def build(con, conf, today: str, updated: str) -> int:
                           f'<div><span>90日最高</span><b>{yen(st["max"])}</b></div></div>')
         body = f"""
 <article class="item">
-<div class="itemhead">{thumb(it, 2, 120)}<div>
+<div class="itemhead">{thumb(it, 2, 120, main=True)}<div>
 <h1>{e(shorten_name(it['name'], 80))}</h1>
 <p class="price">{yen(it['last_price'])} <span class="unit">{f"{unit_fmt(x['up'])}{cat['unit_label']}" if x['up'] else ""}</span></p>
 <p><span class="badge {vcls}">{e(vlabel)}</span></p>
@@ -299,11 +310,16 @@ def build(con, conf, today: str, updated: str) -> int:
 <p class="muted small">※ スペックは商品名から自動抽出したものです。正確な仕様は販売ページでご確認ください。</p>
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
-              page(conf, shorten_name(it["name"], 40) + " の価格推移", body, 2,
+              page(conf, (lambda n: f'{n}（{it["shop"]}）' if n in same else n)(shorten_name(it["name"], 40)) + " の価格推移", body, 2,
                    f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
-                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"]))
+                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"],
+                   ld={"@context": "https://schema.org", "@type": "Product", "name": shorten_name(it["name"], 80),
+                       **({"image": it["image_url"]} if it["image_url"] else {}),
+                       "offers": {"@type": "Offer", "price": it["last_price"], "priceCurrency": "JPY",
+                                  "seller": {"@type": "Organization", "name": it["shop"]}}}))
+        x["changed"] = changed_on([(h["date"], h["min_price"]) for h in rows])
         count += 1
 
     # カテゴリページ
@@ -338,6 +354,7 @@ def build(con, conf, today: str, updated: str) -> int:
     _cross_units(conf, capsules.load_catalogs(conf))
     # 今日のデータがあるカタログが 2 つ未満の比較ページは作られない（_cross）ので、カタログのページからリンクしない
     live = {cg["id"] for cg in capsules.load_catalogs(conf) if capsules._current(con, cg["id"], today)}
+    conf["_live"] = live  # カタログのページから、同じ種類のほかのシリーズへリンクするときに使う（capsules._related）
     for x in conf.get("cross_pages", []):
         x["_off"] = sum(c in live for c in x["catalogs"]) < 2
     catalogs = []  # (カタログ, 商品ごとのまとめ)。データがあるものだけ
@@ -791,7 +808,16 @@ def build(con, conf, today: str, updated: str) -> int:
                + "".join(_guide_card(g, "guide/") for g in guides[:6])
                + f'</div><p class="small"><a href="guide/index.html">選び方ガイドをすべて見る（{len(guides)}本）›</a></p>'
                if guides else "")))
-    write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated, band=HOW_BAND))
+    base_ = conf["site"].get("base_url", "").rstrip("/")
+    write("index.html", page(conf, conf["site"]["title"], body, 0, updated=updated, band=HOW_BAND,
+                             ld={"@context": "https://schema.org", "@type": "WebSite", "name": conf["site"].get("name", conf["site"]["title"]),
+                                 "alternateName": "pricelog.jp", "url": f"{base_}/"} if base_ else None))
+    # 見つからないページ（GitHub Pages が 404 のときに出す）。どの深さの URL でも出るので、リンクは <base> でルートから数える
+    _write("404.html", page(conf, "ページが見つかりません", "<h1>ページが見つかりません</h1><p>URL が変わったか、取り扱いが終わった商品のページかもしれません。"
+                            "上の検索欄に商品名・味・型番を入れるか、種類からお探しください。</p><ul class=\"mxs\">"
+                            + "".join(f'<li><a href="{g["id"]}/index.html">{e(g["name"])}</a></li>' for g in glist)
+                            + '<li><a href="menu/index.html">種類からさがす</a></li><li><a href="index.html">トップページ</a></li></ul>', 0, updated=updated, noindex=True)
+           .replace("<head>", '<head><base href="/">', 1))
 
     # About
     s = conf["site"]
@@ -846,9 +872,29 @@ def build(con, conf, today: str, updated: str) -> int:
         urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
-        sm = "".join(f"<url><loc>{e(base)}/{u}</loc><lastmod>{today}</lastmod></url>" for u in urls)
+        # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
+        # 変わった日がわからないページには書かない。SEO_BASE はページの作り（リンク・構造化データ）を大きく変えた日
+        mod = {f"item/{slug(x['it']['item_code'])}/": x["changed"] for x in enriched}
+        for cg, caps in catalogs:
+            mod.update({f"{cg['dir']}/{s['fl']['id']}/": s["changed"] for s in caps})
+            mod[f"{cg['dir']}/"] = max(s["changed"] for s in caps)
+        mod = {u: max(d, SEO_BASE) for u, d in mod.items()}
+        mod.update({u: today for u in ["", "ranking/", "deals/"] + [f"{g['id']}/" for g in glist] + sec_urls + [f"{c['id']}/" for c in conf["categories"]]})
+        sm = "".join(f"<url><loc>{e(base)}/{u}</loc>{f'<lastmod>{mod[u]}</lastmod>' if u in mod else ''}</url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
     return count
+
+
+SEO_BASE = "2026-12-17"
+
+
+def changed_on(rows) -> str:
+    """最安値が最後に変わった日。rows は [(日付, 値)]（日付の古い順）。1 日分しか無ければその日"""
+    d = rows[0][0] if rows else ""
+    for (_, a), (day, b) in zip(rows, rows[1:]):
+        if a != b:
+            d = day
+    return d
 
 
 def _cat_card(cat, enriched, pre="") -> str:
@@ -1469,7 +1515,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
 
 
 def _taiou(conf, catalogs, write, updated) -> int:
-    """全カタログ横断の「本体の型番で探す」ページ（/taiou/）。カタログの compat を型番ごとに 1 行にする
+    """全カタログ横断の「本体の型番で探す」ページ（/taiou/）。カタログの compat の型番を頭文字ごとに並べる
 
     型番は各カタログの対応表（メーカー公式で確認したもの）だけ。返り値は載せた型番の数（0 ならページを作らない）
     """
@@ -1480,47 +1526,35 @@ def _taiou(conf, catalogs, write, updated) -> int:
     rows.sort(key=lambda x: (models.natural(x["body"]), x["cat"]["id"]))
     models.write_data(conf, models.entries(catalogs), write)
 
-    def per(v):
-        return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
-
-    def link(d, fl):
-        return f'<a href="../{d}/{fl["id"]}/index.html">{e(fl["name"])}</a>'
-
-    def tr(x):
-        cg, cp = x["cat"], x["cat"]["compat"]
-        d, u = cg["dir"], cg["unit"]
-        items = "".join(
-            f'<li>{link(d, fl) if sm else e(fl["name"])}'
-            + (f' <span class="badge">{e(cp["first_label"])}</span>' if x["first"] == fl["id"] and cp.get("first_label") else "")
-            + (f'<div class="muted small">1{e(sm["pk"])}で買う最安 {per(sm["box"]["per_unit"])}円/{e(cg["price_unit"])}</div>' if sm
-               else '<div class="muted small">今日の出品なし</div>') + '</li>'
-            for fl, sm in x["items"])
-        return (f'<tr data-k="{e(models.model_key(x["body"]))}"><td><b>{e(x["body"])}</b><div class="muted small">{e(x["series"])}</div>'
-                + (f'<div class="muted small">{e(x["status"])}</div>' if x["status"] else "")
-                + f'</td><td><div class="small">{e(cp.get("kind", cg["hub_name"]))}</div><ul class="plain">{items}</ul>'
-                f'<div class="small"><a href="../{d}/{cp["dir"]}/index.html#{capsules.body_anchor(x["body"])}">{e(cp["crumb"])}で見る ›</a></div>'
-                + (f'<div class="small"><a href="../{models.model_path(x["body"])}">{e(x["body"])} のページを見る ›</a></div>' if models.has_page(x) else "")
-                + '</td></tr>')
+    # 型番の一覧は、型番の名前とリンクだけ（型番ごとの消耗品と最安は、型番のページ・種類ごとの対応表・上の入力欄で見せる。
+    # 全部の表を 1 ページに出すと 2.8MB になり、Google が読む先頭 2MB を超えていた。BACKLOG 0seo）
+    bodies: dict = {}
+    for x in rows:
+        b = bodies.setdefault(models.model_key(x["body"]), {"name": x["body"], "url": ""})
+        if models.has_page(x):
+            b["url"] = models.model_path(x["body"])
+        elif not b["url"]:
+            b["url"] = f'{x["cat"]["dir"]}/{x["cat"]["compat"]["dir"]}/index.html#{capsules.body_anchor(x["body"])}'
     trs, heads, last = "", "", None
-    for x in rows:  # 頭文字が変わる行に目印を付け、上の頭文字の目次から飛べるようにする
-        c = models.model_key(x["body"])[:1]
+    for k, b in bodies.items():  # 頭文字ごとに分け、上の頭文字の目次から飛べるようにする
+        c = "0" if k[:1].isdigit() else k[:1]
         if c != last:
-            heads += f'<a href="#i-{ord(c):x}">{e("数字" if c.isdigit() else c)}</a>' if not (c.isdigit() and (last or "").isdigit()) else ""
-            trs += tr(x).replace("<tr ", f'<tr id="i-{ord(c):x}" ', 1)
+            label = e("数字" if c == "0" else c)
+            heads += f'<a href="#i-{ord(c):x}">{label}</a>'
+            trs += ("</ul>" if last is not None else "") + f'<h3 id="i-{ord(c):x}">{label}</h3><ul class="mlst">'
             last = c
-        else:
-            trs += tr(x)
+        trs += f'<li data-k="{e(k)}"><a href="../{b["url"]}">{e(b["name"])}</a></li>'
+    trs += "</ul>"
     kinds = list(dict.fromkeys(x["cat"]["compat"].get("kind", x["cat"]["hub_name"]) for x in rows))
     lists = "".join(f'<li><a href="../{cg["dir"]}/{cg["compat"]["dir"]}/index.html">{e(cg["compat"]["h1"])}</a></li>'
                     for cg, _ in catalogs if cg.get("compat"))
     desc = f'お手元の本体の型番から、使えるメーカー純正の消耗品（{"・".join(kinds)}）と今日の最安値を探せます。'
     body = f"""<h1>本体の型番から消耗品を探す</h1>
-<p>{e(desc)}本体の型番は、本体の側面・底面や取扱説明書で確かめてください。いまは{len(rows)}型番を載せています。</p>
+<p>{e(desc)}本体の型番は、本体の側面・底面や取扱説明書で確かめてください。いまは{len(bodies)}型番を載せています。</p>
 {models.finder_html("../", updated, rows[0]["body"], table=True)}
 <h2>消耗品の種類から選ぶ</h2><ul class="guidelist">{lists}</ul>
-<h2>型番の一覧</h2><nav class="subtoc" id="toc" aria-label="型番の頭文字">{heads}</nav>
-<div class="tablewrap"><table class="list compat"><thead><tr><th>本体の型番</th><th>使える純正の消耗品（今日の最安）</th></tr></thead>
-<tbody id="tb">{trs}</tbody></table></div>
+<h2>型番の一覧</h2><p class="small">型番を押すと、使える純正の消耗品と今日の最安が出ます。</p><nav class="subtoc" id="toc" aria-label="型番の頭文字">{heads}</nav>
+<div id="tb">{trs}</div>
 <p class="muted small">※ 対応する本体は、各メーカーの公式の製品情報で確認したものだけを載せています。載っていない本体や、ご不明な点は、各メーカーにお問い合わせください。メーカー純正品だけを載せています（互換品は含みません）。</p>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
     write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
@@ -1842,7 +1876,8 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             if not caps or cg.get("alcohol"):  # お酒はランキングに出さない（注意書きのあるお酒のページだけで見せる）
                 continue
             u, pl = cg["unit"], cg["per_label"]
-            xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:10]
+            # 上位 3 つまで。Google が読むのは HTML の先頭 2MB までで、10 個ずつ出すと 2.8MB になっていた（BACKLOG 0seo。全部の順位は各カタログのページにある）
+            xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:3]
             rows = "".join(
                 f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{_amz_mini(conf, cg, s)}</td>'
                 f'<td class="num"><b>{_pc(s["best"]["per_unit"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
@@ -1902,16 +1937,37 @@ def _deal_list(rows, cats, depth) -> str:
     return out or '<p class="muted">まだ検知はありません。</p>'
 
 
+_SITE: dict = {}  # build() が config の site を入れる（_write で canonical と SNS 用の情報を付けるため）
+
+
+def _head_meta(rel: str, text: str) -> str:
+    """正規の URL（canonical）と、リンクを貼ったときに出るタイトル・説明・画像（OGP）を <title>・description から作って付ける"""
+    base = _SITE.get("base_url", "").rstrip("/")
+    mt, md = re.search(r"<title>(.*?)</title>", text, re.S), re.search(r'<meta name="description" content="([^"]*)">', text)
+    if not (base and mt and md) or rel == "404.html":
+        return text
+    url = f'{base}/{re.sub(r"index[.]html$", "", rel)}'
+    name = html.escape(_SITE.get("name", ""))
+    title = re.sub(rf" [|] {re.escape(name)}$", "", mt.group(1))
+    meta = (f'<link rel="canonical" href="{html.escape(url)}"><meta property="og:type" content="{"article" if re.match(r"guide/.+/", rel) else "website"}">'
+            f'<meta property="og:site_name" content="{name}"><meta property="og:title" content="{title}"><meta property="og:description" content="{md.group(1)}">'
+            f'<meta property="og:url" content="{html.escape(url)}"><meta property="og:image" content="{base}/og.png"><meta property="og:locale" content="ja_JP">'
+            f'<meta name="twitter:card" content="summary_large_image">')
+    return text[:md.end()] + meta + text[md.end():]
+
+
 def _write(rel: str, text: str) -> None:
     p = SITE_DIR / rel
     p.parent.mkdir(parents=True, exist_ok=True)
     if rel.endswith(".html"):
         # 内部リンクの「index.html」を省いて、URLをきれいにする（ssd/index.html → ssd/）
         text = re.sub(r'href="((?:\.\./)*(?:[\w-]+/)*)index\.html"', lambda m: f'href="{m.group(1) or "./"}"', text)
+        text = _head_meta(rel, text)
     p.write_text(text, encoding="utf-8")
 
 
 CSS = """
+.mlst{list-style:none;margin:0 0 1em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 14px}.mlst a{display:flex;align-items:center;min-height:40px;font-size:.92rem;text-decoration:none;overflow-wrap:anywhere}.sibs{margin-top:.6em}.sibs a{justify-content:space-between;gap:12px}.sibs span{white-space:nowrap;font-weight:400;font-size:.9rem;color:var(--sub)}
 .amz{border:1px dashed #d9d2c5;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
 .buy.sm{padding:3px 10px;font-size:.8rem;margin-top:2px}.list td a.buy{display:inline-block;min-width:0;white-space:nowrap}.answer h2{margin:.2em 0 .3em;font-size:1.1rem}.answer li{margin-bottom:.45em}
 .amzcta{background:#fff8ec;border:1px solid #f3d9a4;border-radius:10px;padding:12px 16px;margin:1em 0}.amzcta p{margin:.5em 0 0}

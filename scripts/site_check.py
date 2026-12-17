@@ -21,7 +21,9 @@
       飲酒運転の注意書きが無いもの。(3) お酒の中分類と種類ごとのページ（<dir>/daily/sake/ の全 HTML）も同じ。
       diff と links（--pages なし）のときも、いっしょに確かめる
 
-終了コード：リンク切れ・お酒のカタログの誤りがあれば 1、無ければ 0。
+  links（--pages なし）と diff のときは、検索向けの確認（HTML が 1.8MB 以下・canonical・構造化データの書式・title の重なり）もする
+
+終了コード：リンク切れ・お酒のカタログの誤り・検索向けの誤りがあれば 1、無ければ 0。
 """
 import argparse
 import difflib
@@ -181,6 +183,39 @@ def _visible_text(page: str) -> str:
     return re.sub(r"\s+", "", html.unescape(re.sub(r"<[^>]+>", "", page)))
 
 
+MAX_HTML = 1_800_000  # Google 検索が読むのは HTML の先頭 2MB まで（圧縮前）。余裕を見て 1.8MB
+
+
+def check_seo(site: Path, base_url: str) -> int:
+    """検索向けの確認（BACKLOG 0seo）：ページの重さ・canonical・title の重なり・構造化データの書式"""
+    errors, titles, heavy = [], {}, []
+    pages = [p for p in sorted(site.rglob("*.html")) if p.name != "404.html" and not p.name.startswith("google")]
+    for p in pages:
+        raw, rel = p.read_bytes(), p.relative_to(site).as_posix()
+        heavy.append((len(raw), rel))
+        if len(raw) > MAX_HTML:
+            errors.append(f"/{rel}：{len(raw):,} バイトで重すぎる（上限 {MAX_HTML:,}）")
+        head = raw.decode("utf-8").split("</head>", 1)[0]
+        can = re.findall(r'<link rel="canonical" href="([^"]*)">', head)
+        want = f"{base_url}/" + re.sub(r"index\.html$", "", rel)
+        if can != [want]:
+            errors.append(f"/{rel}：canonical が違う（{can}）")
+        for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', head, flags=re.S):
+            try:
+                json.loads(m)
+            except ValueError as x:
+                errors.append(f"/{rel}：構造化データが読めない（{x}）")
+        if 'name="robots" content="noindex' not in head:
+            titles.setdefault("".join(re.findall(r"<title>(.*?)</title>", head)), []).append(rel)
+    dup = {t: v for t, v in titles.items() if len(v) > 1}
+    print(f"\n== 検索向けの確認：{len(pages)} ページ。重い順：" + "、".join(f"/{r}（{n / 1e6:.2f}MB）" for n, r in sorted(heavy, reverse=True)[:3]))
+    print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:5]))
+    print(f"検索向けの誤り {len(errors)} 件" if errors else "検索向けの誤り 0")
+    for x in errors[:20]:
+        print("  ", x)
+    return 1 if errors else 0
+
+
 def check_alcohol(site: Path, catalogs: Path = ROOT / "catalogs") -> int:
     """お酒のカタログの印（section と alcohol）の付け忘れと、生成済みページの注意書きの抜けを確かめる"""
     errors, marked, npages = [], [], 0
@@ -237,7 +272,7 @@ def main():
     base_url = _base_url()
     if a.cmd == "links":
         bad = check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None)
-        raise SystemExit(bad if a.pages else max(bad, check_alcohol(Path(a.dir))))
+        raise SystemExit(bad if a.pages else max(bad, check_alcohol(Path(a.dir)), check_seo(Path(a.dir), _base_url())))
 
     db = Path(a.db)
     if not db.is_file():
@@ -263,7 +298,7 @@ def main():
         _git("worktree", "remove", "--force", str(wt))
     after = _build(ROOT, db, work, today, updated, "after")
     diff_dirs(before, after, a.show)
-    raise SystemExit(max(check_links(after, base_url), check_alcohol(after)))
+    raise SystemExit(max(check_links(after, base_url), check_alcohol(after), check_seo(after, base_url)))
 
 
 if __name__ == "__main__":

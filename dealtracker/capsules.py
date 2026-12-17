@@ -760,6 +760,9 @@ def _dolce_diagram() -> str:
 FIGURES = {"dolce-two-unit": _dolce_diagram}
 
 
+LAZY = ' loading="lazy" decoding="async"'
+
+
 def _amazon_url(conf, kw: str) -> str:
     return "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": conf["site"]["amazon_tag"]})
 
@@ -898,9 +901,43 @@ def _diff_text(per_unit: float, genuine_per_unit: float) -> str:
     return f'純正品より {_pc(abs(d))}円（{abs(d) / genuine_per_unit * 100:.0f}%）{"安い" if d > 0 else "高い"}'
 
 
+def _around(xs: list, i: int, n: int) -> list:
+    """xs の i 番目の次から、一周して n 個（自分は除く）。どの商品にも、ほかの商品のページからのリンクが付くように順に回す"""
+    return [xs[(i + k) % len(xs)] for k in range(1, min(n, len(xs) - 1) + 1)]
+
+
+def _related(conf, cat: dict, e) -> str:
+    """一覧ページの下に出す、同じ種類（config の sections[].subs）のほかのシリーズへのリンク"""
+    live = conf.get("_live", set())
+    g = next((g for g in conf.get("groups", []) if g["id"] == cat["group"]), {})
+    s = next((s for s in g.get("sections", []) if s["id"] == cat.get("section")), {})
+    sub = next((x for x in s.get("subs", []) if cat["id"] in x["ids"]), None)
+    if not sub:
+        return ""
+    byid = {c["id"]: c for c in load_catalogs(conf)}
+    ids = [i for i in sub["ids"] if i in byid and (i in live or i == cat["id"])]
+    xs = _around(ids, ids.index(cat["id"]), 12)
+    if not xs:
+        return ""
+    return (f'<h2>ほかの{e(re.sub(r"（.*?）", "", sub["name"]))}の最安値</h2><ul class="mxs">'
+            + "".join(f'<li><a href="../{byid[i]["dir"]}/index.html">{e(byid[i]["hub_name"])}</a></li>' for i in xs) + '</ul>')
+
+
+def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str) -> dict | None:
+    """商品ページの構造化データ。同じ量（box と同じ本数・個数）の出品だけをまとめる（量の違う出品の値段を混ぜると、最安値が別の物の値段になる）。
+    お酒は、広告・検索の扱いが制限されることがあるので付けない"""
+    if cat.get("alcohol"):
+        return None
+    same = [o for o in offers if o["cups"] == box["cups"]]
+    prices = [o["price"] for o in same]
+    return {"@context": "https://schema.org", "@type": "Product", "name": f'{fl["name"]}（{_qty(box["cups"], cat["unit"])}分）',
+            **({"image": img} if img else {}),
+            "offers": {"@type": "AggregateOffer", "lowPrice": min(prices), "highPrice": max(prices), "offerCount": len(same), "priceCurrency": "JPY"}}
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
-    from .site import chart_svg, e, group_trail, page, yen
+    from .site import changed_on, chart_svg, e, group_trail, page, yen
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
     alc_top, alc_bottom = (ALCOHOL_TOP, ALCOHOL_BOTTOM) if cat.get("alcohol") else ("", "")
@@ -919,16 +956,33 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     def buy(o, label="販売ページへ"):
         return f'<a class="buy sm" href="{e(o["url"])}" target="_blank" rel="sponsored noopener">{label} ›</a>'
 
-    def pic(url, size, cls=""):
-        """商品の写真（Yahoo!ショッピングの出品の画像）。無いときは同じ大きさの空き枠"""
+    def pic(url, size, cls="", alt=""):
+        """商品の写真（Yahoo!ショッピングの出品の画像）。無いときは同じ大きさの空き枠。alt を渡すのはページの主役の写真だけ（すぐ読み込む）"""
         c = f' class="{cls}"' if cls else ""
         if url:
-            return f'<img{c} src="{e(url)}" alt="" width="{size}" height="{size}" loading="lazy" decoding="async">'
+            return f'<img{c} src="{e(url)}" alt="{e(alt)}" width="{size}" height="{size}"{"" if alt else LAZY}>'
         return f'<div class="noimg{" " + cls if cls else ""}" style="width:{size}px;height:{size}px"></div>'
 
     def ship(o):
         lab, cls = SHIP.get(o["shipping"], SHIP[1])
         return f'<span class="badge {cls}">{lab}</span>'
+
+    # 商品ページどうしのリンク：見出し（味・サイズなど）の順に並べ、次の 8 つを出す
+    gorder = {g["id"]: i for i, g in enumerate(cat["groups"])}
+    sibs = sorted([f for f in cat["items"] if cur.get(f["id"])], key=lambda f: gorder.get(f["group"], 99))
+
+    def sib_html(fid):
+        i = next(i for i, f in enumerate(sibs) if f["id"] == fid)
+        xs = _around(sibs, i, 8)
+        if not xs:
+            return ""
+
+        def per(f):
+            os_ = cur[f["id"]]
+            return _pc(next((o for o in os_ if o["boxes"] == 1), os_[0])["per_unit"])
+        return (f'<h2>{e(cat["hub_name"])}のほかの商品</h2><ul class="mxs sibs">'
+                + "".join(f'<li><a href="../{f["id"]}/index.html">{e(f["name"])}<span>{per(f)}円/{pu}</span></a></li>' for f in xs)
+                + f'</ul><p class="small"><a href="../index.html">{e(cat["hub_name"])}をすべて比べる ›</a></p>')
 
     for fid, offers in cur.items():
         fl = fmap.get(fid)
@@ -948,6 +1002,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         free = [o for o in singles if o["shipping"] == 2] or [o for o in offers if o["shipping"] == 2]
         hist = _history(con, cid, fid, today)
         vlabel, vcls = _verdict(hist, pu, cat["price_per"])  # 判定は unit のまま（丸めで判定が変わらないように）、表示だけ換算
+        changed = changed_on([(h["date"], h["min_price"]) for h in hist])
         if cat["price_per"] != 1:
             hist = [{**h, "min_price": h["min_price"] * cat["price_per"]} for h in hist]
         # 商品の写真：JAN が一致した出品の画像から、1個売り → レビューが多い → 安い の順で選ぶ（まとめ売りの画像は箱が並ぶことが多い）
@@ -955,7 +1010,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                       key=lambda o: (o["boxes"] != 1, -(o.get("review_count") or 0), o["per_cup"]))
         img = pics[0]["image_url"] if pics else ""
         summary.append({"cat": cat, "fl": fl, "pk": pk, "best": best, "box": box, "bulk": bulk, "small": small, "n": len(offers),
-                        "verdict": (vlabel, vcls), "img": img, "offers": offers})
+                        "verdict": (vlabel, vcls), "img": img, "offers": offers, "changed": changed or today})
 
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
@@ -997,7 +1052,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                       + (f'<h2>対応するプリンター</h2><p>{e("、".join(fl["fits"]))}</p><p class="muted small">出典：<a href="{e(fl["source"])}" target="_blank" rel="noopener">メーカー公式の製品ページ</a>（{e(fl["checked"])} 確認）</p>'
                          if fl.get("fits") else ""))
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
-        body = f"""<div class="caphead">{pic(img, 120)}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
+        body = f"""<div class="caphead">{pic(img, 120, alt=fl["name"])}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
 {alc_top}{answer}
 {amz}
@@ -1009,12 +1064,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <h2>すべての出品（{pl}あたりが安い順）</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>{u}数</th><th>価格</th><th>{pl}あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
+{sib_html(fid)}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
               page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
                    tx["item_desc"].format(name=fl["name"], per=_pc(box['per_unit']), pack=pk), updated,
-                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")]))
+                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
+                   ld=_product_ld(cat, fl, offers, box, img)))
 
     # 一覧ページ
     sections = ""
@@ -1131,6 +1188,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {sections}
 {trend}
 {_amazon_hub(conf, cat, e)}
+{_related(conf, cat, e)}
 <p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>
 {alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,

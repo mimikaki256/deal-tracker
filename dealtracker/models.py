@@ -193,7 +193,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         hidden = sum(1 for _, _, sm in ps if sm) < 2 or m["key"] not in reps
         write(f"{u}index.html",
               page(conf, f'{m["body"]} に使える純正の消耗品（{kinds}）と最安値', body, 3,
-                   f'{series}の {m["body"]} に使える純正の消耗品（{names}）の今日の最安値と単価、まとめ買いの最安がわかります。', updated,
+                   f'{series.split("、")[0]}の {m["body"]} に使える純正の消耗品（{names}）の今日の最安値と単価、まとめ買いの最安がわかります。', updated,
                    [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=hidden))
         if not hidden:
             urls.append(u)
@@ -252,7 +252,7 @@ function near(list,same){var d=el("div","","mnear");d.appendChild(el("p",same?"�
 var ul=el("ul","","small");list.slice(0,MAX).forEach(function(m){var li=el("li");li.appendChild(link(m.b,m.g||m.u));li.appendChild(el("span"," "+m.s,"muted"));ul.appendChild(li)});d.appendChild(ul);
 if(list.length>MAX)d.appendChild(el("p","ほか "+(list.length-MAX)+" 型番。型番を続けて入れると絞り込めます。","muted small"));return d}
 function go(){var v=q.value.trim(),k=key(v);res.textContent="";none.hidden=true;
-if(tb)[].forEach.call(tb.rows,function(r){r.hidden=!!k&&rank(r.getAttribute("data-k"),k)<0});
+if(tb)[].forEach.call(tb.querySelectorAll("[data-k]"),function(r){r.hidden=!!k&&rank(r.getAttribute("data-k"),k)<0});
 if(!k)return;if(!data){res.appendChild(el("p","読み込み中…","muted small"));return}
 var f=find(data,v);f.same.forEach(function(m){res.appendChild(card(m))});
 if(!f.same.length&&k.length>1){res.appendChild(el("p","「"+v+"」は、まだ対応表にない型番です。"));none.hidden=f.near.length>0&&k.length<4}
