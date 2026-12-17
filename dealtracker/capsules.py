@@ -173,6 +173,11 @@ LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき
                       r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)")
 
 
+# 「【法人限定】」「法人(会社・企業)様限定」「法人・企業様限定販売」など、個人が買えない出品。全カタログで外す（BACKLOG 7ak）。
+# 「法人様向け」「法人宛のみ送料無料」「法人限定送料無料」は個人も買えるので残す
+CORP_ONLY_RE = re.compile(r"法人(?:(?!のみ|向け|歓迎|宛)[^\]】|]){0,14}?(?:限定|専用)(?!で?送料)")
+
+
 # 数量・パック数の正規表現（qty_regex・pack_regex）の「(\d」の前に付ける「直前が数字でない」条件。
 # 商品名は空白を取り除いて読むので、「…244574 1個」（JAN の末尾＋個数）が「…2445741個」になり「41個」と読まれるのを防ぐ。
 # qty_rewrite には付けない（「14g×60 14g×60P」→「14G×6014G×60P」のように、正しい表記どうしがつながる例があるため）
@@ -367,6 +372,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         n = re.sub(pat, "", n)
     if (raw.get("janCode") or "") != jan or not all(_norm(k) in n for k in cat.get("require_all", [])):
         return no("JAN違い・必須語なし")
+    if CORP_ONLY_RE.search(n):
+        return no("法人限定")
     group = next(g for g in cat["groups"] if g["id"] == flavor["group"])
     if group.get("require_any") and not any(_norm(k) in n for k in group["require_any"]):
         return no("見出しの必須語なし")
@@ -670,7 +677,8 @@ def _current(con, cid: str, today: str, scale: float = 1) -> dict:
     limit = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=2)).strftime("%Y-%m-%d")
     out: dict = {}
     for r in rows:
-        if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit:
+        # 法人限定の判定を足す前に記録した出品も、取り直しを待たずに外す
+        if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit and not CORP_ONLY_RE.search(_norm(r["name"])):
             cups = r["cups"]
             if isinstance(cups, float):  # 13.2L はそのまま、66.0L は 66L と表示する
                 cups = int(cups) if cups.is_integer() else round(cups, 3)
