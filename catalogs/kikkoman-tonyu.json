@@ -878,16 +878,6 @@
       "not": [],
       "skus": [
         {
-          "jan": "4930726101872",
-          "count": 1,
-          "units": 1.0,
-          "official": false,
-          "loose": true,
-          "case_sizes": [
-            6
-          ]
-        },
-        {
           "jan": "4930726101865",
           "count": 1,
           "units": 1.0,
