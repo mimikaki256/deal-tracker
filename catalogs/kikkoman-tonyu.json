@@ -1,0 +1,951 @@
+{
+  "id": "kikkoman-tonyu",
+  "enabled": true,
+  "group": "daily",
+  "section": "food",
+  "price_unit": "100mL",
+  "unit": "L",
+  "price_per": 0.1,
+  "calc": {
+    "label": "1日に飲む量",
+    "default": 0.2,
+    "step": 0.1,
+    "max": 5
+  },
+  "count_word": "本",
+  "pack_word": "セット",
+  "require_all": [
+    "豆乳"
+  ],
+  "qty_regex": "(\\d{1,3})本",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:ケース|箱|セット|CS)",
+    "(\\d{1,2})(?:ケース|箱|CS)(?:セット)?(?!入|以上)",
+    "(\\d{1,2})セット",
+    "本入り?[×X✕*](\\d{1,2})(?=まとめ|[)）])"
+  ],
+  "max_packs": 8,
+  "unit_price_range": [
+    180,
+    1500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "flavor_words": [
+    "麦芽",
+    "紅茶",
+    "バナナ",
+    "ココア",
+    "フルーツミックス",
+    "抹茶",
+    "アーモンド",
+    "黒ごま",
+    "バニラ",
+    "メロン",
+    "プリン",
+    "チャイ",
+    "きなこ",
+    "カフェモカ",
+    "クッキー",
+    "鉄分",
+    "+カルシウム",
+    "キッズ"
+  ],
+  "exclude": [
+    "法人限定",
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "詰合",
+    "飲み比べ",
+    "要冷蔵",
+    "3種",
+    "4種",
+    "5種",
+    "お試し",
+    "賞味期限切れ",
+    "入荷未定",
+    "長期保存",
+    "点セット",
+    "組み合わせ",
+    "組合せ",
+    "アウトレット",
+    "2種",
+    "各1",
+    "企業様限定",
+    "各種"
+  ],
+  "name_strip": [
+    "(?:のし[・･/]?)?ギフト(?:包装)?(?:対応)?不可",
+    "のし各種対応不可(?:商品です)?",
+    "\\d{1,2}箱まで\\d{1,2}箱分の送料で同梱可",
+    "\\d{1,2}(?:ケース|箱)まで同梱可(?:能)?",
+    "1本\\d{2,3}円(?:[（(]税[別込抜]き?[)）])?",
+    "これ1本",
+    "\\(1個\\)",
+    "クリスマスギフト",
+    "(?:敬老の日|お祝い|プレゼント|お中元|母の日|父の日|クリスマス|ギフト|お歳暮|ご?進物|お年賀|冬ギフト|秋ギフト|夏ギフト|春ギフト){3,}",
+    "ギフト対応不可",
+    "コーヒー風味豆乳プリン"
+  ],
+  "answer": "group",
+  "dir": "kikkoman-tonyu",
+  "about_label": "豆乳（キッコーマン 200ml・1000ml 紙パック）",
+  "about_unit_note": "豆乳は100mLあたり",
+  "nav_label": "豆乳（キッコーマン）",
+  "hub_name": "豆乳（キッコーマン）",
+  "card_title": "豆乳（キッコーマン 200ml・1000ml 紙パック）",
+  "amazon_hub_keyword": "キッコーマン 豆乳 200ml 18本",
+  "amazon_hub_label": "Amazonでキッコーマンの豆乳を見る",
+  "groups": [
+    {
+      "id": "s200",
+      "label": "キッコーマン 豆乳 200ml（本数は出品ごと）",
+      "pack_word": "セット",
+      "note": "※ 種類・内容量（200ml）はキッコーマン公式サイトの商品ページ（kikkoman.co.jp）で確認しています。公式サイトにJANコードの記載が無いため、JANコードは複数の販売ページの表記が一致することで確認しています。合計の本数は商品名の表記から読み取っています。",
+      "require_any": [
+        "200ML"
+      ],
+      "forbid": [
+        "1000ML",
+        "500ML"
+      ]
+    },
+    {
+      "id": "l1000",
+      "label": "キッコーマン 豆乳 1000ml（本数は出品ごと）",
+      "pack_word": "セット",
+      "note": "※ 種類・内容量（1L）はキッコーマン公式サイトの商品ページ（kikkoman.co.jp）で確認しています。公式サイトにJANコードの記載が無いため、JANコードは複数の販売ページの表記が一致することで確認しています。合計の本数は商品名の表記から読み取っています。",
+      "require_any": [
+        "1000ML",
+        "1L"
+      ],
+      "forbid": [
+        "200ML",
+        "500ML"
+      ]
+    }
+  ],
+  "text": {
+    "item_h1": "{name} の最安値（100mLあたり）",
+    "item_intro": "キッコーマンの紙パックの豆乳「{name}」を、<b>100mLあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・100mLあたりの価格",
+    "item_desc": "「{name}」の最安値を100mLあたりで比較。今日は{per}円/100mLから。1ケースとまとめ買いのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 種類・内容量はキッコーマン公式サイトの商品ページ（kikkoman.co.jp）で確認しています。公式サイトにJANコードの記載が無いため、JANコードは複数の販売ページの表記が一致することで確認しています。合計の本数は商品名から自動で読み取っており、1本だけの出品や、本数を読み取れない出品は比べていません。",
+      "※ ケースが重く、送料で総額が大きく変わります。送料は販売ページでご確認ください。栄養・味の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "キッコーマンの豆乳の最安値比較（100mLあたり）",
+    "hub_intro": "キッコーマンの紙パックの豆乳を、200mlと1000mlの種類ごとに<b>100mLあたりの価格</b>で比べています。1ケース・2ケースなど、出品ごとに違う本数を合計の容量で割って並べています。ほかのメーカーは<a href=\"/marusan-tonyu/\">マルサンの豆乳の比較</a>もあります。",
+    "hub_points": [
+      "<b>無調整豆乳・調製豆乳・豆乳飲料</b>は別の商品です。商品名のよく似た「調製豆乳」と「特濃調製豆乳」も分けています。",
+      "<b>200mlは18本（3.6L）、1000mlは6本（6L）</b>のケースで売られることが多く、2ケース以上のまとめ売りも合計の容量で割って比べています。",
+      "<b>200mlと1000mlでは100mLあたりの価格が違う</b>ので、見出しを分けています。公式サイトには500mlなどもありますが、このページには含めていません。",
+      "ケースが重いため、<b>送料で総額が大きく変わります</b>。このページの「100mLあたり」は、送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。種類・内容量はキッコーマン公式サイトの商品ページ（kikkoman.co.jp）で確認しています。公式サイトにJANコードの記載が無いため、JANコードは複数の販売ページの表記が一致することで確認しています。合計の本数は商品名の表記から読み取っています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "キッコーマン 豆乳 200ml・1000ml 最安値比較（100mLあたり）",
+    "hub_desc": "キッコーマンの豆乳（紙パック 200ml・1000ml）の最安値を100mLあたりで比較。無調整・調製・麦芽コーヒー・紅茶などの種類ごとに、1ケースとまとめ買いの最安がわかります。"
+  },
+  "items": [
+    {
+      "id": "muchosei-200ml",
+      "name": "キッコーマン おいしい無調整豆乳 200ml",
+      "amazon_name": "キッコーマン おいしい無調整豆乳 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "無調"
+      ],
+      "not": [
+        "特濃",
+        "砂糖不使用",
+        "北海道"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100318",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000618",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "chosei-200ml",
+      "name": "キッコーマン 調製豆乳 200ml",
+      "amazon_name": "キッコーマン 調製豆乳 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [],
+      "not": [
+        "特濃",
+        "砂糖不使用",
+        "北海道",
+        "無調整",
+        "無調製"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100219",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000410",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "tokuno-200ml",
+      "name": "キッコーマン 特濃調製豆乳 200ml",
+      "amazon_name": "キッコーマン 特濃調製豆乳 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "特濃"
+      ],
+      "not": [
+        "無調整"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100493",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000717",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "bakuga-200ml",
+      "name": "キッコーマン 豆乳飲料 麦芽コーヒー 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 麦芽コーヒー 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "麦芽"
+      ],
+      "not": [
+        "カロリー"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100233",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000427",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "kocha-200ml",
+      "name": "キッコーマン 豆乳飲料 紅茶 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 紅茶 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "紅茶"
+      ],
+      "not": [
+        "砂糖不使用"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100301",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000663",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "banana-200ml",
+      "name": "キッコーマン 豆乳飲料 バナナ 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 バナナ 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "バナナ"
+      ],
+      "not": [
+        "いちご",
+        "キッズ"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100349",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000670",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "cocoa-200ml",
+      "name": "キッコーマン 豆乳飲料 ココア 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 ココア 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "ココア"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100479",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000694",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "fruitmix-200ml",
+      "name": "キッコーマン 豆乳飲料 フルーツミックス 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 フルーツミックス 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "フルーツ"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100486",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "matcha-200ml",
+      "name": "キッコーマン 豆乳飲料 抹茶 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 抹茶 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "抹茶"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100080",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000434",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "almond-200ml",
+      "name": "キッコーマン 豆乳飲料 アーモンド 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 アーモンド 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "アーモンド"
+      ],
+      "not": [
+        "砂糖不使用"
+      ],
+      "skus": [
+        {
+          "jan": "4930726100813",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726001301",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "kurogoma-200ml",
+      "name": "キッコーマン 豆乳飲料 黒ごま 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 黒ごま 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "ごま"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100196",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        },
+        {
+          "jan": "4930726000700",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "vanilla-200ml",
+      "name": "キッコーマン 豆乳飲料 バニラアイス 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 バニラアイス 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "バニラ"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100820",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "melon-200ml",
+      "name": "キッコーマン 豆乳飲料 メロン 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 メロン 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "メロン"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100950",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "pudding-200ml",
+      "name": "キッコーマン 豆乳飲料 プリン 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 プリン 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "プリン"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726102398",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "chai-200ml",
+      "name": "キッコーマン 豆乳飲料 チャイティー 200ml",
+      "amazon_name": "キッコーマン 豆乳飲料 チャイティー 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "チャイ"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726102756",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "hokkaido-200ml",
+      "name": "キッコーマン 北海道産大豆 無調整豆乳 200ml",
+      "amazon_name": "キッコーマン 北海道産大豆 無調整豆乳 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "北海道"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726101841",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
+      "id": "muchosei-1000ml",
+      "name": "キッコーマン おいしい無調整豆乳 1000ml",
+      "amazon_name": "キッコーマン おいしい無調整豆乳 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "無調"
+      ],
+      "not": [
+        "特濃",
+        "砂糖不使用",
+        "北海道"
+      ],
+      "skus": [
+        {
+          "jan": "4930726000656",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726000571",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "chosei-1000ml",
+      "name": "キッコーマン 調製豆乳 1000ml",
+      "amazon_name": "キッコーマン 調製豆乳 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [],
+      "not": [
+        "特濃",
+        "砂糖不使用",
+        "北海道",
+        "無調整",
+        "無調製"
+      ],
+      "skus": [
+        {
+          "jan": "4930726000175",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726000625",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "tokuno-1000ml",
+      "name": "キッコーマン 特濃調製豆乳 1000ml",
+      "amazon_name": "キッコーマン 特濃調製豆乳 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "特濃"
+      ],
+      "not": [
+        "無調整"
+      ],
+      "skus": [
+        {
+          "jan": "4930726000649",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726000540",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "bakuga-1000ml",
+      "name": "キッコーマン 豆乳飲料 麦芽コーヒー 1000ml",
+      "amazon_name": "キッコーマン 豆乳飲料 麦芽コーヒー 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "麦芽"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726100172",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726000632",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "hokkaido-1000ml",
+      "name": "キッコーマン 北海道産大豆 無調整豆乳 1000ml",
+      "amazon_name": "キッコーマン 北海道産大豆 無調整豆乳 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "北海道"
+      ],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4930726101872",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726101865",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "satonashi-1000ml",
+      "name": "キッコーマン 砂糖不使用 調製豆乳 1000ml",
+      "amazon_name": "キッコーマン 砂糖不使用 調製豆乳 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "砂糖不使用"
+      ],
+      "not": [
+        "特濃"
+      ],
+      "skus": [
+        {
+          "jan": "4930726103234",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    }
+  ],
+  "qty_rewrite": [
+    [
+      "(\\d{2})\\(6×\\d\\)本入り?×\\((\\d)ケース\\)",
+      "{p}本",
+      "mul"
+    ],
+    [
+      "(\\d{2})\\(6×\\d\\)本(?:入り?)?",
+      "\\1本"
+    ],
+    [
+      "(\\d{2})本入り?\\(?6本×\\d\\)?",
+      "\\1本"
+    ]
+  ]
+}
