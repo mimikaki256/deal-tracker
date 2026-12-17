@@ -45,6 +45,7 @@
   "amazon_hub_keyword": "ブラザー 純正 インクカートリッジ",
   "amazon_hub_label": "Amazonでブラザーの純正インクを見る",
   "exclude": [
+    "枚セット",
     "訳あり",
     "ふるさと納税",
     "中古",
