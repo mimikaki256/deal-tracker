@@ -16,12 +16,13 @@ SHOP_MIN = 20          # 今日の出品がある商品がこの数に満たな�
 OFFER_MIN = 2          # 店の出品がこの数に満たない見出しは載せない
 # 重い物・かさばる物：先頭にまとめて出すカタログ（見出し, カタログの id）。ここに無いものは、もとのまとまりに出す
 HEAVY = [
-    ("drink", "水・お茶・炭酸水・ジュース", ["water", "ocha", "tansan", "cider", "calpis", "bireleys", "super-h2o", "dodecamin", "tropicana",
-                                  "salty-lychee", "loves-sports", "gogo-royal-milk", "mets", "ichinichi-yasai", "juujitsu-yasai"]),
+    ("drink", "水・お茶・炭酸水・ジュース・豆乳", ["water", "ocha", "tansan", "cider", "calpis", "bireleys", "super-h2o", "dodecamin", "tropicana",
+                                  "salty-lychee", "loves-sports", "gogo-royal-milk", "mets", "pocari", "ichinichi-yasai", "yasai-seikatsu", "kagome-tomato-juice",
+                                  "juujitsu-yasai", "marusan-tonyu", "marukome-amazake"]),
     ("laundry", "洗剤・柔軟剤・漂白剤", ["detergent", "top-powder", "topclear", "nanox", "newbeads", "acron", "emal", "bright", "widehaiter",
-                              "flair", "iroka", "soflan", "softener", "sentakuso-haiter", "dish-detergent", "magica", "joy-jokin"]),
-    ("litter", "猫砂・ペットシート", ["nekosuna", "deosand", "nyantomo", "petsheet", "deosheet"]),
-    ("paper", "紙製品", ["elleair-toilet", "elleair-tissue", "nepia-tissue", "elleair-kitchen"]),
+                              "flair", "iroka", "soflan", "softener", "sentakuso-haiter", "eri-sode", "dish-detergent", "magica", "joy-jokin", "mama-lemon"]),
+    ("litter", "猫砂・ペットシート", ["nekosuna", "deosand", "kimiomoi-sand", "nyantomo", "petsheet", "deosheet", "deotoilet-sheet", "kimiomoi-sheet"]),
+    ("paper", "紙製品", ["elleair-toilet", "crecia-toilet", "elleair-tissue", "nepia-tissue", "crecia-tissue", "elleair-kitchen", "crecia-kitchen"]),
 ]
 
 
