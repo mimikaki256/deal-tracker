@@ -176,6 +176,8 @@ LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき
 # 「【法人限定】」「法人(会社・企業)様限定」「法人・企業様限定販売」など、個人が買えない出品。全カタログで外す（BACKLOG 7ak）。
 # 「法人様向け」「法人宛のみ送料無料」「法人限定送料無料」は個人も買えるので残す
 CORP_ONLY_RE = re.compile(r"法人(?:(?!のみ|向け|歓迎|宛)[^\]】|]){0,14}?(?:限定|専用)(?!で?送料)")
+# 「★長崎県内発送限定/店頭受取★」「【神奈川県内配送限定】」など、1 つの都道府県の中だけに届く出品。全カタログで外す
+AREA_ONLY_RE = re.compile(r"[都道府県]内(?:への)?(?:発送|配送)限定(?!で?送料)")
 
 
 # 数量・パック数の正規表現（qty_regex・pack_regex）の「(\d」の前に付ける「直前が数字でない」条件。
@@ -374,6 +376,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         return no("JAN違い・必須語なし")
     if CORP_ONLY_RE.search(n):
         return no("法人限定")
+    if AREA_ONLY_RE.search(n):
+        return no("県内だけに届く出品")
     group = next(g for g in cat["groups"] if g["id"] == flavor["group"])
     if group.get("require_any") and not any(_norm(k) in n for k in group["require_any"]):
         return no("見出しの必須語なし")
@@ -678,7 +682,8 @@ def _current(con, cid: str, today: str, scale: float = 1) -> dict:
     out: dict = {}
     for r in rows:
         # 法人限定の判定を足す前に記録した出品も、取り直しを待たずに外す
-        if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit and not CORP_ONLY_RE.search(_norm(r["name"])):
+        if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit and not CORP_ONLY_RE.search(_norm(r["name"])) \
+                and not AREA_ONLY_RE.search(_norm(r["name"])):
             cups = r["cups"]
             if isinstance(cups, float):  # 13.2L はそのまま、66.0L は 66L と表示する
                 cups = int(cups) if cups.is_integer() else round(cups, 3)
