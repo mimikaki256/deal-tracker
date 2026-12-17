@@ -109,12 +109,12 @@ def _request(params: dict, retry: bool = True) -> dict:
             body = e.read().decode("utf-8", "replace")
         except (OSError, http.client.HTTPException):  # 返事の本文が読めなくても、429 の待ち直しは続ける
             body = ""
+        body = body.replace(str(params.get("appid") or "\0"), "***")  # ログに appid を出さない
         if e.code == 429:
             STATS["limited"] += 1
             # 回数制限の種類（1 分あたりか、合計か）を見分けるため、Yahoo の返事と制限のヘッダーをログに残す（BACKLOG 7ac）
             why = " ".join([body, *(f"{k}: {v}" for k, v in e.headers.items() if re.search("limit|retry", k, re.I))])
-            appid = str(params.get("appid") or "")
-            why = re.sub(r"\s+", " ", why.replace(appid, "***") if appid else why)[:200]
+            why = re.sub(r"\s+", " ", why)[:200]
             print(f"  [yahoo] 429 の返事: {why}")
             print(f"  [yahoo] 429（回数制限）{'。' + str(LIMIT_WAIT) + ' 秒待ってやり直す' if retry else '。やり直しても同じ'}")
         if e.code == 429 and retry:  # 短時間の回数制限。1分ほど待って1回だけやり直す（待つ間は lock を持たない）
