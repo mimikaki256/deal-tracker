@@ -1544,7 +1544,7 @@ def _amz_mini(conf, cg, s) -> str:
         return ""
     kw = cg["amazon_keyword"].format(name=s["fl"].get("amazon_name", s["fl"]["name"]))
     url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
-    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + _rakuten(conf, cg, kw, "amzmini")
+    return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + _rakuten(conf, kw, "amzmini")
 
 
 def _cross_units(conf, cats) -> None:
