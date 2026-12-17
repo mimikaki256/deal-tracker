@@ -13,7 +13,7 @@ catalogs/<id>.json の主な項目
   置換文字列の {p} が捕まえた数の積になる：「4種×10本」→「40本」）, max_packs, unit_price_range,
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える、item_notes＝その見出しの商品ページだけ text.item_notes の代わりに出す注記、note＝一覧ページのその見出しの表の下に出す注記）,
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
-  読めるものだけ使う。見切り販売の除外用。指定しなければ期限の表記は判定しない）, flavor_words, items（id, name, group, note, must, not,
+  読めるものだけ使う。見切り販売の除外用。指定しなくても、期限の日付が 30 日以内か過去とはっきり読める出品は外す＝expiry_soon）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
   name_strip（カタログ）＝正規化済みの商品名から判定の前に取り除く正規表現のリスト（店が後ろに並べる検索用の語。数量の表記を含まないものだけ）,
@@ -259,6 +259,24 @@ def expiry_ok(n: str, min_days: int, today: str) -> bool:
     return False
 
 
+EXPIRY_SOON_DAYS = 30  # 期限の日付がこの日数より近い（または過ぎた）出品は、どのカタログでも外す（BACKLOG 7ah）
+_EXPIRY_AFTER = re.compile(r"期限[^\d]{0,4}(20\d\d|[2-3]\d(?=[./]\d{1,2}[./]\d))[年./\-](1[0-2]|0?[1-9])(?!\d)(?:[月./\-](3[01]|[12]\d|0?[1-9])(?![\d年月]))?")
+_EXPIRY_BEFORE = re.compile(r"(?<!\d)(20\d\d|[2-3]\d)[年./](1[0-2]|0?[1-9])月(?:(3[01]|[12]\d|0?[1-9])日)?(?:賞味|消費|使用)?期限")
+
+
+def expiry_soon(n: str, today: str, days: int = EXPIRY_SOON_DAYS) -> bool:
+    """商品名に書かれた期限の日付が、今日から days 日以内か過去なら True（見切り販売の値段を最安に出さないため）。
+    日付がはっきり読めるものだけを見る。「賞味期限：4ヶ月以上」「使用推奨期限10年」などは False。
+    日が無ければその月の末日までとみなし、日付が 2 つ以上あれば、いちばん先のもので判断する"""
+    ends = []
+    for m in [*_EXPIRY_AFTER.finditer(n), *_EXPIRY_BEFORE.finditer(n)]:
+        y, mo = int(m.group(1)), int(m.group(2))
+        y += 2000 if y < 100 else 0
+        last = datetime(y + mo // 12, mo % 12 + 1, 1) - timedelta(days=1)
+        ends.append(last.replace(day=min(int(m.group(3)), last.day)) if m.group(3) else last)
+    return bool(ends) and max(ends) < datetime.strptime(today, "%Y-%m-%d") + timedelta(days=days)
+
+
 def _mlabel(fl: dict) -> str:
     """交換目安の表示（months_text があればそれ。例：「4週間」。無ければ「N か月」）"""
     return fl.get("months_text") or f"{fl['months']}か月"
@@ -308,6 +326,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         return no("除外語")
     if "expiry_min_days" in cat and not expiry_ok(n, cat["expiry_min_days"], today or datetime.now().strftime("%Y-%m-%d")):
         return no("賞味期限の表記")
+    if expiry_soon(n, today or datetime.now().strftime("%Y-%m-%d")):
+        return no("期限が近い・過ぎている")
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
         return no("ほかの味の名前")
