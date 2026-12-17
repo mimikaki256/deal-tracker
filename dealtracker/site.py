@@ -269,7 +269,7 @@ def build(con, conf, today: str, updated: str) -> int:
     count = 0
 
     # 商品ページ
-    names = [shorten_name(x["it"]["name"], 40) for x in enriched]
+    names = [item_title(x["it"]["name"]) for x in enriched]
     same = {n for n in names if names.count(n) > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
     for x in enriched:
         it, cat = x["it"], x["cat"]
@@ -310,7 +310,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <p class="muted small">※ スペックは商品名から自動抽出したものです。正確な仕様は販売ページでご確認ください。</p>
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
-              page(conf, (lambda n: f'{n}（{it["shop"]}）' if n in same else n)(shorten_name(it["name"], 40)) + " の価格推移", body, 2,
+              page(conf, (lambda n: f'{n}（{it["shop"]}）' if n in same else n)(item_title(it["name"])) + " の価格推移", body, 2,
                    f"{shorten_name(it['name'], 60)} の価格推移と最安値。現在 {yen(it['last_price'])}。", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
@@ -331,13 +331,14 @@ def build(con, conf, today: str, updated: str) -> int:
         sections = _grouped_tables(xs, cat, 1, conf=conf)
         if not sections:
             sections = '<p class="muted">まだデータがありません。</p>'
+        trend = _cat_trend(con, cat, today)
         body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>{_answer(con, cat, xs, today, 1)}{design.LEAD}'
                 f'<p>{e(cat["name"])}を{_dim(cat)}ごとに、'
                 f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{_picks_html(conf, cat, "all", xs, 1)}{sections}'
-                f'{_cat_trend(con, cat, today)}')
+                f'{trend}')
         write(f"{cat['id']}/index.html",
-              page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
-                   f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
+              page(conf, f"{cat['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 1,
+                   f"{cat['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")]))
 
     # 値下がり履歴
@@ -1144,6 +1145,22 @@ def _answer(con, cat, xs, today: str, depth: int, kind: str = "all") -> str:
     return design.answer(main, [row(x) for x in top[1:]], design.spark(pts, "この商品の価格の推移"))
 
 
+TREND_DESC = "最安の単価の推移も、毎日の記録からグラフで出しています。"  # 推移のグラフがあるページの description に足す
+_MODEL = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9][A-Za-z0-9.]*-[A-Za-z0-9.\-/]*[A-Za-z0-9]")
+_NOT_MODEL = re.compile(r"(?i)^(?:usb|type|micro|uhs|pcie|ddr|gen|sdxc|sdhc|ps[345]|m\.2|wi-?fi|bd-r|dvd|cd-r|li-)|\d(?:gb|tb|mah|wh|w|v|a|mb/s|gbps|mm|cm|m)$")
+
+
+def item_title(name: str, limit: int = 40) -> str:
+    """商品ページの title に出す名前。型番で検索されるので、長い商品名を切ると型番が消えるときは、型番を先頭に出す（型番が読み取れない名前は、そのまま切る）"""
+    s = shorten_name(name, limit)
+    full = shorten_name(name, 1000)
+    ms = [m for m in _MODEL.findall(full) if len(m) >= 7 and re.search(r"[A-Z]", m) and re.search(r"\d", m) and not _NOT_MODEL.search(m)]
+    if s == full or not ms or ms[0] in s:
+        return s
+    rest = shorten_name(" ".join(full.replace(ms[0], " ").split()), limit - 8)
+    return f"{ms[0]} {rest}"
+
+
 def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
@@ -1163,18 +1180,19 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                  f'{_picks_html(conf, cat, k["id"], ks, 1, h=3)}'
                  f'{tables or "<p class=muted>まだデータがありません。</p>"}'
                  f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
+        trend = _cat_trend(con, cat, today, kind=k["id"])
         body = (f'{design.tag(design.genre(cat), "../../")}<h1>{e(k["name"])} 価格比較・最安値</h1>{_answer(con, cat, ks, today, 2, k["id"])}{design.LEAD}'
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
                 f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
                 f'{_picks_html(conf, cat, k["id"], ks, 2)}'
                 f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
-                f'{_cat_trend(con, cat, today, kind=k["id"])}'
+                f'{trend}'
                 + "".join(f'<p>用途で選ぶ：<a href="../../use/{u["id"]}/index.html">{e(u["title"])}</a></p>'
                           for u in USES if u["category"] == cat["id"] and u.get("kind") == k["id"]))
         write(f"{cat['id']}/{k['id']}/index.html",
-              page(conf, f"{k['name']} 価格比較・最安値ランキング", body, 2,
-                   f"{k['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
+              page(conf, f"{k['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 2,
+                   f"{k['name']}の価格を容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")]))
     note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
             if unknown else "")
@@ -1238,7 +1256,7 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     for k in sorted(groups, key=lambda k: -len(count[k]))[:charts]:
         figs += (f'<h3>{e(str(label(k)))}</h3><figure class="diagram">{chart_svg(groups[k], h=160, dec=2 if cat["metric"] == "capacity" else 0)}'
                  f'<figcaption>図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat["unit_label"])}・日ごと）</figcaption></figure>')
-    return (f'<h2 id="trend">{e(cat["unit_label"])}の最安の推移</h2>'
+    return (f'<h2 id="trend">価格推移（{e(cat["unit_label"])}の最安）</h2>'
             f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{_dim(cat)}ごとの最安です。'
             f'記録開始（{md(first)}）から{ndays}日分（取得件数がまだ少なかった最初の日は除く）。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
             f'<div class="tablewrap"><table class="list"><thead><tr><th>{_dim(cat)}</th>'

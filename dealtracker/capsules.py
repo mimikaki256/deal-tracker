@@ -728,6 +728,19 @@ def _pack_word(cat: dict, fl: dict) -> str:
 COUNT_UNITS = ("本", "缶", "個", "枚")  # 数えるだけの単位
 
 
+def _title_name(cat: dict, fl: dict) -> str:
+    """商品ページの title に出す名前。検索では「ゴールドブレンド 120g 最安値」のように容量まで書かれるので、
+    名前に数字が無い商品（1 ページに複数の容量を載せているもの）は、ページに載せている容量を足す。
+    カタログの title_word は、その語が名前に入っていないときだけ前に足す（例：犬用 ちゅ～る）"""
+    name = fl["name"]
+    if cat.get("title_word") and cat["title_word"] not in name:
+        name = f'{cat["title_word"]} {name}'
+    sizes = sorted({s["count"] for s in fl["skus"] if not s.get("loose")})
+    if cat["unit"] in ("g", "kg", "mL", "ml", "L") and 1 <= len(sizes) <= 4 and not re.search(r"\d", unicodedata.normalize("NFKC", fl["name"])):
+        name += " " + "・".join(f'{x:g}{cat["unit"]}' for x in sizes)
+    return name
+
+
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     if sku.get("loose") and sku["units"] == 1 and cat["unit"] in COUNT_UNITS:  # 1本・1缶が単位のもの（「1缶1本」とは書かない）
         return f"{cat['unit']}数は出品ごと" + sku.get("note", "")
@@ -1068,7 +1081,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
-              page(conf, tx["item_title"].format(name=fl["name"]), body, 2,
+              page(conf, tx["item_title"].format(name=_title_name(cat, fl)), body, 2,
                    tx["item_desc"].format(name=fl["name"], per=_pc(box['per_unit']), pack=pk), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
                    ld=_product_ld(cat, fl, offers, box, img)))
