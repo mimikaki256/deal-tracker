@@ -49,10 +49,6 @@ CREATE TABLE IF NOT EXISTS cap_offers (
     price INTEGER, boxes INTEGER, cups INTEGER, shipping INTEGER, review_count INTEGER,
     first_seen TEXT, last_seen TEXT
 );
-CREATE TABLE IF NOT EXISTS cap_daily (
-    offer_code TEXT NOT NULL, date TEXT NOT NULL, flavor TEXT, cups INTEGER, min_price INTEGER,
-    PRIMARY KEY (offer_code, date)
-);
 CREATE TABLE IF NOT EXISTS cap_fetch (
     catalog TEXT NOT NULL, jan TEXT NOT NULL, last_try TEXT, last_ok TEXT, hits INTEGER,
     PRIMARY KEY (catalog, jan)
@@ -65,13 +61,65 @@ def _pc(v):
     return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
 
 
+# 出品×日の最安。1 日に十数万行増えるので、出品コードとカタログ・商品の名前は番号にして小さくしている（BACKLOG 7aj）。
+#   offer＝cap_offers.id、series＝cap_series.id（カタログ・商品の組。出品の商品が後で変わっても、その日の記録は変わらない）
+COMPACT_SCHEMA = """
+CREATE UNIQUE INDEX IF NOT EXISTS idx_cap_offers_id ON cap_offers(id);
+CREATE TABLE IF NOT EXISTS cap_series (
+    id INTEGER PRIMARY KEY, catalog TEXT NOT NULL, flavor TEXT NOT NULL, UNIQUE (catalog, flavor)
+);
+CREATE TABLE IF NOT EXISTS cap_daily (
+    offer INTEGER NOT NULL, date TEXT NOT NULL, series INTEGER NOT NULL, cups INTEGER, min_price INTEGER,
+    PRIMARY KEY (offer, date)
+) WITHOUT ROWID;
+"""
+
+
+def _compact_daily(con) -> None:
+    """2026-12-17 より前の形の cap_daily（出品コードとカタログ・商品の名前を毎行に書く）を、番号の形に作り替える。
+    全行が同じ中身で移ったことを確かめてから古い表を消す。合わなければ何も変えずに止める"""
+    con.commit()
+    old = "SELECT offer_code, date, catalog, flavor, cups, min_price FROM cap_daily_old"
+    new = ("SELECT o.offer_code, d.date, s.catalog, s.flavor, d.cups, d.min_price FROM cap_daily d "
+           "JOIN cap_offers o ON o.id = d.offer JOIN cap_series s ON s.id = d.series")
+    try:
+        con.execute("BEGIN IMMEDIATE")
+        con.execute("ALTER TABLE cap_daily RENAME TO cap_daily_old")
+        for stmt in COMPACT_SCHEMA.split(";"):
+            if stmt.strip():
+                con.execute(stmt)
+        con.execute("INSERT INTO cap_series (catalog, flavor) SELECT DISTINCT catalog, flavor FROM cap_daily_old ORDER BY 1, 2")
+        con.execute("INSERT INTO cap_daily (offer, date, series, cups, min_price) "
+                    "SELECT o.id, d.date, s.id, d.cups, d.min_price FROM cap_daily_old d "
+                    "JOIN cap_offers o ON o.offer_code = d.offer_code "
+                    "JOIN cap_series s ON s.catalog = d.catalog AND s.flavor = d.flavor ORDER BY 1, 2")
+        n = [con.execute(f"SELECT COUNT(*) FROM {t}").fetchone()[0] for t in ("cap_daily_old", "cap_daily")]
+        diff = [con.execute(f"SELECT COUNT(*) FROM ({a} EXCEPT {b})").fetchone()[0] for a, b in ((old, new), (new, old))]
+        if n[0] != n[1] or any(diff):
+            raise RuntimeError(f"cap_daily の作り替えで中身が合いません（行数 {n}・違い {diff}）。DB は元のままです")
+        con.execute("DROP TABLE cap_daily_old")
+        con.commit()
+    except BaseException:
+        con.rollback()
+        raise
+    con.execute("VACUUM")
+    print(f"[db] cap_daily を番号の形に作り替え：{n[1]} 行（全行の一致を確認）")
+
+
 def _schema(con) -> None:
-    """テーブルを用意する。catalog 列が無い古い DB には足す（既存の行はドルチェ グスト）"""
+    """テーブルを用意する。古い形の DB は今の形に直す（catalog 列が無い行はドルチェ グスト）"""
     con.executescript(SCHEMA)
     for t in ("cap_offers", "cap_daily"):
         cols = {r[1] for r in con.execute(f"PRAGMA table_info({t})")}
-        if "catalog" not in cols:
+        if cols and "catalog" not in cols and "series" not in cols:
             con.execute(f"ALTER TABLE {t} ADD COLUMN catalog TEXT NOT NULL DEFAULT 'dolce-gusto'")
+    if "id" not in {r[1] for r in con.execute("PRAGMA table_info(cap_offers)")}:
+        con.execute("ALTER TABLE cap_offers ADD COLUMN id INTEGER")
+        con.execute("UPDATE cap_offers SET id = rowid")
+    if "offer_code" in {r[1] for r in con.execute("PRAGMA table_info(cap_daily)")}:
+        _compact_daily(con)
+    else:
+        con.executescript(COMPACT_SCHEMA)
     if "sets" not in {r[1] for r in con.execute("PRAGMA table_info(cap_fetch)")}:  # まとめ売りの探し直しまで済んだか
         con.execute("ALTER TABLE cap_fetch ADD COLUMN sets INTEGER NOT NULL DEFAULT 0")
     con.commit()
@@ -404,7 +452,7 @@ def _quiet(con, today: str) -> set:
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=QUIET_DAYS + 3)).strftime("%Y-%m-%d")
     days: dict = {}
     for r in con.execute("SELECT o.catalog AS c, o.jan AS j, d.date AS dt, MIN(1.0 * d.min_price / d.cups) AS v "
-                         "FROM cap_daily d JOIN cap_offers o ON o.offer_code = d.offer_code "
+                         "FROM cap_daily d JOIN cap_offers o ON o.id = d.offer "
                          "WHERE d.date >= ? GROUP BY o.catalog, o.jan, d.date ORDER BY d.date", (since,)):
         days.setdefault((r["c"], r["j"]), []).append(round(r["v"], 4))
     return {k for k, v in days.items() if len(v) >= QUIET_DAYS and len(set(v[-QUIET_DAYS:])) == 1}
@@ -579,17 +627,21 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                 for o in offers:
                     con.execute(
                         """INSERT INTO cap_offers (offer_code, catalog, flavor, jan, name, url, image_url, shop, price, boxes,
-                               cups, shipping, review_count, first_seen, last_seen)
+                               cups, shipping, review_count, first_seen, last_seen, id)
                            VALUES (:offer_code, :catalog, :flavor, :jan, :name, :url, :image_url, :shop, :price, :boxes,
-                               :cups, :shipping, :review_count, :ts, :ts)
+                               :cups, :shipping, :review_count, :ts, :ts, (SELECT COALESCE(MAX(id), 0) + 1 FROM cap_offers))
                            ON CONFLICT(offer_code) DO UPDATE SET catalog=excluded.catalog, flavor=excluded.flavor,
                                jan=excluded.jan, name=excluded.name, url=excluded.url, image_url=excluded.image_url,
                                shop=excluded.shop, price=excluded.price, boxes=excluded.boxes, cups=excluded.cups,
                                shipping=excluded.shipping, review_count=excluded.review_count,
                                last_seen=excluded.last_seen""", {**o, "ts": ts})
                     con.execute(
-                        """INSERT INTO cap_daily (offer_code, date, catalog, flavor, cups, min_price) VALUES (?, ?, ?, ?, ?, ?)
-                           ON CONFLICT(offer_code, date) DO UPDATE SET min_price=MIN(cap_daily.min_price, excluded.min_price),
+                        "INSERT OR IGNORE INTO cap_series (catalog, flavor) VALUES (?, ?)", (cat["id"], o["flavor"]))
+                    con.execute(
+                        """INSERT INTO cap_daily (offer, date, series, cups, min_price)
+                           VALUES ((SELECT id FROM cap_offers WHERE offer_code=?), ?,
+                               (SELECT id FROM cap_series WHERE catalog=? AND flavor=?), ?, ?)
+                           ON CONFLICT(offer, date) DO UPDATE SET min_price=MIN(cap_daily.min_price, excluded.min_price),
                                cups=excluded.cups""",
                         (o["offer_code"], today, cat["id"], o["flavor"], o["cups"], o["price"]))
                 log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}（{sku['count']}{cat['count_word']}）: "
@@ -624,19 +676,34 @@ def _current(con, cid: str, today: str, scale: float = 1) -> dict:
     return out
 
 
+_LOWS: dict = {}
+
+
+def _lows(con, since: str) -> dict:
+    """{カタログID: {商品ID: [(日付, その日の 1単位あたりの最安), …]}}。商品ごとに表を全部読むと遅いので、まとめて 1 回だけ
+    集計して使い回す（DB に書き込みがあれば集計し直す）"""
+    key = (id(con), con.total_changes, since)
+    if _LOWS.get("key") != key:
+        out: dict = {}
+        for r in con.execute("SELECT s.catalog AS c, s.flavor AS f, d.date AS dt, MIN(1.0 * d.min_price / d.cups) AS v "
+                             "FROM cap_daily d JOIN cap_series s ON s.id = d.series WHERE d.date >= ? "
+                             "GROUP BY d.series, d.date ORDER BY d.date", (since,)):
+            out.setdefault(r["c"], {}).setdefault(r["f"], []).append((r["dt"], r["v"]))
+        _LOWS.update(key=key, data=out)
+    return _LOWS["data"]
+
+
 def _history(con, cid: str, fid: str, today: str, days=90) -> list[dict]:
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
-    rows = con.execute("SELECT date, MIN(1.0 * min_price / cups) AS v FROM cap_daily WHERE catalog=? AND flavor=? "
-                       "AND date>=? GROUP BY date ORDER BY date", (cid, fid, since)).fetchall()
-    return [{"date": r["date"], "min_price": round(r["v"], 1)} for r in rows]
+    return [{"date": d, "min_price": round(v, 1)} for d, v in _lows(con, since).get(cid, {}).get(fid, [])]
 
 
 def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
     """一覧ページの「最安の推移」：見出し（groups）ごとに、その見出しの全商品の中での 1単位あたりの最安を日ごとに描く。
     交換目安（months）がある見出しは 1か月あたりで描く（カートリッジごとに使える期間が違うため）"""
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=days)).strftime("%Y-%m-%d")
-    rows = con.execute("SELECT date, flavor, MIN(1.0 * min_price / cups) AS v FROM cap_daily WHERE catalog=? AND date>=? "
-                       "AND date<=? GROUP BY date, flavor", (cat["id"], since, today)).fetchall()
+    rows = [{"date": d, "flavor": f, "v": v} for f, xs in _lows(con, since).get(cat["id"], {}).items()
+            for d, v in xs if d <= today]
     if not rows:
         return ""
     fmap = {f["id"]: f for f in cat["items"]}
