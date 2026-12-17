@@ -18,9 +18,7 @@
   },
   "count_word": "食",
   "pack_word": "袋",
-  "require_all": [
-    "お徳"
-  ],
+  "require_all": [],
   "name_strip": [
     "アソート3種(?=1(?:パック|セット)\\((?:21食|210食))"
   ],
