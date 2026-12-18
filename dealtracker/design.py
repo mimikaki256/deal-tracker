@@ -95,9 +95,19 @@ def answer_mode(cat: dict) -> str:
     return BY_SIZE.get(cat["id"], "one")
 
 
-def sizes(xs: list[dict], per_label: str) -> str:
-    """サイズ・種類ごとのきょうの最安（answer と同じ中身の行を、順位を付けずに並べる）"""
-    return (f'<p class="runh"><b>サイズ・種類ごとのきょうの最安</b><span class="muted small">{e(per_label)}あたり</span></p><div class="run">'
+def when(stamps: list[str]) -> str:
+    """価格を取った日時を短く書く。["2026-12-11T15:17:57+09:00"] → "12/11 15:17 時点"。
+    日時の違う出品が混ざるときは "12/10 9:05〜12/11 15:17 に取得"。読めないものは無視する"""
+    ms = [m for m in (re.match(r"\d{4}-(\d\d)-(\d\d)[ T](\d\d:\d\d)", x or "") for x in sorted(x or "" for x in stamps)) if m]
+    if not ms:
+        return ""
+    lo, hi = (f"{int(m[1])}/{int(m[2])} {m[3]}" for m in (ms[0], ms[-1]))
+    return f"{hi} 時点" if lo == hi else f"{lo}〜{hi} に取得"
+
+
+def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
+    """サイズ・種類ごとのきょうの最安（answer と同じ中身の行を、順位を付けずに並べる）。asof（when() の文字）は価格を取った日時"""
+    return (f'<p class="runh"><b>サイズ・種類ごとのきょうの最安</b><span class="muted small">{e(per_label)}あたり{"・" + e(asof) if asof else ""}</span></p><div class="run">'
             + "".join(f'<a href="{e(x["href"])}">' + (f'<img src="{e(x["img"])}" alt="" width="64" height="64" loading="lazy" decoding="async">' if x["img"] else "")
                       + f'<span class="t"><span class="n">{e(x["name"])}</span><small>{e(x["total"])}・{"送料無料" if x["free"] else "送料別"}</small></span><span class="p">{x["per"]}<small>円</small></span></a>' for x in xs)
             + '</div>')
@@ -129,8 +139,9 @@ def spark(points: list[tuple[str, float]], label: str) -> str:
             f'<polygon points="{line} 270,62 8,62"/><polyline points="{line}"/><circle cx="{xy[-1][0]:.1f}" cy="{xy[-1][1]:.1f}" r="6"/></svg></div>')
 
 
-def answer(main: dict, subs: list[dict], spark_html: str = "") -> str:
-    """一覧ページの先頭の「きょうの最安」。main・subs は {img, name, href, per, unit, total, shop, free(送料込みか), url, lines}"""
+def answer(main: dict, subs: list[dict], spark_html: str = "", asof: str = "") -> str:
+    """一覧ページの先頭の「きょうの最安」。main・subs は {img, name, href, per, unit, total, shop, free(送料込みか), url, lines}。
+    asof（when() の文字）を渡すと、価格を取った日時を札の横に出す"""
     def ship(x):
         return "送料無料" if x["free"] else "送料別"
     lines = "".join(f'<p class="free">{x}</p>' for x in main.get("lines", []))
@@ -141,7 +152,8 @@ def answer(main: dict, subs: list[dict], spark_html: str = "") -> str:
         + f'<span class="t"><span class="n">{e(x["name"])}</span><small>{e(x["total"])}・{ship(x)}</small></span><span class="p">{x["per"]}<small>円</small></span></a>'
         for i, x in enumerate(subs, 2))
     return (f'<section class="ans" aria-label="きょうの最安"><div class="ph">{pic}</div><div class="tx"><span class="lb">{e(main.get("label", "きょうの最安"))}</span>'
-            f'<p class="nm"><a href="{e(main["href"])}">{e(main["name"])}</a></p><div class="big">{main["per"]}<small>円/{e(main["unit"])}</small></div>'
+            + (f'<span class="asof">{e(asof)}</span>' if asof else "")
+            + f'<p class="nm"><a href="{e(main["href"])}">{e(main["name"])}</a></p><div class="big">{main["per"]}<small>円/{e(main["unit"])}</small></div>'
             f'<p class="sub"><b>{e(main["total"])}</b>・{e(main["shop"])}・{ship(main)}</p>{lines}</div>'
             f'<div class="act"><a class="buy" href="{e(main["url"])}" target="_blank" rel="sponsored noopener">販売ページへ ›</a>{spark_html}</div></section>'
             + (f'<div class="run">{run}</div>' if run else ""))
@@ -270,6 +282,7 @@ CSS = "\n" + "".join(f'.g-{k}{{--gc:{g["c"]};--gb:{g["b"]}}}' for k, g in GENRES
 .ans .act .buy{display:flex;justify-content:center;align-items:center;min-height:52px;margin:0;font-size:1.02rem;border-radius:12px;background:var(--acc)}.ans .act .buy:hover{background:var(--acch)}.spark{margin-top:12px;border:1px solid var(--line);border-radius:12px;padding:8px 12px 6px}.spark p{font-size:.78rem;line-height:1.5;color:var(--sub)}.spark svg{width:100%;height:auto;display:block}.spark polygon{fill:#DDEFEA}.spark polyline{fill:none;stroke:var(--acc);stroke-width:3.5;stroke-linecap:round;stroke-linejoin:round}.spark circle{fill:#FFC94A;stroke:#fff;stroke-width:2}
 .run{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 16px}.run a{display:flex;align-items:center;gap:12px;padding:10px 16px 10px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;text-decoration:none;color:var(--ink)}.run img{width:64px;height:64px;object-fit:contain;flex:none}
 .run .rk{flex:none;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;border:1px solid var(--iline);font-weight:700;font-size:.85rem}.run .t{flex:1;min-width:0;font-weight:700;font-size:.92rem;line-height:1.45;overflow-wrap:anywhere}.run .n{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}.run .t small{display:block;font-weight:400;color:var(--sub)}.run .p{font-weight:900;font-size:1.25rem;white-space:nowrap}.run .p small{font-size:.75rem}
+.ans .asof{margin-left:8px;font-size:.8rem;color:var(--sub);white-space:nowrap}.ans .lb{max-width:100%}
 .runh{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:14px 0 8px}
 .more{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:0 16px;margin:14px 0}.more summary{min-height:48px;display:flex;align-items:center;font-weight:700;cursor:pointer;list-style:none}.more summary::-webkit-details-marker{display:none}.more summary:after{content:"＋";margin-left:auto;color:var(--acc)}.more[open] summary:after{content:"－"}.more p{margin:0 0 14px}
 @media(max-width:1000px){.ans{grid-template-columns:150px minmax(0,1fr)}.ans .ph img{width:150px;height:150px}.ans .act{grid-column:1/-1}}

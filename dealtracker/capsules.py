@@ -1145,9 +1145,9 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
         def line(o):
-            return f'{_pc(o["per_unit"])}円/{pu}（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}{sub100(fl, o)}'
+            return f'<b>{_pc(o["per_unit"])}円/{pu}</b>（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}{sub100(fl, o)}'
         by_size = _size_lines(cat, fl, offers, box, pk)
-        answer = (f'<div class="summary answer"><h2>今日の答え</h2><ul>'
+        answer = (f'<div class="summary answer"><h2>今日の答え</h2><p class="muted small">Yahoo!ショッピングの価格（{e(design.when([o["last_seen"] for o in offers]))}）</p><ul>'
                   + (f'<li><b>1{pk}で買うなら、{pl}あたり一番安い</b>：{line(box)}</li>' if one else
                      f'<li><b>{pl}あたり一番安い（{box["boxes"]}{pk}のまとめ買い）</b>：{line(box)}</li><li>1{pk}だけの出品は、今日は見つかりません。</li>')
                   + (f'<li><b>まとめ買い（{bulk["boxes"]}{pk}）なら</b>：{line(bulk)}</li>' if bulk else "")
@@ -1290,7 +1290,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         for s in xs:
             best.setdefault(s["fl"][("group" if mode == "group" else "id")], s)
         ids = [x["id"] for x in (cat["groups"] if mode == "group" else cat["items"])]
-        top = design.sizes([row(best[i]) for i in ids if i in best], pl)
+        top = design.sizes([row(best[i]) for i in ids if i in best], pl,
+                           design.when([best[i]["box"]["last_seen"] for i in ids if i in best]))
     elif mode == "one" and xs:
         main, lines = row(xs[0]), []
         if xs[0]["box"]["boxes"] > 1:
@@ -1308,7 +1309,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         main["lines"] = lines
         hs = _history(con, cid, xs[0]["fl"]["id"], today)
         top = design.answer(main, [row(s) for s in xs[1:3]],
-                            design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'))
+                            design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'),
+                            design.when([xs[0]["box"]["last_seen"]]))
     intro = design.fold(tx["hub_intro"], not top)
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
 {alc_top}{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
