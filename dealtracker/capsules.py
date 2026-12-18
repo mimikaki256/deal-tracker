@@ -1319,7 +1319,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                             design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'),
                             design.when([xs[0]["box"]["last_seen"]]))
     intro = design.fold(tx["hub_intro"], not top)
-    hub_note = tx["hub_note"].format(updated=e(updated))
+    # 「購入・使用していません」はフッターにも同じことが書いてあるので、一覧ページの注記からは外す
+    hub_note = re.sub(r"当サイトは、?商品を実際に購入・使用していません。", "", tx["hub_note"].format(updated=e(updated))).strip()
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
 {alc_top}{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
