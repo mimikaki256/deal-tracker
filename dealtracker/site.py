@@ -184,6 +184,19 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </body></html>"""
 
 
+def item_list(conf, name: str, xs, n: int = 10):
+    """一覧ページの ItemList（JSON-LD）：単価の安い順の商品ページ n 件（URL と名前だけ。評価・レビューは付けない。BACKLOG 0aim）。
+    noindex の商品ページ（記録が少ない・同じ出品の重複）は入れない"""
+    base = conf["site"].get("base_url", "").rstrip("/")
+    ys = sorted([x for x in xs if x["up"] and not x.get("thin")], key=lambda x: x["up"])[:n]
+    if not base or len(ys) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": name, "itemListOrder": "https://schema.org/ItemListOrderAscending",
+            "numberOfItems": len(ys),
+            "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{base}/item/{slug(x['it']['item_code'])}/",
+                                 "name": shorten_name(x["it"]["name"], 80)} for i, x in enumerate(ys, 1)]}
+
+
 def json_ld(d) -> str:
     return f'<script type="application/ld+json">{json.dumps(d, ensure_ascii=False).replace("</", "<" + chr(92) + "/")}</script>\n' if d else ""
 
@@ -359,7 +372,8 @@ def build(con, conf, today: str, updated: str) -> int:
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 1,
                    f"{cat['name']}の価格を{_dim(cat)}別に比較。{_price_desc(cat, xs, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
-                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")]))
+                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")],
+                   ld=item_list(conf, f"{cat['name']}（{cat['unit_label']}が安い順）", xs)))
 
     # 値下がり履歴
     deal_rows = con.execute(
@@ -1345,7 +1359,8 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
         write(f"{cat['id']}/{k['id']}/index.html",
               page(conf, f"{k['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 2,
                    f"{k['name']}の価格を容量別に比較。{_price_desc(cat, ks, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
-                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")]))
+                   [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")],
+                   ld=item_list(conf, f"{k['name']}（{cat['unit_label']}が安い順）", ks)))
     note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
             if unknown else "")
     names = "・".join(k["short"] for k in cat["kinds"])
