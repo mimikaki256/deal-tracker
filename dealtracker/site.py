@@ -935,22 +935,29 @@ def changed_on(rows) -> str:
     return d
 
 
+def _asof(stamps) -> str:
+    """カードの最安単価の下に出す、その価格を取った日時（例「12/19 05:42 時点」）。日時が無ければ何も出さない"""
+    w = design.when([x for x in stamps if x])
+    return f'<span class="muted small">{e(w)}</span>' if w else ""
+
+
 def _cat_card(cat, enriched, pre="") -> str:
     """カテゴリのカード（最安単価と追跡数）。pre は href の前に付ける相対パス"""
     xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
     ups = sorted([x for x in xs if x["up"]], key=lambda x: x["up"])
     best = ups[0] if ups else None
     best_html = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b>'
-                 f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span></div>') if best else ""
+                 f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span>{_asof([best["it"]["last_seen"]])}</div>') if best else ""
     pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)  # 写真は、写真のある商品のうち単価がいちばん安いもの
     if cat.get("kinds"):  # 種類があるカテゴリは、種類をまたいだ1位を出さず、種類ごとの最安単価を出す
-        lines = []
+        lines, stamps = [], []
         for k in cat["kinds"]:
-            ku = [x["up"] for x in ups if x.get("kind") == k["id"]]
-            if ku:
-                lines.append(f'{e(k["short"])} <b>{unit_fmt(min(ku))}{e(cat["unit_label"])}</b>')
+            ku = [x for x in ups if x.get("kind") == k["id"]]
+            if ku:  # ups は単価の安い順なので、先頭がその種類の最安
+                lines.append(f'{e(k["short"])} <b>{unit_fmt(ku[0]["up"])}{e(cat["unit_label"])}</b>')
+                stamps.append(ku[0]["it"]["last_seen"])
         best_html = (f'<div class="cprice"><span class="muted small">最安単価</span>'
-                     + "".join(f'<span class="small">{ln}</span>' for ln in lines) + '</div>') if lines else ""
+                     + "".join(f'<span class="small">{ln}</span>' for ln in lines) + _asof(stamps) + '</div>') if lines else ""
     return (f'<a class="card crow" href="{pre}{cat["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
             f'<div class="cmain"><h3>{e(cat["name"])}</h3><p class="muted small">{len(xs)}商品を追跡中</p></div>{best_html}</a>')
 
@@ -966,7 +973,7 @@ def _catalog_card(cg, caps, pre="") -> str:
             f'<p class="muted small">{len(caps)}種類・{sum(s["n"] for s in caps)}出品を{cg["per_label"]}あたりで比較</p></div>'
             f'<div class="cprice"><span class="muted small">1{cb.get("pk", cpk)}の最安</span><b>{_pc(cb["box"]["per_unit"])}円/{cg["price_unit"]}</b>'
             + (f'<span class="muted small">{per100}</span>' if per100 else "")
-            + f'<span class="small">{e(cb["fl"]["name"])}</span></div></a>')
+            + f'<span class="small">{e(cb["fl"]["name"])}</span>{_asof([cb["box"].get("last_seen")])}</div></a>')
 
 
 # 選び方ガイドの分類（0h）。記事の先頭に <!-- tag: gadget|daily|kaden|howto --> があればそれを使い、無ければ slug をこの表で上から判定する。
