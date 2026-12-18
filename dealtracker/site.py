@@ -278,6 +278,15 @@ def build(con, conf, today: str, updated: str) -> int:
     names = [item_title(x["it"]["name"]) for x in enriched]
     same = {n for n in names if names.count(n) > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
     titles = _item_titles(enriched, same)
+    twins: dict = {}  # 同じ店が同じ商品名で出している出品（商品コードだけ違う）。1 つだけ検索に出し、残りは noindex にする
+    for x in enriched:
+        twins.setdefault((x["it"]["shop"], x["it"]["name"]), []).append(x)
+    hidden = set()
+    for xs in twins.values():
+        if len(xs) > 1:
+            since90 = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d")
+            xs = sorted(xs, key=lambda x: (-len(dbm.history(con, x["it"]["item_code"], since90)), x["it"]["last_price"], x["it"]["item_code"]))
+            hidden |= {x["it"]["item_code"] for x in xs[1:]}
     peers: dict = {}  # 同じカテゴリ・種類・容量の出品（単価の安い順）
     for x in sorted([x for x in enriched if x["up"]], key=lambda x: x["up"]):
         peers.setdefault(_peer_key(x), []).append(x)
@@ -286,7 +295,7 @@ def build(con, conf, today: str, updated: str) -> int:
         rows = dbm.history(con, it["item_code"],
                            (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d"))
         st = price_stats(con, it["item_code"], today, 90, include_today=True)
-        x["thin"] = len(rows) < THIN_DAYS  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
+        x["thin"] = len(rows) < THIN_DAYS or it["item_code"] in hidden  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
         vlabel, vcls = x["verdict"]
         specs = [({"w": "出力（商品名より）", "disc": "容量×枚数（商品名より）", "cell": "容量×本数（商品名より）"}.get(cat["metric"], "容量"), capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
         if it["speed"]:
@@ -1178,6 +1187,7 @@ def item_title(name: str, limit: int = 40) -> str:
 _MODEL_WORD = re.compile(r"^(?=.*[A-Z])(?=.*\d)[A-Z0-9][A-Z0-9.\-]{5,}[A-Z0-9]$")  # 型番らしい語（大文字と数字、7 字以上。ハイフンが無いものも）
 _COLORS = ("ライトブルー", "ブラック", "ホワイト", "シルバー", "ピンク", "ブルー", "グレー", "レッド", "グリーン", "イエロー",
            "ゴールド", "ネイビー", "パープル", "ベージュ", "オレンジ", "ブラウン")
+_SERIES = ("Extreme PRO", "Extreme", "Ultra", "高耐久", "Apple Watch", "Slim", "Pro", "Max", "Mini", "Plus")  # 型番が名前に無い出品を分ける、シリーズ名
 
 
 def _item_titles(enriched, same: set) -> dict:
@@ -1198,7 +1208,9 @@ def _item_titles(enriched, same: set) -> dict:
         cap = [(lambda c: "" if c == "-" else c)(capacity_label(x["it"]["capacity_gb"], x["it"]["mah"], x["cat"]["metric"])) for x in xs]
         mod = [next((m for m in ms if sum(m in o for o in models) == 1), "") for ms in models]
         col = [next((c for c in _COLORS if c in x["it"]["name"]), "") for x in xs]
-        for keys in ((cap,), (mod,), (col,), (cap, col), (cap, mod)):
+        wat = [f'{x["it"]["watts"]:g}W' if x["it"]["watts"] and x["cat"]["metric"] != "w" else "" for x in xs]
+        ser = [next((c for c in _SERIES if re.search(rf"(?<![A-Za-z]){re.escape(c)}(?![A-Za-z])", x["it"]["name"])), "") for x in xs]
+        for keys in ((cap,), (mod,), (col,), (cap, col), (cap, mod), (wat,), (ser,), (cap, ser)):
             extra = [" ".join(k[i] for k in keys) for i in range(len(xs))]
             if all(all(k[i] for k in keys) for i in range(len(xs))) and len(set(extra)) == len(xs):
                 break
