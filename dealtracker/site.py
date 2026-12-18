@@ -1344,7 +1344,8 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
         ks = by[k["id"]]
         ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
         best = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b>'
-                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span></div>') if ups else ""
+                f'<span class="small">{e(capacity_label(ups[0]["it"]["capacity_gb"], ups[0]["it"]["mah"], cat["metric"]))} {yen(ups[0]["it"]["last_price"])}・{"送料込" if ups[0]["it"]["postage_included"] else "送料別"}</span>'
+                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
         pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
         cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
                   f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p></div>{best}</a>')
