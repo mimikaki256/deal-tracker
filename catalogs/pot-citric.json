@@ -67,6 +67,7 @@
   ],
   "name_strip": [],
   "flavor_words": [],
+  "title_word": "象印",
   "text": {
     "item_h1": "象印 {name} の最安値（1包あたり）",
     "item_intro": "象印の「{name}」を、<b>1包（30g）あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",

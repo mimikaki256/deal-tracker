@@ -36,6 +36,7 @@
   "amazon_item_name": "永谷園 {name}",
   "amazon_hub_keyword": "永谷園 お茶づけ海苔 8袋入",
   "amazon_hub_label": "Amazonで永谷園のお茶づけ海苔を見る",
+  "title_word": "永谷園",
   "text": {
     "item_h1": "{name} の最安値（1袋あたり）",
     "item_intro": "永谷園のお茶づけの素「{name}」を、<b>1袋あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
