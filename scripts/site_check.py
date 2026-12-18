@@ -21,6 +21,12 @@
       飲酒運転の注意書きが無いもの。(3) お酒の中分類と種類ごとのページ（<dir>/daily/sake/ の全 HTML）も同じ。
       diff と links（--pages なし）のときも、いっしょに確かめる
 
+  python scripts/site_check.py titles [<dir>] [--before <dir>] [--tsv <file>] [--show 40]
+      検索に出すページ（noindex 以外）の title と description を、ページの種類（カタログ一覧・カテゴリ・商品・その他）ごとに
+      数え、title が 25 字未満・48 字超、description が 50 字未満・120 字超のものを出す（サイト名「 | プライスログ」は数えない）。
+      --before（例 C:/tools/deal-tracker/site）を付けると、同じページで title・description が変わったものを並べる。
+      --tsv で全ページの一覧（種類・パス・字数・title・description）を書き出す
+
   links（--pages なし）と diff のときは、検索向けの確認（HTML が 1.8MB 以下・canonical・構造化データの書式・title の重なり）もする
 
 終了コード：リンク切れ・お酒のカタログの誤り・検索向けの誤りがあれば 1、無ければ 0。
@@ -216,6 +222,76 @@ def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
     return 1 if errors else 0
 
 
+TITLE_MIN, TITLE_MAX, DESC_MIN, DESC_MAX = 25, 48, 50, 120
+
+
+def _head_texts(p: Path) -> tuple[str, str, bool]:
+    head = p.read_text(encoding="utf-8").split("</head>", 1)[0]
+    t = html.unescape("".join(re.findall(r"<title>(.*?)</title>", head, flags=re.S)))
+    d = html.unescape("".join(re.findall(r'<meta name="description" content="([^"]*)">', head)))
+    return re.sub(r"\s*\|\s*プライスログ$", "", t), d, 'name="robots" content="noindex' in head
+
+
+def _kind(rel: str, catalog_dirs: set) -> str:
+    top = rel.split("/", 1)[0]
+    if rel.startswith("item/") or "/item/" in rel:
+        return "商品"
+    if top in catalog_dirs:
+        return "カタログ一覧" if rel == f"{top}/index.html" else "カタログ内"
+    return "カテゴリ・その他"
+
+
+def check_titles(site: Path, before: Path | None, tsv: str | None, show: int) -> int:
+    """title・description の長さの一覧と、--before との差分（BACKLOG 0aim の SEO）"""
+    cats = set()
+    for f in (ROOT / "catalogs").glob("*.json"):
+        try:
+            cats.add(json.loads(f.read_text(encoding="utf-8")).get("dir", f.stem).strip("/").split("/")[0])
+        except ValueError:
+            pass
+    rows = []
+    for p in sorted(site.rglob("*.html")):
+        rel = p.relative_to(site).as_posix()
+        if p.name == "404.html" or p.name.startswith("google"):
+            continue
+        t, d, ni = _head_texts(p)
+        if not ni:
+            rows.append((_kind(rel, cats), rel, t, d))
+    stats: dict = {}
+    for k, rel, t, d in rows:
+        s = stats.setdefault(k, [0, 0, 0, 0, 0])
+        s[0] += 1
+        s[1] += len(t) < TITLE_MIN
+        s[2] += len(t) > TITLE_MAX
+        s[3] += len(d) < DESC_MIN
+        s[4] += len(d) > DESC_MAX
+    print(f"== title・description（検索に出す {len(rows)} ページ。title {TITLE_MIN}〜{TITLE_MAX} 字・description {DESC_MIN}〜{DESC_MAX} 字の外を数える）")
+    for k, (n, ts, tl, ds, dl) in sorted(stats.items()):
+        print(f"  {k}：{n} ページ　title 短い {ts}・長い {tl}　description 短い {ds}・長い {dl}")
+    order = {"カタログ一覧": 0, "カテゴリ・その他": 1, "カタログ内": 2, "商品": 3}
+    bad = [r for r in rows if not (TITLE_MIN <= len(r[2]) <= TITLE_MAX and DESC_MIN <= len(r[3]) <= DESC_MAX)]
+    for k, rel, t, d in sorted(bad, key=lambda r: order.get(r[0], 9))[:show]:
+        print(f"  [{k}] /{rel}　title {len(t)}字「{t}」　description {len(d)}字")
+    if tsv:
+        Path(tsv).write_text("".join(f"{k}\t/{rel}\t{len(t)}\t{len(d)}\t{t}\t{d}\n" for k, rel, t, d in rows), encoding="utf-8")
+    if before:
+        changed = []
+        for k, rel, t, d in rows:
+            q = before / rel
+            if q.is_file():
+                t0, d0, _ = _head_texts(q)
+                if (t0, d0) != (t, d):
+                    changed.append((k, rel, t0, t, d0, d))
+        print(f"\n== {before} から title・description が変わったページ {len(changed)}")
+        for k, rel, t0, t, d0, d in changed[:show]:
+            print(f"  [{k}] /{rel}")
+            if t0 != t:
+                print(f"     title 前 {len(t0)}字「{t0}」\n           後 {len(t)}字「{t}」")
+            if d0 != d:
+                print(f"     desc  前 {len(d0)}字「{d0}」\n           後 {len(d)}字「{d}」")
+    return 0
+
+
 def check_alcohol(site: Path, catalogs: Path = ROOT / "catalogs") -> int:
     """お酒のカタログの印（section と alcohol）の付け忘れと、生成済みページの注意書きの抜けを確かめる"""
     errors, marked, npages = [], [], 0
@@ -264,10 +340,17 @@ def main():
     lk.add_argument("--pages", nargs="+", help="このglob（サイトのフォルダからの相対）に当たるページから出るリンクだけを見る")
     lk.add_argument("--also", help="リンク先が <dir> に無いとき、こちらのフォルダ（既存の site/ など）にあれば切れとしない")
     lk.add_argument("--dups", type=int, default=40, help="title が同じページの組を何組まで出すか（全部見るときは大きな数）")
+    ti = sub.add_parser("titles")
+    ti.add_argument("dir", nargs="?", default=str(ROOT / "site"))
+    ti.add_argument("--before")
+    ti.add_argument("--tsv")
+    ti.add_argument("--show", type=int, default=40)
     al = sub.add_parser("alcohol")
     al.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     a = ap.parse_args()
 
+    if a.cmd == "titles":
+        raise SystemExit(check_titles(Path(a.dir), Path(a.before) if a.before else None, a.tsv, a.show))
     if a.cmd == "alcohol":
         raise SystemExit(check_alcohol(Path(a.dir)))
     base_url = _base_url()
