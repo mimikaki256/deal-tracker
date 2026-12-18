@@ -373,7 +373,7 @@ def build(con, conf, today: str, updated: str) -> int:
               page(conf, f"{cat['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 1,
                    f"{cat['name']}の価格を{_dim(cat)}別に比較。{_price_desc(cat, xs, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")],
-                   ld=item_list(conf, f"{cat['name']}（{cat['unit_label']}が安い順）", xs)))
+                   ld=item_list(conf, f"{cat['name']}（単価の安い順）", xs)))
 
     # 値下がり履歴
     deal_rows = con.execute(
@@ -1360,7 +1360,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
               page(conf, f"{k['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 2,
                    f"{k['name']}の価格を容量別に比較。{_price_desc(cat, ks, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")],
-                   ld=item_list(conf, f"{k['name']}（{cat['unit_label']}が安い順）", ks)))
+                   ld=item_list(conf, f"{k['name']}（単価の安い順）", ks)))
     note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
             if unknown else "")
     names = "・".join(k["short"] for k in cat["kinds"])
