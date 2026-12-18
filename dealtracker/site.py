@@ -277,6 +277,7 @@ def build(con, conf, today: str, updated: str) -> int:
     # 商品ページ
     names = [item_title(x["it"]["name"]) for x in enriched]
     same = {n for n in names if names.count(n) > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
+    titles = _item_titles(enriched, same)
     peers: dict = {}  # 同じカテゴリ・種類・容量の出品（単価の安い順）
     for x in sorted([x for x in enriched if x["up"]], key=lambda x: x["up"]):
         peers.setdefault(_peer_key(x), []).append(x)
@@ -320,7 +321,7 @@ def build(con, conf, today: str, updated: str) -> int:
 {_peers_html(x, peers)}
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
-              page(conf, (lambda n: f'{n}（{it["shop"]}）' if n in same else n)(item_title(it["name"])) + " の価格推移と最安値", body, 2,
+              page(conf, titles[it["item_code"]] + " の価格推移と最安値", body, 2,
                    _item_desc(x, st, len(rows), today), updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
@@ -1172,6 +1173,42 @@ def item_title(name: str, limit: int = 40) -> str:
         return s
     rest = shorten_name(" ".join(full.replace(ms[0], " ").split()), limit - 8)
     return f"{ms[0]} {rest}"
+
+
+_MODEL_WORD = re.compile(r"^(?=.*[A-Z])(?=.*\d)[A-Z0-9][A-Z0-9.\-]{5,}[A-Z0-9]$")  # 型番らしい語（大文字と数字、7 字以上。ハイフンが無いものも）
+_COLORS = ("ライトブルー", "ブラック", "ホワイト", "シルバー", "ピンク", "ブルー", "グレー", "レッド", "グリーン", "イエロー",
+           "ゴールド", "ネイビー", "パープル", "ベージュ", "オレンジ", "ブラウン")
+
+
+def _item_titles(enriched, same: set) -> dict:
+    """商品ページの title の名前（item_code → 名前）。同じ名前は店の名前で区別し、同じ店の同じ名前（容量・色・型番違いの出品）は
+    容量・型番・色のうち出品ごとに違うもので区別する（検索結果で同じ題名が並ばないように。BACKLOG 0seo）。
+    商品名がまったく同じなど、それで分けられない組はそのままにする。足す語の分だけ商品名を短くして、題名を長くしない"""
+    out, groups = {}, {}
+    for x in enriched:
+        it = x["it"]
+        n = item_title(it["name"])
+        out[it["item_code"]] = f'{n}（{it["shop"]}）' if n in same else n
+        groups.setdefault(out[it["item_code"]], []).append(x)
+    for xs in groups.values():
+        if len(xs) < 2:
+            continue
+        words = [{w.strip(".-") for w in re.split(r"[^A-Za-z0-9.\-]+", shorten_name(x["it"]["name"], 1000))} for x in xs]
+        models = [[w for w in sorted(ws) if _MODEL_WORD.match(w) and not _NOT_MODEL.search(w)] for ws in words]
+        cap = [(lambda c: "" if c == "-" else c)(capacity_label(x["it"]["capacity_gb"], x["it"]["mah"], x["cat"]["metric"])) for x in xs]
+        mod = [next((m for m in ms if sum(m in o for o in models) == 1), "") for ms in models]
+        col = [next((c for c in _COLORS if c in x["it"]["name"]), "") for x in xs]
+        for keys in ((cap,), (mod,), (col,), (cap, col), (cap, mod)):
+            extra = [" ".join(k[i] for k in keys) for i in range(len(xs))]
+            if all(all(k[i] for k in keys) for i in range(len(xs))) and len(set(extra)) == len(xs):
+                break
+        else:
+            continue  # 分けられない（商品名がまったく同じなど）
+        for x, ex in zip(xs, extra):
+            it = x["it"]
+            n = item_title(it["name"], max(20, 40 - len(ex) - 1))
+            out[it["item_code"]] = f'{n}（{it["shop"] + "・" if item_title(it["name"]) in same else ""}{ex}）'
+    return out
 
 
 def _peer_key(x) -> tuple:
