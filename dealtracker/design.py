@@ -95,6 +95,11 @@ def answer_mode(cat: dict) -> str:
     return BY_SIZE.get(cat["id"], "one")
 
 
+def ship(x: dict) -> str:
+    """送料の表示。ship（送料無料／条件付き送料無料／送料別）があればそれ、無ければ free から"""
+    return x.get("ship") or ("送料無料" if x["free"] else "送料別")
+
+
 def when(stamps: list[str]) -> str:
     """価格を取った日時を短く書く。["2026-12-11T15:17:57+09:00"] → "12/11 15:17 時点"。
     日時の違う出品が混ざるときは "12/10 9:05〜12/11 15:17 に取得"。読めないものは無視する"""
@@ -109,7 +114,7 @@ def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
     """サイズ・種類ごとのきょうの最安（answer と同じ中身の行を、順位を付けずに並べる）。asof（when() の文字）は価格を取った日時"""
     return (f'<p class="runh"><b>サイズ・種類ごとのきょうの最安</b><span class="muted small">{e(per_label)}あたり{"・" + e(asof) if asof else ""}</span></p><div class="run">'
             + "".join(f'<a href="{e(x["href"])}">' + (f'<img src="{e(x["img"])}" alt="" width="64" height="64" loading="lazy" decoding="async">' if x["img"] else "")
-                      + f'<span class="t"><span class="n">{e(x["name"])}</span><small>{e(x["total"])}・{"送料無料" if x["free"] else "送料別"}</small></span><span class="p">{x["per"]}<small>円</small></span></a>' for x in xs)
+                      + f'<span class="t"><span class="n">{e(x["name"])}</span><small>{e(x["total"])}・{ship(x)}</small></span><span class="p">{x["per"]}<small>円</small></span></a>' for x in xs)
             + '</div>')
 
 
@@ -142,8 +147,6 @@ def spark(points: list[tuple[str, float]], label: str) -> str:
 def answer(main: dict, subs: list[dict], spark_html: str = "", asof: str = "") -> str:
     """一覧ページの先頭の「きょうの最安」。main・subs は {img, name, href, per, unit, total, shop, free(送料込みか), url, lines}。
     asof（when() の文字）を渡すと、価格を取った日時を札の横に出す"""
-    def ship(x):
-        return "送料無料" if x["free"] else "送料別"
     lines = "".join(f'<p class="free">{x}</p>' for x in main.get("lines", []))
     pic = f'<img src="{e(big(main["img"]))}" alt="" width="210" height="210" decoding="async">' if main["img"] else ""
     run = "".join(

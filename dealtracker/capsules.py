@@ -1285,7 +1285,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         o = s["box"]
         x = _per100(cat, s["fl"], o)
         return {"img": o.get("image_url") or s["img"], "name": s["fl"]["name"], "href": f'{s["fl"]["id"]}/index.html', "per": _pc(o["per_unit"]), "unit": pu,
-                "total": f'{yen(o["price"])}（{amount(o)}分）' + (f"・{x}" if x else ""), "shop": o["shop"], "free": o["shipping"] == 2, "url": o["url"]}
+                "total": f'{yen(o["price"])}（{amount(o)}分）' + (f"・{x}" if x else ""), "shop": o["shop"], "free": o["shipping"] == 2,
+                "ship": SHIP.get(o["shipping"], SHIP[1])[0], "url": o["url"]}
     if mode in ("group", "item"):
         best: dict = {}
         for s in xs:
