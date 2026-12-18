@@ -173,15 +173,6 @@ def answer(main: dict, subs: list[dict], spark_html: str = "", asof: str = "") -
             + (f'<div class="run">{run}</div>' if run else ""))
 
 
-def fold(intro: str, first: bool) -> str:
-    """一覧ページの説明文（HTML）。長いものはたたむ。first=True なら最初の 1 文は見せておく"""
-    if len(re.sub(r"<[^>]+>", "", intro)) <= 70:
-        return f"<p>{intro}</p>"
-    m = re.match(r"(?:[^。<]|<b>|</b>)+。", intro) if first else None
-    return ((f"<p>{m.group(0)}</p>" if m and m.group(0).count("<b>") == m.group(0).count("</b>") else "")
-            + f'<details class="more"><summary>このページで比べている商品の説明</summary><p>{intro}</p></details>')
-
-
 def rotate(cands: list, n: int, today: str, key) -> list:
     """日替わりで n 個選ぶ。並びは ID から決まる固定の順で、毎日 n 個ずつ進む"""
     if not cands:

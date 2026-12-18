@@ -1318,7 +1318,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         top = design.answer(main, [row(s) for s in xs[1:3]],
                             design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'),
                             design.when([xs[0]["box"]["last_seen"]]))
-    intro = design.fold(tx["hub_intro"], not top)
+    # 説明文は比べる表の下に置くので、たたまずに見せる（読む人は表を見たあとに読む）
+    intro = f'<p>{tx["hub_intro"]}</p>'
     # 「購入・使用していません」はフッターにも同じことが書いてあるので、一覧ページの注記からは外す
     hub_note = re.sub(r"当サイトは、?商品を実際に購入・使用していません。", "", tx["hub_note"].format(updated=e(updated))).strip()
     # 見出しの下に、比べている商品数・出品数と送料の扱い（表に出している商品の出品だけを数える）
