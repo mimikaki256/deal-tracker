@@ -356,7 +356,7 @@ def build(con, conf, today: str, updated: str) -> int:
     deal_rows = con.execute(
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
-    write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(deal_rows, cats, 1), 1,
+    write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1), 1,
                                    "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
@@ -429,7 +429,7 @@ def build(con, conf, today: str, updated: str) -> int:
                                        "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated,
                                        [("選び方ガイド", "guide/")]))
 
-    recent = [d for d in deal_rows if d["date"] >= since]
+    recent = dedup_cheapest([d for d in deal_rows if d["date"] >= since])  # 店違いの同じ商品は、いちばん安い 1 件だけ
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
 
     def group_cards(g, pre, section=None):
@@ -1221,7 +1221,12 @@ def _peers_html(x, peers: dict) -> str:
     cat, k = x["cat"], _peer_key(x)
     if not x["up"] or k[2] in (None, "その他"):
         return ""
-    ps = peers[k]
+    mine, got, ps = same_item_key(x["it"]), set(), []
+    for p in peers[k]:  # 単価の安い順。同じ型番の別の店と、同じ型番の 2 件目からは外す
+        pk = same_item_key(p["it"])
+        if p is x or (pk != mine and pk not in got):
+            got.add(pk)
+            ps.append(p)
     xs = {p["it"]["item_code"]: p for p in [p for p in ps if p is not x][:4] + _around(ps, next(i for i, p in enumerate(ps) if p is x), 4)}
     if not xs:
         return ""
@@ -1503,16 +1508,45 @@ def _amazon_box(conf, kw) -> str:
 _JUNK = re.compile(r"【[^】]*】|［[^］]*］|\[[^\]]*\]|ポイント\d+倍|送料無料|あす楽|名入れ|返品種別\w|国内正規(保証)?品?")
 
 
-def amazon_kw(name: str) -> str:
-    """商品名から Amazon 検索用のキーワードを作る（型番があれば型番、なければ先頭の語）"""
+def _name_toks(name: str) -> list:
     s = _JUNK.sub(" ", name)
-    toks = [t for t in re.split(r"[\s　｜|()（）,，、/]+", s) if t]
-    for t in toks:
+    return [t for t in re.split(r"[\s　｜|()（）,，、/]+", s) if t]
+
+
+def model_no(name: str) -> str:
+    """商品名の中の型番（無ければ空）"""
+    for t in _name_toks(name):
         u = t.upper()
         if (re.fullmatch(r"[A-Z0-9][A-Z0-9\-.]{6,}", u) and re.search(r"\d", u)
                 and len(re.findall(r"[A-Z]", u)) >= 2 and ("-" in u or len(u) >= 9)
                 and not re.search(r"GBPS|MB/S|MAH|^USB|^PCIE|^TYPE|^GEN|^PD\d", u)):
             return t
+    return ""
+
+
+def same_item_key(r) -> tuple:
+    """店違いの同じ商品をまとめるキー：同じカテゴリ・容量で同じ型番。型番が取れない商品は item_code（別の商品をまとめない）"""
+    m = model_no(r["name"])
+    return ("m", r["category"], r["capacity_gb"], r["mah"], m.upper()) if m else ("c", r["item_code"])
+
+
+def dedup_cheapest(rows) -> list:
+    """同じ商品（same_item_key）の行を、いちばん安い 1 件だけにする。並びは元の順のまま"""
+    best: dict = {}
+    for i, d in enumerate(rows):
+        k = same_item_key(d)
+        if k not in best or d["price"] < rows[best[k]]["price"]:
+            best[k] = i
+    keep = set(best.values())
+    return [d for i, d in enumerate(rows) if i in keep]
+
+
+def amazon_kw(name: str) -> str:
+    """商品名から Amazon 検索用のキーワードを作る（型番があれば型番、なければ先頭の語）"""
+    m = model_no(name)
+    if m:
+        return m
+    toks = _name_toks(name)
     seen, out = set(), []
     for t in toks:
         if t.lower() not in seen:
@@ -1981,9 +2015,10 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
     seen: dict = {}
     for d in deal_rows:
         if d["date"] >= since7 and d["ref_price"] and d["ref_price"] > d["price"]:
-            o = seen.get(d["item_code"])
-            if not o or d["ref_price"] - d["price"] > o["ref_price"] - o["price"]:
-                seen[d["item_code"]] = d
+            k = same_item_key(d)  # 店違いの同じ商品は、いちばん安い 1 件だけ（同じなら値下げ額の大きいほう）
+            o = seen.get(k)
+            if not o or (d["price"], d["price"] - d["ref_price"]) < (o["price"], o["price"] - o["ref_price"]):
+                seen[k] = d
     drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
     drop_html = "".join(
         f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
