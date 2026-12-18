@@ -908,7 +908,7 @@ def build(con, conf, today: str, updated: str) -> int:
         _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
         urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
-               [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
+               [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
         # 変わった日がわからないページには書かない。SEO_BASE はページの作り（リンク・構造化データ）を大きく変えた日

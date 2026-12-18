@@ -1069,6 +1069,9 @@ def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str) ->
             "offers": {"@type": "AggregateOffer", "lowPrice": min(prices), "highPrice": max(prices), "offerCount": len(same), "priceCurrency": "JPY"}}
 
 
+THIN_OFFERS = 2  # 出品がこの件数以下の商品ページは noindex・サイトマップから外す（URL は変えない。3 件以上に戻れば自動で戻る。BACKLOG 0aim）
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
     from .site import changed_on, chart_svg, e, group_trail, page, yen
@@ -1205,7 +1208,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
               page(conf, tx["item_title"].format(name=_title_name(cat, fl)), body, 2,
                    _item_desc(cat, fl, box, pk, today), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
-                   ld=_product_ld(cat, fl, offers, box, img)))
+                   noindex=len(offers) <= THIN_OFFERS, ld=_product_ld(cat, fl, offers, box, img)))
 
     # 一覧ページ
     sections = ""
