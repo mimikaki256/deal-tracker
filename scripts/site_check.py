@@ -186,7 +186,7 @@ def _visible_text(page: str) -> str:
 MAX_HTML = 1_800_000  # Google 検索が読むのは HTML の先頭 2MB まで（圧縮前）。余裕を見て 1.8MB
 
 
-def check_seo(site: Path, base_url: str) -> int:
+def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
     """検索向けの確認（BACKLOG 0seo）：ページの重さ・canonical・title の重なり・構造化データの書式"""
     errors, titles, heavy = [], {}, []
     pages = [p for p in sorted(site.rglob("*.html")) if p.name != "404.html" and not p.name.startswith("google")]
@@ -209,7 +209,7 @@ def check_seo(site: Path, base_url: str) -> int:
             titles.setdefault("".join(re.findall(r"<title>(.*?)</title>", head)), []).append(rel)
     dup = {t: v for t, v in titles.items() if len(v) > 1}
     print(f"\n== 検索向けの確認：{len(pages)} ページ。重い順：" + "、".join(f"/{r}（{n / 1e6:.2f}MB）" for n, r in sorted(heavy, reverse=True)[:3]))
-    print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:40]))
+    print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:show_dups]))
     print(f"検索向けの誤り {len(errors)} 件" if errors else "検索向けの誤り 0")
     for x in errors[:20]:
         print("  ", x)
@@ -263,6 +263,7 @@ def main():
     lk.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     lk.add_argument("--pages", nargs="+", help="このglob（サイトのフォルダからの相対）に当たるページから出るリンクだけを見る")
     lk.add_argument("--also", help="リンク先が <dir> に無いとき、こちらのフォルダ（既存の site/ など）にあれば切れとしない")
+    lk.add_argument("--dups", type=int, default=40, help="title が同じページの組を何組まで出すか（全部見るときは大きな数）")
     al = sub.add_parser("alcohol")
     al.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     a = ap.parse_args()
@@ -272,7 +273,7 @@ def main():
     base_url = _base_url()
     if a.cmd == "links":
         bad = check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None)
-        raise SystemExit(bad if a.pages else max(bad, check_alcohol(Path(a.dir)), check_seo(Path(a.dir), _base_url())))
+        raise SystemExit(bad if a.pages else max(bad, check_alcohol(Path(a.dir)), check_seo(Path(a.dir), _base_url(), a.dups)))
 
     db = Path(a.db)
     if not db.is_file():
