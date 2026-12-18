@@ -902,13 +902,14 @@ def _amz_label(label: str) -> str:
     return re.sub(r"を見る$", "", re.sub(r"^Amazonで\s*", "", label)).strip()
 
 
-def _amazon_hub(conf, cat: dict, e) -> str:
+def _amazon_hub(conf, cat: dict, e, explain: bool = True) -> str:
+    """一覧ページの Amazon・楽天のボタン。説明文（Amazon の価格を記録していないこと・下の表は Yahoo! の価格）は、表の上の 1 回目だけに付ける"""
     if not conf["site"].get("amazon_tag"):
         return ""
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, cat["amazon_hub_keyword"]))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(_amz_label(cat["amazon_hub_label"]))}） ›</a>'
             f'{_rakuten(conf, cat["amazon_hub_keyword"], "rktbtn")}'
-            f'<p class="muted small">{NOT_RECORDED}。下の表はYahoo!ショッピングの価格です。</p></div>')
+            + (f'<p class="muted small">{NOT_RECORDED}。下の表はYahoo!ショッピングの価格です。</p>' if explain else "") + '</div>')
 
 
 def _amazon_mini(conf, cat: dict, fl: dict, e) -> str:
@@ -1328,7 +1329,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {_amazon_hub(conf, cat, e)}
 {sections}
 {trend}
-{_amazon_hub(conf, cat, e)}
+{_amazon_hub(conf, cat, e, explain=False)}
 {_related(conf, cat, e)}
 <p class="muted small">{hub_note}</p>
 {"".join(f'<p class="muted small">{n}</p>' for n in shared_notes if n.removeprefix("※").strip() not in hub_note)}
