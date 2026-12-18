@@ -1326,12 +1326,17 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     shown_ids = {g["id"] for g in shown}
     listed = [s for s in summary if s["fl"]["group"] in shown_ids]
     meta = design.hub_meta(len(listed), [o["shipping"] for s in listed for o in s["offers"]], pl)
+    # 表の見方（列の意味と「―」）。数え方（袋・箱など）が見出しごとに違うときは、最初の見出しのものに「など」を付ける
+    pks = list(dict.fromkeys(g.get("pack_word") or cat["pack_word"] for g in shown))
+    legend = (f'<p class="muted small">表の見方：「1{pks[0] if pks else ""}で買う最安」{"など" if len(pks) > 1 else ""}は1つだけで売っている出品、'
+              f'「まとめ買いの最安」は2つ以上のまとめ売りの中の最安です。まとめ買いは、1つで買うより{e(pl)}あたりで安いときか、1つだけの出品が無いときに出します。'
+              f'「少量で買う最安」は、いちばん少ない量の出品の最安（総額）です。「―」は当てはまる出品が無いものです。</p>' if sections else "")
     # 比べる表（きょうの最安・型番の入力欄・表）を説明文より先に置く。選び方ガイドへのリンク（LEAD）は表より上に残す
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
 {meta}{alc_top}{top}{finder}{design.LEAD}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
 {_amazon_hub(conf, cat, e)}
-{sections}
+{legend}{sections}
 {intro}{compat_link}{cross_link}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
