@@ -682,6 +682,37 @@
       ]
     },
     {
+      "id": "satonashi-200ml",
+      "name": "キッコーマン 砂糖不使用 調製豆乳 200ml",
+      "amazon_name": "キッコーマン 砂糖不使用 調製豆乳 200ml",
+      "group": "s200",
+      "note": "（200ml・本数は出品ごと）",
+      "must": [
+        "砂糖不使用"
+      ],
+      "not": [
+        "特濃",
+        "紅茶",
+        "アーモンド"
+      ],
+      "skus": [
+        {
+          "jan": "4930726103210",
+          "count": 1,
+          "units": 0.2,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            18
+          ]
+        }
+      ],
+      "unit_price_range": [
+        350,
+        1500
+      ]
+    },
+    {
       "id": "hokkaido-200ml",
       "name": "キッコーマン 北海道産大豆 無調整豆乳 200ml",
       "amazon_name": "キッコーマン 北海道産大豆 無調整豆乳 200ml",
@@ -852,6 +883,85 @@
         },
         {
           "jan": "4930726000632",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "kocha-1000ml",
+      "name": "キッコーマン 豆乳飲料 紅茶 1000ml",
+      "amazon_name": "キッコーマン 豆乳飲料 紅茶 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "紅茶"
+      ],
+      "not": [
+        "砂糖不使用"
+      ],
+      "skus": [
+        {
+          "jan": "4930726000878",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726000885",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        }
+      ],
+      "unit_price_range": [
+        180,
+        900
+      ]
+    },
+    {
+      "id": "banana-1000ml",
+      "name": "キッコーマン 豆乳飲料 バナナ 1000ml",
+      "amazon_name": "キッコーマン 豆乳飲料 バナナ 1000ml",
+      "group": "l1000",
+      "note": "（1000ml・本数は出品ごと）",
+      "must": [
+        "バナナ"
+      ],
+      "not": [
+        "いちご",
+        "キッズ"
+      ],
+      "skus": [
+        {
+          "jan": "4930726001394",
+          "count": 1,
+          "units": 1.0,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            6
+          ]
+        },
+        {
+          "jan": "4930726001400",
           "count": 1,
           "units": 1.0,
           "official": false,
