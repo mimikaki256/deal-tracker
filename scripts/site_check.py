@@ -209,7 +209,7 @@ def check_seo(site: Path, base_url: str) -> int:
             titles.setdefault("".join(re.findall(r"<title>(.*?)</title>", head)), []).append(rel)
     dup = {t: v for t, v in titles.items() if len(v) > 1}
     print(f"\n== 検索向けの確認：{len(pages)} ページ。重い順：" + "、".join(f"/{r}（{n / 1e6:.2f}MB）" for n, r in sorted(heavy, reverse=True)[:3]))
-    print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:5]))
+    print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:40]))
     print(f"検索向けの誤り {len(errors)} 件" if errors else "検索向けの誤り 0")
     for x in errors[:20]:
         print("  ", x)
