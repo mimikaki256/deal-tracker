@@ -1186,7 +1186,8 @@ def _answer(con, cat, xs, today: str, depth: int, kind: str = "all") -> str:
     main = row(top[0])
     main["lines"] = [f'容量・本数・出力は商品名から読み取っています。メーカーと仕様は販売ページで確認してください。'
                      + (f'規格を確かめた型番だけで選ぶなら<a href="#picks-{kind}">選び方ガイドの基準で選んだ候補</a>へ。' if picksm.select(cat["id"], kind, xs) else "")]
-    return design.answer(main, [row(x) for x in top[1:]], design.spark(pts, "この商品の価格の推移"))
+    return design.answer(main, [row(x) for x in top[1:]], design.spark(pts, "この商品の価格の推移"),
+                         design.when([x["it"]["last_seen"] for x in top]))  # 価格を取った日時
 
 
 TREND_DESC = "最安の単価の推移も、毎日の記録からグラフで出しています。"  # 推移のグラフがあるページの description に足す
