@@ -1321,14 +1321,20 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     intro = design.fold(tx["hub_intro"], not top)
     # 「購入・使用していません」はフッターにも同じことが書いてあるので、一覧ページの注記からは外す
     hub_note = re.sub(r"当サイトは、?商品を実際に購入・使用していません。", "", tx["hub_note"].format(updated=e(updated))).strip()
+    # 見出しの下に、比べている商品数・出品数と送料の扱い（表に出している商品の出品だけを数える）
+    shown_ids = {g["id"] for g in shown}
+    listed = [s for s in summary if s["fl"]["group"] in shown_ids]
+    meta = design.hub_meta(len(listed), [o["shipping"] for s in listed for o in s["offers"]], pl)
+    # 比べる表（きょうの最安・型番の入力欄・表）を説明文より先に置く。選び方ガイドへのリンク（LEAD）は表より上に残す
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
-{alc_top}{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
+{meta}{alc_top}{top}{finder}{design.LEAD}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
+{_amazon_hub(conf, cat, e)}
+{sections}
+{intro}{compat_link}{cross_link}
 <div class="summary"><b>30秒でわかるポイント</b><ul>
 {points}</ul></div>
 {fig}
-{_amazon_hub(conf, cat, e)}
-{sections}
 {trend}
 {_amazon_hub(conf, cat, e, explain=False)}
 {_related(conf, cat, e)}

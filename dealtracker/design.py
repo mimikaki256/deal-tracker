@@ -118,6 +118,17 @@ def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
             + '</div>')
 
 
+def hub_meta(items: int, ships: list[int], per_label: str) -> str:
+    """一覧ページの見出しの下の 1 行：比べている商品数・出品数と、送料の扱い。
+    ships は出品ごとの送料の区分（2＝送料無料・3＝条件付き送料無料・それ以外＝送料別。capsules.SHIP と同じ）"""
+    if not ships:
+        return ""
+    n = {k: sum(1 for s in ships if (s if s in (2, 3) else 1) == k) for k in (2, 3, 1)}
+    parts = "・".join(f"{lab} {n[k]:,}件" for k, lab in ((2, "送料無料"), (3, "条件付き送料無料"), (1, "送料別")) if n[k])
+    return (f'<p class="muted small">{items:,}商品・{len(ships):,}件の出品を、{e(per_label)}あたりの価格で比べています。'
+            f'価格に送料は含みません（{parts}）。</p>')
+
+
 def short_labels(labels: list[str]) -> list[str]:
     """目次のボタンの文字。長い見出しは括弧の中を省く。省いて区別がつかなくなるときは、括弧の中の最初の語を残す"""
     base = [re.sub(r"（.*）$", "", x) for x in labels]
