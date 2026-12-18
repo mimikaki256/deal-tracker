@@ -1026,6 +1026,7 @@ def _related(conf, cat: dict, e) -> str:
 
 
 _DESC_PRICE = re.compile(r"(?:1\{pack\}なら)?今日は[^。]*?\{per\}円[^。]*?から。")
+_DESC_COMPARE = re.compile(r"の最安値を[^。「」]*?あたりで比較。")
 
 
 def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
@@ -1034,9 +1035,20 @@ def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
     if cat["unit"] == "kg" and box["cups"] < 1:
         amount = f'{round(box["cups"] * 1000)}g分'
     price = f'{box["price"]:,}'
-    inner = "・".join([amount, *([f'{per}円/{cat["price_unit"]}'] if per != price else []), SHIP.get(box["shipping"], SHIP[1])[0]])
+    # 商品名に同じ量（「24本」など）が 1 つだけ書いてあれば、括弧の中の「24本分」は重複なので外す。
+    # 「750g・1.7kg・2.9kg」のように名前に量が複数あるときは、どの量が最安かを残す
+    m = re.fullmatch(r"([\d.]+)(\D+)分", amount)
+    if m:
+        fam = {"g": "k?g", "kg": "k?g", "ml": "m?l", "l": "m?l"}.get(m[2].lower(), re.escape(m[2]))
+        qs = re.findall(r"(?<![\d.])([\d.]+)\s*(?:" + fam + r")(?![a-z])", fl["name"], re.I)
+        if qs == [m[1]] and re.search(r"(?<![\d.])" + re.escape(m[1] + m[2]), fl["name"], re.I):
+            amount = ""
+    inner = "・".join([*([amount] if amount else []), *([f'{per}円/{cat["price_unit"]}'] if per != price else []), SHIP.get(box["shipping"], SHIP[1])[0]])
     s = f'{int(today[5:7])}月{int(today[8:10])}日の最安は{price}円（{inner}）。'
     tpl = _DESC_PRICE.sub(lambda m: s.replace("{", "{{").replace("}", "}}"), cat["text"]["item_desc"], count=1)
+    if per != price and tpl != cat["text"]["item_desc"]:
+        # 同じ文に単価が出るので、テンプレートの「…の最安値を1本あたりで比較。」は「…の最安値。」で足りる
+        tpl = _DESC_COMPARE.sub("の最安値。", tpl, count=1)
     return tpl.format(name=fl["name"], per=per, pack=pk)
 
 
