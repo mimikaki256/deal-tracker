@@ -1084,6 +1084,26 @@ def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str) ->
 THIN_OFFERS = 2  # 出品がこの件数以下の商品ページは noindex・サイトマップから外す（URL は変えない。3 件以上に戻れば自動で戻る。BACKLOG 0aim）
 
 
+FREE_SHARE = 0.5  # 送料別の出品がこの割合以上のカタログで、サイズ別の一覧に「送料無料だけで見た最安」を 1 行出す
+
+
+def _free_line(summary: list[dict], shown: list[dict], pu: str, amount, yen, e) -> str:
+    """サイズ別の一覧（design.sizes）の下の 1 行：送料無料の出品だけで見た最安。
+    出すのは、送料別（条件付きを除く）の出品が半分以上・並べた中で一番安い出品が送料無料でない・送料無料の出品がある、のすべてを満たすとき。
+    その送料無料の最安が、サイズ別の行にもう出ているときは重ねて出さない"""
+    offers = [(o, s) for s in summary for o in s["offers"]]
+    if not offers or not shown or sum(1 for o, _ in offers if o["shipping"] not in (2, 3)) < FREE_SHARE * len(offers):
+        return ""
+    if min(shown, key=lambda o: o["per_cup"])["shipping"] == 2:
+        return ""
+    fr = min(((o, s) for o, s in offers if o["shipping"] == 2), key=lambda x: (x[0]["per_cup"], x[0]["price"]), default=None)
+    if not fr or any(fr[0] is o for o in shown):
+        return ""
+    o, s = fr
+    return (f'<p class="small">送料無料の出品だけで見ると、一番安いのは <b>{_pc(o["per_unit"])}円/{e(pu)}</b>'
+            f'（<a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a> {amount(o)}分 {yen(o["price"])}）。上の最安は送料別です。</p>')
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
     from .site import changed_on, chart_svg, e, group_trail, page, yen
@@ -1314,6 +1334,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         ids = [x["id"] for x in (cat["groups"] if mode == "group" else cat["items"])]
         top = design.sizes([row(best[i]) for i in ids if i in best], pl,
                            design.when([best[i]["box"]["last_seen"] for i in ids if i in best]))
+        top += _free_line(summary, [best[i]["box"] for i in ids if i in best], pu, amount, yen, e)
     elif mode == "one" and xs:
         main, lines = row(xs[0]), []
         if xs[0]["box"]["boxes"] > 1:
