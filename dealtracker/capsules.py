@@ -782,13 +782,14 @@ def _verdict(hist: list[dict], unit: str, scale: float = 1) -> tuple[str, str]:
     last30 = hist[-30:]
     cur, prev = last30[-1]["min_price"], [h["min_price"] for h in last30[:-1]]
     med = statistics.median(prev)
+    span = "30日" if len(last30) >= 30 else f"記録した{len(last30)}日"  # 30 日分たまるまでは、実際の日数を書く
     if cur < min(prev):
-        return "30日の最安値", "good"
+        return f"{span}の最安値", "good"
     if cur < med * 0.97:
-        return f"普段より安い（30日の中央値 {_pc(med * scale)}円/{unit}）", "good"
+        return f"普段より安い（{span}の中央値 {_pc(med * scale)}円/{unit}）", "good"
     if cur > med * 1.03:
-        return f"普段より高い（30日の中央値 {_pc(med * scale)}円/{unit}）", "bad"
-    return f"普段どおり（30日の中央値 {_pc(med * scale)}円/{unit}）", ""
+        return f"普段より高い（{span}の中央値 {_pc(med * scale)}円/{unit}）", "bad"
+    return f"普段どおり（{span}の中央値 {_pc(med * scale)}円/{unit}）", ""
 
 
 def _qty(v, unit: str) -> str:

@@ -80,8 +80,11 @@ def verdict(con, item_code: str, today: str, window_days: int = 30) -> tuple[str
         return ("データ収集中", "neutral")
     mins = [r["min_price"] for r in rows]
     cur, med, lo = item["last_price"], statistics.median(mins), min(mins)
+    span = f"{window_days}日間の" if len(rows) >= window_days else f"記録した{len(rows)}日の"
+    if max(mins) == lo and cur == lo:
+        return (f"{span}値動きなし", "neutral")  # 値段が動かない出品を「最安値」と言わない
     if cur <= lo:
-        return (f"{window_days}日間の最安値", "good")
+        return (f"{span}最安値", "good")
     if cur < med * 0.97:
         return ("平均より安い", "good")
     if cur > med * 1.05:
