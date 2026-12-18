@@ -729,6 +729,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
     first = min(r["date"] for r in rows)
     out = ""
     used = set()  # 見出しごとの単位。混ざるとき（交換目安の無い見出しがある）は、大見出しに単位を書かない
+    drawn = 0  # グラフを描いた（2日分以上ある）見出しの数
     for g in cat["groups"]:
         fls = [f for f in cat["items"] if f["group"] == g["id"]]
         if not fls:
@@ -753,6 +754,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
         if len(series) < 2:
             out += head + f'<p class="muted small">記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分。2日分以上たまるとグラフを表示します。</p>'
             continue
+        drawn += 1
         a, b = series[0]["min_price"], series[-1]["min_price"]
         # 途中で載せた商品があると、値段が変わっていなくても最安が下がって見える。変化率は、最初の日からある商品だけで出す
         d0, d1 = series[0]["date"], series[-1]["date"]
@@ -769,7 +771,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
                 f'<b>{d1[5:].replace("-", "/")} {_pc(b)}円</b>（{note}）</p>'
                 f'<figure class="diagram">{chart_svg(series, h=160, dec=1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
                 f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
-    if not out:
+    if not drawn:  # 全部の見出しが 2日分に満たないときは、節も目次の項目も出さない
         return ""
     return (f'<h2 id="trend">{used.pop() + "あたりの" if len(used) == 1 else ""}最安の推移</h2>'
             f'<p class="muted small">毎日の取得で記録した、見出しごとの最安（品質の確認を通った出品だけ）の推移です。'
@@ -1193,9 +1195,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {versus}
 <h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th></th></tr></thead><tbody>{rows_total}</tbody></table></div>
-<h2>{pl}あたりの最安値の推移</h2>
-{chart_svg(hist, dec=1)}
-<h2>すべての出品（{pl}あたりが安い順）</h2>
+{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}{chart_svg(hist, dec=1)}{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>{u}数</th><th>価格</th><th>{pl}あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 {sib_html(fid)}
