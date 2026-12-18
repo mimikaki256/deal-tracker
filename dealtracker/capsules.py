@@ -1209,6 +1209,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     # 一覧ページ
     sections = ""
     toc = []  # 見出しへ飛ぶボタン（id・見出し・件数）
+    # 見出しごとの注記（g["note"]）が 2 つ以上の見出しで同じときは、表ごとにくり返さず、ページの最後の注記に 1 回だけ書く
+    shown = [g for g in cat["groups"] if any(s["fl"]["group"] == g["id"] for s in summary)]
+    notes_g = [g["note"] for g in shown if g.get("note")]
+    shared_notes = [n for n in dict.fromkeys(notes_g) if notes_g.count(n) > 1]
     for g in cat["groups"]:
         xs = sorted([s for s in summary if s["fl"]["group"] == g["id"]], key=lambda s: s["box"]["per_cup"])
         if not xs:
@@ -1255,7 +1259,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      + (f"<th>純正品との差<br>（1{pk}で買う最安どうし）</th>" if cat.get("compatible") else "")
                      + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>'
-                     + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") else "") + '</section>')
+                     + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") and g["note"] not in shared_notes else "") + '</section>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
     fig += _calc_html(cat, summary, e)
@@ -1314,6 +1318,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                             design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'),
                             design.when([xs[0]["box"]["last_seen"]]))
     intro = design.fold(tx["hub_intro"], not top)
+    hub_note = tx["hub_note"].format(updated=e(updated))
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
 {alc_top}{top}{"" if top else finder}{design.LEAD}{intro}{compat_link}{cross_link}{finder if top else ""}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
@@ -1325,7 +1330,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {trend}
 {_amazon_hub(conf, cat, e)}
 {_related(conf, cat, e)}
-<p class="muted small">{tx["hub_note"].format(updated=e(updated))}</p>
+<p class="muted small">{hub_note}</p>
+{"".join(f'<p class="muted small">{n}</p>' for n in shared_notes if n.removeprefix("※").strip() not in hub_note)}
 {alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
                                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")]))
