@@ -1113,9 +1113,25 @@ def _maker_of(c: dict) -> str:
     return hits.pop() if len(hits) == 1 else ""
 
 
-def _maker_links(conf, cat: dict, e, skip: set) -> str:
+_CAT_LOW: dict = {}
+
+
+def _cat_low(con, c: dict, today: str) -> str:
+    """カタログのきょうの最安（1個で買う場合の単価のいちばん安い商品。一覧のカードと同じ値）を「1杯 23.4円〜」の形で。
+    データが無ければ空。カタログごとに 1 回だけ計算して使い回す"""
+    key = (id(con), today, c["id"])
+    if key not in _CAT_LOW:
+        ids = {f["id"] for f in c.get("items", [])}
+        boxes = [next((o for o in os_ if o["boxes"] == 1), os_[0])
+                 for fid, os_ in _current(con, c["id"], today, c.get("price_per", 1)).items() if fid in ids and os_]
+        b = min(boxes, key=lambda o: o["per_cup"]) if boxes else None
+        _CAT_LOW[key] = f'{c.get("per_label") or "1" + c.get("price_unit", "")} {_pc(b["per_unit"])}円〜' if b else ""
+    return _CAT_LOW[key]
+
+
+def _maker_links(conf, cat: dict, e, skip: set, con=None, today: str = "") -> str:
     """同じメーカーのほかのカタログへのリンク（最大 6 件、同じ売り場を先に）。同じ種類のリンク（skip）と重ねない。
-    お酒のページからはお酒だけ、お酒でないページからはお酒でないものだけ"""
+    お酒のページからはお酒だけ、お酒でないページからはお酒でないものだけ。con があれば各カタログのきょうの最安単価を添える"""
     mk = _maker_of(cat)
     if not mk:
         return ""
@@ -1125,13 +1141,16 @@ def _maker_links(conf, cat: dict, e, skip: set) -> str:
     xs.sort(key=lambda c: c.get("section") != cat.get("section"))
     if not xs:
         return ""
-    return (f'<h2>{e(mk)}のほかの商品の最安値</h2><ul class="mxs">'
-            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}</a></li>' for c in xs[:6]) + '</ul>')
+    def low(c):
+        v = _cat_low(con, c, today) if con is not None else ""
+        return f'<span>{e(v)}</span>' if v else ""
+    return (f'<h2>{e(mk)}のほかの商品の最安値</h2><ul class="mxs sibs">'
+            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}{low(c)}</a></li>' for c in xs[:6]) + '</ul>')
 
 
-def _related(conf, cat: dict, e) -> str:
+def _related(conf, cat: dict, e, con=None, today: str = "") -> str:
     """一覧ページの下に出す、同じ種類（config の sections[].subs）のほかのシリーズへのリンクと、同じメーカーのほかの商品へのリンク"""
-    return _related_sub(conf, cat, e) + _maker_links(conf, cat, e, _sub_ids(conf, cat))
+    return _related_sub(conf, cat, e) + _maker_links(conf, cat, e, _sub_ids(conf, cat), con, today)
 
 
 def _sub_ids(conf, cat: dict) -> set:
@@ -1528,7 +1547,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {fig}
 {trend}
 {_amazon_hub(conf, cat, e, explain=False)}
-{_related(conf, cat, e)}
+{_related(conf, cat, e, con, today)}
 <p class="muted small">{hub_note}</p>
 {"".join(f'<p class="muted small">{n}</p>' for n in shared_notes if n.removeprefix("※").strip() not in hub_note)}
 {alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
