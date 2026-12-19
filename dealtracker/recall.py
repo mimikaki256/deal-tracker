@@ -33,6 +33,7 @@ CATEGORIES = [
 SLUG = dict(CATEGORIES)
 LABEL = {s: c for c, s in CATEGORIES} | {"other": "その他"}
 BATTERY = ("battery", "モバイルバッテリー")
+BATTERY_FEATURE_URL = "https://www.recall.caa.go.jp/result/detail.php?rcl=00000034421&screenkbn=01"  # 消費者庁の特集「モバイルバッテリー」
 # 消費者庁リコール情報サイトの題名では、モバイルバッテリーの多くが「リチウム電池内蔵充電器：…」と書かれている
 _BATTERY_WORDS = re.compile(r"モバイル[・･]?バッテリー|USBモバイル電源|リチウム(?:イオン)?電池内蔵充電器|power ?bank|パワーバンク", re.I)
 
@@ -364,12 +365,16 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
                 pager = ('<nav class="subtoc" aria-label="ページ">' + "".join(
                     f'<a href="{r_}{TOP}/{sl}/{"" if q == 1 else f"{q}/"}index.html"' + (' aria-current="page"' if q == p else "") + f'>{q}ページ目</a>'
                     for q in range(1, len(pages) + 1)) + '</nav>')
-            what = ("モバイルバッテリー（題名・商品名・対象の特定情報に「モバイルバッテリー」「リチウム電池内蔵充電器」「USBモバイル電源」"
-                    "「Power Bank」とあるものと、詳細ページ・消費者庁の特集で確かめたもの。区分は家電製品などのページにも載せています）") if sl == BATTERY[0] else f"区分「{name}」"
+            what = "モバイルバッテリー" if sl == BATTERY[0] else f"区分「{name}」"
+            # モバイルバッテリーは載せる範囲と、消費者庁の特集（一覧の照合に使ったもの）を別の段落で示す
+            scope = ('<p class="small">載せているもの：題名・商品名・対象の特定情報に「モバイルバッテリー」「リチウム電池内蔵充電器」'
+                     '「USBモバイル電源」「Power Bank」とあるものと、詳細ページで確かめたもの。家電製品などの区分のページにも載っています。'
+                     f'消費者庁も特集「<a href="{e(BATTERY_FEATURE_URL)}" rel="noopener">モバイルバッテリー</a>」に一覧をまとめています。</p>'
+                     ) if sl == BATTERY[0] else ""
             first, last = (p - 1) * PER_PAGE + 1, (p - 1) * PER_PAGE + len(chunk)
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
-                    + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>'
+                    + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>' + scope
                     + pager + _by_year(chunk, lambda r: dl(r, r_)) + pager
                     + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
