@@ -90,7 +90,7 @@ def groups(conf) -> list[dict]:
     tops = ([c["id"] for c in conf["categories"]] + [cg["dir"] for cg in load_catalogs(conf)]
             + [g["id"] for g in conf.get("groups", [])]
             + [x["id"] for x in conf.get("cross_pages", [])]
-            + ["about", "assets", "deals", "guide", "item", "menu", "netsuper", "operator", "privacy", "ranking", "search", "taiou", "use", "weekly"])
+            + ["about", "assets", "deals", "guide", "item", "menu", "netsuper", "operator", "privacy", "ranking", "recall", "search", "taiou", "use", "weekly"])
     dup = sorted({t for t in tops if tops.count(t) > 1})
     if dup:
         raise ValueError(f"URL（最上位のフォルダ）が重なるカテゴリ／カタログ: {dup}")
@@ -173,7 +173,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 {crumb_html}{body}
 </main>
 {band}<footer><div class="wrap">
-<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a><a href="{r}search/index.html">検索</a><a href="{r}menu/index.html">種類からさがす</a></p>
+<p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a>{f'<a href="{r}recall/index.html">リコール情報</a>' if _SITE.get("recall_on") else ""}<a href="{r}search/index.html">検索</a><a href="{r}menu/index.html">種類からさがす</a></p>
 <p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
@@ -286,6 +286,19 @@ def build(con, conf, today: str, updated: str) -> int:
     heads = _guide_heads()
     write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
     count = 0
+
+    # リコール情報（/recall/。BACKLOG 0recall）。data/recalls.json が無い・壊れているときはページを作らず、フッターのリンクも出さない。
+    # フッターのリンクの有無を決めるため、ほかのページより先に作る
+    from . import recall as recallm
+    rc = recallm.load()
+    _SITE["recall_on"] = bool(rc)
+    try:
+        recall_made = recallm.build(conf, write, updated, rc) if rc else None
+    except Exception as x:  # リコールのページの失敗で、ほかのページの生成を止めない
+        print(f"[recall] リコールのページを作れなかった（作らずに続ける）: {type(x).__name__}: {x}")
+        shutil.rmtree(SITE_DIR / recallm.TOP, ignore_errors=True)
+        recall_made = None
+    _SITE["recall_on"] = bool(recall_made)
 
     # 商品ページ
     names = [item_title(x["it"]["name"]) for x in enriched]
@@ -908,7 +921,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
     write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
 
-    _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle, sub_pages_made)
+    _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle, sub_pages_made, recall_made["search"] if recall_made else ())
 
     # robots / sitemap
     base = conf["site"].get("base_url", "").rstrip("/")
@@ -918,13 +931,14 @@ def build(con, conf, today: str, updated: str) -> int:
     if base:
         urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
-               [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]
+               [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")] + (recall_made["urls"] if recall_made else [])
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
         # 変わった日がわからないページには書かない。SEO_BASE はページの作り（リンク・構造化データ）を大きく変えた日
         mod = {f"item/{slug(x['it']['item_code'])}/": x["changed"] for x in enriched}
         for cg, caps in catalogs:
             mod.update({f"{cg['dir']}/{s['fl']['id']}/": s["changed"] for s in caps})
             mod[f"{cg['dir']}/"] = max(s["changed"] for s in caps)
+        mod.update(recall_made["mod"] if recall_made else {})
         mod = {u: max(d, SEO_BASE) for u, d in mod.items()}
         mod.update({u: today for u in ["", "ranking/", "deals/"] + [f"{g['id']}/" for g in glist] + sec_urls + [f"{c['id']}/" for c in conf["categories"]]})
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc>{f'<lastmod>{mod[u]}</lastmod>' if u in mod else ''}</url>" for u in urls)
@@ -2033,7 +2047,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
     return made
 
 
-def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross=(), bundle=(), subs=()) -> int:
+def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross=(), bundle=(), subs=(), recalls=()) -> int:
     """サイト内検索（/search/）。全ページの見出し・型番・味の名前・JAN を search/data.json に書き、ブラウザ側の JS で探す
 
     data.json の 1 件：t 見出し・u ルートからのパス・c 種類・s 補足・p 価格の表示・x 検索だけに使う語・o 並び順（小さいほど上）
@@ -2085,6 +2099,8 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
         it, cat = x["it"], x["cat"]
         add(shorten_name(it["name"], 70), f'item/{slug(it["item_code"])}/', kind_name(cat, it["name"]) or cat["name"],
             capacity_label(it["capacity_gb"], it["mah"], cat["metric"]), yen(it["last_price"]), it["name"], o=3)
+    for x in recalls:  # リコール情報（/recall/ と、1 件ごとの行。recall.build が作る）
+        add(x["t"], x["u"], x["c"], x.get("s", ""), x=x.get("x", ""), o=x.get("o", 5))
     write("search/data.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
 
     desc = "商品名・味の名前・本体の型番・JAN コードで、プライスログの全ページから探せます。"
