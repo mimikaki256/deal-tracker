@@ -1071,7 +1071,7 @@ def _guides_for(heads, top) -> list[dict]:
     hub = [g for g in heads if g["main"] and g["tag"] == top]
     if hub:
         return hub
-    got = [g for g in heads if g["cat"] == top or top in g["for"]]
+    got = [g for g in heads if g["cat"] == top or top in g["for"] or g["slug"] == f"{top}-guide"]  # 「<フォルダ名>-guide」はそのフォルダの選び方
     return sorted(got, key=lambda g: (not g["main"], g["cat"] != top, g["slug"]))[:3]
 
 
@@ -1104,6 +1104,9 @@ def _with_guides(heads, rel, html_) -> str:
     if top == "use" and len(parts) == 3:  # 用途別ページ：その用途のカテゴリのガイド
         top = next((u["category"] for u in USES if u["id"] == parts[1]), top)
     bar = _guide_bar(_guides_for(heads, top), "../" * (len(parts) - 1))
+    sib = re.search(r'<h2>[^<]*のほかの商品</h2><ul class="mxs sibs">', html_) if bar and len(parts) == 3 else None
+    if sib:  # カタログの商品ページ：「今日の答え」を押し下げないよう、同じシリーズのほかの商品の手前に出す
+        return html_[:sib.start()] + bar + html_[sib.start():]
     if bar and design.LEAD in html_:  # 先頭に「きょうの最安」などがあるページは、決めた場所に入れる
         return html_.replace(design.LEAD, design.LEAD + bar, 1)
     m = re.search(r"</h1>\s*<p[ >].*?</p>", html_, flags=re.S) if bar else None
