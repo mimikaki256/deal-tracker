@@ -9,8 +9,9 @@
   python scripts/recall_fetch.py match [--recalls data/recalls.json]   # カタログ JAN との一致を数える
 
 - 新しい管理番号だけ取る（recalls.json にある番号・「無い」と記録した番号は取らない）。
-- トップページの新着から最新の管理番号を知り、そこから古い方へ 1 回 --limit 件まで取る。取ってある番号は数えずに飛ばすので、
-  毎回まず新しい番号を取り、残りの件数で前回より古い番号へ進む（過去の分が少しずつ埋まる）。
+- トップページの新着から最新の管理番号を知り、取ってある番号の手前まで新しい番号を 1 回 --limit 件まで取る。
+- 続けて過去の分を新しい順に 1 回 --past-limit 件（既定 20）まで取る。どこまで見たかを recalls.json の past_cursor
+  （この番号より古い番号をまだ見ていない）に残し、次回はその続きから取る。失敗した番号では止め、次回そこからやり直す。
 - --max-seconds を付けると、その秒数を過ぎたら次の番号を取らずに止める（ワークフローの timeout-minutes で打ち切られて
   取った分を失わないように）。10 件取るごとにも保存する。
 - 失敗しても例外で落ちない。取れなかった番号は次回また取る。何も取れなければ前回の JSON をそのまま残す。
@@ -277,15 +278,10 @@ def run(args) -> int:
     newest = nums[-1]
     today = dt.date.today().isoformat()
     added = failed = missing = tried = 0
-    n = newest
-    while tried < args.limit and n > 0:
-        rcl = f"{n:011d}"
-        n -= 1
-        if rcl in known:
-            continue
-        if args.max_seconds and time.monotonic() - t0 > args.max_seconds:
-            print(f"[recall] {args.max_seconds:.0f} 秒を過ぎたので止める", file=sys.stderr)
-            break
+    stop = False
+
+    def get(rcl: str) -> None:
+        nonlocal added, failed, missing, tried, stop
         time.sleep(args.interval)
         tried += 1
         st, page = fetch(DETAIL.format(rcl=rcl), args.timeout)
@@ -294,8 +290,8 @@ def run(args) -> int:
             print(f"[recall] {rcl} 失敗 {st} {page[:80] if st == 0 else ''}", file=sys.stderr)
             if st in (403, 429, 503):
                 print("[recall] 断られたので止める", file=sys.stderr)
-                break
-            continue
+                stop = True
+            return
         if args.save_html:
             os.makedirs(args.save_html, exist_ok=True)
             with open(os.path.join(args.save_html, rcl + ".html"), "w", encoding="utf-8") as f:
@@ -305,23 +301,73 @@ def run(args) -> int:
         except Exception as e:
             failed += 1
             print(f"[recall] {rcl} 読み取り失敗 {e}", file=sys.stderr)
-            continue
+            return
         if rec is None:
             missing += 1
             data.setdefault("not_found", []).append(rcl)
-            continue
+            known.add(rcl)
+            return
         rec["fetched"] = today
         data["recalls"].append(rec)
+        known.add(rcl)
         added += 1
         if added % 10 == 0:  # 途中で打ち切られても、取った分は残す
             data["updated"] = today
+            save(args.out, data)
+
+    def timed_out() -> bool:
+        if args.max_seconds and time.monotonic() - t0 > args.max_seconds:
+            print(f"[recall] {args.max_seconds:.0f} 秒を過ぎたので止める", file=sys.stderr)
+            return True
+        return False
+
+    # 1) 新しい番号：最新から、取ってある番号（または過去分の続きの位置）まで。--limit 件まで
+    cursor = int(data.get("past_cursor") or 0)
+    if not cursor:
+        cursor = min((int(r) for r in known), default=newest + 1)
+    floor = cursor - 1  # 取ってある範囲のすき間（前回の失敗）も、取ってある番号は数えずに飛ばしてやり直す
+    n = newest
+    new_tried = 0
+    while new_tried < args.limit and n > floor and not stop:
+        rcl = f"{n:011d}"
+        n -= 1
+        if rcl in known:
+            continue
+        if timed_out():
+            stop = True
+            break
+        before = tried
+        get(rcl)
+        new_tried += tried - before
+    # 2) 過去の分：前回どこまで見たか（past_cursor）の続きから古い方へ --past-limit 件まで。
+    #    失敗した番号は飛ばさず、次回そこからやり直す（past_cursor を進めない）
+    p = cursor - 1
+    past_tried = 0
+    while past_tried < args.past_limit and p > 0 and not stop:
+        rcl = f"{p:011d}"
+        if rcl in known:
+            p -= 1
+            cursor = p + 1
+            continue
+        if timed_out():
+            break
+        before_fail = failed
+        get(rcl)
+        past_tried += 1
+        if failed > before_fail:
+            break  # 失敗した番号から次回やり直す
+        p -= 1
+        cursor = p + 1
+    if data.get("past_cursor") != f"{cursor:011d}":
+        data["past_cursor"] = f"{cursor:011d}"
+        if not (added or missing):
             save(args.out, data)
     if added or missing:
         data["updated"] = today
         save(args.out, data)
     oldest = min((r["rcl"] for r in data["recalls"]), default="-")
     print(f"[recall] 最新 {newest:011d} 試行 {tried} 追加 {added} 無い番号 {missing} 失敗 {failed} 合計 {len(data['recalls'])}"
-          f"（いちばん古い番号 {oldest}・最後に見た番号 {n + 1:011d}）")
+          f"（いちばん古い番号 {oldest}・過去分は {cursor:011d} の手前から次回）")
     return 0
 
 
@@ -371,7 +417,8 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     mp = sub.add_parser("match")
     mp.add_argument("--recalls", default=DEFAULT_OUT)
-    ap.add_argument("--limit", type=int, default=100)
+    ap.add_argument("--limit", type=int, default=100, help="新しい番号を取る件数の上限")
+    ap.add_argument("--past-limit", type=int, default=20, help="過去の番号を新しい順に取る件数の上限（1 回あたり）")
     ap.add_argument("--interval", type=float, default=3.5)
     ap.add_argument("--timeout", type=float, default=60)
     ap.add_argument("--max-seconds", type=float, default=0, help="この秒数を過ぎたら次の番号を取らずに止める（0 は無制限）")
