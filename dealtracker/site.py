@@ -329,6 +329,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <div class="itemhead">{thumb(it, 2, 120, main=True)}<div>
 <h1>{e(shorten_name(it['name'], 80))}</h1>
 <p class="price">{yen(it['last_price'])} <span class="unit">{f"{unit_fmt(x['up'])}{cat['unit_label']}" if x['up'] else ""}</span></p>
+<p class="muted small">{e(it["shop"])}・{"送料込" if it["postage_included"] else "送料別"}{"・" + design.when([it["last_seen"]]) if design.when([it["last_seen"]]) else ""}</p>
 <p><span class="badge {vcls}">{e(vlabel)}</span></p>
 {buy_button(it)}
 {_amazon_item(conf, it)}
