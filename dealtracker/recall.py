@@ -73,8 +73,15 @@ def slug_of(r: dict) -> str:
     return SLUG.get(r.get("category", ""), "other")
 
 
+# 題名などの言い方では拾えないが、詳細ページでモバイルバッテリー（携帯機器に外から給電する電池）と確かめたもの
+_BATTERY_RCL = {
+    "00000002399",  # プリモ パワーコア マルチアダプター充電器（Primo Power Core Battery Pack）
+    "00000002482",  # Juice Pack Air for iPod touch 4G（バッテリー内蔵ケース。題名は「バッテリー（携帯電話機用）」）
+}
+
+
 def is_battery(r: dict) -> bool:
-    return any(_BATTERY_WORDS.search(str(r.get(k, ""))) for k in ("title", "product", "target_info"))
+    return r.get("rcl") in _BATTERY_RCL or any(_BATTERY_WORDS.search(str(r.get(k, ""))) for k in ("title", "product", "target_info"))
 
 
 def _main_title(r: dict) -> str:
@@ -354,7 +361,7 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
                     f'<a href="{r_}{TOP}/{sl}/{"" if q == 1 else f"{q}/"}index.html"' + (' aria-current="page"' if q == p else "") + f'>{q}ページ目</a>'
                     for q in range(1, len(pages) + 1)) + '</nav>')
             what = ("モバイルバッテリー（題名・商品名・対象の特定情報に「モバイルバッテリー」「リチウム電池内蔵充電器」「USBモバイル電源」"
-                    "「Power Bank」とあるもの。区分は家電製品などのページにも載せています）") if sl == BATTERY[0] else f"区分「{name}」"
+                    "「Power Bank」とあるものと、詳細ページで確かめた 2 件。区分は家電製品などのページにも載せています）") if sl == BATTERY[0] else f"区分「{name}」"
             first, last = (p - 1) * PER_PAGE + 1, (p - 1) * PER_PAGE + len(chunk)
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
