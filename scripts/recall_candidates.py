@@ -21,10 +21,10 @@ TOKEN = re.compile(r"[A-Za-z0-9]+(?:[-‐－][A-Za-z0-9]+)*")
 # 型番ではない単位つきの数・規格名
 UNIT = re.compile(r"^(?:\d+(?:\.\d+)?(?:MAH|WH|W|A|V|GB|TB|MB|MM|CM|M|G|KG|K|P|HZ|MBPS|GBPS|IN1|PCS|SET)"
                   r"|\d+(?:ML|L|RPM|INCH|SP)|\d+G?X\d+|CLASS\d+|GEN\d+X\d+|WINDOWS\d+|SWITCH\d*|TYPE\d+|HDD\d+TB|\d+PRO|PD\d+W?|QC\d+(?:\.\d+)?|USB\d+(?:\.\d+)?(?:GEN\d+)?|GEN\d+|TYPE[AC]?|UHS\d*|U\d|V\d+|A\d|C\d+|"
-                  r"IPHONE\d*\w*|IPAD\w*|GALAXY\w*|PIXEL\w*|NVME\w*|PCIE\d*\w*|SATA\d*\w*|M2|DDR\d|LED\d*|X\d+|\d+X|"
+                  r"QI\d*|IPHONE\d*\w*|IPAD\w*|GALAXY\w*|PIXEL\w*|NVME\w*|PCIE\d*\w*|SATA\d*\w*|M2|DDR\d|LED\d*|X\d+|\d+X|"
                   r"(?:19|20)\d\d\w*|\d+)$")
 NORM = re.compile(r"[-‐－\s]|\([^)]*\)|（[^）]*）")
-BRAND_STOP = {"USB", "TYPE", "LED", "SKU", "THE", "AND", "PD", "SET", "NEW", "PRO", "MAX", "MINI"}
+BRAND_STOP = {"USB", "TYPE", "LED", "SKU", "THE", "AND", "PD", "SET", "NEW", "PRO", "MAX", "MINI", "SLIM", "CABLE", "POWER", "BANK", "BATTERY", "MAGSAFE"}
 
 
 def norm(code):
