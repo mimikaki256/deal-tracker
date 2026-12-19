@@ -1391,7 +1391,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
         ks = by[k["id"]]
         ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
         best = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b>'
-                f'{_offer_line(ups[0]["it"], cat)}'
+                f'<span class="small">{"・".join(t for t in (_offer_text(ups[0]["it"], cat), shop_html(ups[0]["it"]["shop"])) if t)}</span>'  # 容量・値段・送料・店
                 f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
         pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
         cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
