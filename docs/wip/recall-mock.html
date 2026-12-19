@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>見本：リコール情報の枠（未公開）</title>
+<style>
+body{max-width:351px;overflow-wrap:anywhere;font-family:system-ui,"Hiragino Sans","Yu Gothic UI",sans-serif;margin:0;padding:12px;background:#f6f6f4;color:#222;line-height:1.6;font-size:15px}
+.mock{font-size:12px;color:#888;margin:0 0 8px}
+.card{background:#fff;border-radius:8px;padding:12px;margin-bottom:14px;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.recall{border:2px solid #c62828;background:#fff7f6;border-radius:8px;padding:10px 12px;margin:10px 0}
+.recall h3{margin:0 0 6px;font-size:15px;color:#b71c1c}
+.recall dl{margin:0;display:grid;grid-template-columns:5.5em 1fr;gap:2px 8px;font-size:14px}
+.recall dt{color:#666}.recall dd{margin:0}
+.recall .note{font-size:13px;margin:8px 0 0}
+.recall .src{font-size:11px;color:#777;margin:6px 0 0}
+.btn{display:block;text-align:center;padding:10px;border-radius:6px;text-decoration:none;font-weight:bold;margin-top:8px}
+.btn-recall{background:#fff;color:#b71c1c;border:2px solid #b71c1c}
+.price{font-size:20px;font-weight:bold}
+h2{font-size:16px;margin:0 0 4px}
+</style>
+</head>
+<body>
+<p class="mock">見本（未公開・docs/wip）。データは data/recalls.json の 00000036297 を例に使用。カタログの商品と一致した場合の表示の案。</p>
+
+<div class="card">
+<h2>ドール アップル100% LL 200ml</h2>
+<div class="price">1本あたり 〇〇円〜</div>
+
+<div class="recall" role="note">
+<h3>この商品にリコール情報があります</h3>
+<dl>
+<dt>題名</dt><dd>雪印メグミルク「ドールアップル100%LL200ml」 - 回収</dd>
+<dt>理由</dt><dd>酵母による汚染</dd>
+<dt>対応方法</dt><dd>回収</dd>
+<dt>開始日</dt><dd>2026年12月14日</dd>
+<dt>JAN</dt><dd>49202205</dd>
+</dl>
+<p class="note">お手元の商品が対象かどうかは、賞味期限・ロットなどを<a href="https://www.recall.caa.go.jp/result/detail.php?rcl=00000036297&amp;screenkbn=01">公式の案内</a>でご確認ください。</p>
+<p class="src">出典：消費者庁リコール情報サイト（https://www.recall.caa.go.jp/）の情報をもとにプライスログが加工して作成。取得日 2026-12-19。</p>
+</div>
+
+<a class="btn btn-recall" href="#">リコールの内容と代わりの商品を見る（プライスログ内のページへ）</a>
+</div>
+</body>
+</html>
