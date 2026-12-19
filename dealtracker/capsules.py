@@ -1152,7 +1152,7 @@ def _maker_links(conf, cat: dict, e, skip: set, con=None, today: str = "") -> st
 
 def _related(conf, cat: dict, e, con=None, today: str = "") -> str:
     """一覧ページの下に出す、同じ種類（config の sections[].subs）のほかのシリーズへのリンクと、同じメーカーのほかの商品へのリンク"""
-    return _related_sub(conf, cat, e) + _maker_links(conf, cat, e, _sub_ids(conf, cat), con, today)
+    return _related_sub(conf, cat, e, con, today) + _maker_links(conf, cat, e, _sub_ids(conf, cat), con, today)
 
 
 def _sub_ids(conf, cat: dict) -> set:
@@ -1162,8 +1162,8 @@ def _sub_ids(conf, cat: dict) -> set:
     return set(sub["ids"]) if sub else set()
 
 
-def _related_sub(conf, cat: dict, e) -> str:
-    """同じ種類（config の sections[].subs）のほかのシリーズへのリンク"""
+def _related_sub(conf, cat: dict, e, con=None, today: str = "") -> str:
+    """同じ種類（config の sections[].subs）のほかのシリーズへのリンク。con があれば各カタログのきょうの最安単価を添える"""
     live = conf.get("_live", set())
     g = next((g for g in conf.get("groups", []) if g["id"] == cat["group"]), {})
     s = next((s for s in g.get("sections", []) if s["id"] == cat.get("section")), {})
@@ -1175,8 +1175,11 @@ def _related_sub(conf, cat: dict, e) -> str:
     xs = _around(ids, ids.index(cat["id"]), 12)
     if not xs:
         return ""
-    return (f'<h2>ほかの{e(re.sub(r"（.*?）", "", sub["name"]))}の最安値</h2><ul class="mxs">'
-            + "".join(f'<li><a href="../{byid[i]["dir"]}/index.html">{e(byid[i]["hub_name"])}</a></li>' for i in xs) + '</ul>')
+    def low(c):
+        v = _cat_low(con, c, today) if con is not None else ""
+        return f'<span>{e(v)}</span>' if v else ""
+    return (f'<h2>ほかの{e(re.sub(r"（.*?）", "", sub["name"]))}の最安値</h2><ul class="mxs sibs">'
+            + "".join(f'<li><a href="../{byid[i]["dir"]}/index.html">{e(byid[i]["hub_name"])}{low(byid[i])}</a></li>' for i in xs) + '</ul>')
 
 
 _DESC_PRICE = re.compile(r"(?:1\{pack\}なら)?今日は[^。]*?\{per\}円[^。]*?から。")
