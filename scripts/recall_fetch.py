@@ -215,7 +215,8 @@ def parse_target(text: str) -> dict:
         for c in CODE.findall(re.sub(r"https?://\S+|[\w.-]+\.(?:com|jp|net)\S*", " ", v)):
             for c in _balanced(c):
                 c = c.strip("-./")
-                if len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes:
+                if (len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes
+                        and not re.fullmatch(r"[\d.]+(?:mAh|Wh|V|W|A)", c, re.I)):  # 容量・電圧（「10000mAh」）は型番ではない
                     codes.append(c)
     jan, jan_ng = [], []
     has_jan_word = re.search(r"JAN|バーコード|EAN", norm, re.I) is not None
