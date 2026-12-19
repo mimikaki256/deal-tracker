@@ -829,6 +829,7 @@ def _title_name(cat: dict, fl: dict) -> str:
     return name
 
 
+ITEM_DESC_MAX = 120  # 商品ページの description がこの字数を超えるときだけ縮める（_item_desc）
 ITEM_TITLE_MAX = 48  # 商品ページの title（サイト名を除く）がこの字数を超えるときだけ、下の順に縮める（BACKLOG 0aim）
 
 
@@ -1068,7 +1069,15 @@ def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
     if per != price and tpl != cat["text"]["item_desc"]:
         # 同じ文に単価が出るので、テンプレートの「…の最安値を1本あたりで比較。」は「…の最安値。」で足りる
         tpl = _DESC_COMPARE.sub("の最安値。", tpl, count=1)
-    return tpl.format(name=fl["name"], per=per, pack=pk)
+    d = tpl.format(name=fl["name"], per=per, pack=pk)
+    # 検索結果で切れない長さ（ITEM_DESC_MAX 字）を超えるときだけ、内容を変えずに縮める：
+    # 末尾の「…のどれが安いか、送料無料の最安もわかります。」→「…の比較、送料無料の最安も掲載。」、
+    # まだ長ければ「」の最安値。12月19日の最安は」の「の最安値」（すぐ後の「最安は」と重なる）を外す
+    if len(d) > ITEM_DESC_MAX:
+        d = re.sub(r"のどれが安いか、送料無料の最安もわかります。$", "の比較、送料無料の最安も掲載。", d)
+    if len(d) > ITEM_DESC_MAX:
+        d = re.sub(r"」の最安値。(?=\d+月\d+日の最安は)", "」。", d, count=1)
+    return d
 
 
 def _size_lines(cat: dict, fl: dict, offers: list[dict], box: dict, pk: str) -> list[tuple[str, dict]]:
