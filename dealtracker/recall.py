@@ -3,7 +3,7 @@
 - /recall/：区分へのリンクと新着（対応開始日の新しい順）
 - /recall/<区分>/：区分ごとの一覧（新しい順、PER_PAGE 件ずつ。2 ページ目からは /recall/<区分>/2/）
 - /recall/battery/：モバイルバッテリーのリコール（題名・商品名・対象の特定情報に「モバイルバッテリー」があるもの。1 件も無ければ作らない）
-- 1 件ごとのページは作らない（detail_pages を参照）
+- /recall/<区分>/r<管理番号>/：1 件のページ。JAN がカタログの商品と一致したリコールだけ作る（detail_pages を参照）
 
 書き方の決まり：公式の案内に書いてあること以外は書かない。「対象外」「安全」「おすすめ」「人気」とは書かない。
 連絡先の電話番号・メールアドレスは出さない（scrub_contacts で省く）。
@@ -101,8 +101,9 @@ def source_line(updated: str) -> str:
             f'の情報をもとにプライスログが加工して作成。取得日 {e(updated)}。</p>')
 
 
-def row(r: dict, cat_link: str = "") -> str:
-    """1 件の枠（値下がり履歴と同じ .deal の枠）。cat_link は区分のページへのリンク（/recall/ の新着など、区分が混ざる一覧で出す）"""
+def row(r: dict, cat_link: str = "", detail: str = "") -> str:
+    """1 件の枠（値下がり履歴と同じ .deal の枠）。cat_link は区分のページへのリンク（/recall/ の新着など、区分が混ざる一覧で出す）。
+    detail は 1 件のページへの相対リンク（あるときだけ）"""
     title, product = _main_title(r), str(r.get("product", "")).strip()
     lines = [f'<b>{e(title)}</b>']
     if product and product not in title:
@@ -116,6 +117,16 @@ def row(r: dict, cat_link: str = "") -> str:
     if r.get("jan"):
         lines.append(f'<span class="small">JAN：{_few(r["jan"], 8)}</span>')
     lines.append(f'<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内（消費者庁リコール情報サイト）›</a>')
+    if detail:
+        lines.append(f'<a href="{detail}">このリコールのページ（一致した商品・同じ種類のほかの商品）›</a>')
+    more = _more(r)
+    more = f'<details><summary class="small">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
+    meta = f'対応開始日 {e(r.get("start_date", ""))}' + (f' ・ {cat_link}' if cat_link else "")
+    return f'<div class="deal" id="r{e(r["rcl"])}"><span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '</div>'
+
+
+def _more(r: dict) -> str:
+    """対象の特定情報・対応方法の詳細・参照情報（連絡先は省く）"""
     more = ""
     if r.get("target_info"):
         more += f'<p><b class="small">対象の特定情報</b><br><span class="small">{_text(r["target_info"])}</span></p>'
@@ -125,9 +136,7 @@ def row(r: dict, cat_link: str = "") -> str:
     if refs:
         more += ('<p><b class="small">参照情報</b><br>' + "<br>".join(
             f'<a class="small" href="{e(u)}" target="_blank" rel="noopener">{e(u)}</a>' for u in refs) + '</p>')
-    more = f'<details><summary class="small">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
-    meta = f'対応開始日 {e(r.get("start_date", ""))}' + (f' ・ {cat_link}' if cat_link else "")
-    return f'<div class="deal" id="r{e(r["rcl"])}"><span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '</div>'
+    return more
 
 
 def _anchor_paths(groups: dict) -> dict:
@@ -140,14 +149,124 @@ def _anchor_paths(groups: dict) -> dict:
     return out
 
 
-def detail_pages(conf, data, write, updated) -> list[str]:
-    """1 件ごとのページ（/recall/<管理番号>/）を作る場所。いまは作らない。
+CATALOG_DIR = DATA_DIR.parent / "catalogs"
+DETAIL_ALL = False   # 確認用：True で全件の 1 件のページを作る（本番は False。一致したものだけ）
+SIBS = 6             # 1 件のページに出す「同じ種類のほかの商品」の数
+OTHERS = 10          # 1 件のページに出す「同じ区分のほかのリコール」の数
 
-    作るのは、そのリコールがプライスログの商品と一致した（config.json の recall_confirmed など、人が公式の案内で確かめたもの）か、
-    メーカー公式が名前を出した後継機種・同じ仕様以上の置き換えの商品を示せるリコールだけ（BACKLOG 0recall「見せ方」(c)）。
-    公式の内容を書き写すだけのページは作らない。返り値はサイトマップに入れるパス
+
+def catalog_items(root=CATALOG_DIR) -> dict:
+    """カタログの JAN → {"dir", "fid", "name", "sibs": [(fid, name), …]}（有効なカタログだけ）。読めないカタログは飛ばす"""
+    out = {}
+    for f in sorted(root.glob("*.json")):
+        try:
+            with open(f, encoding="utf-8-sig") as fh:
+                cat = json.load(fh)
+            if cat.get("enabled") is False or not cat.get("dir"):
+                continue
+            fls = [(str(fl["id"]), str(fl.get("name", fl["id"])), [str(s.get("jan", "")) for s in fl.get("skus", [])]) for fl in cat.get("items", [])]
+        except Exception:
+            continue
+        for fid, name, jans in fls:
+            for j in jans:
+                if re.fullmatch(r"\d{8}|\d{13}", j):
+                    out.setdefault(j, {"dir": str(cat["dir"]), "fid": fid, "name": name,
+                                       "sibs": [(x, n) for x, n, _ in fls if x != fid]})
+    return out
+
+
+def detail_path(r: dict) -> str:
+    return f'{TOP}/{slug_of(r)}/r{r["rcl"]}/'
+
+
+def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[str]:
+    """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
+
+    作るのは、そのリコールの JAN がカタログの商品と一致したものだけ（BACKLOG 0recall「見せ方」(c)：
+    公式の内容を書き写すだけのページは作らない）。中身：リコールの内容（公式どおり）→ 一致した商品 → 同じ種類のほかの商品
+    （「後継」とは書かない）→ 同じ区分のほかのリコール。DETAIL_ALL は確認用
     """
-    return []
+    from .site import page
+    items = catalog_items() if items is None else items
+    rs, got = data["recalls"], data["updated"]
+    hits = {r["rcl"]: [items[j] | {"jan": j} for j in r.get("jan", []) if j in items] for r in rs}
+    made = [r for r in rs if hits[r["rcl"]] or DETAIL_ALL]
+    label, src, out = LABEL, source_line(got), []
+    recalled = {j for r in rs for j in r.get("jan", [])}
+    for r in made:
+        sl, path = slug_of(r), detail_path(r)
+        depth, rel = path.count("/"), "../" * path.count("/")
+        title = scrub_contacts(_main_title(r))
+        rows = [("区分", e(label[sl])), ("対応開始日", e(r.get("start_date", "")))]
+        if r.get("product") and str(r["product"]).strip() not in title:
+            rows.append(("商品名", _text(r["product"])))
+        for k, name in (("reason", "理由"), ("action", "対応方法")):
+            if r.get(k):
+                rows.append((name, _text(r[k])))
+        if r.get("models"):
+            rows.append(("型番など", e("、".join(str(x) for x in r["models"]))))
+        if r.get("jan"):
+            rows.append(("JAN", e("、".join(str(x) for x in r["jan"]))))
+        rows.append(("公式の案内", f'<a href="{e(r["url"])}" target="_blank" rel="noopener">消費者庁リコール情報サイト ›</a>'))
+        table = '<div class="tablewrap"><table class="list"><tbody>' + "".join(
+            f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in rows) + '</tbody></table></div>'
+        more = _more(r)
+        body = (f'<h1>{e(title)}</h1>'
+                f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
+                + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
+        hs = hits[r["rcl"]]
+        if hs:
+            body += ('<h2>プライスログに載っている、JAN が同じ商品</h2><ul>' + "".join(
+                f'<li><a href="{rel}{e(h["dir"])}/{e(h["fid"])}/index.html">{e(h["name"])}</a>（JAN {e(h["jan"])}）</li>' for h in hs) + '</ul>')
+            seen, sibs = {h["fid"] for h in hs}, []
+            for h in hs:
+                for fid, name in h["sibs"]:
+                    if fid not in seen and not any(j in recalled for j, it in items.items() if it["fid"] == fid and it["dir"] == h["dir"]):
+                        seen.add(fid)
+                        sibs.append(f'<li><a href="{rel}{e(h["dir"])}/{e(fid)}/index.html">{e(name)}</a></li>')
+            if sibs:
+                body += ('<h2>同じ種類のほかの商品</h2><p class="muted small">同じカタログに載っているほかの商品です（後継品・交換品という意味ではありません）。</p><ul>'
+                         + "".join(sibs[:SIBS]) + '</ul>')
+        others = [x for x in rs if slug_of(x) == sl and x["rcl"] != r["rcl"]][:OTHERS]
+        if others:
+            body += (f'<h2>{e(label[sl])}のほかのリコール</h2><ul>' + "".join(
+                f'<li><a href="{rel}{(detail_path(x) if x in made else f"{TOP}/{sl}/") + "index.html" + ("" if x in made else "#r" + e(x["rcl"]))}">'
+                f'{e(scrub_contacts(_main_title(x)))}</a>（{e(x.get("start_date", ""))}）</li>' for x in others) + '</ul>')
+        body += f'<p class="small"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
+        t = title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
+        desc = f"{title}。理由・対応方法・JANと、消費者庁リコール情報サイトの公式の案内へのリンク。"
+        if len(desc) > 120:
+            desc = f"{title[:70]}…のリコール。理由・対応方法・JANと公式の案内へのリンク。"
+        write(f"{path}index.html", page(conf, f"{t}（リコール情報）", body, depth, desc, updated,
+                                        [("リコール情報", f"{TOP}/"), (label[sl], f"{TOP}/{sl}/"), (t, path)]))
+        out.append(path)
+    return out
+
+
+_BY_JAN: dict | None = None
+
+
+def item_box(jans, rel: str) -> str:
+    """カタログの商品ページの注意の枠（見本 docs/wip/recall-mock.html。BACKLOG 0recall 段階 2）。
+    jans のどれかが recalls.json の JAN と一致したら、赤い枠とリコールの 1 件のページへのボタンを返す。一致しなければ空"""
+    global _BY_JAN
+    if _BY_JAN is None:
+        d = load()
+        _BY_JAN = {"updated": d["updated"] if d else "", "m": {}}
+        for r in (d["recalls"] if d else []):
+            for j in r.get("jan", []):
+                _BY_JAN["m"].setdefault(str(j), r)
+    rs = list({r["rcl"]: r for j in jans if (r := _BY_JAN["m"].get(str(j)))}.values())
+    out = ""
+    for r in rs:
+        dl = [("題名", e(scrub_contacts(_main_title(r))))] + [(n, e(scrub_contacts(str(r[k])))) for k, n in (("reason", "理由"), ("action", "対応方法")) if r.get(k)]
+        dl += [("開始日", e(r.get("start_date", ""))), ("JAN", e("、".join(str(j) for j in r.get("jan", []) if str(j) in {str(x) for x in jans}) or "、".join(r.get("jan", []))))]
+        out += ('<div class="recall" role="note"><h3>この商品にリコール情報があります</h3><dl>'
+                + "".join(f"<dt>{k}</dt><dd>{v}</dd>" for k, v in dl) + '</dl>'
+                f'<p class="note">お手元の商品が対象かどうかは、型番・ロット・期限などを<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内</a>でご確認ください。</p>'
+                f'<p class="src">出典：消費者庁リコール情報サイト（{SOURCE_URL}）の情報をもとにプライスログが加工して作成。取得日 {e(_BY_JAN["updated"])}。</p></div>'
+                f'<p><a class="btn-recall" href="{rel}{detail_path(r)}index.html">リコールの内容と代わりの商品を見る（プライスログ内のページへ）</a></p>')
+    return out
 
 
 def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
@@ -158,6 +277,11 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
     if not data:
         return None
     rs, got = data["recalls"], data["updated"]
+    items = catalog_items()
+    made = {r["rcl"] for r in rs if DETAIL_ALL or any(j in items for j in r.get("jan", []))}
+
+    def dl(r, rel):
+        return f"{rel}{detail_path(r)}index.html" if r["rcl"] in made else ""
     groups: dict = {}
     for r in rs:
         groups.setdefault(slug_of(r), []).append(r)
@@ -191,7 +315,7 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
                     + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>'
-                    + pager + "".join(row(r) for r in chunk) + pager
+                    + pager + "".join(row(r, detail=dl(r, r_)) for r in chunk) + pager
                     + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
             desc = (f"{name}のリコール情報{len(xs)}件を対応開始日の新しい順に掲載。リコールの理由・対応方法・型番・JANと、"
@@ -213,7 +337,7 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
             f'<p class="muted small">いまは{len(rs)}件{span}を載せています。</p>'
             f'<h2>区分から探す</h2><div class="cards">{cards}</div>'
             f'<h2>新着（対応開始日の新しい順）</h2>'
-            + "".join(row(r, f'<a href="{slug_of(r)}/index.html">{e(label[slug_of(r)])}</a>') for r in rs[:NEW_ROWS])
+            + "".join(row(r, f'<a href="{slug_of(r)}/index.html">{e(label[slug_of(r)])}</a>', dl(r, "../")) for r in rs[:NEW_ROWS])
             + (f'<p class="small">それより前のものは、上の区分のページに載せています。</p>' if len(rs) > NEW_ROWS else "")
             + src)
     desc = (f"消費者庁リコール情報サイトから毎日集めたリコール情報{len(rs)}件を、食料品・家電製品・車両など区分ごとと新着順に掲載。"
@@ -226,9 +350,11 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
     for r in rs[:SEARCH_MAX]:
         words = [str(r.get("product", ""))] + [str(x) for x in r.get("models", [])[:20]] + [str(x) for x in r.get("model_codes", [])[:20]] \
             + [str(x) for x in r.get("jan", [])[:20]]
-        search.append({"t": _main_title(r)[:80], "u": paths[r["rcl"]], "c": "リコール",
+        search.append({"t": _main_title(r)[:80], "u": detail_path(r) if r["rcl"] in made else paths[r["rcl"]], "c": "リコール",
                        "s": f'{label[slug_of(r)]}・対応開始日 {r.get("start_date", "")}・{r.get("action", "")}',
                        "x": " ".join(dict.fromkeys(w for w in words if w.strip()))[:600], "o": 4})
 
-    urls += detail_pages(conf, data, write, updated)
+    for path in detail_pages(conf, data, write, updated, items):
+        urls.append(path)
+        mod[path] = got
     return {"urls": urls, "mod": mod, "search": search}
