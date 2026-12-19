@@ -426,7 +426,7 @@ def run_list(args) -> int:
     pat = re.compile(args.match, re.I)
     pages = added = missing = failed = 0
     want: list[str] = [r for r in data.get("failed_list", []) if r not in known]
-    for pg in range(args.pages):
+    for pg in range(args.start_page, args.start_page + args.pages):
         if pages:
             time.sleep(args.interval)
         pages += 1
@@ -537,6 +537,7 @@ def main(argv=None) -> int:
     lp = sub.add_parser("list", help="区分の一覧から件名が合う番号を拾って取る")
     lp.add_argument("--category", default="2", help="区分の番号（2 = 家電製品）")
     lp.add_argument("--pages", type=int, default=2, help="一覧を何ページ（60 件ずつ）まで見るか")
+    lp.add_argument("--start-page", type=int, default=0, help="一覧の何ページ目（0 始まり）から見るか（続きのページだけ見るとき）")
     lp.add_argument("--match", default=MOBILE_BATTERY, help="件名に合わせる正規表現（既定はモバイルバッテリー）")
     lp.add_argument("--min-rcl", type=int, default=31300, help="この管理番号より古いものは取らない")
     lp.add_argument("--max-fetch", type=int, default=40, help="詳細ページを取る件数の上限（残りは次回）")
