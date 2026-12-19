@@ -515,7 +515,7 @@ def build(con, conf, today: str, updated: str) -> int:
             out.append({"id": "other", "name": "そのほか" if out else sub["name"], "got": rest, "xs": []})
         return out
 
-    def form_lists(f, pre):
+    def form_lists(f, pre, tops=None):
         """1 つの形の「安い順」。比較ページがあるものは、ブランドごとの最安だけを短く出して、全商品の表は比較ページへ送る（同じ表を 2 つ作らない）"""
         html_, omit = "", set(f.get("omit", []))
         for x in f["xs"]:
@@ -527,7 +527,10 @@ def build(con, conf, today: str, updated: str) -> int:
                     if omit & {f'{cg["id"]}/{sm["fl"]["id"]}', f'{cg["id"]}/{sm["fl"].get("group")}'}:
                         continue
                     best.setdefault(cg["id"], (cg, sm, sm["box"]["per_cup"] / k[cg["id"]] * x["price_per"]))
-                html_ += _form_list(it[1], x["_pl"], x["price_unit"], list(best.values())[:5], pre, x.get("row_label") != "item")
+                one = _form_list(it[1], x["_pl"], x["price_unit"], list(best.values())[:5], pre, x.get("row_label") != "item")
+                if one and tops is not None:
+                    tops.append((it[1], x["_pl"], x["price_unit"], list(best.values())[0]))
+                html_ += one
             html_ += f'<p class="fmore"><a href="{pre}{x["id"]}/index.html">{e(x["label"])}：全商品を見る ›</a></p>'
         for _, head, members in f.get("lists", []):
             rows, u = [], None
@@ -544,7 +547,11 @@ def build(con, conf, today: str, updated: str) -> int:
                     sm = min(got, key=lambda sm: sm["box"]["per_cup"])
                     rows.append((cg, sm, sm["box"]["per_cup"] / _unit_scale(cg["unit"], u["unit"]) * u["price_per"]))
             if rows:
-                html_ += _form_list(head, u["per_label"], u["price_unit"], sorted(rows, key=lambda r: r[2]), pre)
+                rows.sort(key=lambda r: r[2])
+                one = _form_list(head, u["per_label"], u["price_unit"], rows, pre)
+                if one and tops is not None:
+                    tops.append((head, u["per_label"], u["price_unit"], rows[0]))
+                html_ += one
         return html_
 
     def sub_url(g, s, sub, lst, many=True):
@@ -571,9 +578,9 @@ def build(con, conf, today: str, updated: str) -> int:
             alc = any(o.get("alcohol") for _, o in lst)
             model = any(k == "cg" and design.answer_mode(o) == "none" for k, o in lst) and g["id"] == models.GROUP
             mrows = [x for cg, summ in catalogs if model and cg["id"] in sub["ids"] for x in capsules.compat_index(cg, summ)]
-            panes, ranked = "", False
+            panes, ranked, tops = "", False, []
             for f in forms:
-                fl = form_lists(f, pre)
+                fl = form_lists(f, pre, tops)
                 ranked = ranked or bool(fl)
                 panes += (f'<section class="pane" id="f-{e(f["id"])}">' + (f'<h2>{e(f["name"])}</h2>' if len(forms) > 1 else "")
                           + (f'<p class="small fnote">{e(f["note"])}</p>' if f.get("note") else "")
@@ -590,6 +597,7 @@ def build(con, conf, today: str, updated: str) -> int:
             others = "".join(f'<li><a href="{pre}{urls[sb["id"]].replace("#", "index.html#") if "#" in urls[sb["id"]] else urls[sb["id"]] + "index.html"}">{e(sb.get("short") or sb["name"])}</a></li>'
                              for sb, _ in subs if sb["id"] != sub["id"])
             body = (f'{design.tag(s["id"] if g["id"] == "daily" else g["id"], pre)}<h1>{e(name)}</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>'
+                    + _sub_tops(tops, pre)
                     + _guide_bar(list(heads_.values())[:2], pre)
                     + (models.finder_html(pre, updated, mrows[0]["body"], "本体の型番で探す", what=models.kinds_text(mrows)) if mrows else "")
                     + f'<div class="forms">{chips}{panes}</div>{design.FORM_JS if chips else ""}'
@@ -1891,6 +1899,23 @@ def _form_list(head, unit_label, unit, rows, pre, series=False) -> str:
                 f'<small>{e(amount)}分{f"（{b["boxes"]}{e(s["pk"])}まとめ）" if b["boxes"] > 1 else ""} {yen(b["price"])}・{"送料無料" if b["shipping"] == 2 else "送料別"}</small></span>'
                 f'<span class="p">{_pc(v)}<small>円/{e(unit)}</small></span></a>')
     return (f'<p class="runh"><b>{e(head)}</b><span class="muted small">{e(unit_label)}あたりの安い順</span></p><div class="run fr">{out}</div>')
+
+
+def _sub_tops(tops, pre) -> str:
+    """まとまりのページの先頭の 1 行の結論。下の「安い順」の表（_form_list）ごとの 1 位を、表と同じ単価・単位で出す。
+    表ごとに単位・数え方がそろっているので、表をまたいで 1 位は決めない。表が 4 つ以上あるページは長くなるので出さない（表を見てもらう）"""
+    from .capsules import SHIP
+    if not tops or len(tops) > 3:
+        return ""
+    out = ""
+    for head, pl, unit, (cg, s, v) in tops:
+        b = s["box"]
+        amount = f'{round(b["cups"] * 1000)}g' if cg["unit"] == "kg" and b["cups"] < 1 else _qty(b["cups"], cg["unit"])
+        row = {"href": f'{pre}{cg["dir"]}/{s["fl"]["id"]}/index.html', "name": s["fl"]["name"] if len(s["fl"]["name"]) > 8 else f'{cg["hub_name"]} {s["fl"]["name"]}', "per": _pc(v), "unit": unit,
+               "total": f'{yen(b["price"])}（{amount}分{f"・{b["boxes"]}{s["pk"]}まとめ" if b["boxes"] > 1 else ""}）', "shop": b["shop"],
+               "free": b["shipping"] == 2, "ship": SHIP.get(b["shipping"], SHIP[1])[0]}
+        out += design.cheapest_line(row, f'{head + "の" if len(tops) > 1 else ""}きょうの{pl}あたりの最安', design.when([b["last_seen"]]))
+    return out
 
 
 def _loose_n(s) -> int:
