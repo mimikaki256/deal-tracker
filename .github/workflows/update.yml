@@ -54,7 +54,7 @@ jobs:
       - name: Fetch recalls
         continue-on-error: true
         timeout-minutes: 6
-        run: python scripts/recall_fetch.py --limit 30 --interval 3.5 --timeout 60 --max-seconds 270
+        run: python scripts/recall_fetch.py --limit 10 --interval 3.5 --timeout 60 --max-seconds 270
 
       - name: Fetch, detect, post, build
         env:
