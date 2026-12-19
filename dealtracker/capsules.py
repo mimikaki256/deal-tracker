@@ -1037,6 +1037,31 @@ def _around(xs: list, i: int, n: int) -> list:
     return [xs[(i + k) % len(xs)] for k in range(1, min(n, len(xs) - 1) + 1)]
 
 
+# 商品名の中の容量・入り数（「2L」「600ml」「12枚入」「×24本」など）。これを除いた名前が同じなら、同じ商品の別サイズ
+_SIZE_RE = re.compile(r"(?:[×xX*]\s*)?\d+(?:[.,]\d+)*\s*(?:mL|ml|ML|L|l|g|kg|G|KG|個|本|枚|錠|包|袋|缶|粒|杯|回分|m|cm|P|p|入り?|食|カプセル)"
+                      r"(?![a-zA-Zぁ-ん])(?:入り?)?")
+
+
+def _size_base(name: str) -> str:
+    """商品名から容量・入り数を除いた名前（種類・メーカー・商品名）。容量の語が無ければ空（別サイズを探さない）"""
+    n = unicodedata.normalize("NFKC", name)
+    b = _SIZE_RE.sub(" ", n)
+    if b == n:
+        return ""
+    b = re.sub(r"[（(]\s*[・、,\s]*[）)]", "", b)
+    return re.sub(r"\s+", " ", b).strip()
+
+
+def _sib_pick(sibs: list[dict], i: int, n: int = 8, sizes: int = 3) -> list[dict]:
+    """商品ページの「ほかの商品」：同じ商品の別サイズ（_size_base が同じもの）を先頭に最大 sizes 件、
+    残りは _around の順（次の商品から一周）で、合わせて n 件"""
+    me = _size_base(sibs[i]["name"])
+    same = [f for j, f in enumerate(sibs) if j != i and me and _size_base(f["name"]) == me][:sizes]
+    ids = {f["id"] for f in same}
+    rest = [f for f in _around(sibs, i, n) if f["id"] not in ids]
+    return (same + rest)[:n]
+
+
 def _related(conf, cat: dict, e) -> str:
     """一覧ページの下に出す、同じ種類（config の sections[].subs）のほかのシリーズへのリンク"""
     live = conf.get("_live", set())
@@ -1181,7 +1206,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 
     def sib_html(fid):
         i = next(i for i, f in enumerate(sibs) if f["id"] == fid)
-        xs = _around(sibs, i, 8)
+        xs = _sib_pick(sibs, i)
         if not xs:
             return ""
 
