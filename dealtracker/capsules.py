@@ -1089,8 +1089,49 @@ def _sib_pick(sibs: list[dict], i: int, n: int = 8, sizes: int = 3) -> list[dict
     return (same + rest)[:n]
 
 
+# 一覧ページの「同じメーカーのほかの商品」。カタログに maker の項目が無いので、about_label・card_title・hub_name に
+# 書かれたメーカー名で判定する。複数のメーカーに当たるカタログ（お茶・水のようなメーカー横断の比較）は除く
+MAKERS = ("小林製薬", "花王", "ライオン", "P&G", "ユニ・チャーム", "エステー", "アース製薬", "大王製紙", "日本製紙クレシア",
+          "サントリー", "アサヒ", "キリン", "サッポロ", "日清", "サンスター", "パナソニック", "いなば", "味の素", "キッコーマン",
+          "伊藤園", "ペットライン")
+
+
+def _maker_of(c: dict) -> str:
+    t = c.get("about_label", "") + c.get("card_title", "") + c.get("hub_name", "")
+    hits = [m for m in MAKERS if m in t]
+    return hits[0] if len(hits) == 1 else ""
+
+
+def _maker_links(conf, cat: dict, e, skip: set) -> str:
+    """同じメーカーのほかのカタログへのリンク（最大 6 件、同じ売り場を先に）。同じ種類のリンク（skip）と重ねない。
+    お酒のページからはお酒だけ、お酒でないページからはお酒でないものだけ"""
+    mk = _maker_of(cat)
+    if not mk:
+        return ""
+    live = conf.get("_live", set())
+    xs = [c for c in load_catalogs(conf) if c["id"] != cat["id"] and c["id"] in live and c["id"] not in skip
+          and bool(c.get("alcohol")) == bool(cat.get("alcohol")) and _maker_of(c) == mk]
+    xs.sort(key=lambda c: c.get("section") != cat.get("section"))
+    if not xs:
+        return ""
+    return (f'<h2>{e(mk)}のほかの商品の最安値</h2><ul class="mxs">'
+            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}</a></li>' for c in xs[:6]) + '</ul>')
+
+
 def _related(conf, cat: dict, e) -> str:
-    """一覧ページの下に出す、同じ種類（config の sections[].subs）のほかのシリーズへのリンク"""
+    """一覧ページの下に出す、同じ種類（config の sections[].subs）のほかのシリーズへのリンクと、同じメーカーのほかの商品へのリンク"""
+    return _related_sub(conf, cat, e) + _maker_links(conf, cat, e, _sub_ids(conf, cat))
+
+
+def _sub_ids(conf, cat: dict) -> set:
+    g = next((g for g in conf.get("groups", []) if g["id"] == cat["group"]), {})
+    s = next((s for s in g.get("sections", []) if s["id"] == cat.get("section")), {})
+    sub = next((x for x in s.get("subs", []) if cat["id"] in x["ids"]), None)
+    return set(sub["ids"]) if sub else set()
+
+
+def _related_sub(conf, cat: dict, e) -> str:
+    """同じ種類（config の sections[].subs）のほかのシリーズへのリンク"""
     live = conf.get("_live", set())
     g = next((g for g in conf.get("groups", []) if g["id"] == cat["group"]), {})
     s = next((s for s in g.get("sections", []) if s["id"] == cat.get("section")), {})
