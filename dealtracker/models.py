@@ -215,7 +215,9 @@ def model_desc(series: str, body: str, names: str, ps: list[tuple]) -> str:
         return d
     groups: dict = {}
     for x, fl, _ in ps:
-        groups.setdefault(x["kind"], []).append(fl["name"])
+        g = groups.setdefault(x["kind"], [])
+        if fl["name"] not in g:  # 複数のカタログに同じ品番があっても 1 つと数える
+            g.append(fl["name"])
     for ex in (True, False):
         part = "・".join(f"{k}{len(v)}種（{v[0]}ほか）" if len(v) > 1 and ex else f"{k}{len(v)}種" if len(v) > 1
                          else f"{k}（{v[0]}）" if ex else k for k, v in groups.items())
