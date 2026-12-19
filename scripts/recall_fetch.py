@@ -421,6 +421,7 @@ def run(args) -> int:
 
 def run_list(args) -> int:
     """区分の一覧から件名が --match に合う番号を拾い、まだ無い番号の詳細ページを取る"""
+    t0 = time.monotonic()  # --max-seconds は一覧の取得も含めて数える
     data = load(args.out)
     known = {r["rcl"] for r in data["recalls"]} | set(data.get("not_found", []))
     pat = re.compile(args.match, re.I)
@@ -444,8 +445,8 @@ def run_list(args) -> int:
     today = dt.date.today().isoformat()
     fails: list[str] = []
     for i, rcl in enumerate(want):
-        if i >= args.max_fetch:
-            fails.extend(want[i:])
+        if i >= args.max_fetch or (args.max_seconds and time.monotonic() - t0 > args.max_seconds):
+            fails.extend(want[i:])  # 残りは次回（failed_list）
             break
         time.sleep(args.interval)
         pages += 1
@@ -541,6 +542,7 @@ def main(argv=None) -> int:
     lp.add_argument("--match", default=MOBILE_BATTERY, help="件名に合わせる正規表現（既定はモバイルバッテリー）")
     lp.add_argument("--min-rcl", type=int, default=31300, help="この管理番号より古いものは取らない")
     lp.add_argument("--max-fetch", type=int, default=40, help="詳細ページを取る件数の上限（残りは次回）")
+    lp.add_argument("--max-seconds", type=float, default=0, help="この秒数を過ぎたら次の詳細ページを取らず、残りは次回（failed_list）。一覧の取得も含めて数える。0 は無制限")
     for p in (lp,):
         p.add_argument("--interval", type=float, default=5)
         p.add_argument("--timeout", type=float, default=60)
