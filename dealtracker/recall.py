@@ -3,7 +3,7 @@
 - /recall/：区分へのリンクと新着（対応開始日の新しい順）
 - /recall/<区分>/：区分ごとの一覧（新しい順、PER_PAGE 件ずつ。2 ページ目からは /recall/<区分>/2/）
 - /recall/battery/：モバイルバッテリーのリコール（題名・商品名・対象の特定情報に「モバイルバッテリー」があるもの。1 件も無ければ作らない）
-- /recall/<区分>/r<管理番号>/：1 件のページ。JAN がカタログの商品と一致したリコールだけ作る（detail_pages を参照）
+- /recall/<区分>/r<管理番号>/：1 件のページ。全件に作る（ユーザーの決定 2026-12-20。detail_pages を参照）
 
 書き方の決まり：公式の案内に書いてあること以外は書かない。「対象外」「安全」「おすすめ」「人気」とは書かない。
 連絡先の電話番号・メールアドレスは出さない（scrub_contacts で省く）。
@@ -132,7 +132,7 @@ def row(r: dict, cat_link: str = "", detail: str = "") -> str:
         lines.append(f'<span class="small">JAN：{_few(r["jan"], 8)}</span>')
     lines.append(f'<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内（消費者庁リコール情報サイト）›</a>')
     if detail:
-        lines.append(f'<a href="{detail}">このリコールのページ（一致した商品・同じ種類のほかの商品）›</a>')
+        lines.append(f'<a href="{detail}">このリコールのページ ›</a>')
     more = _more(r)
     more = f'<details><summary class="small">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
     meta = f'対応開始日 {e(r.get("start_date", ""))}' + (f' ・ {cat_link}' if cat_link else "")
@@ -164,7 +164,7 @@ def _anchor_paths(groups: dict) -> dict:
 
 
 CATALOG_DIR = DATA_DIR.parent / "catalogs"
-DETAIL_ALL = False   # 確認用：True で全件の 1 件のページを作る（本番は False。一致したものだけ）
+DETAIL_ALL = True    # 全件の 1 件のページを作る（ユーザーの決定 2026-12-20）。False で JAN が一致したものだけ
 SIBS = 6             # 1 件のページに出す「同じ種類のほかの商品」の数
 OTHERS = 10          # 1 件のページに出す「同じ区分のほかのリコール」の数
 
@@ -211,9 +211,8 @@ def detail_path(r: dict) -> str:
 def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[str]:
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
-    作るのは、そのリコールの JAN がカタログの商品と一致したものだけ（BACKLOG 0recall「見せ方」(c)：
-    公式の内容を書き写すだけのページは作らない）。中身：リコールの内容（公式どおり）→ 一致した商品 → 同じ種類のほかの商品
-    （「後継」とは書かない）→ 同じ区分のほかのリコール。DETAIL_ALL は確認用
+    全件に作る（ユーザーの決定 2026-12-20。DETAIL_ALL）。JAN がカタログの商品と一致したものは、その商品と同じ種類のほかの商品も出す。中身：リコールの内容（公式どおり）→ 一致した商品 → 同じ種類のほかの商品
+    （「後継」とは書かない）→ 同じ区分のほかのリコール
     """
     from .site import page
     items = catalog_items() if items is None else items
@@ -222,6 +221,12 @@ def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[
     made = [r for r in rs if hits[r["rcl"]] or DETAIL_ALL]
     label, src, out = LABEL, source_line(got), []
     recalled = {j for r in rs for j in r.get("jan", [])}
+    def short(r):
+        title = scrub_contacts(_main_title(r))
+        return title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
+    from collections import Counter
+    dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
+    dup2 = Counter((short(r), r.get("start_date")) for r in made)
     for r in made:
         sl, path = slug_of(r), detail_path(r)
         depth, rel = path.count("/"), "../" * path.count("/")
@@ -262,11 +267,15 @@ def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[
                 f'<li><a href="{rel}{(detail_path(x) if x in made else f"{TOP}/{sl}/") + "index.html" + ("" if x in made else "#r" + e(x["rcl"]))}">'
                 f'{e(scrub_contacts(_main_title(x)))}</a>（{e(x.get("start_date", ""))}）</li>' for x in others) + '</ul>')
         body += f'<p class="small"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
-        t = title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
+        t = short(r)
+        tt = f"{t}（リコール情報）"
+        if dup[t] > 1:
+            tt = (f"{t}（{r['start_date']} リコール情報・No.{int(r['rcl'])}）" if dup2[(t, r.get("start_date"))] > 1 or not r.get("start_date")
+                  else f"{t}（{r['start_date']} リコール情報）")
         desc = f"{title}。理由・対応方法・JANと、消費者庁リコール情報サイトの公式の案内へのリンク。"
         if len(desc) > 120:
             desc = f"{title[:70]}…のリコール。理由・対応方法・JANと公式の案内へのリンク。"
-        write(f"{path}index.html", page(conf, f"{t}（リコール情報）", body, depth, desc, updated,
+        write(f"{path}index.html", page(conf, tt, body, depth, desc, updated,
                                         [("リコール情報", f"{TOP}/"), (label[sl], f"{TOP}/{sl}/"), (t, path)]))
         out.append(path)
     return out
