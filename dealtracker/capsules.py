@@ -40,6 +40,7 @@ import urllib.parse
 from datetime import datetime, timedelta
 
 from .common import ROOT, env, rakuten_link, shop_html
+from . import recall as recallm
 
 CATALOG_DIR = ROOT / "catalogs"
 
@@ -1315,7 +1316,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
         body = f"""<div class="caphead">{pic(img, 120, alt=fl["name"])}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
 <p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
-{alc_top}{answer}
+{recallm.item_box([s["jan"] for s in fl["skus"]], "../../")}{alc_top}{answer}
 {amz}
 {versus}
 <h2>買う量ごとの最安</h2>
