@@ -73,8 +73,12 @@ def slug_of(r: dict) -> str:
     return SLUG.get(r.get("category", ""), "other")
 
 
-# 題名などの言い方では拾えないが、詳細ページでモバイルバッテリー（携帯機器に外から給電する電池）と確かめたもの
+# 題名などの言い方では拾えないが、詳細ページでモバイルバッテリー（携帯機器に外から給電する電池）と確かめたもの。
+# 27615・27142 は消費者庁の特集「モバイルバッテリー」（00000034421）に載っているもの。同じ特集のソニー NP-F750/F550
+# （00000008211）はビデオカメラ用の電池なので入れない
 _BATTERY_RCL = {
+    "00000027615",  # ベルキン ポータブルワイヤレス充電スタンド（リチウムイオンバッテリー内蔵）WIZ003
+    "00000027142",  # あさひ 充電式バッテリー【moon】リチウム蓄電池 LX-BAT（電気用品安全法の表示の不備）
     "00000002399",  # プリモ パワーコア マルチアダプター充電器（Primo Power Core Battery Pack）
     "00000002482",  # Juice Pack Air for iPod touch 4G（バッテリー内蔵ケース。題名は「バッテリー（携帯電話機用）」）
 }
@@ -361,7 +365,7 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
                     f'<a href="{r_}{TOP}/{sl}/{"" if q == 1 else f"{q}/"}index.html"' + (' aria-current="page"' if q == p else "") + f'>{q}ページ目</a>'
                     for q in range(1, len(pages) + 1)) + '</nav>')
             what = ("モバイルバッテリー（題名・商品名・対象の特定情報に「モバイルバッテリー」「リチウム電池内蔵充電器」「USBモバイル電源」"
-                    "「Power Bank」とあるものと、詳細ページで確かめた 2 件。区分は家電製品などのページにも載せています）") if sl == BATTERY[0] else f"区分「{name}」"
+                    "「Power Bank」とあるものと、詳細ページ・消費者庁の特集で確かめたもの。区分は家電製品などのページにも載せています）") if sl == BATTERY[0] else f"区分「{name}」"
             first, last = (p - 1) * PER_PAGE + 1, (p - 1) * PER_PAGE + len(chunk)
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
