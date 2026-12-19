@@ -941,12 +941,18 @@ def _asof(stamps) -> str:
     return f'<span class="muted small">{e(w)}</span>' if w else ""
 
 
-def _offer_line(it, cat) -> str:
-    """カードの最安単価の下に出す、その出品の容量・値段・送料（例「2TB 36,080円・送料込」）。容量か値段が無ければ何も出さない"""
+def _offer_text(it, cat) -> str:
+    """出品の容量・値段・送料のエスケープ済みの文（例「2TB 36,080円・送料込」）。容量か値段が無ければ空"""
     cap = capacity_label(it["capacity_gb"], it["mah"], cat["metric"])
     if not it["last_price"] or not cap or cap == "-":
         return ""
-    return f'<span class="small">{e(cap)} {yen(it["last_price"])}・{"送料込" if it["postage_included"] else "送料別"}</span>'
+    return f'{e(cap)} {yen(it["last_price"])}・{"送料込" if it["postage_included"] else "送料別"}'
+
+
+def _offer_line(it, cat) -> str:
+    """カードの最安単価の下に出す、その出品の容量・値段・送料。容量か値段が無ければ何も出さない"""
+    t = _offer_text(it, cat)
+    return f'<span class="small">{t}</span>' if t else ""
 
 
 def _cat_card(cat, enriched, pre="") -> str:
@@ -962,7 +968,8 @@ def _cat_card(cat, enriched, pre="") -> str:
         for k in cat["kinds"]:
             ku = [x for x in ups if x.get("kind") == k["id"]]
             if ku:  # ups は単価の安い順なので、先頭がその種類の最安
-                lines.append(f'{e(k["short"])} <b>{unit_fmt(ku[0]["up"])}{e(cat["unit_label"])}</b>')
+                t = _offer_text(ku[0]["it"], cat)  # その種類の最安の出品の容量・値段・送料も並べる
+                lines.append(f'{e(k["short"])} <b>{unit_fmt(ku[0]["up"])}{e(cat["unit_label"])}</b>' + (f'<span class="muted">（{t}）</span>' if t else ""))
                 stamps.append(ku[0]["it"]["last_seen"])
         best_html = (f'<div class="cprice"><span class="muted small">最安単価</span>'
                      + "".join(f'<span class="small">{ln}</span>' for ln in lines) + _asof(stamps) + '</div>') if lines else ""
