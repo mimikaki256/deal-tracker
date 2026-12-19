@@ -344,7 +344,7 @@ def build(con, conf, today: str, updated: str) -> int:
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
               page(conf, titles[it["item_code"]] + " の価格推移と最安値", body, 2,
-                   _item_desc(x, st, len(rows), today), updated,
+                   _item_desc(x, st, len(rows), today, titles[it["item_code"]]), updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
                     (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"],
@@ -1293,12 +1293,21 @@ def _md(day: str) -> str:
     return f"{int(day[5:7])}月{int(day[8:10])}日"
 
 
-def _item_desc(x, st, days: int, today: str) -> str:
-    """商品ページの説明文。検索結果に出るので、その日の値段・単価・記録した中での最安を書く（days は値段を記録した日の数）"""
+def _item_desc(x, st, days: int, today: str, title: str = "") -> str:
+    """商品ページの説明文。検索結果に出るので、その日の値段・単価・記録した中での最安を書く（days は値段を記録した日の数）。
+    120 字を超えるときだけ、名前を title の名前（型番を先頭に出し、容量・型番・色の区別の語を添えたもの）にし、それでも長ければ型番を残して縮める"""
     it = x["it"]
     per = f'（{unit_fmt(x["up"])}{x["cat"]["unit_label"]}）' if x["up"] else ""
     low = f'記録した{days}日分の中での最安は{yen(st["min"])}。' if st and days >= THIN_DAYS else ""
-    return f'{shorten_name(it["name"], 50)}の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
+    rest = f'の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
+    name = shorten_name(it["name"], 50)
+    if title and len(name) + len(rest) > 120:
+        name = title
+        if len(name) + len(rest) > 120:
+            m = re.match(r"^(.*?)(（[^（）]*）)$", title)  # 区別の括弧書きは残し、名前の部分だけ縮める
+            base, ex = (m.group(1), m.group(2)) if m else (title, "")
+            name = item_title(base, max(20, 120 - len(rest) - len(ex))) + ex if len(base) > 20 else title
+    return f'{name}{rest}'
 
 
 _GUIDE_METRICS = ("capacity", "mah", "wh", "w")  # 1 台ごとに買うもの。ディスク・充電池は枚数・本数で値段が変わるので、値段の目安は出さない
