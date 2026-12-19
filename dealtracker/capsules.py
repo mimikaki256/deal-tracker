@@ -864,6 +864,9 @@ def _item_title(cat: dict, fl: dict) -> str:
     if len(t) > ITEM_TITLE_MAX:
         # 7. 「グリーンハーブの香り」→「グリーンハーブ」（香りの名前は残す）
         t = re.sub(r"(?<=[^\s（(・])の香り", "", t)
+    if len(t) > ITEM_TITLE_MAX:
+        # 8. 先頭のメーカー名「ユニ・チャーム」を外す（すぐ後ろのブランド名「デオシート」「デオサンド」などは残る）
+        t = re.sub(r"^ユニ・チャーム\s+(?=\S)", "", t)
     return t
 
 
