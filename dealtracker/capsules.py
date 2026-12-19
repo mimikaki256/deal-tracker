@@ -1061,11 +1061,20 @@ def _size_base(name: str) -> str:
     return re.sub(r"\s+", " ", b).strip()
 
 
+def _amount(fl: dict) -> float:
+    """その商品の 1 パックの量（カタログの単位。いちばん小さいパック）。別サイズの近さを比べる用。無ければ 0"""
+    us = [s["units"] for s in fl.get("skus", []) if not s.get("loose") and s.get("units")]
+    return float(min(us)) if us else 0.0
+
+
 def _sib_pick(sibs: list[dict], i: int, n: int = 8, sizes: int = 3) -> list[dict]:
     """商品ページの「ほかの商品」：同じ商品の別サイズ（_size_base が同じもの）を先頭に最大 sizes 件、
-    残りは _around の順（次の商品から一周）で、合わせて n 件"""
+    残りは _around の順（次の商品から一周）で、合わせて n 件。別サイズが sizes 件より多いときは、量の近い順に選ぶ"""
     me = _size_base(sibs[i]["name"])
-    same = [f for j, f in enumerate(sibs) if j != i and me and _size_base(f["name"]) == me][:sizes]
+    same = [f for j, f in enumerate(sibs) if j != i and me and _size_base(f["name"]) == me]
+    if len(same) > sizes and (q := _amount(sibs[i])):
+        same.sort(key=lambda f: abs(math.log(_amount(f) / q)) if _amount(f) else math.inf)  # 同じ近さなら元の順
+    same = same[:sizes]
     ids = {f["id"] for f in same}
     rest = [f for f in _around(sibs, i, n) if f["id"] not in ids]
     return (same + rest)[:n]
