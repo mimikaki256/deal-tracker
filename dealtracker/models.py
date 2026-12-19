@@ -156,7 +156,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         if not sm:
             return head + '<p class="muted">今日の出品はありません。</p>' + months
         box, bulk = sm["box"], sm["bulk"]
-        table = ('<div class="tablewrap"><table class="list compat"><thead><tr><th>買い方</th><th>価格・単価</th><th>ショップ</th></tr></thead><tbody>'
+        table = ('<div class="tablewrap ans1"><table class="list compat"><thead><tr><th>買い方</th><th>価格・単価</th><th>ショップ</th></tr></thead><tbody>'
                  + offer_row(f'{box["boxes"]}{e(sm["pk"])}で買う最安', cg, sm, box)
                  + (offer_row("まとめ買いの最安", cg, sm, bulk) if bulk else "") + '</tbody></table></div>')
         others = [o for o in users[(cg["id"], fl["id"])] if o is not m]

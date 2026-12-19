@@ -12,6 +12,8 @@ import html
 import re
 from datetime import date
 
+from .common import shop_html  # 店名（ネットスーパーの印もここで付く）
+
 GENRES = {
     "gadget": {"name": "ガジェット", "c": "#2B5FB0", "b": "#E5EDF9", "url": "gadget/", "ex": "SSD・充電器など",
               "svg": '<path d="M7 3h7l4 4.500V19a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8.500 6.500v3M11.500 6.500v3M14.500 7.500v2M8.500 16.500h6"/>'},
@@ -121,7 +123,7 @@ def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
 def cheapest_line(x: dict, label: str, asof: str = "", note: str = "") -> str:
     """一覧ページの先頭の 1 行の結論（大きなカードを出さないページ用）。x は answer の main と同じ形。note は注意（型番で確かめる など）"""
     return (f'<p class="ans1"><b>{e(label)}</b>：<a href="{e(x["href"])}">{e(x["name"])}</a> <b>{x["per"]}円/{e(x["unit"])}</b>'
-            f'（{e(x["total"])}・{e(x["shop"])}・{ship(x)}）' + (f'<span class="muted small">　{e(asof)}</span>' if asof else "")
+            f'（{e(x["total"])}・{shop_html(x["shop"])}・{ship(x)}）' + (f'<span class="muted small">　{e(asof)}</span>' if asof else "")
             + (f'<br><span class="muted small">{e(note)}</span>' if note else "") + '</p>')
 
 
@@ -175,7 +177,7 @@ def answer(main: dict, subs: list[dict], spark_html: str = "", asof: str = "") -
     return (f'<section class="ans" aria-label="きょうの最安"><div class="ph">{pic}</div><div class="tx"><span class="lb">{e(main.get("label", "きょうの最安"))}</span>'
             + (f'<span class="asof">{e(asof)}</span>' if asof else "")
             + f'<p class="nm"><a href="{e(main["href"])}">{e(main["name"])}</a></p><div class="big">{main["per"]}<small>円/{e(main["unit"])}</small></div>'
-            f'<p class="sub"><b>{e(main["total"])}</b>・{e(main["shop"])}・{ship(main)}</p>{lines}</div>'
+            f'<p class="sub"><b>{e(main["total"])}</b>・{shop_html(main["shop"])}・{ship(main)}</p>{lines}</div>'
             f'<div class="act"><a class="buy" href="{e(main["url"])}" target="_blank" rel="sponsored noopener">販売ページへ ›</a>{spark_html}</div></section>'
             + (f'<div class="run">{run}</div>' if run else ""))
 
