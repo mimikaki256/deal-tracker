@@ -1466,7 +1466,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
               f'「少量で買う最安」は、いちばん少ない量の出品の最安（総額）です。「―」は当てはまる出品が無いものです。</p>' if sections else "")
     # 比べる表（きょうの最安・型番の入力欄・表）を説明文より先に置く。選び方ガイドへのリンク（LEAD）は表より上に残す
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
-{meta}{alc_top}{top}{finder}{design.LEAD}
+{meta}{recallm.list_box([(s["fl"]["name"], f'{s["fl"]["id"]}/index.html', [k.get("jan", "") for k in s["fl"]["skus"]]) for s in listed], "../")}{alc_top}{top}{finder}{design.LEAD}
 {_finder_html(toc, 'id="calc"' in fig, bool(trend), e)}
 {_amazon_hub(conf, cat, e)}
 {legend}{sections}

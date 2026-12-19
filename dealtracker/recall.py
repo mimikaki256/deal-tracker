@@ -246,9 +246,8 @@ def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[
 _BY_JAN: dict | None = None
 
 
-def item_box(jans, rel: str) -> str:
-    """カタログの商品ページの注意の枠（見本 docs/wip/recall-mock.html。BACKLOG 0recall 段階 2）。
-    jans のどれかが recalls.json の JAN と一致したら、赤い枠とリコールの 1 件のページへのボタンを返す。一致しなければ空"""
+def _by_jan() -> dict:
+    """recalls.json の JAN → リコール（最初の 1 件）と取得日。1 回だけ読む"""
     global _BY_JAN
     if _BY_JAN is None:
         d = load()
@@ -256,7 +255,19 @@ def item_box(jans, rel: str) -> str:
         for r in (d["recalls"] if d else []):
             for j in r.get("jan", []):
                 _BY_JAN["m"].setdefault(str(j), r)
-    rs = list({r["rcl"]: r for j in jans if (r := _BY_JAN["m"].get(str(j)))}.values())
+    return _BY_JAN
+
+
+def _hits(jans) -> list[dict]:
+    m = _by_jan()["m"]
+    return list({r["rcl"]: r for j in jans if (r := m.get(str(j)))}.values())
+
+
+def item_box(jans, rel: str) -> str:
+    """カタログの商品ページの注意の枠（見本 docs/wip/recall-mock.html。BACKLOG 0recall 段階 2）。
+    jans のどれかが recalls.json の JAN と一致したら、赤い枠とリコールの 1 件のページへのボタンを返す。一致しなければ空"""
+    _by_jan()
+    rs = _hits(jans)
     out = ""
     for r in rs:
         dl = [("題名", e(scrub_contacts(_main_title(r))))] + [(n, e(scrub_contacts(str(r[k])))) for k, n in (("reason", "理由"), ("action", "対応方法")) if r.get(k)]
@@ -267,6 +278,21 @@ def item_box(jans, rel: str) -> str:
                 f'<p class="src">出典：消費者庁リコール情報サイト（{SOURCE_URL}）の情報をもとにプライスログが加工して作成。取得日 {e(_BY_JAN["updated"])}。</p></div>'
                 f'<p><a class="btn-recall" href="{rel}{detail_path(r)}index.html">リコールの内容と代わりの商品を見る（プライスログ内のページへ）</a></p>')
     return out
+
+
+def list_box(items, rel: str) -> str:
+    """カタログの一覧ページの小さな注意の枠（BACKLOG 0recall 段階 2）。items は一覧に載っている商品の (名前, 商品ページへの相対パス, JAN の並び)。
+    JAN が recalls.json と一致した商品ごとに 1 行（商品名 → 題名・開始日 → リコールの 1 件のページ）。一致しなければ空。
+    一致しない商品には何も書かない（「対象外」とは書かない）"""
+    lines = []
+    for name, href, jans in items:
+        for r in _hits(jans):
+            lines.append(f'<li><a href="{e(href)}">{e(name)}</a>：{e(scrub_contacts(_main_title(r)))}（{e(r.get("start_date", ""))}）'
+                         f' <a href="{rel}{detail_path(r)}index.html">リコールの内容を見る ›</a></li>')
+    if not lines:
+        return ""
+    return ('<div class="recall" role="note"><h3>この一覧の商品にリコール情報があります</h3><ul>' + "".join(lines) + '</ul>'
+            f'<p class="src">出典：消費者庁リコール情報サイト（{SOURCE_URL}）の情報をもとにプライスログが加工して作成。取得日 {e(_BY_JAN["updated"])}。</p></div>')
 
 
 def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
