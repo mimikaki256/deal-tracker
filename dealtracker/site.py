@@ -765,7 +765,8 @@ def build(con, conf, today: str, updated: str) -> int:
     menu = genre_menu()
     mlinks = ([("値下がり履歴", "deals/")] + ([("ランキング", "ranking/")] if ranking else []) + ([("選び方ガイド", "guide/")] if guides else [])
               + ([("本体の型番から消耗品を探す", "taiou/")] if taiou else []) + ([("用途別の最安値", "use/")] if uses else [])
-              + ([("週次まとめ", "weekly/")] if weekly else []) + [(g["name"], f'{g["id"]}/') for g in glist])
+              + ([("週次まとめ", "weekly/")] if weekly else []) + ([("リコール情報", "recall/")] if _SITE.get("recall_on") else [])
+              + [(g["name"], f'{g["id"]}/') for g in glist])
     _write("assets/menu.json", json.dumps(
         {"genres": [{**m, "icon": design.icon(m["id"]), **({"note": design.SAKE_NOTE} if m["id"] == "sake" else {})} for m in menu], "links": mlinks},
         ensure_ascii=False, separators=(",", ":")))
@@ -818,7 +819,9 @@ def build(con, conf, today: str, updated: str) -> int:
              + (ecard("計算する", "1日に使う量から1か月の費用を出す",
                       [(f"calc/#{kid}", f"{kname}（{len(lst)}）") for (kid, kname), lst in by_kind]
                       + [("calc/index.html", "すべての計算ツール")]) if calcs else "")
-             + '</nav>')
+             + '</nav>'
+             # リコール情報への控えめな入口（ユーザーの指示 2026-12-19：わかる所に置くが、目立たせない）
+             + ('<p class="kall"><a href="recall/">リコール情報（消費者庁の発表・毎日更新） ›</a></p>' if _SITE.get("recall_on") else ""))
     use_groups = []
     for u in uses:
         if u["category"] in cats:
