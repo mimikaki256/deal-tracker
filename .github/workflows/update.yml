@@ -48,6 +48,14 @@ jobs:
           echo "restored data/prices.db from release"
           python scripts/dbcheck.py count data/prices.db "$RUNNER_TEMP/db_before.json"
 
+      # リコール情報（BACKLOG 0recall）：消費者庁リコール情報サイトの新しい管理番号を取り、残りの件数で過去の番号へ少しずつ進む。
+      # data/recalls.json は下の「Save X token」の git add -A data でコミットされる。応答が遅いサイトなので数秒おき・最大 30 件で、
+      # 270 秒を過ぎたら次の番号を取らずに止める（timeout-minutes の打ち切りで取った分を失わないように）。失敗してもほかの工程は止めない。
+      - name: Fetch recalls
+        continue-on-error: true
+        timeout-minutes: 6
+        run: python scripts/recall_fetch.py --limit 30 --interval 3.5 --timeout 60 --max-seconds 270
+
       - name: Fetch, detect, post, build
         env:
           RAKUTEN_APP_ID: ${{ secrets.RAKUTEN_APP_ID }}
