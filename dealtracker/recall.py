@@ -33,6 +33,8 @@ CATEGORIES = [
 SLUG = dict(CATEGORIES)
 LABEL = {s: c for c, s in CATEGORIES} | {"other": "その他"}
 BATTERY = ("battery", "モバイルバッテリー")
+# 消費者庁リコール情報サイトの題名では、モバイルバッテリーの多くが「リチウム電池内蔵充電器：…」と書かれている
+_BATTERY_WORDS = re.compile(r"モバイルバッテリー|リチウム(?:イオン)?電池内蔵充電器|power ?bank|パワーバンク", re.I)
 
 # 連絡先の電話番号・メールアドレス（対応方法・対象の特定情報の本文に入っていることがある）。scripts/recall_fetch.py も保存の前に使う
 _DASH = r"[-‐‑–—―−－ー]"
@@ -72,7 +74,7 @@ def slug_of(r: dict) -> str:
 
 
 def is_battery(r: dict) -> bool:
-    return any(BATTERY[1] in str(r.get(k, "")) for k in ("title", "product", "target_info"))
+    return any(_BATTERY_WORDS.search(str(r.get(k, ""))) for k in ("title", "product", "target_info"))
 
 
 def _main_title(r: dict) -> str:
@@ -336,7 +338,8 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
                 pager = ('<nav class="subtoc" aria-label="ページ">' + "".join(
                     f'<a href="{r_}{TOP}/{sl}/{"" if q == 1 else f"{q}/"}index.html"' + (' aria-current="page"' if q == p else "") + f'>{q}ページ目</a>'
                     for q in range(1, len(pages) + 1)) + '</nav>')
-            what = "モバイルバッテリー（題名・商品名・対象の特定情報に「モバイルバッテリー」とあるもの）" if sl == BATTERY[0] else f"区分「{name}」"
+            what = ("モバイルバッテリー（題名・商品名・対象の特定情報に「モバイルバッテリー」「リチウム電池内蔵充電器」"
+                    "「Power Bank」とあるもの。区分は家電製品などのページにも載せています）") if sl == BATTERY[0] else f"区分「{name}」"
             first, last = (p - 1) * PER_PAGE + 1, (p - 1) * PER_PAGE + len(chunk)
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
@@ -354,8 +357,9 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
         search.append({"t": f"{name}のリコール情報", "u": f"{TOP}/{sl}/", "c": "リコール", "s": f"{len(xs)}件", "o": 1})
 
     # /recall/
+    # モバイルバッテリーは家電製品の中から探しにくいので先頭に出す
     cards = "".join(f'<a class="card subtile" href="{sl}/index.html"><h3>{e(label[sl])}</h3><p class="muted small">{len(groups[sl])}件</p></a>'
-                    for sl in order + ([BATTERY[0]] if bat else []))
+                    for sl in ([BATTERY[0]] if bat else []) + order)
     dates = [str(r.get("start_date", "")) for r in rs if r.get("start_date")]
     span = f"（対応開始日 {e(min(dates))}〜{e(max(dates))}）" if dates else ""
     body = ('<h1>リコール情報の一覧（家電・食品・車など）</h1>'
