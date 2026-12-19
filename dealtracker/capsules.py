@@ -846,6 +846,15 @@ def _item_title(cat: dict, fl: dict) -> str:
         t = tpl.format(name=name)
     if len(t) > ITEM_TITLE_MAX:
         t = re.sub(r"(あたり)の価格$", r"\1", t)
+    if len(t) > ITEM_TITLE_MAX:
+        # 3. 括弧の中で、括弧の前にもう書いてある語を外す（例「替えノズル EW0987（替えノズル・2本入）」→「替えノズル EW0987（2本入）」）
+        def _dedup(m: re.Match) -> str:
+            head = t[:m.start()]
+            parts = [x for x in m[2].split("・") if not (len(x) >= 2 and x in head)]
+            return f"{m[1]}{'・'.join(parts)}{m[3]}" if parts else ""
+        t = re.sub(r"([（(])([^（）()]+)([）)])", _dedup, t)
+        # 4. 量の桁区切り（「1,000ml」→「1000ml」）
+        t = re.sub(r"(?<![\d,])(\d{1,3}),(\d{3})(?=\s*(?:ml|mL|g|kg|L|l|枚|個|本)(?![a-zA-Z]))", r"\1\2", t)
     return t
 
 
