@@ -1123,6 +1123,9 @@ def _with_guides(heads, rel, html_, kin=None) -> str:
         got = {g["slug"]: g for k in kin[top] for g in _guides_for(heads, k)}
         gs = sorted(got.values(), key=lambda g: (not g["main"], g["slug"]))[:3]
     bar = _guide_bar(gs, "../" * (len(parts) - 1))
+    if rel == "battery/index.html" and _SITE.get("recall_on") and (SITE_DIR / "recall/battery/index.html").exists():  # BACKLOG 0recall：モバイルバッテリーのリコール一覧へ
+        bar += ('<p class="muted small"><a href="../recall/battery/">モバイルバッテリーのリコール情報（消費者庁リコール情報サイトから） ›</a>'
+                ' 手持ちの品が対象かどうかは、公式の案内で型番・ロットを確かめてください。</p>')
     sib = re.search(r'<h2>[^<]*のほかの商品</h2><ul class="mxs sibs">', html_) if bar and len(parts) == 3 else None
     if sib:  # カタログの商品ページ：「今日の答え」を押し下げないよう、同じシリーズのほかの商品の手前に出す
         return html_[:sib.start()] + bar + html_[sib.start():]
