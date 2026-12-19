@@ -4,14 +4,19 @@
 詳細ページから項目を抜き出して加工している（表示するときは出典と加工したことを書く）。
 
 使い方:
-  python scripts/recall_fetch.py [--limit 50] [--interval 3.5] [--timeout 60] [--out data/recalls.json]
-                                 [--save-html DIR]
+  python scripts/recall_fetch.py [--limit 50] [--interval 3.5] [--timeout 60] [--max-seconds 300]
+                                 [--out data/recalls.json] [--save-html DIR]
   python scripts/recall_fetch.py match [--recalls data/recalls.json]   # カタログ JAN との一致を数える
 
 - 新しい管理番号だけ取る（recalls.json にある番号・「無い」と記録した番号は取らない）。
-- トップページの新着から最新の管理番号を知り、そこから古い方へ 1 回 --limit 件まで取る。
+- トップページの新着から最新の管理番号を知り、そこから古い方へ 1 回 --limit 件まで取る。取ってある番号は数えずに飛ばすので、
+  毎回まず新しい番号を取り、残りの件数で前回より古い番号へ進む（過去の分が少しずつ埋まる）。
+- --max-seconds を付けると、その秒数を過ぎたら次の番号を取らずに止める（ワークフローの timeout-minutes で打ち切られて
+  取った分を失わないように）。10 件取るごとにも保存する。
 - 失敗しても例外で落ちない。取れなかった番号は次回また取る。何も取れなければ前回の JSON をそのまま残す。
-- 連絡先（個人の電話番号などが入ることがある）は保存しない。
+- 連絡先（個人の電話番号などが入ることがある）は保存しない。対応方法・対象の特定情報の本文の電話番号・メールアドレスも、
+  保存の前に省く（dealtracker/recall.py の scrub_contacts）。
+- JSON は 1 件 1 行で書く（インデントなし。差分が件ごとの行になる）。
 """
 from __future__ import annotations
 
@@ -32,6 +37,8 @@ BASE = "https://www.recall.caa.go.jp"
 DETAIL = BASE + "/result/detail.php?rcl={rcl}&screenkbn=01"
 UA = "recall_fetch.py"  # "python-urllib" を含むと 403 になる（2026-12-19 実測）
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+from dealtracker.recall import scrub_contacts  # noqa: E402
 DEFAULT_OUT = os.path.join(ROOT, "data", "recalls.json")
 SOURCE = "消費者庁リコール情報サイト（https://www.recall.caa.go.jp/）"
 
@@ -238,16 +245,26 @@ def load(path: str) -> dict:
 
 
 def save(path: str, data: dict) -> None:
+    """1 件 1 行（インデントなし）で書く。連絡先の電話番号・メールアドレスは本文から省いてから書く"""
     data["recalls"].sort(key=lambda r: r["rcl"], reverse=True)
     data["not_found"] = sorted(set(data.get("not_found", [])), reverse=True)
+    for r in data["recalls"]:
+        for k in ("target_info", "action_detail"):
+            if r.get(k):
+                r[k] = scrub_contacts(r[k])
+    dump = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
+    head = {k: v for k, v in data.items() if k not in ("recalls", "not_found")}
+    lines = ["{" + ",".join(f"{dump(k)}:{dump(v)}" for k, v in head.items()) + ',"recalls":[']
+    lines += [dump(r) + ("," if i < len(data["recalls"]) - 1 else "") for i, r in enumerate(data["recalls"])]
+    lines += ['],"not_found":' + dump(data["not_found"]) + "}"]
     tmp = path + ".tmp"
     with open(tmp, "w", encoding="utf-8", newline="\n") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
-        f.write("\n")
+        f.write("\n".join(lines) + "\n")
     os.replace(tmp, path)
 
 
 def run(args) -> int:
+    t0 = time.monotonic()  # --max-seconds はトップページの取得も含めて数える
     data = load(args.out)
     data["source"] = SOURCE
     data["note"] = "消費者庁リコール情報サイトの詳細ページから項目を抜き出して加工したもの（公共データ利用規約 第1.0版）"
@@ -266,6 +283,9 @@ def run(args) -> int:
         n -= 1
         if rcl in known:
             continue
+        if args.max_seconds and time.monotonic() - t0 > args.max_seconds:
+            print(f"[recall] {args.max_seconds:.0f} 秒を過ぎたので止める", file=sys.stderr)
+            break
         time.sleep(args.interval)
         tried += 1
         st, page = fetch(DETAIL.format(rcl=rcl), args.timeout)
@@ -293,10 +313,15 @@ def run(args) -> int:
         rec["fetched"] = today
         data["recalls"].append(rec)
         added += 1
+        if added % 10 == 0:  # 途中で打ち切られても、取った分は残す
+            data["updated"] = today
+            save(args.out, data)
     if added or missing:
         data["updated"] = today
         save(args.out, data)
-    print(f"[recall] 最新 {newest:011d} 試行 {tried} 追加 {added} 無い番号 {missing} 失敗 {failed} 合計 {len(data['recalls'])}")
+    oldest = min((r["rcl"] for r in data["recalls"]), default="-")
+    print(f"[recall] 最新 {newest:011d} 試行 {tried} 追加 {added} 無い番号 {missing} 失敗 {failed} 合計 {len(data['recalls'])}"
+          f"（いちばん古い番号 {oldest}・最後に見た番号 {n + 1:011d}）")
     return 0
 
 
@@ -349,6 +374,7 @@ def main(argv=None) -> int:
     ap.add_argument("--limit", type=int, default=100)
     ap.add_argument("--interval", type=float, default=3.5)
     ap.add_argument("--timeout", type=float, default=60)
+    ap.add_argument("--max-seconds", type=float, default=0, help="この秒数を過ぎたら次の番号を取らずに止める（0 は無制限）")
     ap.add_argument("--out", default=DEFAULT_OUT)
     ap.add_argument("--save-html", default="")
     args = ap.parse_args(argv)
