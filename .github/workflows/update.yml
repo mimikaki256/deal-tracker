@@ -50,11 +50,14 @@ jobs:
 
       # リコール情報（BACKLOG 0recall）：消費者庁リコール情報サイトの新しい管理番号を取り、残りの件数で過去の番号へ少しずつ進む。
       # data/recalls.json は下の「Save X token」の git add -A data でコミットされる。応答が遅いサイトなので数秒おき・最大 30 件で、
-      # 270 秒を過ぎたら次の番号を取らずに止める（timeout-minutes の打ち切りで取った分を失わないように）。失敗してもほかの工程は止めない。
+      # 一覧 120 秒・番号順 200 秒を過ぎたら次を取らずに止める（最後の 1 件の待ち 60 秒ずつを足しても timeout-minutes 8 に収まる。timeout-minutes の打ち切りで取った分を失わないように）。失敗してもほかの工程は止めない。
       - name: Fetch recalls
         continue-on-error: true
-        timeout-minutes: 6
-        run: python scripts/recall_fetch.py --limit 10 --interval 3.5 --timeout 60 --max-seconds 270
+        timeout-minutes: 8
+        # 先に家電製品の一覧 1 ページ目から件名がモバイルバッテリー等に合う新しい番号を拾い（最大 10 件・120 秒）、残りの時間で番号順の取得。
+        run: |
+          python scripts/recall_fetch.py list --pages 1 --max-fetch 10 --interval 5 --timeout 60 --max-seconds 120 || true
+          python scripts/recall_fetch.py --limit 10 --interval 3.5 --timeout 60 --max-seconds 200
 
       - name: Fetch, detect, post, build
         env:
