@@ -1892,6 +1892,23 @@ def _form_list(head, unit_label, unit, rows, pre, series=False) -> str:
     return (f'<p class="runh"><b>{e(head)}</b><span class="muted small">{e(unit_label)}あたりの安い順</span></p><div class="run fr">{out}</div>')
 
 
+def _cross_top(x, it, top, k, per) -> str:
+    """横断比較の 1 つの表（見出し）の 1 位を、ページの先頭の 1 行にする（design.cheapest_line。型番で選ぶ消耗品の一覧と同じ見せ方）。
+    表ごとに単位・数え方がそろっているので、表をまたいで 1 位は決めない（表が複数なら表ごとに 1 行）。
+    値は表の 1 位の行の「1パックで買う最安」の列と同じ（1 個売りが無い商品はまとめ売りの値で、そう書く）"""
+    from .capsules import SHIP
+    cg, s = top
+    o, f = s["box"], k[cg["id"]]
+    u, pw = x["unit"], x.get("pack_word", "パック")
+    name = s["fl"]["name"] if x.get("row_label") == "item" else cg["hub_name"]
+    head = it[1] if len(x["items"]) > 1 else ""
+    how = f'{o["boxes"]}{s["pk"]}のまとめ買い' if o["boxes"] > 1 else f"1{pw}で買う場合"
+    row = {"href": f'../{cg["dir"]}/{s["fl"]["id"]}/index.html', "name": name, "per": per(o["per_cup"] / f * x.get("price_per", 1)),
+           "unit": re.sub(r"^1(?=\D)", "", x.get("_pl") or f"1{u}"), "total": f'{yen(o["price"])}（{round(o["cups"] * f, 3):g}{u}分）',
+           "shop": o["shop"], "free": o["shipping"] == 2, "ship": SHIP.get(o["shipping"], SHIP[1])[0]}
+    return design.cheapest_line(row, f'{head + "の" if head else ""}きょうの最安（{how}）', design.when([o["last_seen"]]))
+
+
 def _cross(conf, catalogs, write, updated) -> list[dict]:
     """カタログ横断の比較ページ（config の cross_pages。例 /denchi/：乾電池のサイズごとに、シリーズ別の1本あたり最安を並べる）
 
@@ -1911,13 +1928,14 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
 
         def per(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
-        sections, n_rows, no_single = "", 0, False
+        sections, n_rows, no_single, tops = "", 0, False, ""
         for it in x["items"]:
             fid, fname = it[:2]
             rows, k = _cross_rows(have, u, it)
             if not rows:
                 continue
             n_rows += len(rows)
+            tops += _cross_top(x, it, rows[0], k, per)
             trs = ""
             for i, (cg, s) in enumerate(rows, 1):
                 box, bulk = ({**o, "per_cup": o["per_cup"] / k[cg["id"]], "cups": f'{round(o["cups"] * k[cg["id"]], 3):g}'} if o and k[cg["id"]] != 1 else o
@@ -1953,12 +1971,12 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
         lists = "".join(f'<li><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
         body = f"""{design.tag(design.genre(x), "../")}<h1>{e(x["h1"])}</h1>
 <p>{x["intro"]}</p>
-<nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
+{tops}<nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
+{sections}
 <div class="summary"><b>見かた</b><ul>
 <li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、{pl}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
 <li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。{f"1{pw}だけの出品が今日は見つからない商品は、左の列を「―」にして、まとめ売りの最安だけを出しています。" if no_single else ""}</li>
 <li>{x.get("note") or f"{pl}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
-{sections}
 <h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
         write(f'{x["id"]}/index.html', page(conf, x["title"], body, 1, x["desc"], updated, [*group_trail(conf, x), (x["label"], f'{x["id"]}/')]))
