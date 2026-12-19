@@ -1,0 +1,366 @@
+"""消費者庁リコール情報サイトから詳細ページを取り、data/recalls.json を作る（BACKLOG 0recall 段階 1）。
+
+出典：消費者庁リコール情報サイト（https://www.recall.caa.go.jp/）。公共データ利用規約（第1.0版）に基づき、
+詳細ページから項目を抜き出して加工している（表示するときは出典と加工したことを書く）。
+
+使い方:
+  python scripts/recall_fetch.py [--limit 50] [--interval 3.5] [--timeout 60] [--out data/recalls.json]
+                                 [--save-html DIR]
+  python scripts/recall_fetch.py match [--recalls data/recalls.json]   # カタログ JAN との一致を数える
+
+- 新しい管理番号だけ取る（recalls.json にある番号・「無い」と記録した番号は取らない）。
+- トップページの新着から最新の管理番号を知り、そこから古い方へ 1 回 --limit 件まで取る。
+- 失敗しても例外で落ちない。取れなかった番号は次回また取る。何も取れなければ前回の JSON をそのまま残す。
+- 連絡先（個人の電話番号などが入ることがある）は保存しない。
+"""
+from __future__ import annotations
+
+import argparse
+import datetime as dt
+import glob
+import html
+import json
+import os
+import re
+import sys
+import time
+import unicodedata
+import urllib.error
+import urllib.request
+
+BASE = "https://www.recall.caa.go.jp"
+DETAIL = BASE + "/result/detail.php?rcl={rcl}&screenkbn=01"
+UA = "recall_fetch.py"  # "python-urllib" を含むと 403 になる（2026-12-19 実測）
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+DEFAULT_OUT = os.path.join(ROOT, "data", "recalls.json")
+SOURCE = "消費者庁リコール情報サイト（https://www.recall.caa.go.jp/）"
+
+
+# ---------------------------------------------------------------- 取得
+
+def fetch(url: str, timeout: float) -> tuple[int, str]:
+    """(HTTP 状態, 本文)。通信の失敗は (0, 理由)。"""
+    req = urllib.request.Request(url, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except Exception as e:  # タイムアウト・接続エラーなど
+        return 0, f"{type(e).__name__}: {e}"
+
+
+def latest_numbers(top_html: str) -> list[int]:
+    return sorted({int(n) for n in re.findall(r"rcl=(\d{11})", top_html)})
+
+
+# ---------------------------------------------------------------- 読み取り
+
+def _strip(s: str) -> str:
+    s = re.sub(r"<[^>]+>", "", s)
+    return html.unescape(s).replace("\u200b", "").strip()
+
+
+def quill_text(js_literal: str) -> str:
+    """contentsText = '...'; の中身（JS の文字列）→ Quill の ops の文字列をつなげた本文。"""
+    raw = re.sub(r"\\([\"\\/'])", r"\1", js_literal)
+    try:
+        ops = json.loads(raw).get("ops", [])
+    except Exception:
+        return ""
+    text = "".join(op.get("insert", "") for op in ops if isinstance(op.get("insert"), str))
+    return text.replace("\u200b", "").strip()
+
+
+def _quill_after(page: str, start: int) -> str:
+    m = re.compile(r"contentsText\s*=\s*'((?:[^'\\]|\\.)*)'").search(page, start)
+    return quill_text(m.group(1)) if m else ""
+
+
+def _field_quill(page: str, cap: str) -> str:
+    m = re.search(r'<span class="detail_cap"[^>]*>\s*' + re.escape(cap) + r"\s*</span>(.*?)</li>", page, re.S)
+    if not m:
+        return ""
+    if "contentsText" in m.group(1):
+        return _quill_after(page, m.start(1))
+    return _strip(m.group(1))
+
+
+def check_digit_ok(code: str) -> bool:
+    if not code.isdigit() or len(code) not in (8, 13):
+        return False
+    digits = [int(c) for c in code]
+    body, cd = digits[:-1], digits[-1]
+    # 右端（チェックディジットの左隣）から 3,1,3,1...
+    total = sum(d * (3 if i % 2 == 0 else 1) for i, d in enumerate(reversed(body)))
+    return (10 - total % 10) % 10 == cd
+
+
+_ZEN = {c: c - 0xFEE0 for c in range(0xFF01, 0xFF5F)}
+_ZEN[0x3000] = 0x20
+_ZEN[0x2010] = _ZEN[0x2011] = _ZEN[0x2212] = ord("-")  # 横棒（‐ ‑ −）
+
+_MODEL_WORDS = r"(?:対象)?(?:型番|品番|型式|型名|機種名|製品番号|商品番号|モデル名|モデル番号|品名番号)"
+_PERIOD_WORDS = r"(?:販売期間|販売時期|販売開始|販売日|出荷期間|製造期間)"
+# 行の頭のラベル（「型番：」「■対象品番：」など）。文の途中の「型番」は拾わない。
+LABEL_MODEL = re.compile(r"^[■●◆・【\[(（]?\s*" + _MODEL_WORDS + r"[】\])）]?\s*[:：]\s*(.*)$")
+LABEL_PERIOD = re.compile(r"^[■●◆・【\[(（]?\s*" + _PERIOD_WORDS + r"[】\])）]?\s*[:：]\s*(.*)$")
+ANY_LABEL = re.compile(r"^\S{1,12}?\s*[:：]")
+CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9\-()/.+]*[0-9][A-Za-z0-9\-()/.+]*|[0-9][A-Za-z0-9\-()/.+]*[A-Za-z][A-Za-z0-9\-()/.+]*")
+
+
+def _labelled(lines: list[str], pat: re.Pattern) -> list[str]:
+    """ラベルの値。値が次の行に続く（行頭が空白）ときはつなげる。"""
+    out, cur = [], None
+    for raw in lines:
+        st = raw.strip()
+        if cur is not None and raw[:1].isspace() and st and not ANY_LABEL.match(st):
+            cur.append(st)
+            continue
+        if cur is not None:
+            out.append(" ".join(x for x in cur if x))
+            cur = None
+        m = pat.match(st)
+        if m:
+            cur = [m.group(1).strip()]
+    if cur is not None:
+        out.append(" ".join(x for x in cur if x))
+    return [v for v in out if v]
+
+
+def _table_column(lines: list[str], word: str) -> list[str]:
+    """見出し行（「品名  型番  JANCD ...」）とタブ区切りの行からなる表の、その列の値。"""
+    out, col = [], None
+    for raw in lines:
+        st = raw.strip()
+        if "\t" not in st:
+            cells = re.split(r"\s{2,}", st)
+            col = next((i for i, c in enumerate(cells) if c.strip(":： ") == word), None) if len(cells) >= 3 else None
+            continue
+        if col is not None:
+            cells = st.split("\t")
+            if col < len(cells) and cells[col].strip():
+                out.append(cells[col].strip())
+    return out
+
+
+def parse_target(text: str) -> dict:
+    """対象の特定情報 → 型番・JAN・販売期間。書いてあるとおりの文字列を残す（推測で補わない）。
+
+    models: ラベル・表の列の値（書いてあるまま）。model_codes: その中の英数字の型番らしい語（照合用）。
+    jan: チェックディジットが合う 13 桁・8 桁。jan_check_ng: JAN と書いてあるのに桁数・チェックディジットが合わないもの。
+    """
+    # 丸数字などを崩さないよう、全角の数字・英字・記号だけ半角にする（NFKC は ①→1 になるので使わない）
+    norm = text.translate(_ZEN)
+    lines = [ln.rstrip() for ln in norm.splitlines() if ln.strip()]
+    models = _labelled(lines, LABEL_MODEL) + _table_column(lines, "型番") + _table_column(lines, "品番")
+    periods = _labelled(lines, LABEL_PERIOD) + _table_column(lines, "販売期間")
+    codes: list[str] = []
+    for v in models:
+        for c in CODE.findall(re.sub(r"https?://\S+|[\w.-]+\.(?:com|jp|net)\S*", " ", v)):
+            c = c.strip("-./")
+            if len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes:
+                codes.append(c)
+    jan, jan_ng = [], []
+    has_jan_word = re.search(r"JAN|バーコード|EAN", norm, re.I) is not None
+    for m in re.finditer(r"(?<!\d)(\d[\d\- ]{6,16}\d)(?!\d)", norm):
+        code = re.sub(r"[\- ]", "", m.group(1))
+        if len(code) == 13 or (len(code) == 8 and has_jan_word):
+            # 13 桁は JAN の言葉があるか、日本の JAN（45・49 始まり）のとき。8 桁は JAN の言葉があるときだけ。
+            if len(code) == 13 and not has_jan_word and not code.startswith(("45", "49")):
+                continue
+            if check_digit_ok(code):
+                if code not in jan:
+                    jan.append(code)
+            elif has_jan_word and code not in jan_ng:
+                jan_ng.append(code)
+        elif len(code) in (12, 14) and has_jan_word and re.search(r"JAN[^\n]{0,12}$", norm[:m.start()], re.I):
+            if code not in jan_ng:
+                jan_ng.append(code)
+    return {"models": models, "model_codes": codes, "jan": jan, "jan_check_ng": jan_ng, "sale_periods": periods}
+
+
+def to_iso(s: str) -> str:
+    m = re.search(r"(\d{4})年(\d{1,2})月(\d{1,2})日", unicodedata.normalize("NFKC", s))
+    return f"{int(m[1]):04d}-{int(m[2]):02d}-{int(m[3]):02d}" if m else s.strip()
+
+
+def parse_detail(page: str, rcl: str) -> dict | None:
+    m = re.search(r"管理番号：\s*(\d{11})", page)
+    if not m or m.group(1) != rcl:
+        return None
+    crumbs = re.findall(r'<nav id="topic_path">(.*?)</nav>', page, re.S)
+    lis = [_strip(x).replace("\xa0>\xa0", "").rstrip(">").strip()
+           for x in re.findall(r"<li>(.*?)</li>", crumbs[0], re.S)] if crumbs else []
+    category = lis[1] if len(lis) > 2 else ""
+    tm = re.search(r'<div class="detail_title">\s*<h3>(.*?)</h3>.*?<p>(.*?)</p>', page, re.S)
+    title = _strip(tm.group(1)) if tm else ""
+    reason = _strip(tm.group(2)) if tm else ""
+    action = title.rsplit(" - ", 1)[1] if " - " in title else ""
+    nm = re.search(r'<span class="detail_cap">商品名</span>\s*<span class="detail_text">(.*?)</span>', page, re.S)
+    target = _field_quill(page, "対象の特定情報")
+    refs = []
+    rm = re.search(r'<span class="detail_cap">参照情報</span>(.*?)</li>', page, re.S)
+    if rm:
+        for href in re.findall(r'href="([^"]+)"', rm.group(1)):
+            refs.append(html.unescape(href))
+    rec = {
+        "rcl": rcl,
+        "category": category,
+        "title": title,
+        "product": _strip(nm.group(1)) if nm else "",
+        "reason": reason,
+        "action": action,
+        "action_detail": _field_quill(page, "対応方法"),
+        "start_date": to_iso(_field_quill(page, "対応開始日")),
+        "target_info": target,
+        "references": refs,
+        "url": DETAIL.format(rcl=rcl),
+    }
+    rec.update(parse_target(target))
+    return rec
+
+
+# ---------------------------------------------------------------- 保存
+
+def load(path: str) -> dict:
+    try:
+        with open(path, encoding="utf-8") as f:
+            d = json.load(f)
+        if isinstance(d, dict) and isinstance(d.get("recalls"), list):
+            return d
+    except FileNotFoundError:
+        pass
+    except Exception as e:
+        print(f"[recall] 既存の {path} が読めない（{e}）。上書きしない", file=sys.stderr)
+        raise SystemExit(0)
+    return {"source": SOURCE, "note": "", "updated": "", "recalls": [], "not_found": []}
+
+
+def save(path: str, data: dict) -> None:
+    data["recalls"].sort(key=lambda r: r["rcl"], reverse=True)
+    data["not_found"] = sorted(set(data.get("not_found", [])), reverse=True)
+    tmp = path + ".tmp"
+    with open(tmp, "w", encoding="utf-8", newline="\n") as f:
+        json.dump(data, f, ensure_ascii=False, indent=1)
+        f.write("\n")
+    os.replace(tmp, path)
+
+
+def run(args) -> int:
+    data = load(args.out)
+    data["source"] = SOURCE
+    data["note"] = "消費者庁リコール情報サイトの詳細ページから項目を抜き出して加工したもの（公共データ利用規約 第1.0版）"
+    known = {r["rcl"] for r in data["recalls"]} | set(data.get("not_found", []))
+    status, top = fetch(BASE + "/", args.timeout)
+    nums = latest_numbers(top) if status == 200 else []
+    if not nums:
+        print(f"[recall] トップページが取れない（{status} {top[:80] if status == 0 else ''}）。前回のまま", file=sys.stderr)
+        return 0
+    newest = nums[-1]
+    today = dt.date.today().isoformat()
+    added = failed = missing = tried = 0
+    n = newest
+    while tried < args.limit and n > 0:
+        rcl = f"{n:011d}"
+        n -= 1
+        if rcl in known:
+            continue
+        time.sleep(args.interval)
+        tried += 1
+        st, page = fetch(DETAIL.format(rcl=rcl), args.timeout)
+        if st != 200:
+            failed += 1
+            print(f"[recall] {rcl} 失敗 {st} {page[:80] if st == 0 else ''}", file=sys.stderr)
+            if st in (403, 429, 503):
+                print("[recall] 断られたので止める", file=sys.stderr)
+                break
+            continue
+        if args.save_html:
+            os.makedirs(args.save_html, exist_ok=True)
+            with open(os.path.join(args.save_html, rcl + ".html"), "w", encoding="utf-8") as f:
+                f.write(page)
+        try:
+            rec = parse_detail(page, rcl)
+        except Exception as e:
+            failed += 1
+            print(f"[recall] {rcl} 読み取り失敗 {e}", file=sys.stderr)
+            continue
+        if rec is None:
+            missing += 1
+            data.setdefault("not_found", []).append(rcl)
+            continue
+        rec["fetched"] = today
+        data["recalls"].append(rec)
+        added += 1
+    if added or missing:
+        data["updated"] = today
+        save(args.out, data)
+    print(f"[recall] 最新 {newest:011d} 試行 {tried} 追加 {added} 無い番号 {missing} 失敗 {failed} 合計 {len(data['recalls'])}")
+    return 0
+
+
+# ---------------------------------------------------------------- カタログとの照合（数えるだけ）
+
+def catalog_jans(root: str = ROOT) -> dict[str, str]:
+    """catalogs/*.json にある 13 桁・8 桁の数字（JAN）→ カタログのファイル名。"""
+    out: dict[str, str] = {}
+
+    def walk(o, fname):
+        if isinstance(o, dict):
+            for k, v in o.items():
+                if isinstance(v, str) and k.lower() in ("jan", "code", "jan_code") and re.fullmatch(r"\d{8}|\d{13}", v):
+                    out.setdefault(v, fname)
+                walk(v, fname)
+        elif isinstance(o, list):
+            for v in o:
+                walk(v, fname)
+
+    for p in sorted(glob.glob(os.path.join(root, "catalogs", "*.json"))):
+        try:
+            with open(p, encoding="utf-8-sig") as f:
+                walk(json.load(f), os.path.basename(p))
+        except Exception as e:
+            print(f"[recall] {p} が読めない {e}", file=sys.stderr)
+    return out
+
+
+def match_catalog(recalls: list[dict], jans: dict[str, str]) -> list[tuple[str, str, str]]:
+    """(管理番号, JAN, カタログ) の一致の一覧。"""
+    return [(r["rcl"], j, jans[j]) for r in recalls for j in r.get("jan", []) if j in jans]
+
+
+def run_match(args) -> int:
+    data = load(args.recalls)
+    jans = catalog_jans()
+    hits = match_catalog(data["recalls"], jans)
+    with_jan = sum(1 for r in data["recalls"] if r.get("jan"))
+    print(f"[recall] リコール {len(data['recalls'])} 件（JAN あり {with_jan}）・カタログ JAN {len(jans)} → 一致 {len(hits)}")
+    for h in hits:
+        print("  ", *h)
+    return 0
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    sub = ap.add_subparsers(dest="cmd")
+    mp = sub.add_parser("match")
+    mp.add_argument("--recalls", default=DEFAULT_OUT)
+    ap.add_argument("--limit", type=int, default=100)
+    ap.add_argument("--interval", type=float, default=3.5)
+    ap.add_argument("--timeout", type=float, default=60)
+    ap.add_argument("--out", default=DEFAULT_OUT)
+    ap.add_argument("--save-html", default="")
+    args = ap.parse_args(argv)
+    args.interval = max(3.0, args.interval)
+    try:
+        return run_match(args) if args.cmd == "match" else run(args)
+    except SystemExit:
+        raise
+    except Exception as e:  # ほかの工程を止めない
+        print(f"[recall] 予期しない失敗（前回の JSON のまま）: {type(e).__name__}: {e}", file=sys.stderr)
+        return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
