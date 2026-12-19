@@ -1903,18 +1903,23 @@ def _form_list(head, unit_label, unit, rows, pre, series=False) -> str:
 
 def _sub_tops(tops, pre) -> str:
     """まとまりのページの先頭の 1 行の結論。下の「安い順」の表（_form_list）ごとの 1 位を、表と同じ単価・単位で出す。
-    表ごとに単位・数え方がそろっているので、表をまたいで 1 位は決めない。表が 4 つ以上あるページは長くなるので出さない（表を見てもらう）"""
+    表ごとに単位・数え方がそろっているので、表をまたいで 1 位は決めない。表が 4 つ以上あるページは長くなるので、
+    先頭の表の 1 位だけを、先頭の表であることと、表をまたいで比べていないことを添えて出す"""
     from .capsules import SHIP
-    if not tops or len(tops) > 3:
+    if not tops:
         return ""
-    out = ""
-    for head, pl, unit, (cg, s, v) in tops:
+    out, n = "", len(tops)
+    for head, pl, unit, (cg, s, v) in tops[:1] if n > 3 else tops:
         b = s["box"]
         amount = f'{round(b["cups"] * 1000)}g' if cg["unit"] == "kg" and b["cups"] < 1 else _qty(b["cups"], cg["unit"])
         row = {"href": f'{pre}{cg["dir"]}/{s["fl"]["id"]}/index.html', "name": s["fl"]["name"] if len(s["fl"]["name"]) > 8 else f'{cg["hub_name"]} {s["fl"]["name"]}', "per": _pc(v), "unit": unit,
                "total": f'{yen(b["price"])}（{amount}分{f"・{b["boxes"]}{s["pk"]}まとめ" if b["boxes"] > 1 else ""}）', "shop": b["shop"],
                "free": b["shipping"] == 2, "ship": SHIP.get(b["shipping"], SHIP[1])[0]}
-        out += design.cheapest_line(row, f'{head + "の" if len(tops) > 1 else ""}きょうの{pl}あたりの最安', design.when([b["last_seen"]]))
+        if n > 3:
+            out += design.cheapest_line(row, f'{head}（下の{n}つの表の 1 つめ）のきょうの{pl}あたりの最安', design.when([b["last_seen"]]),
+                                        f'表をまたいだ順位は付けていません。ほかの{n - 1}つの表の 1 位は下の表で。')
+        else:
+            out += design.cheapest_line(row, f'{head + "の" if n > 1 else ""}きょうの{pl}あたりの最安', design.when([b["last_seen"]]))
     return out
 
 
