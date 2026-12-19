@@ -941,13 +941,21 @@ def _asof(stamps) -> str:
     return f'<span class="muted small">{e(w)}</span>' if w else ""
 
 
+def _offer_line(it, cat) -> str:
+    """カードの最安単価の下に出す、その出品の容量・値段・送料（例「2TB 36,080円・送料込」）。容量か値段が無ければ何も出さない"""
+    cap = capacity_label(it["capacity_gb"], it["mah"], cat["metric"])
+    if not it["last_price"] or not cap or cap == "-":
+        return ""
+    return f'<span class="small">{e(cap)} {yen(it["last_price"])}・{"送料込" if it["postage_included"] else "送料別"}</span>'
+
+
 def _cat_card(cat, enriched, pre="") -> str:
     """カテゴリのカード（最安単価と追跡数）。pre は href の前に付ける相対パス"""
     xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
     ups = sorted([x for x in xs if x["up"]], key=lambda x: x["up"])
     best = ups[0] if ups else None
     best_html = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b>'
-                 f'<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span>{_asof([best["it"]["last_seen"]])}</div>') if best else ""
+                 f'{_offer_line(best["it"], cat)}<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span>{_asof([best["it"]["last_seen"]])}</div>') if best else ""
     pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)  # 写真は、写真のある商品のうち単価がいちばん安いもの
     if cat.get("kinds"):  # 種類があるカテゴリは、種類をまたいだ1位を出さず、種類ごとの最安単価を出す
         lines, stamps = [], []
@@ -1344,7 +1352,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
         ks = by[k["id"]]
         ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
         best = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b>'
-                f'<span class="small">{e(capacity_label(ups[0]["it"]["capacity_gb"], ups[0]["it"]["mah"], cat["metric"]))} {yen(ups[0]["it"]["last_price"])}・{"送料込" if ups[0]["it"]["postage_included"] else "送料別"}</span>'
+                f'{_offer_line(ups[0]["it"], cat)}'
                 f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
         pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
         cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
