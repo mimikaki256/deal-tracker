@@ -66,7 +66,7 @@ def fetch(url: str, timeout: float) -> tuple[int, str]:
 
 LIST = BASE + "/result/index.php"
 LIST_ROW = re.compile(r'detail\.php\?rcl=(\d{11})[^"]*"[^>]*>([^<]+)</a>')
-MOBILE_BATTERY = (r"モバイルバッテリー|モバイル充電器|リチウム(?:イオン)?(?:電池|バッテリー)内蔵(?:型)?(?:の)?充電器"
+MOBILE_BATTERY = (r"モバイル[・･]?バッテリー|モバイル(?:充電器|電源)|リチウム(?:イオン)?(?:電池|バッテリー)内蔵(?:型)?(?:の)?充電器"
                   r"|ポータブル(?:電源|バッテリー|充電器)|携帯(?:用)?(?:充電器|バッテリー)|パワーバンク|power ?bank")
 
 
