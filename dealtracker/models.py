@@ -193,11 +193,37 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         hidden = sum(1 for _, _, sm in ps if sm) < 2 or m["key"] not in reps
         write(f"{u}index.html",
               page(conf, f'{m["body"]} に使える純正の消耗品（{kinds}）と最安値', body, 3,
-                   f'{series.split("、")[0]}の {m["body"]} に使える純正の消耗品（{names}）の今日の最安値と単価、まとめ買いの最安がわかります。', updated,
+                   model_desc(series.split("、")[0], m["body"], names, ps), updated,
                    [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=hidden))
         if not hidden:
             urls.append(u)
     return urls
+
+
+DESC_MAX = 120  # description の目安の字数（BACKLOG 0aim）
+
+
+def model_desc(series: str, body: str, names: str, ps: list[tuple]) -> str:
+    """型番ごとのページの description。120 字以内ならこれまでどおり品番を全部並べる。
+
+    長いときだけ、種類（compat の kind）ごとに「インク5種（品番ほか）」とまとめ、まだ長ければ例の品番を外し、最後に系列名を外す。
+    品番はカタログの name をそのまま使い、途中で切らない
+    """
+    tail = "の今日の最安値と単価、まとめ買いの最安がわかります。"
+    d = f"{series}の {body} に使える純正の消耗品（{names}）{tail}"
+    if len(d) <= DESC_MAX:
+        return d
+    groups: dict = {}
+    for x, fl, _ in ps:
+        groups.setdefault(x["kind"], []).append(fl["name"])
+    for ex in (True, False):
+        part = "・".join(f"{k}{len(v)}種（{v[0]}ほか）" if len(v) > 1 and ex else f"{k}{len(v)}種" if len(v) > 1
+                         else f"{k}（{v[0]}）" if ex else k for k, v in groups.items())
+        for head in (f"{series}の {body}", body):
+            d = f"{head} に使える純正の{part}{tail}"
+            if len(d) <= DESC_MAX:
+                return d
+    return d
 
 
 def kinds_text(rows: list[dict], n: int = 4) -> str:
