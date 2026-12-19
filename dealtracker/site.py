@@ -967,7 +967,7 @@ def _cat_card(cat, enriched, pre="") -> str:
         best_html = (f'<div class="cprice"><span class="muted small">最安単価</span>'
                      + "".join(f'<span class="small">{ln}</span>' for ln in lines) + _asof(stamps) + '</div>') if lines else ""
     return (f'<a class="card crow" href="{pre}{cat["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
-            f'<div class="cmain"><h3>{e(cat["name"])}</h3><p class="muted small">{len(xs)}商品を追跡中</p></div>{best_html}</a>')
+            f'<div class="cmain"><h3>{e(cat["name"])}</h3><p class="muted small">{f"{len(xs)}商品を追跡中" if xs else "現在、取得できた出品はありません"}</p></div>{best_html}</a>')
 
 
 def _catalog_card(cg, caps, pre="") -> str:
@@ -1356,7 +1356,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                 f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
         pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
         cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
-                  f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{len(ks)}商品を追跡中</p></div>{best}</a>')
+                  f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{f"{len(ks)}商品を追跡中" if ks else "現在、取得できた出品はありません"}</p></div>{best}</a>')
         tables = _grouped_tables(ks, cat, 1, limit=5, h="h3", conf=conf)
         secs += (f'<h2 id="{k["id"]}">{e(k["name"])}</h2><p class="muted small">{e(k["desc"])}</p>'
                  f'{_picks_html(conf, cat, k["id"], ks, 1, h=3)}'
