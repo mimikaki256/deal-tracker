@@ -175,6 +175,24 @@ def _labelled(lines: list[str], pat: re.Pattern) -> list[str]:
     return [v for v in out if v]
 
 
+# 値が空のラベルだけの行（「型番」「色、型番：」）。値は次の行から、型番らしい語を含む短い行が続くあいだ
+LABEL_MODEL_ALONE = re.compile(r"^[■●◆・【\[(（]?\s*(?:[^\s:：、]{1,4}、)?" + _MODEL_WORDS + r"[】\])）]?\s*[:：]?\s*$")
+
+
+def _block_after_label(lines: list[str]) -> list[str]:
+    out, on = [], False
+    for raw in lines:
+        st = raw.strip()
+        if LABEL_MODEL_ALONE.match(st):
+            on = True
+            continue
+        if on and len(st) <= 40 and not ANY_LABEL.match(st) and CODE.search(st) and not re.search(r"\d{4}年|台", st):
+            out.append(st)
+            continue
+        on = False
+    return out
+
+
 def _table_column(lines: list[str], word: str) -> list[str]:
     """見出し行（「品名  型番  JANCD ...」）とタブ区切りの行からなる表の、その列の値。"""
     out, col = [], None
@@ -208,7 +226,10 @@ def parse_target(text: str) -> dict:
     # 丸数字などを崩さないよう、全角の数字・英字・記号だけ半角にする（NFKC は ①→1 になるので使わない）
     norm = text.translate(_ZEN)
     lines = [ln.rstrip() for ln in norm.splitlines() if ln.strip()]
-    models = _labelled(lines, LABEL_MODEL) + _table_column(lines, "型番") + _table_column(lines, "品番")
+    lab = _labelled(lines, LABEL_MODEL)
+    # 値が次の行に字下げで続く形は _labelled が拾っているので、そこに無い行だけ足す
+    models = (lab + [v for v in _block_after_label(lines) if not any(v in m for m in lab)]
+              + _table_column(lines, "型番") + _table_column(lines, "品番"))
     periods = _labelled(lines, LABEL_PERIOD) + _table_column(lines, "販売期間")
     codes: list[str] = []
     for v in models:
