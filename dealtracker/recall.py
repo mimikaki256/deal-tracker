@@ -177,6 +177,21 @@ def catalog_items(root=CATALOG_DIR) -> dict:
     return out
 
 
+def _by_year(chunk: list[dict], detail) -> str:
+    """区分のページの行を対応開始年の見出しで区切る（新しい順のまま）。年が 2 つ以上あれば、頭に年への飛び先を出す。
+    件数はこのページに載っている分。"""
+    years: dict = {}
+    for r in chunk:
+        years.setdefault(str(r.get("start_date", ""))[:4] or "不明", []).append(r)
+    if len(years) < 2:
+        return "".join(row(r, detail=detail(r)) for r in chunk)
+    nav = ('<nav class="subtoc" aria-label="対応開始年">' + "".join(
+        f'<a href="#y{y}">{e(y)}{"" if y == "不明" else "年"}</a>' for y in years) + '</nav>')
+    return nav + "".join(
+        f'<h2 id="y{y}">{e(y)}{"" if y == "不明" else "年"}<span class="muted small">（{len(xs)}件）</span></h2>'
+        + "".join(row(r, detail=detail(r)) for r in xs) for y, xs in years.items())
+
+
 def detail_path(r: dict) -> str:
     return f'{TOP}/{slug_of(r)}/r{r["rcl"]}/'
 
@@ -344,7 +359,7 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
                     + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>'
-                    + pager + "".join(row(r, detail=dl(r, r_)) for r in chunk) + pager
+                    + pager + _by_year(chunk, lambda r: dl(r, r_)) + pager
                     + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
             desc = (f"{name}のリコール情報{len(xs)}件を対応開始日の新しい順に掲載。リコールの理由・対応方法・型番・JANと、"
