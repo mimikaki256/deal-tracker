@@ -829,6 +829,25 @@ def _title_name(cat: dict, fl: dict) -> str:
     return name
 
 
+ITEM_TITLE_MAX = 48  # 商品ページの title（サイト名を除く）がこの字数を超えるときだけ、下の順に縮める（BACKLOG 0aim）
+
+
+def _item_title(cat: dict, fl: dict) -> str:
+    """商品ページの title。長いときは、意味の変わらない所から縮める：
+    1. 「Épure（エピュア）」のような、英字の名前の読みがなの括弧を外す（同じ名前の言い直し）
+    2. 「最安値・100mLあたりの価格」の「の価格」を外す（検索の言い方「最安値」「100mLあたり」は残す）
+    容量・入り数・香り・つめかえ用など、同じカタログの別商品と区別する語は消さない"""
+    tpl = cat["text"]["item_title"]
+    name = _title_name(cat, fl)
+    t = tpl.format(name=name)
+    if len(t) > ITEM_TITLE_MAX:
+        name = re.sub(r"(?<=[A-Za-z0-9À-ÿ:.!])[（(][ァ-ヴー・ｰ　 ]+[）)] ?", " ", name).strip()
+        t = tpl.format(name=name)
+    if len(t) > ITEM_TITLE_MAX:
+        t = re.sub(r"(あたり)の価格$", r"\1", t)
+    return t
+
+
 def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     if sku.get("loose") and sku["units"] == 1 and cat["unit"] in COUNT_UNITS:  # 1本・1缶が単位のもの（「1缶1本」とは書かない）
         return f"{cat['unit']}数は出品ごと" + sku.get("note", "")
@@ -1237,7 +1256,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
-              page(conf, tx["item_title"].format(name=_title_name(cat, fl)), body, 2,
+              page(conf, _item_title(cat, fl), body, 2,
                    _item_desc(cat, fl, box, pk, today), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
                    noindex=len(offers) <= THIN_OFFERS, ld=_product_ld(cat, fl, offers, box, img)))
