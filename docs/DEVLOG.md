@@ -11,6 +11,7 @@
 - まとめ役：/catfood-hikaku/ にメディファス（成猫用 4・シニア猫用 1）を追加し、title を「ドライキャットフード 100gあたりの最安値 ブランド比較（AllWell・銀のスプーン・メディファスほか）」に、紹介文・description にブランド名。config で beautypro-cat をキャットフードのまとまりとドライフードの形に。
 - 確認：本番 DB（Release、13:14 取得）の写しで全体を生成（8,151 ページ）。site_check links：リンク切れ 0、お酒の誤り 0、検索向けの誤り 0、題名の重複 0。127.0.0.1:8765 で /brother-ink/ の 1 行と /catfood-hikaku/ のメディファス 5 行（70.8・78.7円/100g）を確認。新しい 29 ページで 1 行が出ている（/water-filter/・/kamipack/・/doltz-brush/ など）。beautypro-cat は Release の DB に無いので本番の取得で入る。
 - 次にやること：/kaden/model/ の description（上の方法でやり直す）、商品ページの title 48 字超 823 件（名前の上限 40 → 36 字前後、重複 0 を確認）、site.py の横断比較（_cross、/denchi/ など）の先頭に結論の 1 行と「見かた」を表の下へ。ビューティープロの低脂肪（公式の番号と合わず）・560g・2.7kg、ジップロック（公式は JavaScript で本文が出る）。作業担当にはローカルの data/prices.db（12/11 のまま）ではなく Release の DB の写しを渡す。
+- 公開：13:41 に update.yml を手動実行（run 50444659757）、成功。本番で /beautypro-cat/（306 出品）、/catfood-hikaku/ の新しい title とメディファスの行、/water-filter/・/brother-ink/ の先頭のきょうの最安の 1 行、ガジェットの商品ページの短い description を確認。
 - ユーザーへの確認事項：なし。
 
 ## 2026-12-19 12:15（JST）
