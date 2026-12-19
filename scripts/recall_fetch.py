@@ -7,6 +7,8 @@
   python scripts/recall_fetch.py [--limit 50] [--interval 3.5] [--timeout 60] [--max-seconds 300]
                                  [--out data/recalls.json] [--save-html DIR]
   python scripts/recall_fetch.py match [--recalls data/recalls.json]   # カタログ JAN との一致を数える
+  python scripts/recall_fetch.py list [--category 2] [--pages 2] [--match 正規表現] [--min-rcl N] [--max-fetch 40]
+      # 区分の検索結果（掲載日の新しい順・60 件ずつ）から件名が --match に合う管理番号を拾い、詳細ページを取る
 
 - 新しい管理番号だけ取る（recalls.json にある番号・「無い」と記録した番号は取らない）。
 - トップページの新着から最新の管理番号を知り、取ってある番号の手前まで新しい番号を 1 回 --limit 件まで取る。
@@ -18,6 +20,10 @@
 - 連絡先（個人の電話番号などが入ることがある）は保存しない。対応方法・対象の特定情報の本文の電話番号・メールアドレスも、
   保存の前に省く（dealtracker/recall.py の scrub_contacts）。
 - JSON は 1 件 1 行で書く（インデントなし。差分が件ごとの行になる）。
+- list：区分の一覧（/result/index.php。1 ページ目は GET、2 ページ目からは POST の pagingHidden〔0 始まり〕）から
+  管理番号と件名を拾い、件名が --match（既定はモバイルバッテリーの言い方）に合い --min-rcl 以上の番号だけ詳細ページを取る。
+  キーワード検索（search=）は POST・GET とも 0 件か 302 になったので使わない（2026-12-20 実測）。
+  取れなかった番号は failed_list として recalls.json に残し、次回の list で先に取る。past_cursor は動かさない。
 """
 from __future__ import annotations
 
@@ -56,6 +62,37 @@ def fetch(url: str, timeout: float) -> tuple[int, str]:
         return e.code, ""
     except Exception as e:  # タイムアウト・接続エラーなど
         return 0, f"{type(e).__name__}: {e}"
+
+
+LIST = BASE + "/result/index.php"
+LIST_ROW = re.compile(r'detail\.php\?rcl=(\d{11})[^"]*"[^>]*>([^<]+)</a>')
+MOBILE_BATTERY = (r"モバイルバッテリー|モバイル充電器|リチウム(?:イオン)?(?:電池|バッテリー)内蔵(?:型)?(?:の)?充電器"
+                  r"|ポータブル(?:電源|バッテリー|充電器)|携帯(?:用)?(?:充電器|バッテリー)|パワーバンク|power ?bank")
+
+
+def fetch_list(category: str, page: int, timeout: float) -> tuple[int, str]:
+    """区分の一覧の page ページ目（0 始まり・60 件ずつ・掲載日の新しい順）"""
+    import urllib.parse
+    body = urllib.parse.urlencode({"search": "", "screenkbn": "01", "category": category, "viewCountdden": "60",
+                                   "portarorder": "2", "actionorder": "0", "pagingHidden": str(page)}).encode()
+    req = urllib.request.Request(LIST, data=body, headers={"User-Agent": UA})
+    try:
+        with urllib.request.urlopen(req, timeout=timeout) as r:
+            return r.status, r.read().decode("utf-8", "replace")
+    except urllib.error.HTTPError as e:
+        return e.code, ""
+    except Exception as e:
+        return 0, f"{type(e).__name__}: {e}"
+
+
+def list_rows(page_html: str) -> list[tuple[str, str]]:
+    """一覧のページ → [(管理番号, 件名)]（重複なし・出てきた順）"""
+    seen, out = set(), []
+    for rcl, title in LIST_ROW.findall(page_html):
+        if rcl not in seen:
+            seen.add(rcl)
+            out.append((rcl, _strip(title)))
+    return out
 
 
 def latest_numbers(top_html: str) -> list[int]:
@@ -371,6 +408,75 @@ def run(args) -> int:
     return 0
 
 
+def run_list(args) -> int:
+    """区分の一覧から件名が --match に合う番号を拾い、まだ無い番号の詳細ページを取る"""
+    data = load(args.out)
+    known = {r["rcl"] for r in data["recalls"]} | set(data.get("not_found", []))
+    pat = re.compile(args.match, re.I)
+    pages = added = missing = failed = 0
+    want: list[str] = [r for r in data.get("failed_list", []) if r not in known]
+    for pg in range(args.pages):
+        if pages:
+            time.sleep(args.interval)
+        pages += 1
+        st, body = fetch_list(args.category, pg, args.timeout)
+        rows = list_rows(body) if st == 200 else []
+        if not rows:
+            print(f"[recall] 一覧 {pg} ページ目が取れない（{st} {body[:80] if st == 0 else ''}）", file=sys.stderr)
+            break
+        for rcl, title in rows:
+            if int(rcl) >= args.min_rcl and pat.search(title) and rcl not in known and rcl not in want:
+                want.append(rcl)
+        if int(rows[-1][0]) < args.min_rcl:
+            break
+    print(f"[recall] 一覧 {pages} ページ・件名が合う未取得の番号 {len(want)}: {' '.join(want)}")
+    today = dt.date.today().isoformat()
+    fails: list[str] = []
+    for i, rcl in enumerate(want):
+        if i >= args.max_fetch:
+            fails.extend(want[i:])
+            break
+        time.sleep(args.interval)
+        pages += 1
+        st, page = fetch(DETAIL.format(rcl=rcl), args.timeout)
+        if st != 200:
+            failed += 1
+            fails.append(rcl)
+            print(f"[recall] {rcl} 失敗 {st} {page[:80] if st == 0 else ''}", file=sys.stderr)
+            if st in (403, 429, 503):
+                fails.extend(want[i + 1:])
+                break
+            continue
+        if args.save_html:
+            os.makedirs(args.save_html, exist_ok=True)
+            with open(os.path.join(args.save_html, rcl + ".html"), "w", encoding="utf-8") as f:
+                f.write(page)
+        try:
+            rec = parse_detail(page, rcl)
+        except Exception as e:
+            failed += 1
+            fails.append(rcl)
+            print(f"[recall] {rcl} 読み取り失敗 {e}", file=sys.stderr)
+            continue
+        if rec is None:
+            missing += 1
+            data.setdefault("not_found", []).append(rcl)
+            continue
+        rec["fetched"] = today
+        data["recalls"].append(rec)
+        added += 1
+    if fails:
+        data["failed_list"] = sorted(set(fails), reverse=True)
+    else:
+        data.pop("failed_list", None)
+    if added or missing or fails or "failed_list" in data:
+        data["updated"] = today
+        save(args.out, data)
+    print(f"[recall] 取得 {pages} ページ 追加 {added} 無い番号 {missing} 失敗 {failed}（次回に回す {len(fails)}）"
+          f" 合計 {len(data['recalls'])}")
+    return 0
+
+
 # ---------------------------------------------------------------- カタログとの照合（数えるだけ）
 
 def catalog_jans(root: str = ROOT) -> dict[str, str]:
@@ -417,6 +523,17 @@ def main(argv=None) -> int:
     sub = ap.add_subparsers(dest="cmd")
     mp = sub.add_parser("match")
     mp.add_argument("--recalls", default=DEFAULT_OUT)
+    lp = sub.add_parser("list", help="区分の一覧から件名が合う番号を拾って取る")
+    lp.add_argument("--category", default="2", help="区分の番号（2 = 家電製品）")
+    lp.add_argument("--pages", type=int, default=2, help="一覧を何ページ（60 件ずつ）まで見るか")
+    lp.add_argument("--match", default=MOBILE_BATTERY, help="件名に合わせる正規表現（既定はモバイルバッテリー）")
+    lp.add_argument("--min-rcl", type=int, default=31300, help="この管理番号より古いものは取らない")
+    lp.add_argument("--max-fetch", type=int, default=40, help="詳細ページを取る件数の上限（残りは次回）")
+    for p in (lp,):
+        p.add_argument("--interval", type=float, default=5)
+        p.add_argument("--timeout", type=float, default=60)
+        p.add_argument("--out", default=DEFAULT_OUT)
+        p.add_argument("--save-html", default="")
     ap.add_argument("--limit", type=int, default=100, help="新しい番号を取る件数の上限")
     ap.add_argument("--past-limit", type=int, default=20, help="過去の番号を新しい順に取る件数の上限（1 回あたり）")
     ap.add_argument("--interval", type=float, default=3.5)
@@ -427,6 +544,8 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
     args.interval = max(3.0, args.interval)
     try:
+        if args.cmd == "list":
+            return run_list(args)
         return run_match(args) if args.cmd == "match" else run(args)
     except SystemExit:
         raise
