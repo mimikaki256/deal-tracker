@@ -225,8 +225,24 @@ def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
 TITLE_MIN, TITLE_MAX, DESC_MIN, DESC_MAX = 25, 48, 50, 120
 
 
+def _read_head(p: Path) -> str:
+    """ファイルの </head> より前だけを読む（全体を読むと遅いため。read_text と同じく改行は LF にそろえる）"""
+    buf = b""
+    with p.open("rb") as f:
+        while True:
+            chunk = f.read(65536)
+            buf += chunk
+            i = buf.find(b"</head>", max(0, len(buf) - len(chunk) - 6))
+            if i >= 0:
+                buf = buf[:i]
+                break
+            if not chunk:
+                break
+    return buf.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
+
+
 def _head_texts(p: Path) -> tuple[str, str, bool]:
-    head = p.read_text(encoding="utf-8").split("</head>", 1)[0]
+    head = _read_head(p)
     t = html.unescape("".join(re.findall(r"<title>(.*?)</title>", head, flags=re.S)))
     d = html.unescape("".join(re.findall(r'<meta name="description" content="([^"]*)">', head)))
     return re.sub(r"\s*\|\s*プライスログ$", "", t), d, 'name="robots" content="noindex' in head
