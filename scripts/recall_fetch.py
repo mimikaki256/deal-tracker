@@ -9,6 +9,8 @@
   python scripts/recall_fetch.py match [--recalls data/recalls.json]   # カタログ JAN との一致を数える
   python scripts/recall_fetch.py list [--category 2] [--pages 2] [--match 正規表現] [--min-rcl N] [--max-fetch 40]
       # 区分の検索結果（掲載日の新しい順・60 件ずつ）から件名が --match に合う管理番号を拾い、詳細ページを取る
+  python scripts/recall_fetch.py feature [--rcl 00000034421] [--ignore 番号,...] [--max-seconds N]
+      # 消費者庁の特集ページを 1 ページだけ取り、リンク先の番号のうち recalls.json に無いものを出す（取り込まない）
 
 - 新しい管理番号だけ取る（recalls.json にある番号・「無い」と記録した番号は取らない）。
 - トップページの新着から最新の管理番号を知り、取ってある番号の手前まで新しい番号を 1 回 --limit 件まで取る。
@@ -511,6 +513,51 @@ def run_list(args) -> int:
     return 0
 
 
+# ---------------------------------------------------------------- 特集ページとの照らし合わせ（取り込まない）
+
+FEATURE = "00000034421"  # 消費者庁の特集「モバイルバッテリー」
+FEATURE_IGNORE = "00000008211"  # 特集にあるが入れないもの（ソニー NP-F750/F550。ビデオカメラ用の電池）
+# 特集の本文（Quill の JSON を JS の文字列に入れたもの）のリンク：{"attributes":{"link":"…detail.php?rcl=N…"},"insert":"件名"}
+FEATURE_LINK = re.compile(r'detail\.php\?rcl=(\d{1,11})[^"\\]*\\*"\},\\*"insert\\*":\\*"(.*?)\\*"\}')
+
+
+def feature_links(page: str, self_rcl: str = "") -> list[tuple[str, str]]:
+    """特集ページ → [(管理番号, 件名)]（重複なし・出てきた順。特集自身の番号は除く）"""
+    seen, out = {self_rcl}, []
+    for n, title in FEATURE_LINK.findall(page):
+        rcl = n.zfill(11)
+        if rcl not in seen:
+            seen.add(rcl)
+            out.append((rcl, html.unescape(title.replace("\\/", "/")).strip()))
+    return out
+
+
+def run_feature(args) -> int:
+    """特集ページを 1 ページ取り、リンク先のうち recalls.json に無い番号を出す。何も書き換えない。
+    無い番号があっても終了コードは 0（ワークフローを止めない）。取り込むかは人が詳細ページを見て決める"""
+    data = load(args.out)
+    known = {r["rcl"] for r in data["recalls"]}
+    rcl = args.rcl.zfill(11)
+    timeout = min(args.timeout, args.max_seconds) if args.max_seconds else args.timeout
+    st, page = fetch(DETAIL.format(rcl=rcl), timeout)
+    links = feature_links(page, rcl) if st == 200 else []
+    if not links:
+        print(f"[recall] 特集 {rcl} のリンクが読めない（{st} {page[:80] if st == 0 else ''}）", file=sys.stderr)
+        return 0
+    if args.save_html:
+        os.makedirs(args.save_html, exist_ok=True)
+        with open(os.path.join(args.save_html, rcl + ".html"), "w", encoding="utf-8") as f:
+            f.write(page)
+    ignore = {x.strip().zfill(11) for x in args.ignore.split(",") if x.strip()}
+    nf = set(data.get("not_found", []))
+    miss = [(n, t) for n, t in links if n not in known and n not in ignore]
+    print(f"[recall] 特集 {rcl}：リンク {len(links)} 件・recalls.json に無いもの {len(miss)} 件"
+          f"（除外 {len(ignore & {n for n, _ in links})} 件）")
+    for n, t in miss:
+        print(f"  {n}{'（無い番号と記録済み）' if n in nf else ''} {t}  {DETAIL.format(rcl=n)}")
+    return 0
+
+
 # ---------------------------------------------------------------- カタログとの照合（数えるだけ）
 
 def catalog_jans(root: str = ROOT) -> dict[str, str]:
@@ -565,7 +612,11 @@ def main(argv=None) -> int:
     lp.add_argument("--min-rcl", type=int, default=31300, help="この管理番号より古いものは取らない")
     lp.add_argument("--max-fetch", type=int, default=40, help="詳細ページを取る件数の上限（残りは次回）")
     lp.add_argument("--max-seconds", type=float, default=0, help="この秒数を過ぎたら次の詳細ページを取らず、残りは次回（failed_list）。一覧の取得も含めて数える。0 は無制限")
-    for p in (lp,):
+    fp = sub.add_parser("feature", help="特集ページのリンク先のうち recalls.json に無い番号を出す（取り込まない）")
+    fp.add_argument("--rcl", default=FEATURE, help="特集の管理番号（既定は特集「モバイルバッテリー」）")
+    fp.add_argument("--ignore", default=FEATURE_IGNORE, help="無くても出さない番号（カンマ区切り。確かめて入れないと決めたもの）")
+    fp.add_argument("--max-seconds", type=float, default=0, help="取得の時間の上限（秒。--timeout より短ければこちらを使う）。0 は無制限")
+    for p in (lp, fp):
         p.add_argument("--interval", type=float, default=5)
         p.add_argument("--timeout", type=float, default=60)
         p.add_argument("--out", default=DEFAULT_OUT)
@@ -582,6 +633,8 @@ def main(argv=None) -> int:
     try:
         if args.cmd == "list":
             return run_list(args)
+        if args.cmd == "feature":
+            return run_feature(args)
         return run_match(args) if args.cmd == "match" else run(args)
     except SystemExit:
         raise
