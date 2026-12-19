@@ -208,6 +208,117 @@ def detail_path(r: dict) -> str:
     return f'{TOP}/{slug_of(r)}/r{r["rcl"]}/'
 
 
+# ---- 置き換えの商品（BACKLOG 0recall。まずモバイルバッテリー）
+REPL = 3              # 1 件のページに出す「置き換えの商品」の数
+_MAH = re.compile(r"(?<![\d.])(\d{1,2}[,，]?\d{3})\s*mAh", re.I)
+# 出力（W）。型番の中の W（W-07・3WAY・10440W など）を拾わないように、前が英数字・ハイフンでなく、後ろが英数字でないものだけ。5〜200W
+_WATT = re.compile(r"(?<![A-Za-z0-9\-.])(\d{1,3}(?:\.\d)?)\s*W(?![A-Za-z0-9])")
+_WIRELESS = re.compile(r"ワイヤレス|MagSafe|マグセーフ|MagGo|Qi", re.I)
+_NOT_BATTERY = re.compile(r"カイロ|ヒーター|ベスト|扇風機|ファン|ライト|バッテリー付")   # モバイルバッテリーの種類に入っている、ほかの機器（容量が同じでも置き換えにならない）
+_GENERIC = re.compile(r"モバイル[・･]?バッテリー|リチウム(?:イオン)?電池内蔵充電器|リチウム(?:イオン)?電池|充電器|パワーバンク|POWERBANK|大容量|ワイヤレス|急速|ポータブル|バッテリー|携帯|用|の")
+
+
+def _norm(s: str) -> str:
+    import unicodedata
+    return re.sub(r"[\s\-‐‑–—―−_.・･/（）()「」【】\[\]、,，]", "", unicodedata.normalize("NFKC", str(s or "")).upper())
+
+
+def battery_spec(r: dict) -> dict | None:
+    """リコールの題名・商品名・対象の特定情報から読める容量（mAh）と出力（W）。容量が読めなければ None（置き換えの商品を出さない）。
+    型番ごとに容量が違うときは大きいほう（どの型番のかわりにもなるように）"""
+    t = " ".join(str(r.get(k) or "") for k in ("title", "product", "target_info")) + " " + " ".join(str(x) for x in r.get("models") or [])
+    mah = [int(re.sub(r"[,，]", "", m)) for m in _MAH.findall(t)]
+    mah = [m for m in mah if 1000 <= m <= 50000]
+    if not mah:
+        return None
+    w = [float(x) for x in _WATT.findall(t)]
+    w = [x for x in w if 5 <= x <= 200]
+    head = " ".join(str(r.get(k) or "") for k in ("title", "product"))
+    return {"mah": max(mah), "w": max(w) if w else None, "wireless": bool(_WIRELESS.search(head))}
+
+
+def _recall_marks(rs: list[dict]) -> tuple[set, set]:
+    """モバイルバッテリーのリコールの型番（英字と数字を含む 4 字以上）と商品名（一般的な語を除いて 6 字以上・英字を含む）。
+    これに当たる出品は置き換えの商品に出さない（型番違い・シリアル番号で対象が決まるものも、広めに外す）"""
+    codes, names = set(), set()
+    for r in rs:
+        t = " ".join(str(r.get(k) or "") for k in ("title", "product", "target_info"))
+        for x in list(r.get("models") or []) + list(r.get("model_codes") or []) + re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]{3,}", t):
+            u = _norm(re.sub(r"[(（].*", "", str(x)))
+            if (len(u) >= 4 and re.search(r"[A-Z]", u) and re.search(r"\d", u)
+                    and not re.fullmatch(r"\d+(?:MAH|W|WH|V|A|MM|CM|G|KG|GB|ML)|USB\w*|TYPE\w*|PD\d*|QI\d*|\d{4}年?", u)):
+                codes.add(u)
+        for m in re.findall(r"[「：:]\s*([^」：:\n]{4,60})", t):
+            u = _GENERIC.sub("", _norm(re.sub(r"[(（][^)）]*[)）]", "", m)))
+            u = re.sub(r"\d+(?:MAH|W)|株式会社|法人番号.*|.*事業者名", "", u)
+            if len(u) >= 6 and re.search(r"(?!MAH)[A-Z]{3,}", u):
+                names.add(u)
+    return codes, names
+
+
+def _hit_recall(name: str, code: str, marks) -> bool:
+    codes, names = marks
+    n = _norm(name) + _norm(code.rsplit("_", 1)[-1] if "_" in code else "")
+    if any(c in n for c in codes if len(c) >= 5) or any(x in _GENERIC.sub("", n) for x in names):
+        return True
+    toks = {_norm(t) for t in re.findall(r"[A-Za-z0-9][A-Za-z0-9\-]{3,}", name + " " + code.rsplit("_", 1)[-1])}
+    return any(len(t) >= 5 and re.search(r"[A-Z]", t) and re.search(r"\d", t) and not re.fullmatch(r"[\d.]+(?:MAH|W|WH|V|A)|PD\d+W?|QI\d", t)
+               and any(c.startswith(t) for c in codes) for t in toks)
+
+
+def battery_offers(conf) -> tuple[list[dict], str]:
+    """プライスログのモバイルバッテリーの、いちばん新しい取得日の出品（除外語を通るもの）と、その日付。DB が無ければ空"""
+    import sqlite3
+    from .specs import name_ok
+    db = DATA_DIR / "prices.db"
+    cat = next((c for c in conf.get("categories", []) if c.get("id") == "battery"), None)
+    if not cat or not db.exists():
+        return [], ""
+    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    try:
+        last = con.execute("SELECT max(last_seen) FROM items WHERE category='battery'").fetchone()[0]
+        if not last:
+            return [], ""
+        rows = [dict(x) for x in con.execute(
+            "SELECT * FROM items WHERE category='battery' AND substr(last_seen,1,10)=? AND mah IS NOT NULL AND last_price IS NOT NULL AND affiliate_url IS NOT NULL",
+            (last[:10],))]
+    finally:
+        con.close()
+    return [x for x in rows if name_ok(cat, x["name"])], last[:10]
+
+
+def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, rel: str) -> str:
+    """モバイルバッテリーのリコール 1 件の「置き換えの商品」。仕様（容量）が読めない・条件に合う商品が無いときは空"""
+    sp = battery_spec(r)
+    if not sp or not offers:
+        return ""
+    from .site import buy_button, same_item_key, shorten_name, slug, yen
+    ok = [x for x in offers if x["mah"] >= sp["mah"] and (sp["w"] is None or (x["watts"] or 0) >= sp["w"])
+          and (not sp["wireless"] or _WIRELESS.search(x["name"])) and not _NOT_BATTERY.search(x["name"])
+          and not _hit_recall(x["name"], x["item_code"], marks)]
+    ok.sort(key=lambda x: (x["last_price"], x["item_code"]))
+    seen, pick = set(), []
+    for x in ok:
+        k, k2 = same_item_key(x), (x["shop"], x["mah"], x["watts"], x["last_price"])   # 店違いの同じ型番・同じ店の同じ仕様と値段はまとめる
+        if k not in seen and k2 not in seen:
+            seen.update((k, k2))
+            pick.append(x)
+        if len(pick) == REPL:
+            break
+    if not pick:
+        return ""
+    cond = f"容量 {sp['mah']:,}mAh 以上" + (f"・出力 {sp['w']:g}W 以上" if sp["w"] else "") + ("・ワイヤレス充電" if sp["wireless"] else "")
+    lis = "".join(
+        f'<li><a href="{rel}item/{slug(x["item_code"])}/index.html">{e(shorten_name(x["name"], 60))}</a><br>'
+        f'<b>{yen(x["last_price"])}</b>（{x["mah"]:,}mAh' + (f'・{x["watts"]:g}W' if x["watts"] else "")
+        + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
+    return ('<h2>置き換えの商品</h2>'
+            f'<p class="muted small">選び方：{e(cond)}で、消費者庁のモバイルバッテリーのリコール（{n_bat}件）の型番・商品名に当たらない、'
+            f'プライスログに載っている商品を安い順に（{e(day)} の価格。容量・出力は商品名から読み取ったもの）。後継品・交換品という意味ではありません。</p>'
+            f'<ul class="repl">{lis}</ul>')
+
+
 def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[str]:
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
@@ -221,6 +332,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[
     made = [r for r in rs if hits[r["rcl"]] or DETAIL_ALL]
     label, src, out = LABEL, source_line(got), []
     recalled = {j for r in rs for j in r.get("jan", [])}
+    bat = [r for r in rs if is_battery(r)]
+    offers, day = battery_offers(conf) if bat else ([], "")
+    marks = _recall_marks(bat)
     def short(r):
         title = scrub_contacts(_main_title(r))
         return title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
@@ -248,6 +362,8 @@ def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[
         body = (f'<h1>{e(title)}</h1>'
                 f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
+        if offers and is_battery(r):
+            body += replacement_html(r, offers, day, marks, len(bat), rel)
         hs = hits[r["rcl"]]
         if hs:
             body += ('<h2>プライスログに載っている、JAN が同じ商品</h2><ul>' + "".join(
