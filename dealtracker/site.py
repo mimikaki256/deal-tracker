@@ -1893,6 +1893,15 @@ def _form_list(head, unit_label, unit, rows, pre, series=False) -> str:
     return (f'<p class="runh"><b>{e(head)}</b><span class="muted small">{e(unit_label)}あたりの安い順</span></p><div class="run fr">{out}</div>')
 
 
+def _loose_n(s) -> int:
+    """横断比較の行の商品が「1本ごとの JAN（本数は出品ごと。capsules の loose）」なら、box の出品の本数。そうでなければ 0。
+    loose の商品は出品 1 件を 1 セットと数える（24本のケースでも boxes は 1）ので、「1本で買う」とは書けない"""
+    skus = s["fl"].get("skus") or []
+    if not skus or not all(k.get("loose") for k in skus):
+        return 0
+    return round(s["box"]["cups"] / skus[0]["units"])
+
+
 def _cross_top(x, it, top, k, per) -> str:
     """横断比較の 1 つの表（見出し）の 1 位を、ページの先頭の 1 行にする（design.cheapest_line。型番で選ぶ消耗品の一覧と同じ見せ方）。
     表ごとに単位・数え方がそろっているので、表をまたいで 1 位は決めない（表が複数なら表ごとに 1 行）。
@@ -1903,9 +1912,11 @@ def _cross_top(x, it, top, k, per) -> str:
     u, pw = x["unit"], x.get("pack_word", "パック")
     name = s["fl"]["name"] if x.get("row_label") == "item" else cg["hub_name"]
     head = it[1] if len(x["items"]) > 1 else ""
-    how = f'{o["boxes"]}{s["pk"]}のまとめ買い' if o["boxes"] > 1 else f"1{pw}で買う場合"
+    n = _loose_n(s)
+    how = (f'{n}{cg.get("count_word", "本")}入りの出品' if n > 1 else f"1{pw}で買う場合") if n else (
+        f'{o["boxes"]}{s["pk"]}のまとめ買い' if o["boxes"] > 1 else f"1{pw}で買う場合")
     row = {"href": f'../{cg["dir"]}/{s["fl"]["id"]}/index.html', "name": name, "per": per(o["per_cup"] / f * x.get("price_per", 1)),
-           "unit": re.sub(r"^1(?=\D)", "", x.get("_pl") or f"1{u}"), "total": f'{yen(o["price"])}（{round(o["cups"] * f, 3):g}{u}分）',
+           "unit": re.sub(r"^1(?=\D)", "", x.get("_pl") or f"1{u}"), "total": f'{yen(o["price"])}（{f"{n}{cg.get("count_word", "本")}・" if n else ""}{round(o["cups"] * f, 3):g}{u}分）',
            "shop": o["shop"], "free": o["shipping"] == 2, "ship": SHIP.get(o["shipping"], SHIP[1])[0]}
     return design.cheapest_line(row, f'{head + "の" if head else ""}きょうの最安（{how}）', design.when([o["last_seen"]]))
 
@@ -1930,6 +1941,8 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
         def per(v):
             return f"{v:,.0f}" if v >= 100 else f"{v:.1f}"
         sections, n_rows, no_single, tops = "", 0, False, ""
+        # 本数が出品ごとの商品（ケース・ばら売りを 1 出品として数える）だけのページ：列は「いちばん安い出品」の 1 つにし、本数を出す
+        loose = all(_loose_n(s) for it in x["items"] for _, s in _cross_rows(have, u, it)[0])
         for it in x["items"]:
             fid, fname = it[:2]
             rows, k = _cross_rows(have, u, it)
@@ -1960,11 +1973,15 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                        else '<div class="noimg" style="width:48px;height:48px"></div>')
                 trs += (f'<tr><td class="num">{i}</td><td class="thumb">{pic}</td><td><a href="{href}"><b>{e(head)}</b></a>'
                         f'<div class="muted small">{e(sub)}</div>{_amz_mini(conf, cg, s)}</td>'
-                        + (f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>' if box else '<td class="num">―</td>')
+                        + (f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{_loose_n(s)}{e(cg.get("count_word", "本"))}（{float(box["cups"]):g}{e(u)}分） {yen(box["price"])}</div></td>'
+                           f'<td class="num">{s["n"]}</td></tr>' if loose else
+                        (f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>' if box else '<td class="num">―</td>')
                         + '<td class="num">' + (f'{per(bulk["per_cup"] * pp)}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
-                        + f'</td><td class="num">{s["n"]}</td></tr>')
+                        + f'</td><td class="num">{s["n"]}</td></tr>'))
+            cols = (f'<th>いちばん安い出品<br>（{pl}あたり）</th>' if loose else
+                    f'<th>1{pw}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th>')
             sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th></th><th>{"商品" if x.get("row_label") == "item" else "シリーズ"}</th>'
-                         f'<th>1{pw}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th><th>出品数</th></tr></thead>'
+                         f'{cols}<th>出品数</th></tr></thead>'
                          f'<tbody>{trs}</tbody></table></div>')
         if not n_rows:
             continue
@@ -1975,8 +1992,9 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
 {tops}<nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
 {sections}
 <div class="summary"><b>見かた</b><ul>
-<li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、{pl}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
-<li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。{f"1{pw}だけの出品が今日は見つからない商品は、左の列を「―」にして、まとめ売りの最安だけを出しています。" if no_single else ""}</li>
+{f"<li>「いちばん安い出品」は、その商品の出品（24本のケースや12本のセットなど、本数は出品ごと）のうち、{pl}あたりがいちばん安いものです。下の小さな字は、その出品の本数・合計の容量・値段です。</li>" if loose else
+ f"""<li>「1{pw}で買う最安」は、{x.get("pack_note") or f"そのシリーズで1{pw}だけ買うときに、{pl}あたりがいちばん安い出品です（本数の多いパックほど安くなりがちです）"}。</li>
+<li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。{f"1{pw}だけの出品が今日は見つからない商品は、左の列を「―」にして、まとめ売りの最安だけを出しています。" if no_single else ""}</li>"""}
 <li>{x.get("note") or f"{pl}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
 <h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
