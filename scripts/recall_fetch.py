@@ -191,6 +191,14 @@ def _table_column(lines: list[str], word: str) -> list[str]:
     return out
 
 
+def _balanced(c: str) -> list[str]:
+    """かっこが片側だけの語（「DLCDB19134(AC」「JD50463859)」）は、かっこで切って数字を含むところだけ残す。
+    両側そろっている語（「ABC-1(W)」）はそのまま。"""
+    if c.count("(") == c.count(")") and not c.startswith(")"):
+        return [c]
+    return [x for x in re.split(r"[()]", c) if re.search(r"\d", x)]
+
+
 def parse_target(text: str) -> dict:
     """対象の特定情報 → 型番・JAN・販売期間。書いてあるとおりの文字列を残す（推測で補わない）。
 
@@ -205,9 +213,10 @@ def parse_target(text: str) -> dict:
     codes: list[str] = []
     for v in models:
         for c in CODE.findall(re.sub(r"https?://\S+|[\w.-]+\.(?:com|jp|net)\S*", " ", v)):
-            c = c.strip("-./")
-            if len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes:
-                codes.append(c)
+            for c in _balanced(c):
+                c = c.strip("-./")
+                if len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes:
+                    codes.append(c)
     jan, jan_ng = [], []
     has_jan_word = re.search(r"JAN|バーコード|EAN", norm, re.I) is not None
     for m in re.finditer(r"(?<!\d)(\d[\d\- ]{6,16}\d)(?!\d)", norm):
