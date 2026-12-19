@@ -1393,6 +1393,12 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         top = design.answer(main, [row(s) for s in xs[1:3]],
                             design.spark([(h["date"], h["min_price"]) for h in hs], f'この商品の{pl}あたりの最安{"（まとめ買いを含む）" if xs[0]["bulk"] else ""}'),
                             design.when([xs[0]["box"]["last_seen"]]))
+    elif xs:  # 型番で買う物が決まる消耗品など：大きなカードは出さず、最安を 1 行だけ（型番で確かめる注意を添える）
+        o = xs[0]["box"]
+        top = design.cheapest_line(
+            row(xs[0]), f'きょうの{pl}あたりの最安' + (f'（{o["boxes"]}{xs[0]["pk"]}のまとめ買い）' if o["boxes"] > 1 else f'（1{xs[0]["pk"]}で買う場合）'),
+            design.when([o["last_seen"]]),
+            "使える物は本体の型番で決まります。下の入力欄か表で、使える物を確かめてから選んでください。" if cat.get("compat") or cat.get("compatible") else "")
     # 説明文は比べる表の下に置くので、たたまずに見せる（読む人は表を見たあとに読む）
     intro = f'<p>{tx["hub_intro"]}</p>'
     # 「購入・使用していません」はフッターにも同じことが書いてあるので、一覧ページの注記からは外す

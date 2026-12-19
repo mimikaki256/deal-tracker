@@ -118,6 +118,13 @@ def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
             + '</div>')
 
 
+def cheapest_line(x: dict, label: str, asof: str = "", note: str = "") -> str:
+    """一覧ページの先頭の 1 行の結論（大きなカードを出さないページ用）。x は answer の main と同じ形。note は注意（型番で確かめる など）"""
+    return (f'<p class="ans1"><b>{e(label)}</b>：<a href="{e(x["href"])}">{e(x["name"])}</a> <b>{x["per"]}円/{e(x["unit"])}</b>'
+            f'（{e(x["total"])}・{e(x["shop"])}・{ship(x)}）' + (f'<span class="muted small">　{e(asof)}</span>' if asof else "")
+            + (f'<br><span class="muted small">{e(note)}</span>' if note else "") + '</p>')
+
+
 def hub_meta(items: int, ships: list[int], per_label: str) -> str:
     """一覧ページの見出しの下の 1 行：比べている商品数・出品数と、送料の扱い。
     ships は出品ごとの送料の区分（2＝送料無料・3＝条件付き送料無料・それ以外＝送料別。capsules.SHIP と同じ）"""
