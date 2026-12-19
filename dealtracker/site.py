@@ -284,7 +284,8 @@ def build(con, conf, today: str, updated: str) -> int:
         })
 
     heads = _guide_heads()
-    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
+    kin = _form_kin(conf)
+    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_, kin), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
     count = 0
 
     # リコール情報（/recall/。BACKLOG 0recall）。data/recalls.json が無い・壊れているときはページを作らず、フッターのリンクも出さない。
@@ -1093,7 +1094,21 @@ def _guide_side(heads, g, toc, cat) -> str:
                + '</div>' if others else "") + '</aside>')
 
 
-def _with_guides(heads, rel, html_) -> str:
+def _form_kin(conf) -> dict:
+    """カタログ id → 同じ「形」（config の groups[].sections[].subs[].forms[].ids）に入っているほかのカタログ id。
+    ガイドの無いカタログに、同じ種類の商品のガイドを受け継がせるのに使う（種類が違うカタログには広げない）"""
+    kin = {}
+    for g in conf.get("groups", []):
+        for s in g.get("sections", []):
+            for sub in s.get("subs", []):
+                for f in sub.get("forms") or []:
+                    ids = f.get("ids", [])
+                    for i in ids:
+                        kin.setdefault(i, []).extend(x for x in ids if x != i and x not in kin[i])
+    return kin
+
+
+def _with_guides(heads, rel, html_, kin=None) -> str:
     """一覧ページなら、見出し（h1）と最初の説明文のすぐ下に、該当する選び方ガイドへのリンクを入れる"""
     parts = rel.split("/")
     if parts[0] in ("item", "guide", "index.html") or parts[-1] != "index.html":
@@ -1103,7 +1118,11 @@ def _with_guides(heads, rel, html_) -> str:
     top = parts[0]
     if top == "use" and len(parts) == 3:  # 用途別ページ：その用途のカテゴリのガイド
         top = next((u["category"] for u in USES if u["id"] == parts[1]), top)
-    bar = _guide_bar(_guides_for(heads, top), "../" * (len(parts) - 1))
+    gs = _guides_for(heads, top)
+    if not gs and kin and top in kin:  # ガイドの無いカタログ：同じ形（同じ種類の商品）のカタログのガイドを受け継ぐ
+        got = {g["slug"]: g for k in kin[top] for g in _guides_for(heads, k)}
+        gs = sorted(got.values(), key=lambda g: (not g["main"], g["slug"]))[:3]
+    bar = _guide_bar(gs, "../" * (len(parts) - 1))
     sib = re.search(r'<h2>[^<]*のほかの商品</h2><ul class="mxs sibs">', html_) if bar and len(parts) == 3 else None
     if sib:  # カタログの商品ページ：「今日の答え」を押し下げないよう、同じシリーズのほかの商品の手前に出す
         return html_[:sib.start()] + bar + html_[sib.start():]
