@@ -1308,8 +1308,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     sibs = sorted([f for f in cat["items"] if cur.get(f["id"])], key=lambda f: gorder.get(f["group"], 99))
 
     def sib_html(fid):
-        i = next(i for i, f in enumerate(sibs) if f["id"] == fid)
-        xs = _sib_pick(sibs, i)
+        # リンク先は検索に出す商品ページだけ（出品が THIN_OFFERS 件以下の noindex のページは一覧からたどれるので、ここには出さない）
+        pool = [f for f in sibs if f["id"] == fid or len(cur[f["id"]]) > THIN_OFFERS]
+        i = next(i for i, f in enumerate(pool) if f["id"] == fid)
+        xs = _sib_pick(pool, i)
         if not xs:
             return ""
 
