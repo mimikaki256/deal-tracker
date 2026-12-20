@@ -4,7 +4,7 @@
   シンボルマークは除く）。出典を書けば加工・商用利用できる。ページには出典と「加工して作成」を書く（recall.source_line）。
 - 同じサイトは「他のウェブサイト中に組み込まれるようなリンク設定」を禁じているので、画像は直接リンクせず、ここで保存する。
 - 写真の URL は /images/rci/img/product/<管理番号>_1.jpg（詳細ページの 1 枚目。型式が複数あっても 1 枚目を代表にする。ユーザーの指示 2026-12-20）。
-- 写真の無いリコールは data/recall_img/none.txt に書き、次からは取りにいかない。
+- 写真の無いリコール（403・404 が返る）は data/recall_img/none.txt に書き、次からは取りにいかない。
 - 応答の遅いサイトなので、数秒おきに少しずつ（--limit 件・--max-seconds 秒まで）。
 
 使い方: python scripts/recall_images.py [--limit 40] [--interval 3] [--timeout 60] [--max-seconds 240]
@@ -65,7 +65,7 @@ def main() -> int:
             with urllib.request.urlopen(urllib.request.Request(URL.format(rcl=rcl), headers={"User-Agent": UA}), timeout=a.timeout) as res:
                 raw, ctype = res.read(), res.headers.get("Content-Type", "")
         except urllib.error.HTTPError as x:
-            if x.code == 404:
+            if x.code in (403, 404):  # 写真の無いリコールは 403 が返る（詳細ページにも写真が無い。2026-12-20 実測）
                 none.add(rcl)
                 miss += 1
                 continue
