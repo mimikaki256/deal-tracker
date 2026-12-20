@@ -779,9 +779,11 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
                 if same else "記録する商品が変わったため、変化率は出していません")
         else:
             note = f"{(b - a) / a * 100:+.1f}%"
+        # 狭い画面（600px 以下）は幅 360 で描いた図に替える（幅 680 の図を縮めると軸の数字が 5px ほどになり読めない）
         out += (head + f'<p class="small">{ul}あたりの最安：{d0[5:].replace("-", "/")} {_pc(a)}円 → '
                 f'<b>{d1[5:].replace("-", "/")} {_pc(b)}円</b>（{note}）</p>'
-                f'<figure class="diagram">{chart_svg(series, h=160, dec=1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
+                f'<figure class="diagram">{chart_svg(series, h=160, dec=1).replace("class=\"chart\"", "class=\"chart chart-pc\"", 1)}'
+                f'{chart_svg(series, w=360, h=160, dec=1).replace("class=\"chart\"", "class=\"chart chart-sp\"", 1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
                 f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
     if not drawn:  # 全部の見出しが 2日分に満たないときは、節も目次の項目も出さない
         return ""
