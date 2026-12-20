@@ -333,9 +333,15 @@ def _model(w: str) -> bool:
     return bool(_MODEL.fullmatch(w)) and not _NOT_MODEL.fullmatch(w)
 
 
+def _maker(w: str) -> bool:
+    """商品名の先頭の語がメーカー名らしいか（型番・容量などの数字・「モバイルバッテリー」などの一般名・売り文句でない短い語）"""
+    return (len(w) <= 12 and not re.search(r"\d", w) and not _FILLER.fullmatch(w)
+            and not re.search(r"バッテリー|電源|充電|パワーバンク|[（()）]", w))
+
+
 def _fit(s: str, limit: int) -> str:
     """limit 字に収める。長いときは、(1) 売り文句・対応機種の語を後ろから落とし、(2) それでも切れる位置より後ろに型番
-    （とその直前の英大文字のメーカー名）があれば前に出してから、語の切れ目で切る。読者が「何の商品か」（メーカー名・型番）を読めるように"""
+    （とその直前の英大文字のメーカー名）があれば先頭のメーカー名の後ろ（無ければ先頭）に出してから、語の切れ目で切る。読者が「何の商品か」（メーカー名・型番）を読めるように"""
     if len(s) <= limit:
         return s
     ws = s.split()
@@ -358,8 +364,11 @@ def _fit(s: str, limit: int) -> str:
             if i and re.fullmatch(r"[A-Z]{3,}", ws[i - 1]) and not _COMMON_CAPS.fullmatch(ws[i - 1]) and i - 1 not in move:
                 move.append(i - 1)
             move.append(i)
-    if move:
-        ws = [ws[j] for j in move] + [w for j, w in enumerate(ws) if j not in move]
+    if move:   # 先頭がメーカー名（とその読み「(モッテル)」）なら、その後ろに入れる（「メーカー名 → 型番 → 残り」）
+        rest = [w for j, w in enumerate(ws) if j not in move]
+        k = int(bool(rest) and _maker(rest[0]) and not any(not _model(ws[j]) for j in move))
+        k += int(k < len(rest) and k == 1 and rest[1][:1] in "(（")
+        ws = rest[:k] + [ws[j] for j in move] + rest[k:]
     s = " ".join(ws)
     if len(s) <= limit:
         return s
