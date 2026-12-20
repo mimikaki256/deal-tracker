@@ -3,6 +3,14 @@
 自動開発タスクが、1工程ごとに先頭へ追記する（新しいものが上）。
 書式：`## YYYY-MM-DD HH:MM（JST）` ＋ やったこと／確認したこと／次にやること／ユーザーへの確認事項（あれば）
 
+## 2026-12-20 23:49（JST）
+- 体制：作業担当 3 人（充実度 1〔担当1〕・SEO 1〔担当2〕・満足度 1〔担当3〕）を 23:53 ごろに起動。担当2 が早く終わったので 2 回追加で依頼。この回 8 工程（担当1 1・担当2 4・担当3 1・まとめ役 2〔config の新カタログ・本番の /portable-power/ 375px 点検〕）。カタログ 423 → 424（+1）、JAN 4,333 → 4,336（+3）。Yahoo は担当1 8 リクエスト（429 なし）。作業担当には本番の最新 DB（Releases、23:50 取得）の写しを渡した。
+- 担当1（充実度）：新カタログ /sukkiri-room-premium/（アース製薬 お部屋のスッキーリ！ プレミアムリッチパルファム 400mL：ロマンスピンク 4901080083210・イノセントホワイト 4901080083319・リュクスパープル 4901080698117）。公式 earth.jp/products/sukki-ri-room-premium-richparfum-*/ で 400mL と og:image の画像名の JAN、Yahoo の 400ML 表記の多数一致 16/18・25/29・15/15。採用の無作為 40・除外 16 件（全件）を目視し誤りなし。きょうの最安 ロマンスピンク 71.5円/100mL（286円）。広い空間用・消臭力・ブルーレット／サワデーは時間切れ。担当1 は Yahoo を呼ぶため .env を worktree に一時コピーして削除した（値は表示していない）。
+- 担当2（SEO）：48 字超の商品 57 件に title_name（kireikirei・kireikirei-conditioning・bluelet-ex・bluelet-liquid・bluelet-stampy・joy-jokin・quick-rich・soflan・body-soap・grandeli・doltz-brush・hadakara。「薬用」「フレグランス」「トリートメント イン」など。香り・容量・つめかえ・本体・大型・愛犬用などの区別の語は残した）。商品ページの title 48 字超 267 → 231、題名の重複 0。全件の前後を目視、h1 は name のまま。sawaday-stick の残り・ginspoon-sozai・nonio-mouthwash・systema-rinse・dish-detergent・elleair-toilet・ecorica-canon は区別の語しか残らず見送り。
+- 担当3（満足度）：カタログ側（capsules.py）も「取り寄せ」「取寄」「お取寄せ」を含む出品に印（site._tori を共用。商品ページの今日の答え・買う量ごとの最安・すべての出品の店名の横、一覧の「きょうの最安」）。最新 DB で 926 ページ・1,534 個。印の付いた行 30 件・付かない行 8 件を目視で誤りなし。比較からは外さない。
+- まとめ役：config に /sukkiri-room-premium/（部屋・衣類の消臭剤と部屋用の置き型の form）。取り込み後の HEAD の worktree で担当1 の DB の写しを使って生成：リンク切れ 0・検索向けの誤り 0・題名の重複 0。127.0.0.1:8765 を 375px で /sukkiri-room-premium/・/romancepink/・/capsule/espresso-intenso/（印 1）・/capsule/・/kireikirei/citrus-450/・/quick-rich/・/daily/home/ を確認（scrollWidth 375）。前回の宿題：本番の /portable-power/ を 375px で（scrollWidth 375、印は画面内）。衝突の印 0。
+- 次にやること：満足度＝「すべての出品」で出品名を 70 字で切っていて、取り寄せ等の語が見えない件、/capsule/ 以外の一覧の 375px 点検。SEO＝nivea-bodywash・essential・toiletmagiclean の title_name の見直し、ban-sheet（title_word が長い）・allwell（容量が自動で付く）・elleair-wet。充実度＝お部屋のスッキーリ 広い空間用、消臭力・ブルーレット・サワデーの未収録品。改善の候補：catalog_tool official が画像名の JAN（earth.jp の形式）を拾えるように。
+
 ## 2026-12-20 22:14（JST）
 - 体制：作業担当 3 人（充実度 1〔担当1〕・SEO 1〔担当2〕・満足度 1〔担当3〕）を 22:17 ごろに起動。この回 7 工程（担当1 1・担当2 3・担当3 2・まとめ役 1〔config の新カタログ〕）。カタログ 422 → 423（+1）、JAN 4,327 → 4,333（+6）。Yahoo は担当1 約 18 リクエスト（429 なし）。作業担当には本番の最新 DB（Releases、22:15 取得）の写しを渡した。
 - 担当1（充実度）：新カタログ /sukkiri-room/（アース製薬 スッキーリ！ お部屋用 400mL：カモミール 4901080655615・アロマソープ 4901080624819・ローズ 4901080655516・タバコ専用 クリーンシトラス 4901080655813・備長炭と白檀 4901080691910・キンモクセイ 4901080317117）。公式 earth.jp/products/sukki-ri-room-*/ で 400mL と画像名の JAN、Yahoo の 400ML 表記の多数一致 9/8/8/4/3/2 件。採用 40・除外 38 件を目視し、「金木犀」表記の出品が誤って外れていたのを直した。名前は公式の現行名（旧名プレシャスソープ・レディーライクローズは JAN 同じ）。きょうの最安 備長炭と白檀 50.2円/100mL。プレミアムリッチパルファム・広い空間用・ムーミン 3 種・コルク＋スティックは見送り。
