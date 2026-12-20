@@ -322,7 +322,7 @@ def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, r
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
             f'<p class="muted small">選び方：{e(cond)}で、消費者庁のモバイルバッテリーのリコール（{n_bat}件）の型番・商品名に当たらない、'
-            f'プライスログに載っている商品を安い順に（{e(day)} の価格。容量・出力は商品名から読み取ったもの）。後継品・交換品という意味ではありません。</p>'
+            f'プライスログに載っている商品を安い順に（{e(day)} の価格。容量・出力は商品名から読み取ったもの。ケーブル内蔵・AC一体型などほかの条件は比べていない）。後継品・交換品という意味ではありません。</p>'
             f'<ul class="repl">{lis}</ul>')
 
 
