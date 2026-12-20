@@ -475,6 +475,7 @@
     {
       "id": "deo-540",
       "name": "hadakara 薬用デオドラント 泡タイプ ハーバルソープの香り 本体 540ml",
+      "title_name": "hadakara デオドラント 泡タイプ ハーバルソープの香り 本体 540ml",
       "amazon_name": "hadakara 薬用デオドラント 泡タイプ 本体 540ml",
       "group": "deo",
       "note": "（1個540ml）",
@@ -503,6 +504,7 @@
     {
       "id": "deo-440",
       "name": "hadakara 薬用デオドラント 泡タイプ ハーバルソープの香り つめかえ用 440ml",
+      "title_name": "hadakara デオドラント 泡タイプ ハーバルソープの香り つめかえ用 440ml",
       "amazon_name": "hadakara 薬用デオドラント 泡タイプ つめかえ用 440ml",
       "group": "deo",
       "note": "（1個440ml）",
@@ -528,6 +530,7 @@
     {
       "id": "puremild-540",
       "name": "hadakara 薬用ピュアマイルド 泡タイプ やさしいソープの香り 本体 540ml",
+      "title_name": "hadakara ピュアマイルド 泡タイプ やさしいソープの香り 本体 540ml",
       "amazon_name": "hadakara 薬用ピュアマイルド 泡タイプ 本体 540ml",
       "group": "puremild",
       "note": "（1個540ml）",
@@ -556,6 +559,7 @@
     {
       "id": "puremild-440",
       "name": "hadakara 薬用ピュアマイルド 泡タイプ やさしいソープの香り つめかえ用 440ml",
+      "title_name": "hadakara ピュアマイルド 泡タイプ やさしいソープの香り つめかえ用 440ml",
       "amazon_name": "hadakara 薬用ピュアマイルド 泡タイプ つめかえ用 440ml",
       "group": "puremild",
       "note": "（1個440ml）",
