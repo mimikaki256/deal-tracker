@@ -1261,7 +1261,7 @@ _MODEL = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9][A-Za-z0-9.]*-[A-Za-z0-9.\-/]*[A-Z
 _NOT_MODEL = re.compile(r"(?i)^(?:usb|type|micro|uhs|pcie|ddr|gen|sdxc|sdhc|ps[345]|m\.2|wi-?fi|bd-r|dvd|cd-r|li-)|\d(?:gb|tb|mah|wh|w|v|a|mb/s|gbps|mm|cm|m)$")
 
 
-_WORD = re.compile(r"[0-9A-Za-z.\-]")
+_WORD = re.compile(r"(?:\d{1,3}(?:,\d{3})+|[0-9A-Za-z.&;#\-])+")  # 途中で切らない語（英数字の続き。「7,000」の桁区切りや「&amp;」も 1 語）
 
 
 def cut_name(name: str, limit: int) -> str:
@@ -1272,25 +1272,29 @@ def cut_name(name: str, limit: int) -> str:
     if s == full or not s.endswith("…"):
         return s
     t = s[:-1]
-    if _WORD.match(t[-1]) and _WORD.match(full[len(t)]):
-        i = len(t)
-        while i and _WORD.match(t[i - 1]):
-            i -= 1
-        u = t[:i].rstrip(" ・(（/-")
+    w = next((m for m in _WORD.finditer(full) if m.start() < len(t) < m.end()), None)
+    if w:
+        u = t[:w.start()].rstrip(" ・(（/-,:：、")
         if len(u) >= limit // 2:
             t = u
-    return t.rstrip() + "…"
+    return t.rstrip(" ,、") + "…"
 
 
 def item_title(name: str, limit: int = 39) -> str:  # 39 字：定型句「 最安値・価格推移」（9 字）を足して 48 字に収まる（BACKLOG 0seo）
     """商品ページの title に出す名前。型番で検索されるので、長い商品名を切ると型番が消えるときは、型番を先頭に出す（型番が読み取れない名前は、そのまま切る）"""
     s = cut_name(name, limit)
     full = shorten_name(name, 1000)
-    ms = [m for m in _MODEL.findall(full) if len(m) >= 7 and re.search(r"[A-Z]", m) and re.search(r"\d", m) and not _NOT_MODEL.search(m)]
-    if s == full or not ms or ms[0] in s:
+    m = _model_of(name)
+    if s == full or not m or m in s:
         return s
-    rest = cut_name(" ".join(full.replace(ms[0], " ").split()), max(8, limit - len(ms[0]) - 1))  # 型番の長さの分だけ短くして、上限を超えないように
-    return f"{ms[0]} {rest}"
+    rest = cut_name(" ".join(full.replace(m, " ").split()), max(8, limit - len(m) - 1))  # 型番の長さの分だけ短くして、上限を超えないように
+    return f"{m} {rest}"
+
+
+def _model_of(name: str) -> str:
+    """商品名の中の最初の型番（読み取れなければ空）"""
+    return next((m for m in _MODEL.findall(shorten_name(name, 1000))
+                 if len(m) >= 7 and re.search(r"[A-Z]", m) and re.search(r"\d", m) and not _NOT_MODEL.search(m)), "")
 
 
 _MODEL_WORD = re.compile(r"^(?=.*[A-Z])(?=.*\d)[A-Z0-9][A-Z0-9.\-]{5,}[A-Z0-9]$")  # 型番らしい語（大文字と数字、7 字以上。ハイフンが無いものも）
@@ -1373,8 +1377,9 @@ def _item_desc(x, st, days: int, today: str, title: str = "") -> str:
     per = f'（{unit_fmt(x["up"])}{x["cat"]["unit_label"]}）' if x["up"] else ""
     low = f'記録した{days}日分の中での最安は{yen(st["min"])}。' if st and days >= THIN_DAYS else ""
     rest = f'の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
-    name = shorten_name(it["name"], 50)
-    if title and len(name) + len(rest) > 120:
+    name = cut_name(it["name"], 50)  # 数字・型番の途中では切らない
+    model = _model_of(it["name"])
+    if title and (len(name) + len(rest) > 120 or (name.endswith("…") and model and model not in name)):  # 切って型番が消えるときも title の名前（型番が先頭）にする
         name = title
         if len(name) + len(rest) > 120:
             m = re.match(r"^(.*?)(（[^（）]*）)$", title)  # 区別の括弧書きは残し、名前の部分だけ縮める
