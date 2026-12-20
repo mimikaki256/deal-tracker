@@ -266,25 +266,32 @@ def _hit_recall(name: str, code: str, marks) -> bool:
                and any(c.startswith(t) for c in codes) for t in toks)
 
 
-def battery_offers(conf) -> tuple[list[dict], str]:
-    """プライスログのモバイルバッテリーの、いちばん新しい取得日の出品（除外語を通るもの）と、その日付。DB が無ければ空"""
+def battery_offers(conf, con=None) -> tuple[list[dict], str]:
+    """プライスログのモバイルバッテリーの、いちばん新しい取得日の出品（除外語を通るもの）と、その日付。DB が無ければ空。
+    con（sqlite3 の接続。run.py の --db で開いたもの）を渡せばそれを読み、閉じない。無ければ従来どおり data/prices.db を読み取り専用で開く"""
     import sqlite3
     from .specs import name_ok
-    db = DATA_DIR / "prices.db"
     cat = next((c for c in conf.get("categories", []) if c.get("id") == "battery"), None)
-    if not cat or not db.exists():
+    if not cat:
         return [], ""
-    con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
-    con.row_factory = sqlite3.Row
+    own = con is None
+    if own:
+        db = DATA_DIR / "prices.db"
+        if not db.exists():
+            return [], ""
+        con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
     try:
         last = con.execute("SELECT max(last_seen) FROM items WHERE category='battery'").fetchone()[0]
         if not last:
             return [], ""
-        rows = [dict(x) for x in con.execute(
+        cur = con.execute(
             "SELECT * FROM items WHERE category='battery' AND substr(last_seen,1,10)=? AND mah IS NOT NULL AND last_price IS NOT NULL AND affiliate_url IS NOT NULL",
-            (last[:10],))]
+            (last[:10],))
+        cols = [d[0] for d in cur.description]   # 渡された接続の row_factory に関係なく dict にする
+        rows = [dict(zip(cols, x)) for x in cur]
     finally:
-        con.close()
+        if own:
+            con.close()
     return [x for x in rows if name_ok(cat, x["name"])], last[:10]
 
 
@@ -319,7 +326,7 @@ def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, r
             f'<ul class="repl">{lis}</ul>')
 
 
-def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[str]:
+def detail_pages(conf, data, write, updated, items: dict | None = None, con=None) -> list[str]:
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
     全件に作る（ユーザーの決定 2026-12-20。DETAIL_ALL）。JAN がカタログの商品と一致したものは、その商品と同じ種類のほかの商品も出す。中身：リコールの内容（公式どおり）→ 一致した商品 → 同じ種類のほかの商品
@@ -333,7 +340,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None) -> list[
     label, src, out = LABEL, source_line(got), []
     recalled = {j for r in rs for j in r.get("jan", [])}
     bat = [r for r in rs if is_battery(r)]
-    offers, day = battery_offers(conf) if bat else ([], "")
+    offers, day = battery_offers(conf, con) if bat else ([], "")
     marks = _recall_marks(bat)
     def short(r):
         title = scrub_contacts(_main_title(r))
@@ -449,8 +456,8 @@ def list_box(items, rel: str) -> str:
             f'<p class="src">出典：消費者庁リコール情報サイト（{SOURCE_URL}）の情報をもとにプライスログが加工して作成。取得日 {e(_BY_JAN["updated"])}。</p></div>')
 
 
-def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
-    """リコールのページを書く。返り値 {"urls": サイトマップに入れるパス, "mod": {パス: 最終更新日}, "search": 検索の行}。
+def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict | None:
+    """リコールのページを書く。con は価格の DB の接続（無ければ data/prices.db。置き換えの商品に使う）。返り値 {"urls": サイトマップに入れるパス, "mod": {パス: 最終更新日}, "search": 検索の行}。
     データが無ければ None（何も書かない）"""
     from .site import page
     data = data if data is not None else load()
@@ -540,7 +547,7 @@ def build(conf, write, updated: str, data: dict | None = None) -> dict | None:
                        "s": f'{label[slug_of(r)]}・対応開始日 {r.get("start_date", "")}・{r.get("action", "")}',
                        "x": " ".join(dict.fromkeys(w for w in words if w.strip()))[:600], "o": 4})
 
-    for path in detail_pages(conf, data, write, updated, items):
+    for path in detail_pages(conf, data, write, updated, items, con):
         urls.append(path)
         mod[path] = got
     return {"urls": urls, "mod": mod, "search": search}
