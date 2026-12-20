@@ -329,7 +329,10 @@ def build(con, conf, today: str, updated: str) -> int:
             specs.append(("速度（商品名より）", f"最大 {it['speed']:,}MB/s"))
         if it["watts"] and cat["metric"] != "w":
             specs.append(("出力（商品名より）", f"最大 {it['watts']:g}W"))
-        specs += [("ショップ", it["shop"]), ("送料", "送料込" if it["postage_included"] else "送料別"),
+        specs += [("ショップ", it["shop"]), ("送料", "送料込" if it["postage_included"] else "送料別")]
+        if TORI_RE.search(it["name"]):
+            specs.append(("お届け", "取り寄せ（出品名より。届くまで日数がかかる場合があります）"))
+        specs += [
                   ("レビュー", f"★{it['review_avg']:.2f}（{it['review_count']:,}件）")]
         spec_html = "".join(f"<tr><th>{e(k)}</th><td>{e(str(v))}</td></tr>" for k, v in specs)
         stats_html = ""
@@ -978,6 +981,14 @@ def _offer_text(it, cat) -> str:
     return f'{e(cap)} {yen(it["last_price"])}・{"送料込" if it["postage_included"] else "送料別"}'
 
 
+TORI_RE = re.compile(r"取り?寄せ?|取寄")  # 「[取寄]」「お取り寄せ」「取り寄せ商品」「取寄せ品」など。買える出品なので外さず、印を付ける
+
+
+def _tori(name: str) -> str:
+    """出品名に取り寄せとあれば、店名・値段の横に付ける小さな印（すぐ届かない場合がある）。無ければ空"""
+    return '<span class="badge" title="取り寄せの出品。届くまで日数がかかる場合があります">取り寄せ</span>' if TORI_RE.search(name or "") else ""
+
+
 def _offer_line(it, cat) -> str:
     """カードの最安単価の下に出す、その出品の容量・値段・送料。容量か値段が無ければ何も出さない"""
     t = _offer_text(it, cat)
@@ -990,7 +1001,7 @@ def _cat_card(cat, enriched, pre="") -> str:
     ups = sorted([x for x in xs if x["up"]], key=lambda x: x["up"])
     best = ups[0] if ups else None
     best_html = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(best["up"])}{e(cat["unit_label"])}</b>'
-                 f'{_offer_line(best["it"], cat)}<span class="small">{e(shorten_name(best["it"]["name"], 40))}</span>{_asof([best["it"]["last_seen"]])}</div>') if best else ""
+                 f'{_offer_line(best["it"], cat)}<span class="small">{e(shorten_name(best["it"]["name"], 40))} {_tori(best["it"]["name"])}</span>{_asof([best["it"]["last_seen"]])}</div>') if best else ""
     pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)  # 写真は、写真のある商品のうち単価がいちばん安いもの
     if cat.get("kinds"):  # 種類があるカテゴリは、種類をまたいだ1位を出さず、種類ごとの最安単価を出す
         lines, stamps = [], []
@@ -1229,7 +1240,7 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
             it = x["it"]
             rows += (f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(it, depth, 48)}</td>'
                      f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
-                     f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div></td>'
+                     f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div></td>'
                      f'<td class="num">{yen(it["last_price"])}</td><td class="num">{unit_fmt(x["up"])}</td></tr>')
         out += (f'<h{h + 1} id="{st["id"]}">{e(st["title"])}</h{h + 1}>'
                 f'<p class="small">{e(st["why"])}（<a href="{r}guide/{st["guide"]}/index.html">選び方ガイド：{e(st["sec"])}</a>）</p>'
@@ -1515,7 +1526,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
         ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
         best = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b>'
                 f'<span class="small">{"・".join(t for t in (_offer_text(ups[0]["it"], cat), shop_html(ups[0]["it"]["shop"])) if t)}</span>'  # 容量・値段・送料・店
-                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
+                f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))} {_tori(ups[0]["it"]["name"])}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
         pic_it = next((x["it"] for x in ups if x["it"]["image_url"]), None)
         cards += (f'<a class="card crow" href="{k["id"]}/index.html">{_pic(pic_it["image_url"] if pic_it else "", 80)}'
                   f'<div class="cmain"><h3>{e(k["name"])}</h3><p class="muted small">{e(k["desc"])}<br>{f"{len(ks)}商品を追跡中" if ks else "現在、取得できた出品はありません"}</p></div>{best}</a>')
@@ -1700,7 +1711,7 @@ def _grouped_tables(xs, cat, depth, limit=20, h="h2", conf=None) -> str:
                 rank_html = '<td class="rank">-</td>'
             rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
                           f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
-                          f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"}</div>'
+                          f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div>'
                           f'{_amz_kw(conf, amazon_kw(it["name"])) if conf else ""}</td>'
                           f'<td class="num">{yen(it["last_price"])}</td>'
                           f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
@@ -2123,7 +2134,8 @@ def _cross_top(x, it, top, k, per) -> str:
         f'{o["boxes"]}{s["pk"]}のまとめ買い' if o["boxes"] > 1 else f"1{pw}で買う場合")
     row = {"href": f'../{cg["dir"]}/{s["fl"]["id"]}/index.html', "name": name, "per": per(o["per_cup"] / f * x.get("price_per", 1)),
            "unit": re.sub(r"^1(?=\D)", "", x.get("_pl") or f"1{u}"), "total": f'{yen(o["price"])}（{f"{n}{cg.get("count_word", "本")}・" if n else ""}{round(o["cups"] * f, 3):g}{u}分）',
-           "shop": o["shop"], "free": o["shipping"] == 2, "ship": SHIP.get(o["shipping"], SHIP[1])[0]}
+           "shop": o["shop"], "free": o["shipping"] == 2, "ship": SHIP.get(o["shipping"], SHIP[1])[0],
+           "tori": bool(TORI_RE.search(o.get("name") or ""))}
     return design.cheapest_line(row, f'{head + "の" if head else ""}きょうの最安（{how}）', design.when([o["last_seen"]]))
 
 
@@ -2356,7 +2368,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             rows = "".join(
                 f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
                 f'<td class="thumb">{thumb(x["it"], 1, 48)}</td><td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
-                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
+                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"} {_tori(x["it"]["name"])}</div></td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or kv[1]["it"]["capacity_gb"] or 9e9))))
             rid = "r-" + cdir.replace("/", "-")

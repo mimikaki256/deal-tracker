@@ -123,7 +123,8 @@ def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
 def cheapest_line(x: dict, label: str, asof: str = "", note: str = "") -> str:
     """一覧ページの先頭の 1 行の結論（大きなカードを出さないページ用）。x は answer の main と同じ形。note は注意（型番で確かめる など）"""
     return (f'<p class="ans1"><b>{e(label)}</b>：<a href="{e(x["href"])}">{e(x["name"])}</a> <b>{x["per"]}円/{e(x["unit"])}</b>'
-            f'（{e(x["total"])}・{shop_html(x["shop"])}・{ship(x)}）' + (f'<span class="muted small">　{e(asof)}</span>' if asof else "")
+            f'（{e(x["total"])}・{shop_html(x["shop"])}・{ship(x)}）' + (' <span class="badge" title="取り寄せの出品。届くまで日数がかかる場合があります">取り寄せ</span>' if x.get("tori") else "")
+            + (f'<span class="muted small">　{e(asof)}</span>' if asof else "")
             + (f'<br><span class="muted small">{e(note)}</span>' if note else "") + '</p>')
 
 
