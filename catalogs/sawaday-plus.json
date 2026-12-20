@@ -1,0 +1,204 @@
+{
+  "id": "sawaday-plus",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "sawaday-plus",
+  "about_label": "部屋用芳香剤（小林製薬 Sawaday+ ＠Sleep・&Emotion・ウーマンズアロマ 70mL 本体・つめ替用）",
+  "about_unit_note": "Sawaday+は1個（70mL）あたり",
+  "nav_label": "部屋用芳香剤（サワデープラス）",
+  "hub_name": "Sawaday+（サワデープラス）70mL",
+  "card_title": "部屋用芳香剤（小林製薬 Sawaday+ 70mL ＠Sleep・&Emotion・ウーマンズアロマ）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [],
+  "qty_regex": "(\\d{1,2})(?:個|コ|本)(?!(?:限り|まで))",
+  "pack_regex": [
+    "1(?:個|コ|本)[×X✕*](\\d{1,2})(?![0-9])",
+    "[×X✕*](\\d{1,2})(?:個|コ|本|パック|セット|袋|点)",
+    "(\\d{1,2})(?:個|コ|本|パック|点)(?:入り?)?セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})(?:個|コ|本)(?!(?:入|限り|まで))"
+  ],
+  "max_packs": 24,
+  "unit_price_range": [
+    250,
+    1500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "サワデープラス",
+  "amazon_hub_label": "Amazonでサワデープラスを見る",
+  "text": {
+    "item_h1": "小林製薬 {name} の最安値（1個あたり）",
+    "item_intro": "小林製薬の芳香剤「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1個あたりの価格",
+    "item_desc": "小林製薬「{name}」の最安値を1個（70mL）あたりで比較。今日は{per}円/個から。1個と何個セットのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 香りと内容量（本体・つめ替用とも70mL）は小林製薬公式サイトの製品情報（kobayashi.co.jp/seihin/sw_p_sleep/・sw_p_andemotion/・sw_womans_aroma/）で確認しています。公式ページにはJANコードが載っていないため、JANコードは販売ページの商品名・内容量の表記の多数一致で確かめています（2026-12-21）。何個セットかは商品名から自動で読み取っており、読み取れない出品や、本体とつめ替用の組み合わせ・おまけ付きは除外しています。",
+      "※ 香りの比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "Sawaday+（サワデープラス）の最安値比較（1個・70mLあたり）",
+    "hub_intro": "小林製薬の部屋用芳香剤「Sawaday+」の＠Sleep ゆめごこちフルール（本体・つめ替用）、&Emotion おだやかアロマ（つめ替用）、ウーマンズアロマ 巡りのハーバルアロマ（本体・つめ替用）を、<b>1個（70mL）あたりの価格</b>で比べています。",
+    "hub_points": [
+      "どれも<b>1個 70mL</b>です（公式の製品情報より）。本体とつめ替用は別の表で、何個かのセットは個数で割っています。",
+      "&Emotion の本体は出品が少ないため載せていません。本体＋つめ替用の組み合わせ・おまけ付きは入れていません。「1個あたり」は送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。※ 香りと内容量（70mL）は小林製薬公式サイトの製品情報で確認しています。公式ページにはJANコードが載っていないため、JANコードは販売ページの表記の多数一致で確かめています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "サワデープラス 最安値比較（1個・70mLあたり）",
+    "hub_desc": "小林製薬 Sawaday+（サワデープラス）70mLの最安値を1個あたりで比較。＠Sleep・&Emotion・ウーマンズアロマの本体とつめ替用、何個セットで買うと安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "body",
+      "label": "Sawaday+ 本体 70mL",
+      "note": "※ 香り・内容量（70mL）は小林製薬公式サイトの製品情報で、JANコードは販売ページの表記の多数一致で確認しています。",
+      "pack_word": "個",
+      "forbid": [
+        "つめ替",
+        "付け替",
+        "詰め替",
+        "詰替",
+        "つめかえ",
+        "つけかえ",
+        "付替",
+        "替え",
+        "おまけ"
+      ]
+    },
+    {
+      "id": "refill",
+      "label": "Sawaday+ つめ替用 70mL",
+      "note": "※ 香り・内容量（70mL）は小林製薬公式サイトの製品情報で、JANコードは販売ページの表記の多数一致で確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "つめ替",
+        "付け替",
+        "詰め替",
+        "詰替",
+        "つめかえ",
+        "つけかえ",
+        "付替",
+        "替え",
+        "替"
+      ],
+      "forbid": [
+        "本体",
+        "おまけ"
+      ]
+    }
+  ],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "おまけ",
+    "組み合わせ",
+    "組合せ"
+  ],
+  "name_strip": [],
+  "flavor_words": [
+    "ゆめごこちフルール",
+    "おだやかアロマ",
+    "巡りのハーバルアロマ",
+    "ハーバルアロマ"
+  ],
+  "items": [
+    {
+      "id": "sleep",
+      "name": "Sawaday+ ＠Sleep ゆめごこちフルール 本体 70mL",
+      "amazon_name": "小林製薬 Sawaday+ ＠Sleep ゆめごこちフルール 本体 70mL",
+      "group": "body",
+      "note": "（1個 70mL）",
+      "must": [],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4987072090695",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "sleep-refill",
+      "name": "Sawaday+ ＠Sleep ゆめごこちフルール つめ替用 70mL",
+      "amazon_name": "小林製薬 Sawaday+ ＠Sleep ゆめごこちフルール つめ替用 70mL",
+      "group": "refill",
+      "note": "（1個 70mL）",
+      "must": [],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4987072090718",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "emotion-refill",
+      "name": "Sawaday+ &Emotion おだやかアロマ つめ替用 70mL",
+      "amazon_name": "小林製薬 Sawaday+ &Emotion おだやかアロマ つめ替用 70mL",
+      "group": "refill",
+      "note": "（1個 70mL）",
+      "must": [],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4987072092590",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "womans",
+      "name": "Sawaday+ ウーマンズアロマ 巡りのハーバルアロマ 本体 70mL",
+      "amazon_name": "小林製薬 Sawaday+ ウーマンズアロマ 巡りのハーバルアロマ 本体 70mL",
+      "group": "body",
+      "note": "（1個 70mL）",
+      "must": [],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4987072100660",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    },
+    {
+      "id": "womans-refill",
+      "name": "Sawaday+ ウーマンズアロマ 巡りのハーバルアロマ つめ替用 70mL",
+      "amazon_name": "小林製薬 Sawaday+ ウーマンズアロマ 巡りのハーバルアロマ つめ替用 70mL",
+      "group": "refill",
+      "note": "（1個 70mL）",
+      "must": [],
+      "not": [],
+      "skus": [
+        {
+          "jan": "4987072100677",
+          "count": 1,
+          "units": 1,
+          "official": false
+        }
+      ]
+    }
+  ]
+}
