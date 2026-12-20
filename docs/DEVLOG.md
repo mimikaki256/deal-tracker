@@ -9,6 +9,7 @@
 - 担当2（SEO）：本番の /item/ 以外 5,443 URL から無作為 150 件（前回と別のシード）：title 48 字超 8（すべてカタログの商品ページで商品名が長い）・20 字未満 0・description 120 字超 1・重複 0。/kao-brush/ 一覧の description 127 → 119 字、kireikirei-conditioning の商品の description から重複の「の薬用ハンドソープ」を外す（122 → 117〜120 字）。家電のカテゴリ・種類ページの title を「HDD 最安値ランキング｜種類別・1GBあたりの価格を毎日比較」の形に（17 → 28 字ほど、h1・URL は変えず。site._per1）。after の 19 ページを目視（--before の全体比較は時間内に終わらず）。
 - 担当3（満足度）：最新 DB で全ハブ 421 ページを 375px で点検：横はみ出し 0・data-l の欠け 0・テンプレートの残り 0・空の欄 0。カードの「純正品との差」に PC の表と同じ条件「（1○で買う最安どうし）」が抜けていたのを直した（ecorica-canon）。追加で商品ページ 110・/item/ 60 の計 170 ページを無作為に 375px で点検し、問題 0。売り切れ等の出品は今のデータで 0 件、「取り寄せ」2,137 件・「離島」201 件は買える出品なので外していない（注記を付けるかは下の候補）。
 - まとめ役：config に /sukkiri-toilet-premium/（トイレ用の消臭剤と置き型の form、外側の ids にも）、cross_pages の hamigaki（141 → 120 字。メーカー名を 1 回ずつにまとめ、ブランドは全部残す）・toilet-senzai-hikaku（123 → 120 字）の description。衝突の印 0。
+- 公開（run 50625922623、成功）後の本番確認：/sukkiri-toilet-premium/・/innocentwhite/・/sukkiri-toilet/floral/ が 200、/daily/home/ から /sukkiri-toilet-premium/ へリンクあり、/sukkiri-toilet/ は「6種類」、/hdd/・/ssd/ の title は「○○ 最安値ランキング｜種類別・1GBあたりの価格を毎日比較」、description は /kao-brush/ 119・/hamigaki/ 120 字、/ecorica-canon/ に「（1個で買う最安どうし）」。/toilet-senzai-hikaku/ は表示で「1L」が「100mL」に換算されて 123 字だったので、config の末尾を「容量違いも割安順に並べます。」に縮めた（次の定期の公開で反映）。
 - 次にやること：SEO はカタログの商品ページの title 48 字超（全体で約 300。capsules._item_title で長いとき「・100mLあたり」を落とす案は [?] のまま、title 用の短い名前 title_name をカタログに持たせる案）、/kaden/・/gadget/ の title（site.py のグループのページ）。満足度は一覧で「取り寄せ」の出品に注記を付けるか。充実度はスッキーリ！ の部屋用、エステー 消臭力・小林製薬 ブルーレット／サワデーの未収録品。
 
 ## 2026-12-20 20:14（JST）
