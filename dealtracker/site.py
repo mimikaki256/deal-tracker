@@ -1628,9 +1628,9 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     for k in order:
         s = groups[k]
         a, b = s[0]["min_price"], s[-1]["min_price"]
-        rows += (f'<tr><td>{e(str(label(k)))}</td><td class="num">{unit_fmt(a)}<div class="muted small">{md(s[0]["date"])}</div></td>'
+        rows += (f'<tr><td>{e(str(label(k)))}<div class="allo-sp muted small">記録した出品 {len(count[k])}</div></td><td class="num">{unit_fmt(a)}<div class="muted small">{md(s[0]["date"])}</div></td>'
                  f'<td class="num"><b>{unit_fmt(b)}</b><div class="muted small">{md(s[-1]["date"])}</div></td>'
-                 f'<td class="num">{(b - a) / a * 100:+.1f}%</td><td class="num">{len(count[k])}</td></tr>')
+                 f'<td class="num">{(b - a) / a * 100:+.1f}%</td><td class="num pc">{len(count[k])}</td></tr>')  # 狭い画面だけ：出品数の列を隠して区分名の下に
     figs = ""
     for k in sorted(groups, key=lambda k: -len(count[k]))[:charts]:
         figs += (f'<h3>{e(str(label(k)))}</h3><figure class="diagram">{chart_svg(groups[k], h=160, dec=2 if cat["metric"] == "capacity" else 0)}'
@@ -1638,8 +1638,8 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     return (f'<h2 id="trend">価格推移（{e(cat["unit_label"])}の最安）</h2>'
             f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{_dim(cat)}ごとの最安です。'
             f'記録開始（{md(first)}）から{ndays}日分（取得件数がまだ少なかった最初の日は除く）。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
-            f'<div class="tablewrap"><table class="list"><thead><tr><th>{_dim(cat)}</th>'
-            f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th>記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
+            f'<div class="tablewrap"><table class="list allo"><thead><tr><th>{_dim(cat)}</th>'
+            f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th class="pc">記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
 
 
 def _wh_bucket(wh):
