@@ -252,6 +252,7 @@
     {
       "id": "grand-noir-refill",
       "name": "Sawaday 香るStick グランパルファム パルファムノアール つめ替用 140ml",
+      "title_name": "Sawaday 香るStick パルファムノアール つめ替用 140ml",
       "amazon_name": "小林製薬 Sawaday 香るStick グランパルファム パルファムノアール つめ替用 140ml",
       "group": "refill",
       "note": "",
@@ -398,6 +399,7 @@
     {
       "id": "grand-noir",
       "name": "Sawaday 香るStick グランパルファム パルファムノアール 本体 140ml",
+      "title_name": "Sawaday 香るStick パルファムノアール 本体 140ml",
       "amazon_name": "小林製薬 Sawaday 香るStick グランパルファム パルファムノアール 本体 140ml",
       "group": "body",
       "note": "",
