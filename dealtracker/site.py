@@ -989,6 +989,23 @@ def _tori(name: str) -> str:
     return '<span class="badge" title="取り寄せの出品。届くまで日数がかかる場合があります">取り寄せ</span>' if TORI_RE.search(name or "") else ""
 
 
+def cut70(name: str, limit: int) -> str:
+    """そのまま limit 字で切り、切ったら末尾に「…」"""
+    return name if len(name) <= limit else name[:limit - 1] + "…"
+
+
+def keep_tori(name: str, limit: int, cut=cut70) -> str:
+    """出品名を cut で limit 字に切る。取り寄せの語が切られて（または装飾として除かれて）見えなくなるなら、
+    少し手前で切って末尾に「…取り寄せ」のように残す（印だけで名前に無いと、どこにそう書いてあるか分からないため）"""
+    s = cut(name or "", limit)
+    m = TORI_RE.search(name or "")
+    if not m or TORI_RE.search(s):
+        return s
+    w = m.group()
+    t = cut(name, limit - len(w) - 1)
+    return (t if t.endswith("…") else t + " ") + w
+
+
 def _offer_line(it, cat) -> str:
     """カードの最安単価の下に出す、その出品の容量・値段・送料。容量か値段が無ければ何も出さない"""
     t = _offer_text(it, cat)
@@ -1239,7 +1256,7 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
         for i, x in enumerate(ps, 1):
             it = x["it"]
             rows += (f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(it, depth, 48)}</td>'
-                     f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
+                     f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
                      f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div></td>'
                      f'<td class="num">{yen(it["last_price"])}</td><td class="num">{unit_fmt(x["up"])}</td></tr>')
         out += (f'<h{h + 1} id="{st["id"]}">{e(st["title"])}</h{h + 1}>'
@@ -1710,7 +1727,7 @@ def _grouped_tables(xs, cat, depth, limit=20, h="h2", conf=None) -> str:
             else:
                 rank_html = '<td class="rank">-</td>'
             rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
-                          f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 60))}</a>'
+                          f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
                           f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div>'
                           f'{_amz_kw(conf, amazon_kw(it["name"])) if conf else ""}</td>'
                           f'<td class="num">{yen(it["last_price"])}</td>'

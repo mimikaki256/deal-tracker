@@ -1304,7 +1304,7 @@ def _free_line(summary: list[dict], shown: list[dict], pu: str, amount, yen, e) 
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
-    from .site import TORI_RE, _tori, changed_on, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
+    from .site import TORI_RE, _tori, changed_on, keep_tori, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
     alc_top, alc_bottom = (ALCOHOL_TOP, ALCOHOL_BOTTOM) if cat.get("alcohol") else ("", "")
@@ -1404,7 +1404,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td class="num">{_pc(o["per_unit"])}円{sub100(fl, o)}</td><td>{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
             for c, o in sorted(by_total.items()))
         rows_all = "".join(
-            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}</div></td>'
+            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(keep_tori(o["name"], 70))}<div class="muted small">{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}</div></td>'
             f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{_pc(o["per_unit"])}円</b></td>'
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
