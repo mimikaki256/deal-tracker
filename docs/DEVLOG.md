@@ -9,6 +9,7 @@
 - 担当2（SEO）：48 字超の商品 57 件に title_name（kireikirei・kireikirei-conditioning・bluelet-ex・bluelet-liquid・bluelet-stampy・joy-jokin・quick-rich・soflan・body-soap・grandeli・doltz-brush・hadakara。「薬用」「フレグランス」「トリートメント イン」など。香り・容量・つめかえ・本体・大型・愛犬用などの区別の語は残した）。商品ページの title 48 字超 267 → 231、題名の重複 0。全件の前後を目視、h1 は name のまま。sawaday-stick の残り・ginspoon-sozai・nonio-mouthwash・systema-rinse・dish-detergent・elleair-toilet・ecorica-canon は区別の語しか残らず見送り。
 - 担当3（満足度）：カタログ側（capsules.py）も「取り寄せ」「取寄」「お取寄せ」を含む出品に印（site._tori を共用。商品ページの今日の答え・買う量ごとの最安・すべての出品の店名の横、一覧の「きょうの最安」）。最新 DB で 926 ページ・1,534 個。印の付いた行 30 件・付かない行 8 件を目視で誤りなし。比較からは外さない。
 - まとめ役：config に /sukkiri-room-premium/（部屋・衣類の消臭剤と部屋用の置き型の form）。取り込み後の HEAD の worktree で担当1 の DB の写しを使って生成：リンク切れ 0・検索向けの誤り 0・題名の重複 0。127.0.0.1:8765 を 375px で /sukkiri-room-premium/・/romancepink/・/capsule/espresso-intenso/（印 1）・/capsule/・/kireikirei/citrus-450/・/quick-rich/・/daily/home/ を確認（scrollWidth 375）。前回の宿題：本番の /portable-power/ を 375px で（scrollWidth 375、印は画面内）。衝突の印 0。
+- 公開（run 50643694415、成功）後の本番確認：/sukkiri-room-premium/・/romancepink/ が 200、/daily/home/ から /sukkiri-room-premium/ へリンクあり、/kireikirei/citrus-450/・/quick-rich/dog-forest-200/ の title が title_name で短く、/capsule/espresso-intenso/・/quick-rich/dog-forest-200/ に「取り寄せ」の印。
 - 次にやること：満足度＝「すべての出品」で出品名を 70 字で切っていて、取り寄せ等の語が見えない件、/capsule/ 以外の一覧の 375px 点検。SEO＝nivea-bodywash・essential・toiletmagiclean の title_name の見直し、ban-sheet（title_word が長い）・allwell（容量が自動で付く）・elleair-wet。充実度＝お部屋のスッキーリ 広い空間用、消臭力・ブルーレット・サワデーの未収録品。改善の候補：catalog_tool official が画像名の JAN（earth.jp の形式）を拾えるように。
 
 ## 2026-12-20 22:14（JST）
