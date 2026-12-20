@@ -367,6 +367,16 @@ def _fit(s: str, limit: int) -> str:
     return (s[:cut] if cut >= limit * 2 // 3 else s[: limit - 1]) + "…"
 
 
+def _asof(pick: list[dict], day: str) -> str:
+    """置き換えの商品の価格を取った日時の一文（「価格は 12/11 16:18 時点のもの。」）。書き方はサイトのほかのページ（design.when）に合わせる。
+    日時が読めなければ取得日（day）"""
+    from .design import when
+    w = when([x.get("last_seen") or "" for x in pick])
+    if w.endswith("に取得"):
+        return f"価格は {w[:-3]}に取得したもの。"
+    return f"価格は {w}のもの。" if w else (f"価格は {day} のもの。" if day else "")
+
+
 def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, rel: str) -> str:
     """モバイルバッテリーのリコール 1 件の「置き換えの商品」。仕様（容量）が読めない・条件に合う商品が無いときは空"""
     sp = battery_spec(r)
@@ -393,8 +403,8 @@ def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, r
         f'<b>{yen(x["last_price"])}</b>（{x["mah"]:,}mAh' + (f'・{x["watts"]:g}W' if x["watts"] else "")
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
-            f'<p class="muted small">選び方：{e(cond)}で、消費者庁のモバイルバッテリーのリコール（{n_bat}件）の型番・商品名に当たらない、'
-            f'プライスログに載っている商品を安い順に（{e(day)} の価格。容量・出力は商品名から読み取ったもの。ケーブル内蔵・AC一体型などほかの条件は比べていない）。後継品・交換品という意味ではありません。</p>'
+            f'<p class="muted small">{e(_asof(pick, day))}選び方：{e(cond)}で、消費者庁のモバイルバッテリーのリコール（{n_bat}件）の型番・商品名に当たらない、'
+            f'プライスログに載っている商品を安い順に（容量・出力は商品名から読み取ったもの。ケーブル内蔵・AC一体型などほかの条件は比べていない）。後継品・交換品という意味ではありません。</p>'
             f'<ul class="repl">{lis}</ul>')
 
 
@@ -436,8 +446,8 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
         f'<b>{yen(x["last_price"])}</b>（{x["capacity_gb"]:g}Wh'
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
-            f'<p class="muted small">選び方：容量 {wh:g}Wh 以上で、消費者庁のポータブル電源のリコール（{n_pp}件）の型番・商品名に当たらない、'
-            f'プライスログに載っている商品を安い順に（{e(day)} の価格。容量は商品名から読み取ったもの。出力・コンセントの数は比べていません）。後継品・交換品という意味ではありません。</p>'
+            f'<p class="muted small">{e(_asof(pick, day))}選び方：容量 {wh:g}Wh 以上で、消費者庁のポータブル電源のリコール（{n_pp}件）の型番・商品名に当たらない、'
+            f'プライスログに載っている商品を安い順に（容量は商品名から読み取ったもの。出力・コンセントの数は比べていません）。後継品・交換品という意味ではありません。</p>'
             f'<ul class="repl">{lis}</ul>')
 
 
