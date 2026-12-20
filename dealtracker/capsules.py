@@ -1460,8 +1460,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             if not monthly:
                 return ""
             m = s["fl"].get("months") if s["box"]["boxes"] == 1 else None
-            return (f'<td class="num">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{_mlabel(s["fl"])}</div></td>'
-                    if m else '<td class="num muted">―</td>')
+            return (f'<td class="num" data-l="1か月あたり（1{pk}で買う場合）">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{_mlabel(s["fl"])}</div></td>'
+                    if m else '<td class="num muted" data-l="1か月あたり（1{pk}で買う場合）">―</td>')
 
         def packs_short(fl):
             if all(s.get("loose") for s in fl["skus"]) and fl["skus"][0]["units"] == 1 and u in COUNT_UNITS:
@@ -1473,21 +1473,21 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         def price_tds(s):
             """「1個で買う最安」と「まとめ買いの最安」の 2 列。1個だけの出品が無い商品は、左を「―」にして、まとめ売りを右に出す"""
             box, bulk = (s["box"], s["bulk"]) if s["box"]["boxes"] == 1 else (None, s["box"])
-            return ((f'<td class="num"><b>{_pc(box["per_unit"])}円</b>{sub100(s["fl"], box)}<div class="muted small">{box["cups"]}{u}分 {yen(box["price"])}</div></td>'
-                     if box else '<td class="num muted">―</td>')
-                    + (f'<td class="num">{_pc(bulk["per_unit"])}円{sub100(s["fl"], bulk)}<div class="muted small">{bulk["boxes"]}{pk} {yen(bulk["price"])}</div></td>'
-                       if bulk else '<td class="num muted">―</td>'))
+            return ((f'<td class="num" data-l="1{pk}で買う最安（{pl}あたり）"><b>{_pc(box["per_unit"])}円</b>{sub100(s["fl"], box)}<div class="muted small">{box["cups"]}{u}分 {yen(box["price"])}</div></td>'
+                     if box else f'<td class="num muted" data-l="1{pk}で買う最安（{pl}あたり）">―</td>')
+                    + (f'<td class="num" data-l="まとめ買いの最安（{pl}あたり）">{_pc(bulk["per_unit"])}円{sub100(s["fl"], bulk)}<div class="muted small">{bulk["boxes"]}{pk} {yen(bulk["price"])}</div></td>'
+                       if bulk else f'<td class="num muted" data-l="まとめ買いの最安（{pl}あたり）">―</td>'))
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(s["img"], 48)}</td><td class="nm"><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
             f'<div class="muted small">{e(packs_short(s["fl"]))}</div>{_amazon_mini(conf, cat, s["fl"], e)}</td>'
             + price_tds(s)
             + month_td(s)
-            + ((f'<td class="num">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
-                if s["fl"]["id"] in genuine and s["box"]["boxes"] == 1 else '<td class="num muted">―</td>') if cat.get("compatible") else "")
-            + f'<td class="num">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
-            f'<td class="num">{s["n"]}</td></tr>'
+            + ((f'<td class="num" data-l="純正品との差">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
+                if s["fl"]["id"] in genuine and s["box"]["boxes"] == 1 else '<td class="num muted" data-l="純正品との差">―</td>') if cat.get("compatible") else "")
+            + f'<td class="num" data-l="少量で買う最安">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
+            f'<td class="num" data-l="出品数">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
-        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
+        sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
                      f'<th>1{pk}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th>'
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + (f"<th>純正品との差<br>（1{pk}で買う最安どうし）</th>" if cat.get("compatible") else "")
