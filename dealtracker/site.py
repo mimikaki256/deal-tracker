@@ -1881,6 +1881,20 @@ def _rank_amz(conf, kw) -> str:
             + rakuten_link(conf, kw, "amzmini", f"楽天市場で「{kw}」の価格と比べる") + "</p>")
 
 
+# ランキングのまとまりの検索語で、名前の最初の語では伝わらないもの（アンカー → 検索語）
+_SUB_KW = {"g-pet-dental": "ペット 歯みがき", "g-pet-care": "ペット シャンプー", "g-home-laundry": "洗濯洗剤",
+           "g-home-clean": "掃除用洗剤", "g-home-drain": "パイプ洗浄剤", "g-home-wc": "トイレ洗剤", "g-home-deodor": "消臭剤",
+           "g-home-paper": "ティッシュ", "g-parts-kashitsu": "加湿器 フィルター"}
+
+
+def _sub_kw(xid: str, name: str) -> str:
+    """ランキングのまとまりの検索語：_SUB_KW に無ければ、名前の括弧の中を除いた最初の語
+    （「調味料（マヨネーズ・…）」→「調味料」、「野菜ジュース・果汁飲料・豆乳・甘酒」→「野菜ジュース」）"""
+    if xid in _SUB_KW:
+        return _SUB_KW[xid]
+    return re.sub(r"（[^）]*）", "", name).split("・")[0].strip()
+
+
 def _amz_mini(conf, cg, s) -> str:
     """比較ページの行ごとの、Amazon の価格と比べる小さなリンク（その商品の Amazon 検索）"""
     tag = conf["site"].get("amazon_tag")
@@ -2212,7 +2226,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
     toc = [("drops", "今週の値下げ額ランキング", [])]
     for g in glist:
-        blocks = []  # (カテゴリかカタログ, アンカー, 短い名前, 中身)
+        blocks = []  # (カテゴリかカタログ, アンカー, 短い名前, 中身, Amazon・楽天の検索語か None)
         for cat, kd in [(c, k) for c in g["cats"] for k in (c.get("kinds") or [None])]:
             xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and x["up"] and (kd is None or x["kind"] == kd["id"])]
             if not xs:
@@ -2241,7 +2255,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             blocks.append((cat, rid, cname, f'<HH id="{rid}">{e(cname)}（{kl}ごとの1位）</HH>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>{_rank_amz(conf, cname)}'))
+                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>', cname))
         for cg in g["catalogs"]:
             caps = caps_by_id.get(cg["id"])
             if not caps or cg.get("alcohol"):  # お酒はランキングに出さない（注意書きのあるお酒のページだけで見せる）
@@ -2257,18 +2271,24 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             blocks.append((cg, rid, cg["hub_name"], f'<HH id="{rid}">{e(cg["hub_name"])}（{pl}あたりが安い順）</HH>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
                      f'<th>1つで買う場合<br>（{pl}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>'
-                     f'{_rank_amz(conf, cg.get("amazon_hub_keyword") or cg["hub_name"]) if cg.get("amazon_keyword") else ""}'))
+                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>',
+                     (cg.get("amazon_hub_keyword") or cg["hub_name"]) if cg.get("amazon_keyword") else None))
         for sid, sname, subs in _rank_groups(g, blocks):
             # 中のまとまりが 1 つだけなら、まとまりの見出しは出さず、目次から直接それぞれの表へ飛ばす
             one = len(subs) == 1
             toc.append((sid, sname, [(b[1], b[2]) for b in subs[0][2]] if one else [(x[0], x[1]) for x in subs]))
             sections += f'<h2 id="{sid}">{e(sname)}</h2>'
             for xid, xname, bs in subs:
+                # Amazon・楽天の検索リンクは、config のまとまり（コーヒー など）に表が 2 つ以上あれば、まとまりごとに 1 組
+                # （表ごとだと /ranking/ が 0.98MB のうち 0.32MB がこのリンクだった。BACKLOG 0aim）。それ以外は表ごと
+                per_sub = len(bs) > 1 and not xid.endswith(("-all", "-other")) and any(b[4] for b in bs)
                 if not one:
                     sections += (f'<h3 id="{xid}" class="subh">{e(xname)}</h3>'
                                  + ('<p class="subtoc">' + "".join(f'<a href="#{b[1]}">{e(b[2])}</a>' for b in bs) + '</p>' if len(bs) > 1 else ""))
-                sections += "".join(b[3].replace("<HH", "<h3" if one else "<h4").replace("</HH>", "</h3>" if one else "</h4>") for b in bs)
+                if per_sub:
+                    sections += _rank_amz(conf, _sub_kw(xid, xname))
+                sections += "".join(b[3].replace("<HH", "<h3" if one else "<h4").replace("</HH>", "</h3>" if one else "</h4>")
+                                    + ("" if per_sub or not b[4] else _rank_amz(conf, b[4])) for b in bs)
     if not sections:
         return False
     body = (f'<h1>ランキング（今週の値下げ額・単位あたりの安さ）</h1>'
