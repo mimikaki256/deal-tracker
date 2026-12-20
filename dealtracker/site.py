@@ -387,7 +387,7 @@ def build(con, conf, today: str, updated: str) -> int:
                 f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{_picks_html(conf, cat, "all", xs, 1)}{sections}'
                 f'{trend}')
         write(f"{cat['id']}/index.html",
-              page(conf, f"{cat['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 1,
+              page(conf, f"{cat['name']} 最安値{'と価格推移' if trend else 'ランキング'}｜{_per1(cat)}あたりの価格を毎日比較", body, 1,
                    f"{cat['name']}の価格を{_dim(cat)}別に比較。{_price_desc(cat, xs, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")],
                    ld=item_list(conf, f"{cat['name']}（単価の安い順）", xs)))
@@ -1536,7 +1536,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                 + "".join(f'<p>用途で選ぶ：<a href="../../use/{u["id"]}/index.html">{e(u["title"])}</a></p>'
                           for u in USES if u["category"] == cat["id"] and u.get("kind") == k["id"]))
         write(f"{cat['id']}/{k['id']}/index.html",
-              page(conf, f"{k['name']} 価格比較・最安値{'と価格推移' if trend else 'ランキング'}", body, 2,
+              page(conf, f"{k['name']} 最安値{'と価格推移' if trend else 'ランキング'}｜{_per1(cat)}あたりの価格を毎日比較", body, 2,
                    f"{k['name']}の価格を容量別に比較。{_price_desc(cat, ks, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (k["short"], f"{cat['id']}/{k['id']}/")],
                    ld=item_list(conf, f"{k['name']}（単価の安い順）", ks)))
@@ -1548,7 +1548,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
             f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
             f'<div class="clist">{cards}</div>{note}{_price_guide(cat, [(k["short"], by[k["id"]]) for k in cat["kinds"]], today)}{secs}')
     write(f"{cat['id']}/index.html",
-          page(conf, f"{cat['name']} 価格比較・最安値ランキング", body, 1,
+          page(conf, f"{cat['name']} 最安値ランキング｜種類別・{_per1(cat)}あたりの価格を毎日比較", body, 1,
                f"{cat['name']}の価格を種類（{names}）・容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
                [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/")]))
 
@@ -1637,6 +1637,12 @@ def _group_order(k):
     """容量・容量帯の並び順。mAh・Wh・W の区分は小さい順（文字列の順だと 1,000 が 500 より先になるため）"""
     order = _WH_ORDER + _W_ORDER + ["〜5,000mAh台", "10,000mAh前後", "15,000mAh前後", "20,000mAh前後", "25,000mAh以上", "〜999mAh", "1,000〜1,999mAh", "2,000mAh以上", "容量の表記なし"]
     return (k is None, order.index(k) if k in order else k)
+
+
+def _per1(cat: dict) -> str:
+    """title 用の単位：円/GB → 1GB、円/1000mAh → 1000mAh（数字で始まらない単位には 1 を付ける）"""
+    u = cat["unit_label"].removeprefix("円/")
+    return u if u[:1].isdigit() else f"1{u}"
 
 
 def _dim(cat) -> str:
