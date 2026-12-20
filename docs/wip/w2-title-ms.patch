@@ -1,0 +1,40 @@
+diff --git a/dealtracker/site.py b/dealtracker/site.py
+index 8f6428b..9272370 100644
+--- a/dealtracker/site.py
++++ b/dealtracker/site.py
+@@ -358,7 +358,7 @@ def build(con, conf, today: str, updated: str) -> int:
+ {_peers_html(x, peers)}
+ </article>"""
+         write(f"item/{slug(it['item_code'])}/index.html",
+-              page(conf, titles[it["item_code"]] + " の価格推移と最安値", body, 2,
++              page(conf, titles[it["item_code"]] + " 最安値・価格推移", body, 2,
+                    _item_desc(x, st, len(rows), today, titles[it["item_code"]]), updated,
+                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
+                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
+@@ -2300,6 +2300,8 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
+             + sections
+             + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。送料・ポイントは含みません。'
+               f'Amazonの価格は記録・比較していません。</p>')
++    # 表の中の小さな補足（約 1,000 個）は class を「ms」（.muted.small と同じ見た目）に縮める（/ranking/ を軽くする。BACKLOG 0aim）
++    body = body.replace('<div class="muted small">', '<div class="ms">')
+     write("ranking/index.html", page(conf, "ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）", body, 1,
+                                      "今週の値下げ額が大きい商品と、SSD・HDDの1GBあたり、コーヒーカプセルの1杯あたり、ちゅ～るの1本あたりなどが安い商品のランキング。毎日自動更新。",
+                                      updated, [("ランキング", "ranking/")]))
+@@ -2417,7 +2419,7 @@ ul.plain{list-style:none;padding:0;margin:0}ul.plain li{margin:2px 0 8px}
+ .list.compat{min-width:0}.list.compat td{vertical-align:top}.list.compat td:first-child{width:34%;overflow-wrap:anywhere}.list.compat td a{display:inline;min-width:0}.list.compat td a.buy{display:inline-block;margin-top:6px}
+ .badge.good{background:#e3f4e8;color:#1e7b3c}.badge.bad{background:#fde8e8;color:#a40e26}
+ .price{font-size:1.25rem;font-weight:700;color:#c0392b;margin:.2em 0}.unit{font-size:.85rem;color:#5f5a52;font-weight:400}.down{color:#1e7b3c}
+-main{overflow-wrap:break-word}.muted{color:#6e685f}.small{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
++main{overflow-wrap:break-word}.muted,.ms{color:#6e685f}.small,.ms{font-size:.8rem}.bundle{display:block;width:fit-content;margin-top:2px;padding:0 .4em;font-size:.72rem;color:#2e6b3a;background:#eaf4ec;border:1px solid #b9d9c0;border-radius:3px;cursor:help}.crumb{font-size:.85rem;margin:.8em 0;color:#6e685f}
+ .tablewrap{overflow-x:auto}.swipehint{margin:.6em 0 -.6em;font-size:.82rem;font-weight:700;color:var(--acc);text-align:center}
+ table{border-collapse:collapse;width:100%;background:#fff}
+ .list th,.list td{border-bottom:1px solid #efebe3;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#5f5a52;font-weight:600;white-space:nowrap}
+@@ -2447,7 +2449,7 @@ h2{border-left:0;padding-left:0;font-size:1.3rem;margin-top:2.2em;padding-bottom
+ header{background:var(--card);border-top:0;border-bottom:1px solid var(--line)}header .wrap{padding-top:14px;padding-bottom:14px}
+ .logo{font-weight:900;letter-spacing:.04em;color:var(--ink);font-size:1.2rem}
+ header nav a{font-weight:700;color:var(--ink)}header nav a:hover{color:var(--acc)}
+-.pr{color:var(--sub);font-size:.78rem}.muted,.crumb,.unit,.stats span{color:var(--sub)}
++.pr{color:var(--sub);font-size:.78rem}.muted,.ms,.crumb,.unit,.stats span{color:var(--sub)}
+ main{padding-bottom:64px}
+ .hero{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:28px 24px;margin-top:16px}
+ .hero h1{font-size:2.75rem;line-height:1.3;margin:0 0 .3em}
