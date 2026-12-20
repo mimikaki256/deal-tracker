@@ -1261,14 +1261,35 @@ _MODEL = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9][A-Za-z0-9.]*-[A-Za-z0-9.\-/]*[A-Z
 _NOT_MODEL = re.compile(r"(?i)^(?:usb|type|micro|uhs|pcie|ddr|gen|sdxc|sdhc|ps[345]|m\.2|wi-?fi|bd-r|dvd|cd-r|li-)|\d(?:gb|tb|mah|wh|w|v|a|mb/s|gbps|mm|cm|m)$")
 
 
+_WORD = re.compile(r"[0-9A-Za-z.\-]")
+
+
+def cut_name(name: str, limit: int) -> str:
+    """shorten_name と同じく装飾を除いて limit 字に切る。ただし英数字（容量・型番・数字）の途中では切らず、その語の前で切る
+    （「10000mAh」が「100…」になるのを避ける。前で切ると半分より短くなる長い語だけは、従来どおり途中で切る）"""
+    full = shorten_name(name, 1000)
+    s = shorten_name(name, limit)
+    if s == full or not s.endswith("…"):
+        return s
+    t = s[:-1]
+    if _WORD.match(t[-1]) and _WORD.match(full[len(t)]):
+        i = len(t)
+        while i and _WORD.match(t[i - 1]):
+            i -= 1
+        u = t[:i].rstrip(" ・(（/-")
+        if len(u) >= limit // 2:
+            t = u
+    return t.rstrip() + "…"
+
+
 def item_title(name: str, limit: int = 39) -> str:  # 39 字：定型句「 最安値・価格推移」（9 字）を足して 48 字に収まる（BACKLOG 0seo）
     """商品ページの title に出す名前。型番で検索されるので、長い商品名を切ると型番が消えるときは、型番を先頭に出す（型番が読み取れない名前は、そのまま切る）"""
-    s = shorten_name(name, limit)
+    s = cut_name(name, limit)
     full = shorten_name(name, 1000)
     ms = [m for m in _MODEL.findall(full) if len(m) >= 7 and re.search(r"[A-Z]", m) and re.search(r"\d", m) and not _NOT_MODEL.search(m)]
     if s == full or not ms or ms[0] in s:
         return s
-    rest = shorten_name(" ".join(full.replace(ms[0], " ").split()), max(8, limit - len(ms[0]) - 1))  # 型番の長さの分だけ短くして、上限を超えないように
+    rest = cut_name(" ".join(full.replace(ms[0], " ").split()), max(8, limit - len(ms[0]) - 1))  # 型番の長さの分だけ短くして、上限を超えないように
     return f"{ms[0]} {rest}"
 
 
@@ -1286,7 +1307,7 @@ def _item_titles(enriched, same: set) -> dict:
     for x in enriched:
         it = x["it"]
         n = item_title(it["name"])
-        out[it["item_code"]] = f'{n}（{it["shop"]}）' if n in same else n
+        out[it["item_code"]] = f'{item_title(it["name"], max(20, 39 - len(it["shop"]) - 2))}（{it["shop"]}）' if n in same else n  # 店名の括弧の分だけ名前を短くする（下限 20 字）
         groups.setdefault(out[it["item_code"]], []).append(x)
     for xs in groups.values():
         if len(xs) < 2:
@@ -1306,8 +1327,9 @@ def _item_titles(enriched, same: set) -> dict:
             continue  # 分けられない（商品名がまったく同じなど）
         for x, ex in zip(xs, extra):
             it = x["it"]
-            n = item_title(it["name"], max(20, 39 - len(ex) - 1))
-            out[it["item_code"]] = f'{n}（{it["shop"] + "・" if item_title(it["name"]) in same else ""}{ex}）'
+            shop = it["shop"] + "・" if item_title(it["name"]) in same else ""
+            n = item_title(it["name"], max(20, 39 - len(shop) - len(ex) - 2))
+            out[it["item_code"]] = f'{n}（{shop}{ex}）'
     return out
 
 
