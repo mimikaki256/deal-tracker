@@ -9,6 +9,7 @@
 - 担当2（SEO）：title_name を toiletmagiclean 8・elleair-wet 14（「こすらずスッキリ」「除菌できる」など）・ban-sheet 6（「タイプ」）の 28 件に。3 カタログの 48 字超 27 → 13、カタログ内の title 48 字超 232 → 218、題名の重複 0。nivea-bodywash・essential・allwell は区別の語しか残らず見送り。
 - 担当3（満足度）：(1) 出品名を切る表（カタログ「すべての出品」70 字、家電側の 60 字の表 2 か所）で取り寄せの語が切られる・【】として除かれる時は末尾に「…取り寄せ」「取寄」を残す（site.keep_tori。切ったら「…」も付く）。目視 35 件、70 字で語が切られていた 34 件すべてで見える。(2) 375px の「すべての出品」で価格・単価が横スクロールしないと見えなかったのを、600px 以下だけ写真・個数・送料・リンクの列を隠し名前の下に「10kg・送料別 見る ›」を出す形に（PC 幅は 8 列のまま）。/capsule/ 以外の一覧 16・商品 10 を 375px で点検し、はみ出し 0。
 - まとめ役：config に /bluelet-hanarium/（トイレ用洗浄剤と「置くだけの洗浄剤」）。取り込み後に担当1 の DB の写しで生成：リンク・検索向けの誤り 0、題名の重複 0。127.0.0.1:8765 を 375px で /bluelet-hanarium/（scrollWidth 375）・/allwell/indoor-fish/（表の右端 350、「…取り寄せ」表示）・/ban-sheet/、PC 幅で /kimiomoi-sheet/d3-20/（8 列・.allo-sp 非表示）を確認。衝突の印 0。
+- 本番確認（02:15、run 50652251294 成功）：/bluelet-hanarium/ 200・/daily/ からリンク、/allwell/indoor-fish/ に .allo-sp と「…取り寄せ」、/ban-sheet/cool-citrus/・/elleair-wet/400/ の title が title_name どおり。
 - 次にやること：sukkiri-room-premium.json の exclude「広い空間」を外す（リュクスパープルの 2・3 個セット 2 件が除外されている。外すと誤って入る出品が無いか目視してから）。ブルーレット Premium PERFUME 67mL・GREEN LABEL・消臭プロ（公式 eblo_jk_premium_perfume/・eblo_jexgl/・eblo_jexpro/。旧 70mL の JAN 4987072050859・4987072050866 との世代の違いを要確認）。title_name の続き（bathmagiclean 9・look 8・kireikirei 6・ecorica-canon 6・sawaday-stick 5）。「買う量ごとの最安」・家電の 60 字の表の 375px 点検。「(納期目安1-2週間)」などを取り寄せの印に含めるか。
 
 ## 2026-12-20 23:49（JST）
