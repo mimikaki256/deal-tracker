@@ -1404,9 +1404,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<td class="num">{_pc(o["per_unit"])}円{sub100(fl, o)}</td><td>{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
             for c, o in sorted(by_total.items()))
         rows_all = "".join(
-            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(keep_tori(o["name"], 70))}<div class="muted small">{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}</div></td>'
-            f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{_pc(o["per_unit"])}円</b></td>'
-            f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
+            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(keep_tori(o["name"], 70))}<div class="muted small">{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}</div>'
+            f'<div class="allo-sp small">{o["cups"]}{u}・{ship(o)} {buy(o, "見る")}</div></td>'  # 狭い画面だけ：個数・送料・リンクを名前の下に（右の列を隠して単価を最初の画面に）
+            f'<td class="num pc">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{_pc(o["per_unit"])}円</b></td>'
+            f'<td class="pc">{ship(o)}</td><td class="pc">{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
         g_item = next(g for g in cat["groups"] if g["id"] == fl["group"])
         versus = ""  # 互換品のカタログだけ：純正品との差・注意・対応機種
@@ -1431,7 +1432,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th></th></tr></thead><tbody>{rows_total}</tbody></table></div>
 {f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}{chart_svg(hist, dec=1)}{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
-<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>{u}数</th><th>価格</th><th>{pl}あたり</th><th>送料</th><th></th></tr></thead><tbody>{rows_all}</tbody></table></div>
+<div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th><th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th><th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 {sib_html(fid)}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
