@@ -598,6 +598,7 @@
   {
    "id": "eci-c331xl-6p",
    "name": "BCI-331XL+330XL 用 6色パック（大容量）",
+   "title_name": "BCI-331XL+330XL 用 6色・大容量",
    "amazon_name": "エコリカ ECI-C331XL-6P",
    "group": "multi-xl",
    "note": "（ECI-C331XL-6P）",
@@ -642,6 +643,7 @@
   {
    "id": "eci-c381xl-5p",
    "name": "BCI-381XL+380XL 用 5色パック（大容量）",
+   "title_name": "BCI-381XL+380XL 用 5色・大容量",
    "amazon_name": "エコリカ ECI-C381XL-5P",
    "group": "multi-xl",
    "note": "（ECI-C381XL-5P）",
@@ -708,6 +710,7 @@
   {
    "id": "eci-c381xl-6p",
    "name": "BCI-381XL+380XL 用 6色パック（大容量）",
+   "title_name": "BCI-381XL+380XL 用 6色・大容量",
    "amazon_name": "エコリカ ECI-C381XL-6P",
    "group": "multi-xl",
    "note": "（ECI-C381XL-6P）",
@@ -752,6 +755,7 @@
   {
    "id": "eci-c371xl-6p",
    "name": "BCI-371XL+370XL 用 6色パック（大容量）",
+   "title_name": "BCI-371XL+370XL 用 6色・大容量",
    "amazon_name": "エコリカ ECI-C371XL-6P",
    "group": "multi-xl",
    "note": "（ECI-C371XL-6P）",
@@ -798,6 +802,7 @@
   {
    "id": "eci-c351xl-5p",
    "name": "BCI-351XL+350XL 用 5色パック（大容量）",
+   "title_name": "BCI-351XL+350XL 用 5色・大容量",
    "amazon_name": "エコリカ ECI-C351XL-5P",
    "group": "multi-xl",
    "note": "（ECI-C351XL-5P）",
@@ -857,6 +862,7 @@
   {
    "id": "eci-c351xl-6p",
    "name": "BCI-351XL+350XL 用 6色パック（大容量）",
+   "title_name": "BCI-351XL+350XL 用 6色・大容量",
    "amazon_name": "エコリカ ECI-C351XL-6P",
    "group": "multi-xl",
    "note": "（ECI-C351XL-6P）",
