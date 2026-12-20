@@ -316,7 +316,55 @@ def plain_name(name: str, limit: int = 60) -> str:
             seen.add(w)
             out.append(w)
     s = " ".join(out) or re.sub(r"\s+", " ", name).strip()
-    return s if len(s) <= limit else s[: limit - 1] + "…"
+    return _fit(s, limit)
+
+
+# 商品名を limit 字に収めるとき、後ろから先に落としてよい語（売り文句・対応機種の列挙・認証の表記）。容量・出力は値段の横に別に出している
+_FILLER = re.compile(r"(?:超)?(?:大容量|軽量|小型|薄型|コンパクト|急速|急速充電|高速充電|持ち運び|新品|名入れ|防災|防災対策|防災グッズ|防災電源|災害用|"
+                     r"スマホ|スマホ充電器|携帯充電器|充電器|コード付き|コードレス|ケーブル不要|\||クーポン\S*|\S*迄|"
+                     r"PSE\S*|iPhone\S*|Android|iPad\S*|AirPods\S*|MacBook|Macbook|Switch|Pro|Max|スマホ充電|ノートPCに充電可)", re.I)
+# 型番らしい英数字の語（英字と数字を含む 5 字以上。MOT-MB10001・A1383NV1・HD2-MBPD45W10TGWH など）と、型番ではないもの
+_MODEL = re.compile(r"(?=[A-Za-z0-9\-]*[A-Za-z])(?=[A-Za-z0-9\-]*\d)[A-Za-z0-9][A-Za-z0-9\-]{4,}")
+_NOT_MODEL = re.compile(r"[\d.]+(?:mAh|Wh|W|A|V)|PD[\d.]+W?|iPhone\w*|iPad\w*|USB\w*|Type-?C\w*|Qi\d*|\d{4}|\d+(?:Pro|Max|Plus|mini|Ultra)\w*", re.I)
+_COMMON_CAPS = re.compile(r"PSE|USB|PD|PPS|LED|LCD|AC|DC|PC|PL|NEW|SALE|LITE|MAX|PRO|MINI|TYPE|QI|OK", re.I)
+
+
+def _model(w: str) -> bool:
+    return bool(_MODEL.fullmatch(w)) and not _NOT_MODEL.fullmatch(w)
+
+
+def _fit(s: str, limit: int) -> str:
+    """limit 字に収める。長いときは、(1) 売り文句・対応機種の語を後ろから落とし、(2) それでも切れる位置より後ろに型番
+    （とその直前の英大文字のメーカー名）があれば前に出してから、語の切れ目で切る。読者が「何の商品か」（メーカー名・型番）を読めるように"""
+    if len(s) <= limit:
+        return s
+    ws = s.split()
+    for i in range(len(ws) - 1, 0, -1):
+        if len(" ".join(ws)) <= limit:
+            break
+        if _FILLER.fullmatch(ws[i]):
+            if re.match(r"iPhone|iPad|Android", ws[i], re.I):   # 「iPhone 16 15」「iPhone/iPad/Android 対応」の残り
+                while i + 1 < len(ws) and re.fullmatch(r"[\d/]+(?:充電)?|対応|用", ws[i + 1]):
+                    del ws[i + 1]
+            del ws[i]
+    s = " ".join(ws)
+    if len(s) <= limit:
+        return s
+    ws = [re.sub(r"/\d+$", "", w) for w in ws]   # 「HD2-MBPD45W10TGWH/2186」の店の番号
+    move, pos = [], 0
+    for i, w in enumerate(ws):
+        pos += len(w) + 1
+        if pos - 1 > limit - 1 and _model(w):
+            if i and re.fullmatch(r"[A-Z]{3,}", ws[i - 1]) and not _COMMON_CAPS.fullmatch(ws[i - 1]) and i - 1 not in move:
+                move.append(i - 1)
+            move.append(i)
+    if move:
+        ws = [ws[j] for j in move] + [w for j, w in enumerate(ws) if j not in move]
+    s = " ".join(ws)
+    if len(s) <= limit:
+        return s
+    cut = s.rfind(" ", 0, limit)   # 語の途中で切らない（切れる位置が前すぎるときは字数で切る）
+    return (s[:cut] if cut >= limit * 2 // 3 else s[: limit - 1]) + "…"
 
 
 def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, rel: str) -> str:
