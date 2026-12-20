@@ -1261,7 +1261,7 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
                      f'<td class="num">{yen(it["last_price"])}</td><td class="num">{unit_fmt(x["up"])}</td></tr>')
         out += (f'<h{h + 1} id="{st["id"]}">{e(st["title"])}</h{h + 1}>'
                 f'<p class="small">{e(st["why"])}（<a href="{r}guide/{st["guide"]}/index.html">選び方ガイド：{e(st["sec"])}</a>）</p>'
-                f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順</th><th></th><th>商品</th>'
+                f'<div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順</th><th class="thumb"></th><th>商品</th>'
                 f'<th>価格</th><th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     return (f'<section class="picks"><h{h} id="picks-{kind}">選び方ガイドの基準で選んだ候補</h{h}>'
             f'<p class="muted small">選び方ガイドに書いた基準（{e(picksm.BASIS.get(cat["id"], "容量・規格"))}）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
@@ -1729,13 +1729,14 @@ def _grouped_tables(xs, cat, depth, limit=20, h="h2", conf=None) -> str:
             rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
                           f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
                           f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div>'
+                          f'<div class="allo-sp small">30日最安 {yen(x["low30"])} <span class="badge {vcls}">{e(vlabel)}</span></div>'  # 狭い画面だけ：右の 2 列を名前の下に
                           f'{_amz_kw(conf, amazon_kw(it["name"])) if conf else ""}</td>'
                           f'<td class="num">{yen(it["last_price"])}</td>'
                           f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
-                          f'<td class="num">{yen(x["low30"])}</td>'
-                          f'<td><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
-        sections += (f'<{h}>{e(str(label))}</{h}><div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
-                     f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
+                          f'<td class="num pc">{yen(x["low30"])}</td>'
+                          f'<td class="pc"><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
+        sections += (f'<{h}>{e(str(label))}</{h}><div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th>'
+                     f'<th>価格</th><th>{e(cat["unit_label"])}</th><th class="pc">30日最安</th><th class="pc">判定</th></tr></thead>'
                      f'<tbody>{rows_html}</tbody></table></div>')
     return sections
 
