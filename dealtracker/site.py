@@ -2565,7 +2565,7 @@ main{overflow-wrap:break-word}.muted,.ms{color:#6e685f}.small,.ms{font-size:.8re
 table{border-collapse:collapse;width:100%;background:#fff}
 .list th,.list td{border-bottom:1px solid #efebe3;padding:8px 6px;font-size:.88rem;vertical-align:middle}.list th{text-align:left;color:#5f5a52;font-weight:600;white-space:nowrap}
 .list{min-width:680px}.list td a{display:block;min-width:240px}
-.allo-sp{display:none}@media (max-width:600px){.list.allo{min-width:0}.list.allo .pc,.list.allo .thumb{display:none}.list.allo td a{min-width:0}.list.allo .allo-sp{display:block;margin-top:4px}.list.allo th,.list.allo td{padding:8px 4px}}
+.allo-sp{display:none}@media (max-width:600px){.list.allo{min-width:0}.list.allo .pc,.list.allo .thumb{display:none}.list.allo td a{min-width:0}.list.allo .allo-sp{display:block;margin-top:4px}.list.allo .allo-sp .badge{white-space:normal}.list.allo th,.list.allo td{padding:8px 4px}}
 .num{text-align:right;white-space:nowrap}table{font-variant-numeric:tabular-nums}h1,h2,h3,.logo,nav,.summary b{font-feature-settings:"palt"}.thumb{width:56px}
 .spec th,.spec td{border:1px solid #e7e2d8;padding:6px 10px;text-align:left;font-size:.9rem}.spec th{background:#f7f5f0;width:34%}
 .itemhead{display:flex;gap:16px;align-items:flex-start;background:#fff;border:1px solid #e7e2d8;border-radius:10px;padding:16px}.itemhead h1{font-size:1.15rem;margin:0 0 .3em}
