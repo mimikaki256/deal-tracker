@@ -1303,15 +1303,28 @@ _COLORS = ("ライトブルー", "ブラック", "ホワイト", "シルバー",
 _SERIES = ("Extreme PRO", "Extreme", "Ultra", "高耐久", "Apple Watch", "Slim", "Pro", "Max", "Mini", "Plus")  # 型番が名前に無い出品を分ける、シリーズ名
 
 
+_SHOP_WORDS = re.compile(r"\s*(?:Yahoo!ショッピング店|ヤフーショッピング店|Yahoo!?店|ヤフー店|公式ストア|楽天市場店)\s*")
+
+
+def _shop_short(shop: str) -> str:
+    """title に出す店名。どの店にも付く語を省く（「Anker 公式ストア ヤフー店」→「Anker」）"""
+    return " ".join(_SHOP_WORDS.sub(" ", shop).split())
+
+
 def _item_titles(enriched, same: set) -> dict:
     """商品ページの title の名前（item_code → 名前）。同じ名前は店の名前で区別し、同じ店の同じ名前（容量・色・型番違いの出品）は
     容量・型番・色のうち出品ごとに違うもので区別する（検索結果で同じ題名が並ばないように。BACKLOG 0seo）。
     商品名がまったく同じなど、それで分けられない組はそのままにする。足す語の分だけ商品名を短くして、題名を長くしない"""
-    out, groups = {}, {}
+    out, groups, shops = {}, {}, {}
+    for x in enriched:  # title に出す店名は、どの店にも付く語（「Yahoo!店」「公式ストア」など）を省く。同じ名前の組で区別できなくなるなら元のまま
+        shops.setdefault(item_title(x["it"]["name"]), []).append(x["it"]["shop"])
+    short = {n: {sh: _shop_short(sh) for sh in v} for n, v in shops.items()}
+    short = {n: (m if len(set(m.values())) == len(m) and all(m.values()) else {sh: sh for sh in m}) for n, m in short.items()}
     for x in enriched:
         it = x["it"]
         n = item_title(it["name"])
-        out[it["item_code"]] = f'{item_title(it["name"], max(20, 39 - len(it["shop"]) - 2))}（{it["shop"]}）' if n in same else n  # 店名の括弧の分だけ名前を短くする（下限 20 字）
+        sh = short[n][it["shop"]]
+        out[it["item_code"]] = f'{item_title(it["name"], max(20, 39 - len(sh) - 2))}（{sh}）' if n in same else n  # 店名の括弧の分だけ名前を短くする（下限 20 字）
         groups.setdefault(out[it["item_code"]], []).append(x)
     for xs in groups.values():
         if len(xs) < 2:
@@ -1331,7 +1344,7 @@ def _item_titles(enriched, same: set) -> dict:
             continue  # 分けられない（商品名がまったく同じなど）
         for x, ex in zip(xs, extra):
             it = x["it"]
-            shop = it["shop"] + "・" if item_title(it["name"]) in same else ""
+            shop = short[item_title(it["name"])][it["shop"]] + "・" if item_title(it["name"]) in same else ""
             n = item_title(it["name"], max(20, 39 - len(shop) - len(ex) - 2))
             out[it["item_code"]] = f'{n}（{shop}{ex}）'
     return out
