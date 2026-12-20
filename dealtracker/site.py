@@ -396,7 +396,7 @@ def build(con, conf, today: str, updated: str) -> int:
     deal_rows = con.execute(
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
-    write("deals/index.html", page(conf, "値下がり履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1), 1,
+    write("deals/index.html", page(conf, "値下がり・最安値の履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1), 1,
                                    "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
@@ -465,7 +465,7 @@ def build(con, conf, today: str, updated: str) -> int:
                     if len(guide_tags) > 1 else "")
                  + "".join(f'<h2 id="{t}" class="subh">{e(n)}</h2><div class="gcards">{"".join(_guide_card(g) for g in lst)}</div>'
                            for t, n, lst in guide_tags))
-        write("guide/index.html", page(conf, "選び方ガイド", gbody, 1,
+        write("guide/index.html", page(conf, "選び方ガイド（スペックの見方・単価での比べ方）", gbody, 1,
                                        "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated,
                                        [("選び方ガイド", "guide/")]))
 
@@ -773,7 +773,7 @@ def build(con, conf, today: str, updated: str) -> int:
     _write("assets/menu.json", json.dumps(
         {"genres": [{**m, "icon": design.icon(m["id"]), **({"note": design.SAKE_NOTE} if m["id"] == "sake" else {})} for m in menu], "links": mlinks},
         ensure_ascii=False, separators=(",", ":")))
-    write("menu/index.html", page(conf, "種類からさがす", "<h1>種類からさがす</h1><p>さがしている物の種類を選ぶと、単位あたりの値段の比較へ移ります。</p>"
+    write("menu/index.html", page(conf, "種類からさがす（単位あたりの値段の比較へ）", "<h1>種類からさがす</h1><p>さがしている物の種類を選ぶと、単位あたりの値段の比較へ移ります。</p>"
                                   + "".join(f'<h2 id="{m["id"]}">{design.badge(m["id"])}{e(m["name"])}</h2>{design.tiles(m, "../")}' for m in menu)
                                   + '<h2>ほかの入口</h2><ul class="mxs">' + "".join(f'<li><a href="../{u}">{e(n)}</a></li>' for n, u in mlinks) + '</ul>', 1,
                                   f'{"・".join(m["name"] for m in menu)}の種類の一覧です。種類を選ぶと、単位あたりの値段の比較へ移ります。', updated, [("種類からさがす", "menu/")]))
@@ -1792,7 +1792,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                       for x in out if x["category"] == cat["id"])
         if lis:
             by_cat += f'<h2 id="{e(cat["id"])}">{e(cat["name"])}</h2><div class="clist">{lis}</div>'
-    write("use/index.html", page(conf, "用途別の最安値",
+    write("use/index.html", page(conf, "用途別の最安値（条件で絞り込み、単価が安い順）",
                                  f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
                                  f'{by_cat or "<p class=muted>準備中です。</p>"}',
                                  1, "ドラレコ用microSD、ノートPC対応モバイルバッテリーなど、用途別に最安値を比較できます。", updated,
@@ -1883,7 +1883,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
     out.reverse()
     lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
     lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
-    write("weekly/index.html", page(conf, "週次まとめ", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
+    write("weekly/index.html", page(conf, "週次まとめ（最安単価の推移と値下がりした商品）", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
                                     1, "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの週ごとの値下がりまとめ。", updated,
                                     [("週次まとめ", "weekly/")]))
     return out

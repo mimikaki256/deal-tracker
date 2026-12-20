@@ -172,6 +172,14 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         """対応表の行の注記・出典（同じ行の消耗品をまとめて 1 回だけ出す）"""
         return (f'<p class="muted small">{e(x["row"]["note"])}</p>' if x["row"].get("note") else "") + source_html(x["row"])
 
+    def model_title(body_, klist, limit=48):
+        """title（サイト名を除く）。消耗品の種類を全部並べると 48 字を超えるときは、入るだけ並べて「など」、1 つも入らなければ種類の数にする（BACKLOG 0seo）"""
+        for n in range(len(klist), 0, -1):
+            t = f'{body_} に使える純正の消耗品（{"・".join(klist[:n])}{"" if n == len(klist) else "など"}）と最安値'
+            if len(t) <= limit:
+                return t
+        return f'{body_} に使える純正の消耗品と最安値（{len(klist)}種類）'
+
     urls = []
     for m in ents:
         ps = pairs(m)
@@ -192,7 +200,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         u = model_path(m["body"])
         hidden = sum(1 for _, _, sm in ps if sm) < 2 or m["key"] not in reps
         write(f"{u}index.html",
-              page(conf, f'{m["body"]} に使える純正の消耗品（{kinds}）と最安値', body, 3,
+              page(conf, model_title(m["body"], klist), body, 3,
                    model_desc(series.split("、")[0], m["body"], names, ps), updated,
                    [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=hidden))
         if not hidden:
