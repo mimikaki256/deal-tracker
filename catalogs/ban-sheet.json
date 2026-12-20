@@ -133,6 +133,7 @@
     {
       "id": "powder-cleansoap",
       "name": "パウダーinタイプ クリーンソープの香り 30枚",
+      "title_name": "パウダーin クリーンソープの香り 30枚",
       "amazon_name": "パウダーinタイプ クリーンソープの香り 30枚",
       "group": "powder",
       "note": "",
@@ -158,6 +159,7 @@
     {
       "id": "powder-waterlily",
       "name": "パウダーinタイプ ウォーターリリーの香り 30枚",
+      "title_name": "パウダーin ウォーターリリーの香り 30枚",
       "amazon_name": "パウダーinタイプ ウォーターリリーの香り 30枚",
       "group": "powder",
       "note": "",
@@ -183,6 +185,7 @@
     {
       "id": "cool-naturalsoap",
       "name": "クールタイプ ナチュラルソープの香り 30枚",
+      "title_name": "クール ナチュラルソープの香り 30枚",
       "amazon_name": "クールタイプ ナチュラルソープの香り 30枚",
       "group": "cool",
       "note": "",
@@ -208,6 +211,7 @@
     {
       "id": "cool-citrus",
       "name": "クールタイプ ひんやりシトラスの香り 30枚",
+      "title_name": "クール ひんやりシトラスの香り 30枚",
       "amazon_name": "クールタイプ ひんやりシトラスの香り 30枚",
       "group": "cool",
       "note": "",
@@ -233,6 +237,7 @@
     {
       "id": "cool-floral",
       "name": "クールタイプ ひんやりフローラルの香り 30枚",
+      "title_name": "クール ひんやりフローラルの香り 30枚",
       "amazon_name": "クールタイプ ひんやりフローラルの香り 30枚",
       "group": "cool",
       "note": "",
@@ -259,6 +264,7 @@
     {
       "id": "nonpowder-floral",
       "name": "ノンパウダータイプ フレッシュフローラルの香り 30枚",
+      "title_name": "ノンパウダー フレッシュフローラルの香り 30枚",
       "amazon_name": "ノンパウダータイプ フレッシュフローラルの香り 30枚",
       "group": "nonpowder",
       "note": "",
