@@ -284,8 +284,8 @@ def build(con, conf, today: str, updated: str) -> int:
         })
 
     heads = _guide_heads()
-    kin = _form_kin(conf)
-    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_, kin), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
+    kin, skin = _form_kin(conf), _sub_kin(conf)
+    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_, kin, skin), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
     count = 0
 
     # リコール情報（/recall/。BACKLOG 0recall）。data/recalls.json が無い・壊れているときはページを作らず、フッターのリンクも出さない。
@@ -1110,7 +1110,21 @@ def _form_kin(conf) -> dict:
     return kin
 
 
-def _with_guides(heads, rel, html_, kin=None) -> str:
+def _sub_kin(conf) -> dict:
+    """カタログ id → 同じ「種類」（config の groups[].sections[].subs[].ids。例：乾電池・掃除機の紙パック）に入っているほかのカタログ id。
+    同じ形（_form_kin）にもガイドが無いとき、同じ種類のカタログに向けたガイドを受け継がせるのに使う（Search Console (5)）。
+    値は (大分類の id, ほかのカタログ id)。種類の中に別の物が混じることがある（キッチン用品の浄水器など）ので、受け継ぐのは大分類が同じか「howto」のガイドだけ"""
+    kin = {}
+    for g in conf.get("groups", []):
+        for s in g.get("sections", []):
+            for sub in s.get("subs", []):
+                ids = list(sub.get("ids") or []) + [i for f in sub.get("forms") or [] for i in f.get("ids", [])]
+                for i in ids:
+                    kin.setdefault(i, (g.get("id"), []))[1].extend(x for x in ids if x != i and x not in kin[i][1])
+    return kin
+
+
+def _with_guides(heads, rel, html_, kin=None, skin=None) -> str:
     """一覧ページなら、見出し（h1）と最初の説明文のすぐ下に、該当する選び方ガイドへのリンクを入れる"""
     parts = rel.split("/")
     if parts[0] in ("item", "guide", "index.html") or parts[-1] != "index.html":
@@ -1123,6 +1137,10 @@ def _with_guides(heads, rel, html_, kin=None) -> str:
     gs = _guides_for(heads, top)
     if not gs and kin and top in kin:  # ガイドの無いカタログ：同じ形（同じ種類の商品）のカタログのガイドを受け継ぐ
         got = {g["slug"]: g for k in kin[top] for g in _guides_for(heads, k)}
+        gs = sorted(got.values(), key=lambda g: (not g["main"], g["slug"]))[:3]
+    if not gs and skin and top in skin:  # それでも無ければ、同じ種類（乾電池・紙パックなど）のカタログに向けたガイドを受け継ぐ
+        grp, sibs = skin[top]
+        got = {g["slug"]: g for k in sibs for g in _guides_for(heads, k) if g["tag"] in (grp, "howto")}
         gs = sorted(got.values(), key=lambda g: (not g["main"], g["slug"]))[:3]
     bar = _guide_bar(gs, "../" * (len(parts) - 1))
     if rel == "battery/index.html" and _SITE.get("recall_on") and (SITE_DIR / "recall/battery/index.html").exists():  # BACKLOG 0recall：モバイルバッテリーのリコール一覧へ
