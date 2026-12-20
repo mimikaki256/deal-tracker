@@ -11,7 +11,7 @@ from datetime import datetime, timedelta
 from . import design
 from . import db as dbm
 from . import picks as picksm
-from .capsules import _around, _pc, _per100, _qty, _rakuten
+from .capsules import CORP_ONLY_RE, _around, _pc, _per100, _qty, _rakuten
 from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
@@ -273,6 +273,8 @@ def build(con, conf, today: str, updated: str) -> int:
     for it in items:
         cat = cats.get(it["category"])
         if not cat or not name_ok(cat, it["name"]):  # 除外語を後から足したとき、記録済みの出品もすぐ外す
+            continue
+        if CORP_ONLY_RE.search(it["name"]):  # 「※法人専用品※」など個人が買えない出品（カタログと同じ判定。「法人向け」は残す）
             continue
         st = price_stats(con, it["item_code"], today, window, include_today=True)  # 今日も含める
         enriched.append({
