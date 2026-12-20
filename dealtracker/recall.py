@@ -13,6 +13,8 @@ from __future__ import annotations
 
 import json
 import re
+import unicodedata
+from urllib.parse import quote
 
 from .common import DATA_DIR
 from .design import e
@@ -151,6 +153,66 @@ def _more(r: dict) -> str:
         more += ('<p><b class="small">参照情報</b><br>' + "<br>".join(
             f'<a class="small" href="{e(u)}" target="_blank" rel="noopener">{e(u)}</a>' for u in refs) + '</p>')
     return more
+
+
+# /recall/ の「キーワードで探す」：よく探される種類の候補（件数が CHIP_MIN 以上のものだけ、多い順に出す）
+CHIP_WORDS = ("モバイルバッテリー", "ポータブル電源", "充電器", "製氷機", "タップ", "ヒーター", "ストーブ", "加湿器", "扇風機",
+              "ドライヤー", "炊飯器", "照明", "自転車", "乗用車", "バイク", "タイヤ", "チャイルドシート", "ベビーカー", "おもちゃ",
+              "アレルゲン", "異物", "カビ", "細菌", "化粧品", "シャンプー", "医薬品")
+CHIP_MIN, CHIP_MAX = 2, 12
+
+
+def _key(s: str) -> str:
+    """検索の比べ方（サイト内検索の k() と同じ：全角半角をそろえ、大文字・ひらがなにし、空白・記号を外す）"""
+    s = unicodedata.normalize("NFKC", str(s or "")).upper()
+    s = "".join(chr(ord(c) - 96) if "ァ" <= c <= "ヶ" else c for c in s)
+    return re.sub(r"[\s\-‐－ー～〜~・()（）「」]", "", s)
+
+
+def _find_text(r: dict) -> str:
+    """1 件のリコールで探す対象の文字（題名〔メーカー名を含む〕・商品名・理由・型番・JAN）。
+    対象の特定情報は入れない（食品はほぼ全件に「賞味期限」があり、種類の件数が当てにならなくなる）"""
+    words = [_main_title(r), str(r.get("product", "")), str(r.get("reason", ""))[:200]] \
+        + [str(x) for x in r.get("models", [])[:20]] + [str(x) for x in r.get("model_codes", [])[:20]] + [str(x) for x in r.get("jan", [])[:20]]
+    return " ".join(dict.fromkeys(w for w in words if w.strip()))[:800]
+
+
+def search_data(rs: list[dict], made: set, paths: dict, label: dict) -> list[dict]:
+    """recall/data.json の行：t 題名、u サイトの根からのパス、s 区分・日付・対応、x 探す対象"""
+    return [{"t": _main_title(r)[:80], "u": (detail_path(r) if r["rcl"] in made else paths[r["rcl"]]),
+             "s": f'{label[slug_of(r)]}・{r.get("start_date", "")}・{r.get("action", "")}'[:80], "x": _find_text(r)} for r in rs]
+
+
+def chips(rs: list[dict]) -> list[tuple[str, int]]:
+    keys = [_key(_main_title(r) + " " + _find_text(r)) for r in rs]
+    n = [(w, sum(1 for k in keys if _key(w) in k)) for w in CHIP_WORDS]
+    return sorted([x for x in n if x[1] >= CHIP_MIN], key=lambda x: -x[1])[:CHIP_MAX]
+
+
+def search_box(rel: str, cs: list[tuple[str, int]], prefix: str = "", what: str = "リコール", n_bat: int = 0) -> str:
+    """キーワードで探す枠。data.json は入力したときに読む。prefix があればその区分のページだけ探す。
+    JavaScript が無いときは、種類のリンクがサイト内検索に飛ぶ。モバイルバッテリーは専用のページ（n_bat 件）へのリンクにする
+    （専用のページは「リチウム電池内蔵充電器」なども含めて集めているので、語で探すより多い）"""
+    if n_bat:
+        cs = sorted([(w, n_bat if w == BATTERY[1] else n) for w, n in cs if w != BATTERY[1]] + [(BATTERY[1], n_bat)], key=lambda x: -x[1])
+    chip = "".join(f'<a href="{rel}{TOP}/{BATTERY[0]}/index.html">{e(w)}（{n}）</a>' if w == BATTERY[1] and n_bat else
+                   f'<a href="{rel}search/index.html?q={quote(w)}" data-q="{e(w)}">{e(w)}（{n}）</a>' for w, n in cs)
+    return (f'<h2 id="find">{e(what)}を探す</h2>'
+            f'<form id="rsf" class="sbox hs" role="search" hidden><input id="rsq" type="search" placeholder="メーカー名・商品名・型番・JAN（例：モバイルバッテリー）" autocomplete="off" aria-label="リコールを探す語"><button type="submit">探す</button></form>'
+            + '<p id="rsn" class="muted small" aria-live="polite"></p><ul id="rsr" class="guidelist"></ul>'
+            + (f'<p class="small muted">よく探される種類（件数）</p><nav class="subtoc" aria-label="よく探される種類">{chip}</nav>' if chip else "")
+            + '<script>(function(){var f=document.getElementById("rsf"),q=document.getElementById("rsq"),n=document.getElementById("rsn"),r=document.getElementById("rsr"),D=null,L=0;f.hidden=false;'
+            + 'function k(s){s=(s||"");s=s.normalize?s.normalize("NFKC"):s;s=s.toUpperCase().replace(/[\\u30a1-\\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96)});return s.replace(/[\\s\\-‐－ー～〜~・()（）「」]/g,"")}'
+            + 'function h(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]})}'
+            + f'var P="{e(prefix)}",R="{rel}";'
+            + 'function load(){if(L)return;L=1;fetch(R+"recall/data.json").then(function(x){return x.json()}).then(function(a){D=a.filter(function(d){return !P||d.u.indexOf(P)==0});D.forEach(function(d){d.T=k(d.t);d.K=k(d.t+" "+d.s+" "+d.x)});go()}).catch(function(){n.textContent="データを読み込めませんでした。時間をおいてお試しください。"})}'
+            + 'function go(){var v=q.value.trim();r.innerHTML="";if(!v){n.textContent="";return}if(!D){n.textContent="読み込み中…";load();return}'
+            + 'var ws=v.split(/[\\s　]+/).map(k).filter(Boolean),hit=D.filter(function(d){return ws.every(function(w){return d.K.indexOf(w)>=0})});'
+            + 'hit.sort(function(a,b){return(ws.every(function(w){return a.T.indexOf(w)>=0})?0:1)-(ws.every(function(w){return b.T.indexOf(w)>=0})?0:1)});'
+            + 'n.textContent=hit.length?"「"+v+"」のリコール "+hit.length+"件"+(hit.length>50?"（新しい順に50件を表示）":""):"「"+v+"」に当てはまるリコールは見つかりませんでした（載せているのは消費者庁リコール情報サイトに載ったものだけです）。型番の一部やメーカー名でもお試しください。";'
+            + 'r.innerHTML=hit.slice(0,50).map(function(d){return\'<li><a href="\'+R+h(d.u)+\'"><b>\'+h(d.t)+\'</b></a><br><span class="muted small">\'+h(d.s)+\'</span></li>\'}).join("")}'
+            + 'q.addEventListener("input",go);q.addEventListener("focus",load);f.addEventListener("submit",function(ev){ev.preventDefault();go()});'
+            + 'Array.prototype.forEach.call(document.querySelectorAll("a[data-q]"),function(a){a.addEventListener("click",function(ev){ev.preventDefault();q.value=a.getAttribute("data-q");go();q.scrollIntoView({block:"center"})})});})();</script>')
 
 
 def _anchor_paths(groups: dict) -> dict:
@@ -659,6 +721,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
             body = (f'<h1>{e(name)}のリコール情報' + (f"（{p}ページ目）" if p > 1 else "") + '</h1>'
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
                     + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>' + scope
+                    + (search_box(r_, chips(xs), f"{TOP}/{sl}/", f"{name}のリコール", len(bat) if sl == "kaden" else 0) if p == 1 and len(xs) > 20 and sl != BATTERY[0] else "")
                     + pager + _by_year(chunk, lambda r: dl(r, r_)) + pager
                     + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
@@ -680,6 +743,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
     body = ('<h1>リコール情報の一覧（家電・食品・車など）</h1>'
             f'<p>消費者庁リコール情報サイトから毎日集めたリコール情報を、区分ごとと新着順に並べています。{e(check)}</p>'
             f'<p class="muted small">いまは{len(rs)}件{span}を載せています。</p>'
+            + search_box("../", chips(rs), n_bat=len(bat)) +
             f'<h2>区分から探す</h2><div class="cards">{cards}</div>'
             f'<h2>新着（対応開始日の新しい順）</h2>'
             + "".join(row(r, f'<a href="{slug_of(r)}/index.html">{e(label[slug_of(r)])}</a>', dl(r, "../")) for r in rs[:NEW_ROWS])
@@ -699,6 +763,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
                        "s": f'{label[slug_of(r)]}・対応開始日 {r.get("start_date", "")}・{r.get("action", "")}',
                        "x": " ".join(dict.fromkeys(w for w in words if w.strip()))[:600], "o": 4})
 
+    write(f"{TOP}/data.json", json.dumps(search_data(rs, made, paths, label), ensure_ascii=False, separators=(",", ":")))
     for path in detail_pages(conf, data, write, updated, items, con):
         urls.append(path)
         mod[path] = got
