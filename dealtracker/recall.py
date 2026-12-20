@@ -215,7 +215,7 @@ _MAH = re.compile(r"(?<![\d.])(\d{1,2}[,，]?\d{3})\s*mAh", re.I)
 _WATT = re.compile(r"(?<![A-Za-z0-9\-.])(\d{1,3}(?:\.\d)?)\s*W(?![A-Za-z0-9])")
 _WIRELESS = re.compile(r"ワイヤレス|MagSafe|マグセーフ|MagGo|Qi", re.I)
 _NOT_BATTERY = re.compile(r"カイロ|ヒーター|ベスト|扇風機|ファン|ライト|バッテリー付")   # モバイルバッテリーの種類に入っている、ほかの機器（容量が同じでも置き換えにならない）
-_GENERIC = re.compile(r"モバイル[・･]?バッテリー|リチウム(?:イオン)?電池内蔵充電器|リチウム(?:イオン)?電池|充電器|パワーバンク|POWERBANK|大容量|ワイヤレス|急速|ポータブル|バッテリー|携帯|用|の")
+_GENERIC = re.compile(r"モバイル[・･]?バッテリー|リチウム(?:イオン)?電池内蔵充電器|リチウム(?:イオン)?電池|充電器|パワーバンク|POWERBANK|大容量|ワイヤレス|急速|ポータブル電源|ポータブル|蓄電池|バッテリー|携帯|用|の")
 
 
 def _norm(s: str) -> str:
@@ -266,13 +266,13 @@ def _hit_recall(name: str, code: str, marks) -> bool:
                and any(c.startswith(t) for c in codes) for t in toks)
 
 
-def battery_offers(conf, con=None) -> tuple[list[dict], str]:
-    """プライスログのモバイルバッテリーの、いちばん新しい取得日の出品（除外語を通るもの）と、その日付。DB が無ければ空。
+def battery_offers(conf, con=None, cat_id: str = "battery", col: str = "mah") -> tuple[list[dict], str]:
+    """プライスログのモバイルバッテリー（cat_id・仕様の列 col を変えればほかの種類も）の、いちばん新しい取得日の出品（除外語を通るもの）と、その日付。DB が無ければ空。
     con（sqlite3 の接続。run.py の --db で開いたもの）を渡せばそれを読み、閉じない。無ければ従来どおり data/prices.db を読み取り専用で開く"""
     import sqlite3
     from .specs import name_ok
-    cat = next((c for c in conf.get("categories", []) if c.get("id") == "battery"), None)
-    if not cat:
+    cat = next((c for c in conf.get("categories", []) if c.get("id") == cat_id), None)
+    if not cat or col not in ("mah", "capacity_gb"):
         return [], ""
     own = con is None
     if own:
@@ -281,12 +281,12 @@ def battery_offers(conf, con=None) -> tuple[list[dict], str]:
             return [], ""
         con = sqlite3.connect(f"file:{db.as_posix()}?mode=ro", uri=True)
     try:
-        last = con.execute("SELECT max(last_seen) FROM items WHERE category='battery'").fetchone()[0]
+        last = con.execute("SELECT max(last_seen) FROM items WHERE category=?", (cat_id,)).fetchone()[0]
         if not last:
             return [], ""
         cur = con.execute(
-            "SELECT * FROM items WHERE category='battery' AND substr(last_seen,1,10)=? AND mah IS NOT NULL AND last_price IS NOT NULL AND affiliate_url IS NOT NULL",
-            (last[:10],))
+            f"SELECT * FROM items WHERE category=? AND substr(last_seen,1,10)=? AND {col} IS NOT NULL AND last_price IS NOT NULL AND affiliate_url IS NOT NULL",
+            (cat_id, last[:10]))
         cols = [d[0] for d in cur.description]   # 渡された接続の row_factory に関係なく dict にする
         rows = [dict(zip(cols, x)) for x in cur]
     finally:
@@ -326,6 +326,49 @@ def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, r
             f'<ul class="repl">{lis}</ul>')
 
 
+_WH = re.compile(r"(?<![\d.])(\d{2,4}(?:\.\d)?)\s*Wh(?![A-Za-z])")
+
+
+def is_portable(r: dict) -> bool:
+    return any("ポータブル電源" in str(r.get(k) or "") for k in ("title", "product"))
+
+
+def portable_wh(r: dict) -> float | None:
+    """ポータブル電源のリコールの題名・商品名・対象の特定情報に書いてある容量（Wh）。型番ごとに違うときは大きいほう。書いてなければ None"""
+    t = " ".join(str(r.get(k) or "") for k in ("title", "product", "target_info"))
+    wh = [float(x) for x in _WH.findall(t)]
+    wh = [x for x in wh if 100 <= x <= 5000]
+    return max(wh) if wh else None
+
+
+def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: str) -> str:
+    """ポータブル電源のリコール 1 件の「置き換えの商品」（容量 Wh が同じかそれ以上）。容量が書いてない・合う商品が無いときは空"""
+    wh = portable_wh(r)
+    if not wh or not offers:
+        return ""
+    from .site import buy_button, same_item_key, shorten_name, slug, yen
+    ok = [x for x in offers if x["capacity_gb"] >= wh and not _hit_recall(x["name"], x["item_code"], marks)]
+    ok.sort(key=lambda x: (x["last_price"], x["item_code"]))
+    seen, pick = set(), []
+    for x in ok:
+        k, k2 = same_item_key(x), (x["shop"], x["capacity_gb"], x["last_price"])
+        if k not in seen and k2 not in seen:
+            seen.update((k, k2))
+            pick.append(x)
+        if len(pick) == REPL:
+            break
+    if not pick:
+        return ""
+    lis = "".join(
+        f'<li><a href="{rel}item/{slug(x["item_code"])}/index.html">{e(shorten_name(x["name"], 60))}</a><br>'
+        f'<b>{yen(x["last_price"])}</b>（{x["capacity_gb"]:g}Wh'
+        + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
+    return ('<h2>置き換えの商品</h2>'
+            f'<p class="muted small">選び方：容量 {wh:g}Wh 以上で、消費者庁のポータブル電源のリコール（{n_pp}件）の型番・商品名に当たらない、'
+            f'プライスログに載っている商品を安い順に（{e(day)} の価格。容量は商品名から読み取ったもの。出力・コンセントの数は比べていません）。後継品・交換品という意味ではありません。</p>'
+            f'<ul class="repl">{lis}</ul>')
+
+
 def detail_pages(conf, data, write, updated, items: dict | None = None, con=None) -> list[str]:
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
@@ -342,6 +385,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
     bat = [r for r in rs if is_battery(r)]
     offers, day = battery_offers(conf, con) if bat else ([], "")
     marks = _recall_marks(bat)
+    pps = [r for r in rs if is_portable(r)]
+    pp_offers, pp_day = battery_offers(conf, con, "portable-power", "capacity_gb") if any(portable_wh(r) for r in pps) else ([], "")
+    pp_marks = _recall_marks(pps)
     def short(r):
         title = scrub_contacts(_main_title(r))
         return title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
@@ -369,7 +415,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         body = (f'<h1>{e(title)}</h1>'
                 f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
-        if offers and is_battery(r):
+        if pp_offers and is_portable(r):
+            body += portable_html(r, pp_offers, pp_day, pp_marks, len(pps), rel)
+        elif offers and is_battery(r):
             body += replacement_html(r, offers, day, marks, len(bat), rel)
         hs = hits[r["rcl"]]
         if hs:
