@@ -1461,7 +1461,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                 return ""
             m = s["fl"].get("months") if s["box"]["boxes"] == 1 else None
             return (f'<td class="num" data-l="1か月あたり（1{pk}で買う場合）">約{s["box"]["per_cup"] / m:,.0f}円<div class="muted small">1{u}で約{_mlabel(s["fl"])}</div></td>'
-                    if m else '<td class="num muted" data-l="1か月あたり（1{pk}で買う場合）">―</td>')
+                    if m else f'<td class="num muted" data-l="1か月あたり（1{pk}で買う場合）">―</td>')
 
         def packs_short(fl):
             if all(s.get("loose") for s in fl["skus"]) and fl["skus"][0]["units"] == 1 and u in COUNT_UNITS:
@@ -1540,7 +1540,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         many = min([s["bulk"] for s in summary if s["bulk"]], key=lambda o: o["per_cup"], default=None)
         if many and many["per_cup"] < xs[0]["box"]["per_cup"] and _pc(many["per_unit"]) != main["per"]:
             ms = next(s for s in summary if s["bulk"] is many)
-            main.setdefault("label", f'きょうの最安（1{ms["pk"]}で買う場合）')
+            main.setdefault("label", f'きょうの最安（1{xs[0]["pk"]}で買う場合）')  # 単位は最安の商品（1つで買う側）の数え方。まとめ買いの商品のではない
             lines.append(f'まとめ買いなら <b>{_pc(many["per_unit"])}円/{pu}</b>（<a href="{ms["fl"]["id"]}/index.html">{e(ms["fl"]["name"])}</a> {amount(many)}分 {yen(many["price"])}）')
         if not main["free"]:
             fr = min([(o["per_cup"], o["price"], s["fl"]["name"], s["fl"]["id"], o) for s in summary for o in s["offers"] if o["shipping"] == 2 and o["boxes"] == 1],
