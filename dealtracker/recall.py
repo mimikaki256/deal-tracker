@@ -376,17 +376,30 @@ def _fit(s: str, limit: int) -> str:
     return (s[:cut] if cut >= limit * 2 // 3 else s[: limit - 1]) + "…"
 
 
-def _asof(pick: list[dict], day: str) -> str:
+# 置き換えの商品の価格がこの日数以上前（いちばん新しい取得日時とページの生成日時 now の差）なら「いまは違う可能性があります」と添える
+STALE_DAYS = 3
+
+
+def _asof(pick: list[dict], day: str, now: str = "") -> str:
     """置き換えの商品の価格を取った日時の一文（「価格は 12/11 16:18 時点のもの。」）。書き方はサイトのほかのページ（design.when）に合わせる。
-    日時が読めなければ取得日（day）"""
+    日時が読めなければ取得日（day）。now（"2026-12-20 16:14"）から STALE_DAYS 日以上前なら「〜のもので、いまは違う可能性があります。」"""
+    from datetime import datetime
     from .design import when
-    w = when([x.get("last_seen") or "" for x in pick])
+    stamps = [x.get("last_seen") or "" for x in pick]
+    w = when(stamps)
+    tail = "。"
+    try:
+        last = max(datetime.strptime(t[:16].replace("T", " "), "%Y-%m-%d %H:%M") for t in stamps if t)
+        if (datetime.strptime(now[:16], "%Y-%m-%d %H:%M") - last).total_seconds() >= STALE_DAYS * 86400:
+            tail = "で、いまは違う可能性があります。"
+    except ValueError:   # 日時が読めない・無い（max の空も）ときは添えない
+        pass
     if w.endswith("に取得"):
-        return f"価格は {w[:-3]}に取得したもの。"
-    return f"価格は {w}のもの。" if w else (f"価格は {day} のもの。" if day else "")
+        return f"価格は {w[:-3]}に取得したもの{tail}"
+    return f"価格は {w}のもの{tail}" if w else (f"価格は {day} のもの。" if day else "")
 
 
-def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, rel: str) -> str:
+def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, rel: str, now: str = "") -> str:
     """モバイルバッテリーのリコール 1 件の「置き換えの商品」。仕様（容量）が読めない・条件に合う商品が無いときは空"""
     sp = battery_spec(r)
     if not sp or not offers:
@@ -412,7 +425,7 @@ def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, r
         f'<b>{yen(x["last_price"])}</b>（{x["mah"]:,}mAh' + (f'・{x["watts"]:g}W' if x["watts"] else "")
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
-            f'<p class="muted small">{e(_asof(pick, day))}選び方：{e(cond)}で、消費者庁のモバイルバッテリーのリコール（{n_bat}件）の型番・商品名に当たらない、'
+            f'<p class="muted small">{e(_asof(pick, day, now))}選び方：{e(cond)}で、消費者庁のモバイルバッテリーのリコール（{n_bat}件）の型番・商品名に当たらない、'
             f'プライスログに載っている商品を安い順に（容量・出力は商品名から読み取ったもの。ケーブル内蔵・AC一体型などほかの条件は比べていない）。後継品・交換品という意味ではありません。</p>'
             f'<ul class="repl">{lis}</ul>')
 
@@ -432,7 +445,7 @@ def portable_wh(r: dict) -> float | None:
     return max(wh) if wh else None
 
 
-def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: str) -> str:
+def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: str, now: str = "") -> str:
     """ポータブル電源のリコール 1 件の「置き換えの商品」（容量 Wh が同じかそれ以上）。容量が書いてない・合う商品が無いときは空"""
     wh = portable_wh(r)
     if not wh or not offers:
@@ -455,7 +468,7 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
         f'<b>{yen(x["last_price"])}</b>（{x["capacity_gb"]:g}Wh'
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
-            f'<p class="muted small">{e(_asof(pick, day))}選び方：容量 {wh:g}Wh 以上で、消費者庁のポータブル電源のリコール（{n_pp}件）の型番・商品名に当たらない、'
+            f'<p class="muted small">{e(_asof(pick, day, now))}選び方：容量 {wh:g}Wh 以上で、消費者庁のポータブル電源のリコール（{n_pp}件）の型番・商品名に当たらない、'
             f'プライスログに載っている商品を安い順に（容量は商品名から読み取ったもの。出力・コンセントの数は比べていません）。後継品・交換品という意味ではありません。</p>'
             f'<ul class="repl">{lis}</ul>')
 
@@ -507,9 +520,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
                 f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
         if pp_offers and is_portable(r):
-            body += portable_html(r, pp_offers, pp_day, pp_marks, len(pps), rel)
+            body += portable_html(r, pp_offers, pp_day, pp_marks, len(pps), rel, updated)
         elif offers and is_battery(r):
-            body += replacement_html(r, offers, day, marks, len(bat), rel)
+            body += replacement_html(r, offers, day, marks, len(bat), rel, updated)
         hs = hits[r["rcl"]]
         if hs:
             body += ('<h2>プライスログに載っている、JAN が同じ商品</h2><ul>' + "".join(

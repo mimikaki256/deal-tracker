@@ -25,6 +25,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--db", default=str(DATA_DIR / "prices.db"))
     ap.add_argument("--names", help="置き換えの商品の名前を「ページ\\t商品名」で書き出すファイル")
+    ap.add_argument("--now", help="生成日時（\"2026-12-20 16:14\"。既定は今）。古い価格の注意書きの判定を試すとき")
     a = ap.parse_args()
     conf = load_config()
     con = sqlite3.connect(f"file:{Path(a.db).as_posix()}?mode=ro", uri=True)
@@ -47,7 +48,7 @@ def main():
             for ul in re.findall(r'<ul class="repl">(.*?)</ul>', html_, re.S):
                 names.extend([(rel, n) for n in re.findall(r'<li><a href="[^"]*">([^<]*)</a>', ul)])
         site._write(rel, site._with_toc(rel, site._with_guides(heads, rel, html_, kin), ids).replace(design.LEAD, ""))
-    made = recallm.build(conf, write, datetime.now().strftime("%Y-%m-%d %H:%M"), rc, con=con)
+    made = recallm.build(conf, write, a.now or datetime.now().strftime("%Y-%m-%d %H:%M"), rc, con=con)
     print(f"リコールのページ: {len(made['urls']) if made else 0} 件（サイトマップに入るもの）")
     if a.names:
         Path(a.names).write_text("".join(f"{p}\t{n}\n" for p, n in names), encoding="utf-8")
