@@ -831,8 +831,10 @@ COUNT_UNITS = ("本", "缶", "個", "枚")  # 数えるだけの単位
 def _title_name(cat: dict, fl: dict) -> str:
     """商品ページの title に出す名前。検索では「ゴールドブレンド 120g 最安値」のように容量まで書かれるので、
     名前に数字が無い商品（1 ページに複数の容量を載せているもの）は、ページに載せている容量を足す。
-    カタログの title_word は、その語が名前に入っていないときだけ前に足す（例：犬用 ちゅ～る）"""
-    name = fl["name"]
+    カタログの title_word は、その語が名前に入っていないときだけ前に足す（例：犬用 ちゅ～る）
+    商品に title_name（公式の商品名から語を落としただけの、title 用の短い名前）があれば name の代わりに使う
+    （h1・本文・description は name のまま。BACKLOG 0aim）"""
+    name = fl.get("title_name") or fl["name"]
     if cat.get("title_word") and cat["title_word"] not in name:
         name = f'{cat["title_word"]} {name}'
     sizes = sorted({s["count"] for s in fl["skus"] if not s.get("loose")})
