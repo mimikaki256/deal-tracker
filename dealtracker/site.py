@@ -1261,7 +1261,7 @@ _MODEL = re.compile(r"(?<![A-Za-z0-9])[A-Z0-9][A-Za-z0-9.]*-[A-Za-z0-9.\-/]*[A-Z
 _NOT_MODEL = re.compile(r"(?i)^(?:usb|type|micro|uhs|pcie|ddr|gen|sdxc|sdhc|ps[345]|m\.2|wi-?fi|bd-r|dvd|cd-r|li-)|\d(?:gb|tb|mah|wh|w|v|a|mb/s|gbps|mm|cm|m)$")
 
 
-def item_title(name: str, limit: int = 40) -> str:
+def item_title(name: str, limit: int = 39) -> str:  # 39 字：定型句「 最安値・価格推移」（9 字）を足して 48 字に収まる（BACKLOG 0seo）
     """商品ページの title に出す名前。型番で検索されるので、長い商品名を切ると型番が消えるときは、型番を先頭に出す（型番が読み取れない名前は、そのまま切る）"""
     s = shorten_name(name, limit)
     full = shorten_name(name, 1000)
@@ -1306,7 +1306,7 @@ def _item_titles(enriched, same: set) -> dict:
             continue  # 分けられない（商品名がまったく同じなど）
         for x, ex in zip(xs, extra):
             it = x["it"]
-            n = item_title(it["name"], max(20, 40 - len(ex) - 1))
+            n = item_title(it["name"], max(20, 39 - len(ex) - 1))
             out[it["item_code"]] = f'{n}（{it["shop"] + "・" if item_title(it["name"]) in same else ""}{ex}）'
     return out
 
