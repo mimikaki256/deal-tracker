@@ -9,6 +9,7 @@
 - 担当2（SEO）：title_name を magica 4（手肌＋は全品除菌なので「除菌」）・doltz-brush 4（括弧内の末尾「ブラシ」、EW0959 の「EW-DS32用」）・elleair-wet 5（「×N個パック」→「×N個」）・doltz-nozzle 4（括弧内の末尾「ノズル」）・hadakara 4（「泡タイプ」→「泡」）。全 3,868 商品の title を前後比較し変わったのは意図した 25 件だけ、48 字超 190 → 173、題名の重複 0。nivea-bodywash・allwell は区別の語しか残らず見送り（allwell は自動で足す容量の列が長さの主因）。
 - 担当3（満足度）：家電・ガジェットのカテゴリ／種類ページの「価格推移」の表（5 列・min-width 680px）を table.list.allo にし、600px 以下では「記録した出品」の列を隠して区分名の下に出す（最初の日・最新の日・変化は残る）。対象 18 ページ全件を 375px（表の幅 325px・はみ出しなし）と 1280px（従来どおり 5 列）で確認。前回の「商品ページの推移の表」は実際には商品ページには無く（グラフのみ）、カテゴリページの表のことだった。
 - まとめ役：config の「部屋・衣類の消臭剤」に /sawaday-car-gel/。取り込み後に担当1 の DB の写しで生成（商品ページ 928）。127.0.0.1:8765 で /sawaday-car-gel/・/noir/・/sawaday-car-clip/・/noir-1p/・/ssd/・/microsd/・/portable-power/・/doltz-brush/ew0959/・/elleair-wet/vbox40-10/・/daily/home/ が 200、375px で横のはみ出しなし、/daily/home/ から /sawaday-car-gel/ へリンク。衝突の印 0。
+- 本番確認（07:31、run 50684230033 成功。直前の定期実行の後に順番待ちで実行）：/sawaday-car-gel/・/noir/・/sawaday-car-clip/noir-1p/ が 200・/daily/home/ からリンク、/doltz-brush/ew0959/ と /elleair-wet/vbox40-10/ の title が title_name どおり、/microsd/・/portable-power/・/ssd/m2/ の推移の表が table.list.allo と .allo-sp。ローカルの site_check links も検索向けの誤り 0・題名の重複 0。
 - 次にやること：充実度＝Sawaday+（＠Sleep・&Emotion）・消臭力の未収録品、「クリツプ」表記の出品 5 件が require_all「クリップ」で除外される件（require_all に表記ゆれを足すか）。SEO＝description 120 字超・title が極端に短いページ（site_check titles）、allwell・grandeli の容量が 3 つ並ぶ title（_title_name で 3 つ以上は範囲で書く案。コードの変更）。満足度＝カタログ（capsules.py）の推移の表・id="trend" の 375px 全件点検。生成に 4〜5 分かかるので、作業担当 1 人あたり 1 回の生成で終えられる量に。
 
 ## 2026-12-21 05:14（JST）
