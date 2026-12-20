@@ -841,7 +841,8 @@ def _title_name(cat: dict, fl: dict) -> str:
         name = f'{cat["title_word"]} {name}'
     sizes = sorted({s["count"] for s in fl["skus"] if not s.get("loose")})
     if cat["unit"] in ("g", "kg", "mL", "ml", "L") and 1 <= len(sizes) <= 4 and not re.search(r"\d", unicodedata.normalize("NFKC", fl["name"])):
-        name += " " + "・".join(f'{x:g}{cat["unit"]}' for x in sizes)
+        u = cat["unit"]  # 容量が 3 つ以上なら、並べると title が長くなるので「1.6kg〜6.4kg」のように範囲で書く
+        name += " " + (f"{sizes[0]:g}{u}〜{sizes[-1]:g}{u}" if len(sizes) >= 3 else "・".join(f"{x:g}{u}" for x in sizes))
     return name
 
 
