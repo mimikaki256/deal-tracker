@@ -1482,8 +1482,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<div class="muted small">{e(packs_short(s["fl"]))}</div>{_amazon_mini(conf, cat, s["fl"], e)}</td>'
             + price_tds(s)
             + month_td(s)
-            + ((f'<td class="num" data-l="純正品との差">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
-                if s["fl"]["id"] in genuine and s["box"]["boxes"] == 1 else '<td class="num muted" data-l="純正品との差">―</td>') if cat.get("compatible") else "")
+            + ((f'<td class="num" data-l="純正品との差（1{pk}で買う最安どうし）">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
+                if s["fl"]["id"] in genuine and s["box"]["boxes"] == 1 else f'<td class="num muted" data-l="純正品との差（1{pk}で買う最安どうし）">―</td>') if cat.get("compatible") else "")
             + f'<td class="num" data-l="少量で買う最安">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
             f'<td class="num" data-l="出品数">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
