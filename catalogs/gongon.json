@@ -1,0 +1,278 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "id": "gongon",
+  "dir": "gongon",
+  "about_label": "衣類用防虫剤（金鳥 タンスにゴンゴン 洋服ダンス用・引き出し・衣装ケース用・クローゼット用）",
+  "about_unit_note": "タンスにゴンゴンは1個あたり",
+  "nav_label": "衣類用防虫剤（タンスにゴンゴン）",
+  "hub_name": "タンスにゴンゴン",
+  "card_title": "衣類用防虫剤（金鳥 タンスにゴンゴン 洋服ダンス用・引き出し用・クローゼット用）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "箱",
+  "require_all": [
+    "ゴンゴン"
+  ],
+  "qty_regex": "(\\d{1,2})(?:個|コ)",
+  "qty_rewrite": [
+    [
+      "(?<![\\dA-Z])(3|4|24)P(?![A-Z])",
+      "\\1個"
+    ]
+  ],
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ)?(?:箱|パック|セット)",
+    "(\\d{1,2})(?:個|コ|箱|パック|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})箱(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    10,
+    500
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "金鳥 タンスにゴンゴン",
+  "amazon_hub_label": "Amazonでタンスにゴンゴンを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "+",
+    "＋",
+    "人形",
+    "ペアパック",
+    "ムシューダ",
+    "ネオパラ",
+    "ピレパラ",
+    "各1"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "金鳥 {name} の最安値（1個あたり）",
+    "item_intro": "金鳥（KINCHO）の衣類用防虫剤「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1個あたりの価格",
+    "item_desc": "金鳥「{name}」の最安値を1個あたりで比較。今日は{per}円/個から。1箱と何箱セットのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 入り数（洋服ダンス用 4個入・引き出し用 24個入・クローゼット用 3個入）と香りの種類は、金鳥（KINCHO）公式の製品サイト（kincho.co.jp/seihin/housewares/gongon/・gongon_aroma/）で確認しています（2026-12-20）。公式サイトにはJANコードが載っていないため、JANコードは販売ページの種類・香り・個数の表記の多数一致で確かめています。何箱セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの種類との組み合わせ・選べるセットは除外しています。",
+      "※ 防虫の効き目の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "タンスにゴンゴンの最安値比較（1個あたり）",
+    "hub_intro": "金鳥（KINCHO）の衣類用防虫剤「タンスにゴンゴン」の洋服ダンス用・引き出し・衣装ケース用・クローゼット用を、<b>1個あたりの価格</b>で比べています。",
+    "hub_points": [
+      "使う場所ごとに1個の大きさが違う別の製品です。<b>使う場所が同じ商品の中で</b>比べてください。",
+      "セット品は合計の個数で割っています（例：3個入×5箱＝15個）。",
+      "無臭タイプと、ゴンゴンアロマ（リッチフローラルの香り）は別の商品として載せています。「1個あたり」は送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。入り数は金鳥公式の製品サイトで確認しています。JANコードは販売ページの表記の多数一致で確かめています。出品の少ない商品は載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "タンスにゴンゴン 最安値比較（1個あたり）洋服ダンス・引き出し・クローゼット用",
+    "hub_desc": "金鳥 タンスにゴンゴンの洋服ダンス用 4個入・引き出し用 24個入・クローゼット用 3個入（無臭・リッチフローラルの香り）の最安値を1個あたりで比較。何箱セットが安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "tansu",
+      "label": "タンスにゴンゴン 洋服ダンス用",
+      "note": "※ 入り数は金鳥（KINCHO）公式の製品サイトで確認しています。",
+      "pack_word": "箱",
+      "require_any": [
+        "洋服ダンス",
+        "洋服タンス",
+        "洋ダンス"
+      ],
+      "forbid": [
+        "引き出し",
+        "引出",
+        "クローゼット"
+      ]
+    },
+    {
+      "id": "drawer",
+      "label": "タンスにゴンゴン 引き出し・衣装ケース用",
+      "note": "※ 入り数は金鳥（KINCHO）公式の製品サイトで確認しています。",
+      "pack_word": "箱",
+      "require_any": [
+        "引き出し",
+        "引出",
+        "衣装ケース"
+      ],
+      "forbid": [
+        "洋服ダンス",
+        "クローゼット"
+      ]
+    },
+    {
+      "id": "closet",
+      "label": "タンスにゴンゴン クローゼット用",
+      "note": "※ 入り数は金鳥（KINCHO）公式の製品サイトで確認しています。",
+      "pack_word": "箱",
+      "require_any": [
+        "クローゼット"
+      ],
+      "forbid": [
+        "ウォークイン",
+        "引き出し",
+        "引出",
+        "洋服ダンス"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "tansu-4",
+      "name": "タンスにゴンゴン 洋服ダンス用 4個入 無臭タイプ",
+      "amazon_name": "金鳥 タンスにゴンゴン 洋服ダンス用 4個入 無臭タイプ",
+      "group": "tansu",
+      "note": "（1箱）",
+      "must": [],
+      "not": [
+        "フローラル",
+        "ライムソープ",
+        "アロマ"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4987115842120",
+          "count": 4,
+          "units": 4,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/housewares/gongon/tansu/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "drawer-24",
+      "name": "タンスにゴンゴン 引き出し・衣装ケース用 24個入 無臭タイプ",
+      "amazon_name": "金鳥 タンスにゴンゴン 引き出し・衣装ケース用 24個入 無臭タイプ",
+      "group": "drawer",
+      "note": "（1箱）",
+      "must": [],
+      "not": [
+        "フローラル",
+        "ライムソープ",
+        "アロマ"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4987115842298",
+          "count": 24,
+          "units": 24,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/housewares/gongon/hikidasi/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "drawer-24-floral",
+      "name": "タンスにゴンゴン アロマ 引き出し・衣装ケース用 24個入 リッチフローラルの香り",
+      "amazon_name": "金鳥 タンスにゴンゴン アロマ 引き出し・衣装ケース用 24個入 リッチフローラルの香り",
+      "group": "drawer",
+      "note": "（1箱）",
+      "must": [
+        "フローラル"
+      ],
+      "not": [
+        "ライムソープ"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4987115842342",
+          "count": 24,
+          "units": 24,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/housewares/gongon_aroma/hikidasi_aroma/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "closet-3",
+      "name": "タンスにゴンゴン クローゼット用 3個入 無臭タイプ",
+      "amazon_name": "金鳥 タンスにゴンゴン クローゼット用 3個入 無臭タイプ",
+      "group": "closet",
+      "note": "（1箱）",
+      "must": [],
+      "not": [
+        "フローラル",
+        "ライムソープ",
+        "アロマ"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4987115842472",
+          "count": 3,
+          "units": 3,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/housewares/gongon/closet/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "closet-3-floral",
+      "name": "タンスにゴンゴン アロマ クローゼット用 3個入 リッチフローラルの香り",
+      "amazon_name": "金鳥 タンスにゴンゴン アロマ クローゼット用 3個入 リッチフローラルの香り",
+      "group": "closet",
+      "note": "（1箱）",
+      "must": [
+        "フローラル"
+      ],
+      "not": [
+        "ライムソープ"
+      ],
+      "sets_are_packs": false,
+      "skus": [
+        {
+          "jan": "4987115842588",
+          "count": 3,
+          "units": 3,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/housewares/gongon_aroma/closet_aroma/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    }
+  ],
+  "sets_query": true
+}
