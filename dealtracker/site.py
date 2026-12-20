@@ -712,7 +712,7 @@ def build(con, conf, today: str, updated: str) -> int:
                    + '</ul>' if guse else ""),
                 (f'<h2>関連ページ</h2><ul class="guidelist">'
                    + "".join(f'<li><a href="{h}">{e(lbl)}</a></li>' for h, lbl in more) + '</ul>' if more else "")))
-        write(f"{g['id']}/index.html", page(conf, f"{g['name']}の価格比較・最安値", body, 1, g["desc"], updated, [(g["name"], f"{g['id']}/")]))
+        write(f"{g['id']}/index.html", page(conf, GROUP_TITLES.get(g["id"], f"{g['name']}の価格比較・最安値"), body, 1, g["desc"], updated, [(g["name"], f"{g['id']}/")]))
 
     # トップ
     def sub_best(lst):
@@ -1637,6 +1637,13 @@ def _group_order(k):
     """容量・容量帯の並び順。mAh・Wh・W の区分は小さい順（文字列の順だと 1,000 が 500 より先になるため）"""
     order = _WH_ORDER + _W_ORDER + ["〜5,000mAh台", "10,000mAh前後", "15,000mAh前後", "20,000mAh前後", "25,000mAh以上", "〜999mAh", "1,000〜1,999mAh", "2,000mAh以上", "容量の表記なし"]
     return (k is None, order.index(k) if k in order else k)
+
+
+# 大分類のページの title（検索の言い方に寄せる。h1・URL は変えない）。無い大分類は「○○の価格比較・最安値」
+GROUP_TITLES = {
+    "gadget": "SSD・microSD・HDD・モバイルバッテリー 最安値｜容量あたりの価格を毎日比較",
+    "kaden": "家電の消耗品 最安値｜紙パック・替えブラシ・フィルター・インクを1個あたりで比較",
+}
 
 
 def _per1(cat: dict) -> str:
