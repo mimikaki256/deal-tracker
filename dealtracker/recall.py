@@ -295,12 +295,36 @@ def battery_offers(conf, con=None, cat_id: str = "battery", col: str = "mah") ->
     return [x for x in rows if name_ok(cat, x["name"])], last[:10]
 
 
+_PROMO = r"送料無料|送料込み?|ポイント\d+倍|P\d+倍|\d+円OFF|OFF|クーポン|期間限定|セール|SALE|あす楽|即納|楽天\S*位|ランキング|ラッピング|実施中|新登場|新モデル|新機種|世界初|保険|保証|試験済"
+_SPEC = re.compile(r"\d+(?:\.\d+)?\s*(?:mAh|Wh|W)(?![A-Za-z])|[A-Za-z]+-?[A-Za-z]*\d{2,}")
+
+
+def plain_name(name: str, limit: int = 60) -> str:
+    """置き換えの商品に出す商品名。店の宣伝（＼55円OFF／・【最大P10倍】・(無料ラッピング実施中)・送料無料・★ など）を落とし、
+    同じ語の繰り返しをまとめて limit 字に切る。括弧の中でも容量・出力・型番（[SKJ-MT500SB]・(10000mAh, 22.5W) など）で宣伝語の無いものは残す"""
+    def br(m):
+        t = m.group(0)
+        return t if _SPEC.search(t) and not re.search(_PROMO, t) else " "
+    s = re.sub(r"[＼\\][^／/＼\\]{0,40}[／/]", " ", name)
+    s = re.sub(r"【[^】]*】|\[[^\]]*\]|[《≪][^》≫]*[》≫]", br, s)
+    s = re.sub(r"[（(][^）)]*[）)]", lambda m: " " if re.search(_PROMO, m.group(0)) else m.group(0), s)
+    s = re.sub(r"[★☆◆◇■□●○♪]|" + _PROMO.split("|OFF|")[0], " ", s)
+    s = re.sub(r"^\s*人気", "", s)
+    seen, out = set(), []
+    for w in s.split():
+        if w not in seen:
+            seen.add(w)
+            out.append(w)
+    s = " ".join(out) or re.sub(r"\s+", " ", name).strip()
+    return s if len(s) <= limit else s[: limit - 1] + "…"
+
+
 def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, rel: str) -> str:
     """モバイルバッテリーのリコール 1 件の「置き換えの商品」。仕様（容量）が読めない・条件に合う商品が無いときは空"""
     sp = battery_spec(r)
     if not sp or not offers:
         return ""
-    from .site import buy_button, same_item_key, shorten_name, slug, yen
+    from .site import buy_button, same_item_key, slug, yen
     ok = [x for x in offers if x["mah"] >= sp["mah"] and (sp["w"] is None or (x["watts"] or 0) >= sp["w"])
           and (not sp["wireless"] or _WIRELESS.search(x["name"])) and not _NOT_BATTERY.search(x["name"])
           and not _hit_recall(x["name"], x["item_code"], marks)]
@@ -317,7 +341,7 @@ def replacement_html(r: dict, offers: list[dict], day: str, marks, n_bat: int, r
         return ""
     cond = f"容量 {sp['mah']:,}mAh 以上" + (f"・出力 {sp['w']:g}W 以上" if sp["w"] else "") + ("・ワイヤレス充電" if sp["wireless"] else "")
     lis = "".join(
-        f'<li><a href="{rel}item/{slug(x["item_code"])}/index.html">{e(shorten_name(x["name"], 60))}</a><br>'
+        f'<li><a href="{rel}item/{slug(x["item_code"])}/index.html">{e(plain_name(x["name"]))}</a><br>'
         f'<b>{yen(x["last_price"])}</b>（{x["mah"]:,}mAh' + (f'・{x["watts"]:g}W' if x["watts"] else "")
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
@@ -346,7 +370,7 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
     wh = portable_wh(r)
     if not wh or not offers:
         return ""
-    from .site import buy_button, same_item_key, shorten_name, slug, yen
+    from .site import buy_button, same_item_key, slug, yen
     ok = [x for x in offers if x["capacity_gb"] >= wh and not _hit_recall(x["name"], x["item_code"], marks)]
     ok.sort(key=lambda x: (x["last_price"], x["item_code"]))
     seen, pick = set(), []
@@ -360,7 +384,7 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
     if not pick:
         return ""
     lis = "".join(
-        f'<li><a href="{rel}item/{slug(x["item_code"])}/index.html">{e(shorten_name(x["name"], 60))}</a><br>'
+        f'<li><a href="{rel}item/{slug(x["item_code"])}/index.html">{e(plain_name(x["name"]))}</a><br>'
         f'<b>{yen(x["last_price"])}</b>（{x["capacity_gb"]:g}Wh'
         + f'・{e(x["shop"])}・{"送料込" if x["postage_included"] else "送料別"}） {buy_button(x)}</li>' for x in pick)
     return ('<h2>置き換えの商品</h2>'
