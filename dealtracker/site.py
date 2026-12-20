@@ -1327,6 +1327,23 @@ def _shop_short(shop: str) -> str:
     return " ".join(_SHOP_WORDS.sub(" ", shop).split())
 
 
+def _dedup_words(name: str) -> str:
+    """前の語にもう含まれている語を外す（「スティック型SSD SSD 外付け」→「スティック型SSD 外付け」）"""
+    kept: list[str] = []
+    for w in shorten_name(name, 1000).split():
+        if not (len(w) >= 2 and any(w.lower() in k.lower() for k in kept)):
+            kept.append(w)
+    return " ".join(kept)
+
+
+def _fit_title(name: str, budget: int) -> str:
+    """区別の語（店名・型番など）を括弧で足すときの名前。括弧が長くて名前が 20 字より短くなるときは、
+    名前の重複語を外してから切り、題名を 48 字に収める（名前は 12 字までは残す）"""
+    if budget >= 20:
+        return item_title(name, budget)
+    return item_title(_dedup_words(name), max(12, budget))
+
+
 def _item_titles(enriched, same: set) -> dict:
     """商品ページの title の名前（item_code → 名前）。同じ名前は店の名前で区別し、同じ店の同じ名前（容量・色・型番違いの出品）は
     容量・型番・色のうち出品ごとに違うもので区別する（検索結果で同じ題名が並ばないように。BACKLOG 0seo）。
@@ -1340,7 +1357,7 @@ def _item_titles(enriched, same: set) -> dict:
         it = x["it"]
         n = item_title(it["name"])
         sh = short[n][it["shop"]]
-        out[it["item_code"]] = f'{item_title(it["name"], max(20, 39 - len(sh) - 2))}（{sh}）' if n in same else n  # 店名の括弧の分だけ名前を短くする（下限 20 字）
+        out[it["item_code"]] = f'{_fit_title(it["name"], 39 - len(sh) - 2)}（{sh}）' if n in same else n  # 店名の括弧の分だけ名前を短くする
         groups.setdefault(out[it["item_code"]], []).append(x)
     for xs in groups.values():
         if len(xs) < 2:
@@ -1361,7 +1378,7 @@ def _item_titles(enriched, same: set) -> dict:
         for x, ex in zip(xs, extra):
             it = x["it"]
             shop = short[item_title(it["name"])][it["shop"]] + "・" if item_title(it["name"]) in same else ""
-            n = item_title(it["name"], max(20, 39 - len(shop) - len(ex) - 2))
+            n = _fit_title(it["name"], 39 - len(shop) - len(ex) - 2)
             out[it["item_code"]] = f'{n}（{shop}{ex}）'
     return out
 
