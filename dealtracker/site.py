@@ -1268,7 +1268,7 @@ def item_title(name: str, limit: int = 39) -> str:  # 39 字：定型句「 最�
     ms = [m for m in _MODEL.findall(full) if len(m) >= 7 and re.search(r"[A-Z]", m) and re.search(r"\d", m) and not _NOT_MODEL.search(m)]
     if s == full or not ms or ms[0] in s:
         return s
-    rest = shorten_name(" ".join(full.replace(ms[0], " ").split()), limit - 8)
+    rest = shorten_name(" ".join(full.replace(ms[0], " ").split()), max(8, limit - len(ms[0]) - 1))  # 型番の長さの分だけ短くして、上限を超えないように
     return f"{ms[0]} {rest}"
 
 
