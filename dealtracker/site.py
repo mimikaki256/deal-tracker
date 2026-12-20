@@ -1869,6 +1869,18 @@ def _amz_kw(conf, kw) -> str:
     return f'<a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonの価格と比べる ›</a> ' + rakuten_link(conf, kw, "amzmini", "楽天市場の価格と比べる")
 
 
+def _rank_amz(conf, kw) -> str:
+    """ランキングの表ごとに 1 つの、Amazon・楽天市場の検索リンク（その表の種類で検索）。行ごとに置くと /ranking/ が
+    1.6MB になっていたので表ごとにした（BACKLOG 0aim。各商品の Amazon・楽天リンクは商品ページ・比較ページにある）"""
+    tag = conf["site"].get("amazon_tag")
+    kw = " ".join((kw or "").replace("（", " ").replace("）", " ").split())  # 「NAS用 HDD（3.5インチ）」→「NAS用 HDD 3.5インチ」
+    if not tag or not kw:
+        return ""
+    url = "https://www.amazon.co.jp/s?" + urllib.parse.urlencode({"k": kw, "tag": tag})
+    return (f'<p class="small"><a class="amzmini" href="{e(url)}" target="_blank" rel="sponsored noopener">Amazonで「{e(kw)}」の価格と比べる ›</a> '
+            + rakuten_link(conf, kw, "amzmini", f"楽天市場で「{kw}」の価格と比べる") + "</p>")
+
+
 def _amz_mini(conf, cg, s) -> str:
     """比較ページの行ごとの、Amazon の価格と比べる小さなリンク（その商品の Amazon 検索）"""
     tag = conf["site"].get("amazon_tag")
@@ -2222,14 +2234,14 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             rows = "".join(
                 f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
                 f'<td class="thumb">{thumb(x["it"], 1, 48)}</td><td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
-                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div>{_amz_kw(conf, amazon_kw(x["it"]["name"]))}</td>'
+                f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"}</div></td>'
                 f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or kv[1]["it"]["capacity_gb"] or 9e9))))
             rid = "r-" + cdir.replace("/", "-")
             blocks.append((cat, rid, cname, f'<HH id="{rid}">{e(cname)}（{kl}ごとの1位）</HH>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>'))
+                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>{_rank_amz(conf, cname)}'))
         for cg in g["catalogs"]:
             caps = caps_by_id.get(cg["id"])
             if not caps or cg.get("alcohol"):  # お酒はランキングに出さない（注意書きのあるお酒のページだけで見せる）
@@ -2238,14 +2250,15 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             # 上位 3 つまで。Google が読むのは HTML の先頭 2MB までで、10 個ずつ出すと 2.8MB になっていた（BACKLOG 0seo。全部の順位は各カタログのページにある）
             xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:3]
             rows = "".join(
-                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{_amz_mini(conf, cg, s)}</td>'
+                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></td>'
                 f'<td class="num"><b>{_pc(s["best"]["per_unit"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
                 f'<td class="num">{_pc(s["box"]["per_unit"])}円</td></tr>' for i, s in enumerate(xs, 1))
             rid = f'r-{cg["id"]}'
             blocks.append((cg, rid, cg["hub_name"], f'<HH id="{rid}">{e(cg["hub_name"])}（{pl}あたりが安い順）</HH>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
                      f'<th>1つで買う場合<br>（{pl}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>'))
+                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>'
+                     f'{_rank_amz(conf, cg.get("amazon_hub_keyword") or cg["hub_name"]) if cg.get("amazon_keyword") else ""}'))
         for sid, sname, subs in _rank_groups(g, blocks):
             # 中のまとまりが 1 つだけなら、まとまりの見出しは出さず、目次から直接それぞれの表へ飛ばす
             one = len(subs) == 1
