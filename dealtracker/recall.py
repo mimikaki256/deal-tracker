@@ -114,10 +114,23 @@ def _few(xs: list, n: int, width: int = 140) -> str:
 
 def source_line(updated: str) -> str:
     return (f'<p class="muted small">出典：消費者庁リコール情報サイト（<a href="{SOURCE_URL}" target="_blank" rel="noopener">{SOURCE_URL}</a>）'
-            f'の情報をもとにプライスログが加工して作成。取得日 {e(updated)}。</p>')
+            f'の情報（商品の写真を含む）をもとにプライスログが加工して作成。取得日 {e(updated)}。</p>')
 
 
-def row(r: dict, cat_link: str = "", detail: str = "") -> str:
+IMG_DIR = DATA_DIR / "recall_img"   # scripts/recall_images.py が置く写真（1 件 1 枚・長い辺 240px）
+
+
+def img_tag(r: dict, rel: str, size: int, float_right: bool = True) -> str:
+    """リコールの商品の写真（消費者庁リコール情報サイトの 1 枚目を縮めたもの）。無ければ空。
+    一覧では右に小さく、1 件のページでは見出しの横に出す"""
+    if not (IMG_DIR / f'{r["rcl"]}.jpg').exists():
+        return ""
+    style = "object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px" + (";float:right;margin:0 0 8px 12px" if float_right else "")
+    return (f'<img src="{rel}{TOP}/img/{e(r["rcl"])}.jpg" alt="{e(_main_title(r)[:60])}の写真" width="{size}" height="{size}"'
+            f'{" loading=\"lazy\"" if float_right else ""} style="{style}">')
+
+
+def row(r: dict, cat_link: str = "", detail: str = "", rel: str | None = None) -> str:
     """1 件の枠（値下がり履歴と同じ .deal の枠）。cat_link は区分のページへのリンク（/recall/ の新着など、区分が混ざる一覧で出す）。
     detail は 1 件のページへの相対リンク（あるときだけ）"""
     title, product = _main_title(r), str(r.get("product", "")).strip()
@@ -138,7 +151,8 @@ def row(r: dict, cat_link: str = "", detail: str = "") -> str:
     more = _more(r)
     more = f'<details><summary class="small">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
     meta = f'対応開始日 {e(r.get("start_date", ""))}' + (f' ・ {cat_link}' if cat_link else "")
-    return f'<div class="deal" id="r{e(r["rcl"])}"><span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '</div>'
+    thumb = img_tag(r, rel, 72) if rel is not None else ""
+    return f'<div class="deal" id="r{e(r["rcl"])}">{thumb}<span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '<div style="clear:both"></div></div>'
 
 
 def _more(r: dict) -> str:
@@ -251,19 +265,19 @@ def catalog_items(root=CATALOG_DIR) -> dict:
     return out
 
 
-def _by_year(chunk: list[dict], detail) -> str:
+def _by_year(chunk: list[dict], detail, rel: str | None = None) -> str:
     """区分のページの行を対応開始年の見出しで区切る（新しい順のまま）。年が 2 つ以上あれば、頭に年への飛び先を出す。
     件数はこのページに載っている分。"""
     years: dict = {}
     for r in chunk:
         years.setdefault(str(r.get("start_date", ""))[:4] or "不明", []).append(r)
     if len(years) < 2:
-        return "".join(row(r, detail=detail(r)) for r in chunk)
+        return "".join(row(r, detail=detail(r), rel=rel) for r in chunk)
     nav = ('<nav class="subtoc" aria-label="対応開始年">' + "".join(
         f'<a href="#y{y}">{e(y)}{"" if y == "不明" else "年"}</a>' for y in years) + '</nav>')
     return nav + "".join(
         f'<h2 id="y{y}">{e(y)}{"" if y == "不明" else "年"}<span class="muted small">（{len(xs)}件）</span></h2>'
-        + "".join(row(r, detail=detail(r)) for r in xs) for y, xs in years.items())
+        + "".join(row(r, detail=detail(r), rel=rel) for r in xs) for y, xs in years.items())
 
 
 def detail_path(r: dict) -> str:
@@ -578,7 +592,8 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         table = '<div class="tablewrap"><table class="list"><tbody>' + "".join(
             f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in rows) + '</tbody></table></div>'
         more = _more(r)
-        body = (f'<h1>{e(title)}</h1>'
+        pic = img_tag(r, rel, 120, False)
+        body = ((f'<div class="caphead">{pic}<h1>{e(title)}</h1></div>' if pic else f'<h1>{e(title)}</h1>') +
                 f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
         if pp_offers and is_portable(r):
@@ -722,7 +737,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
                     f'<p>消費者庁リコール情報サイトに載った{e(what)}のリコール{len(xs)}件を、対応開始日の新しい順に載せています'
                     + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>' + scope
                     + (search_box(r_, chips(xs), f"{TOP}/{sl}/", f"{name}のリコール", len(bat) if sl == "kaden" else 0) if p == 1 and len(xs) > 20 and sl != BATTERY[0] else "")
-                    + pager + _by_year(chunk, lambda r: dl(r, r_)) + pager
+                    + pager + _by_year(chunk, lambda r: dl(r, r_), r_) + pager
                     + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
             desc = (f"{name}のリコール情報{len(xs)}件を対応開始日の新しい順に掲載。リコールの理由・対応方法・型番・JANと、"
@@ -746,7 +761,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
             + search_box("../", chips(rs), n_bat=len(bat)) +
             f'<h2>区分から探す</h2><div class="cards">{cards}</div>'
             f'<h2>新着（対応開始日の新しい順）</h2>'
-            + "".join(row(r, f'<a href="{slug_of(r)}/index.html">{e(label[slug_of(r)])}</a>', dl(r, "../")) for r in rs[:NEW_ROWS])
+            + "".join(row(r, f'<a href="{slug_of(r)}/index.html">{e(label[slug_of(r)])}</a>', dl(r, "../"), "../") for r in rs[:NEW_ROWS])
             + (f'<p class="small">それより前のものは、上の区分のページに載せています。</p>' if len(rs) > NEW_ROWS else "")
             + src)
     desc = (f"消費者庁リコール情報サイトから毎日集めたリコール情報{len(rs)}件を、食料品・家電製品・車両など区分ごとと新着順に掲載。"
@@ -763,6 +778,14 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
                        "s": f'{label[slug_of(r)]}・対応開始日 {r.get("start_date", "")}・{r.get("action", "")}',
                        "x": " ".join(dict.fromkeys(w for w in words if w.strip()))[:600], "o": 4})
 
+    # 写真（scripts/recall_images.py が data/recall_img/ に置いたもの）を site/recall/img/ へ
+    import shutil
+    from .site import SITE_DIR
+    (SITE_DIR / TOP / "img").mkdir(parents=True, exist_ok=True)
+    for r in rs:
+        f = IMG_DIR / f'{r["rcl"]}.jpg'
+        if f.exists():
+            shutil.copy2(f, SITE_DIR / TOP / "img" / f.name)
     write(f"{TOP}/data.json", json.dumps(search_data(rs, made, paths, label), ensure_ascii=False, separators=(",", ":")))
     for path in detail_pages(conf, data, write, updated, items, con):
         urls.append(path)

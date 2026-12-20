@@ -31,7 +31,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install crypto (for encrypted X token storage)
-        run: pip install cryptography
+        run: pip install cryptography pillow
 
       # 価格 DB は GitHub Releases（タグ data の prices.db）だけに置く（BACKLOG S1。git では管理しない）。
       # リリースから取れなければ、空の DB で上書きしないよう、ここで実行を止める。
@@ -59,6 +59,12 @@ jobs:
           python scripts/recall_fetch.py list --pages 1 --max-fetch 10 --interval 5 --timeout 60 --max-seconds 120 || true
           python scripts/recall_fetch.py feature --max-seconds 60 || true
           python scripts/recall_fetch.py --limit 10 --interval 3.5 --timeout 60 --max-seconds 200
+
+      - name: Fetch recall images
+        continue-on-error: true
+        timeout-minutes: 5
+        # リコールの商品の写真を 1 件 1 枚（代表の 1 枚目）、data/recall_img/ に縮めて置く（ユーザーの指示 2026-12-20。PDL1.0、直接リンクは禁止なので保存する）
+        run: python scripts/recall_images.py --limit 40 --interval 3 --timeout 60 --max-seconds 200
 
       - name: Fetch, detect, post, build
         env:
