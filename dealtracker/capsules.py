@@ -1304,7 +1304,7 @@ def _free_line(summary: list[dict], shown: list[dict], pu: str, amount, yen, e) 
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
-    from .site import changed_on, chart_svg, e, group_trail, page, yen
+    from .site import TORI_RE, _tori, changed_on, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
     alc_top, alc_bottom = (ALCOHOL_TOP, ALCOHOL_BOTTOM) if cat.get("alcohol") else ("", "")
@@ -1384,14 +1384,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         packs = "、".join(dict.fromkeys(_pack_label(cat, fl, s) for s in fl["skus"]))
 
         def line(o):
-            return f'<b>{_pc(o["per_unit"])}円/{pu}</b>（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}） {ship(o)} {buy(o)}{sub100(fl, o)}'
+            return f'<b>{_pc(o["per_unit"])}円/{pu}</b>（{o["cups"]}{u}分 {yen(o["price"])}・{e(o["shop"])}）{(" " + _tori(o["name"])) if _tori(o["name"]) else ""} {ship(o)} {buy(o)}{sub100(fl, o)}'
         by_size = _size_lines(cat, fl, offers, box, pk)
         answer = (f'<div class="summary answer"><h2>今日の答え</h2><p class="muted small">Yahoo!ショッピングの価格（{e(design.when([o["last_seen"] for o in offers]))}）</p><ul>'
                   + (f'<li><b>1{pk}で買うなら、{pl}あたり一番安い</b>：{line(box)}</li>' if one else
                      f'<li><b>{pl}あたり一番安い（{box["boxes"]}{pk}のまとめ買い）</b>：{line(box)}</li><li>1{pk}だけの出品は、今日は見つかりません。</li>')
                   + (f'<li><b>まとめ買い（{bulk["boxes"]}{pk}）なら</b>：{line(bulk)}</li>' if bulk else "")
                   + "".join(f"<li><b>{e(t)}</b>：{line(o)}</li>" for t, o in by_size)
-                  + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{_pc(small["per_unit"])}円/{pu}・{e(small["shop"])}） {ship(small)} {buy(small)}{sub100(fl, small)}</li>'
+                  + (f'<li><b>一番少ない量で買うなら</b>：{small["cups"]}{u}分 {yen(small["price"])}（{_pc(small["per_unit"])}円/{pu}・{e(small["shop"])}）{(" " + _tori(small["name"])) if _tori(small["name"]) else ""} {ship(small)} {buy(small)}{sub100(fl, small)}</li>'
                      if small is not box and all(small is not o for _, o in by_size) else "")
                   + (f'<li><b>送料無料の中で一番安い</b>：{line(free[0])}</li>' if free and free[0] not in (box, bulk) else "")
                   + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
@@ -1401,10 +1401,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         amz = _amazon_cta(conf, cat, fl, e)
         rows_total = "".join(
             f'<tr><td class="num"><b>{c}{u}分</b><div class="muted small">{o["boxes"]}{pk}</div></td><td class="num">{yen(o["price"])}</td>'
-            f'<td class="num">{_pc(o["per_unit"])}円{sub100(fl, o)}</td><td>{shop_html(o["shop"])}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
+            f'<td class="num">{_pc(o["per_unit"])}円{sub100(fl, o)}</td><td>{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}<div>{ship(o)}</div></td><td>{buy(o, "見る")}</td></tr>'
             for c, o in sorted(by_total.items()))
         rows_all = "".join(
-            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}</div></td>'
+            f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(o["name"][:70])}<div class="muted small">{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}</div></td>'
             f'<td class="num">{o["cups"]}{u}</td><td class="num">{yen(o["price"])}</td><td class="num"><b>{_pc(o["per_unit"])}円</b></td>'
             f'<td>{ship(o)}</td><td>{buy(o, "見る")}</td></tr>'
             for i, o in enumerate(offers[:25], 1))
@@ -1526,7 +1526,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         x = _per100(cat, s["fl"], o)
         return {"img": o.get("image_url") or s["img"], "name": s["fl"]["name"], "href": f'{s["fl"]["id"]}/index.html', "per": _pc(o["per_unit"]), "unit": pu,
                 "total": f'{yen(o["price"])}（{amount(o)}分）' + (f"・{x}" if x else ""), "shop": o["shop"], "free": o["shipping"] == 2,
-                "ship": SHIP.get(o["shipping"], SHIP[1])[0], "url": o["url"]}
+                "ship": SHIP.get(o["shipping"], SHIP[1])[0], "url": o["url"], "tori": bool(TORI_RE.search(o.get("name") or ""))}
     if mode in ("group", "item"):
         best: dict = {}
         for s in xs:

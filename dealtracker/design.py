@@ -178,7 +178,9 @@ def answer(main: dict, subs: list[dict], spark_html: str = "", asof: str = "") -
     return (f'<section class="ans" aria-label="きょうの最安"><div class="ph">{pic}</div><div class="tx"><span class="lb">{e(main.get("label", "きょうの最安"))}</span>'
             + (f'<span class="asof">{e(asof)}</span>' if asof else "")
             + f'<p class="nm"><a href="{e(main["href"])}">{e(main["name"])}</a></p><div class="big">{main["per"]}<small>円/{e(main["unit"])}</small></div>'
-            f'<p class="sub"><b>{e(main["total"])}</b>・{shop_html(main["shop"])}・{ship(main)}</p>{lines}</div>'
+            f'<p class="sub"><b>{e(main["total"])}</b>・{shop_html(main["shop"])}・{ship(main)}'
+            + (' <span class="badge" title="取り寄せの出品。届くまで日数がかかる場合があります">取り寄せ</span>' if main.get("tori") else "")
+            + f'</p>{lines}</div>'
             f'<div class="act"><a class="buy" href="{e(main["url"])}" target="_blank" rel="sponsored noopener">販売ページへ ›</a>{spark_html}</div></section>'
             + (f'<div class="run">{run}</div>' if run else ""))
 
