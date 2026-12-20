@@ -1,0 +1,216 @@
+{
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "id": "mushikonaazu",
+  "dir": "mushikonaazu",
+  "about_label": "吊るすタイプの虫よけ（金鳥 虫コナーズ プレートタイプ・玄関用）",
+  "about_unit_note": "虫コナーズは1個あたり",
+  "nav_label": "吊るす虫よけ（虫コナーズ）",
+  "hub_name": "虫コナーズ",
+  "card_title": "吊るすタイプの虫よけ（金鳥 虫コナーズ プレートタイプ・玄関用）",
+  "unit": "個",
+  "count_word": "個",
+  "pack_word": "個",
+  "require_all": [
+    "虫コナーズ"
+  ],
+  "qty_regex": "(\\d{1,2})(?:個|コ)",
+  "qty_rewrite": [],
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|コ)?(?:箱|パック|セット)",
+    "(\\d{1,2})(?:個|コ|箱|パック|点)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})箱(?!入)"
+  ],
+  "max_packs": 12,
+  "unit_price_range": [
+    300,
+    3000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "金鳥 虫コナーズ",
+  "amazon_hub_label": "Amazonで虫コナーズを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフトセット",
+    "ギフトボックス",
+    "ギフトBOX",
+    "ギフト箱",
+    "お歳暮",
+    "お年賀",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "トライアル",
+    "小分け",
+    "旧品",
+    "リニューアル前",
+    "アウトレット",
+    "生産終了",
+    "製造終了",
+    "+",
+    "＋",
+    "ペアパック",
+    "各1",
+    "プレミアム",
+    "PRO",
+    "リキッド",
+    "ビーズ",
+    "スプレー",
+    "網戸",
+    "アミ戸",
+    "コバエ",
+    "ダニ"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "金鳥 {name} の最安値（1個あたり）",
+    "item_intro": "金鳥（KINCHO）の吊るすタイプの虫よけ「{name}」を、<b>1個あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・1個あたりの価格",
+    "item_desc": "金鳥「{name}」の最安値を1個あたりで比較。今日は{per}円/個から。1個と何個セットのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 種類と日数（プレートタイプ・玄関用の250日用・366日用）は、金鳥（KINCHO）公式の製品サイト（kincho.co.jp/seihin/insecticide/m_plate/plate/・m_genkan/genkan/）で確認しています（2026-12-20）。公式サイトにはJANコードが載っていないため、JANコードは販売ページの種類・日数の表記の多数一致で確かめています。何個セットかは商品名から自動で読み取っており、読み取れない出品や、ほかの種類との組み合わせ・ペアパックは除外しています。",
+      "※ 虫よけの効き目の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "虫コナーズの最安値比較（1個あたり）",
+    "hub_intro": "金鳥（KINCHO）の吊るすタイプの虫よけ「虫コナーズ」のプレートタイプ（ベランダなど）・玄関用を、<b>1個あたりの価格</b>で比べています。",
+    "hub_points": [
+      "250日用と366日用は使える日数が違う別の商品です。<b>日数が同じ商品の中で</b>比べてください。",
+      "セット品は合計の個数で割っています（例：1個×3個セット＝3個）。",
+      "「虫コナーズプレミアム」は別の製品なので載せていません。「1個あたり」は送料・ポイントを含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。種類と日数は金鳥公式の製品サイトで確認しています。JANコードは販売ページの表記の多数一致で確かめています。出品の少ない商品は載せていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "虫コナーズ 最安値比較（1個あたり）プレートタイプ・玄関用 250日・366日",
+    "hub_desc": "金鳥 虫コナーズのプレートタイプ・玄関用（各250日用・366日用、無臭）の最安値を1個あたりで比較。何個セットが安いかがわかります。"
+  },
+  "groups": [
+    {
+      "id": "plate",
+      "label": "虫コナーズ プレートタイプ",
+      "note": "※ 種類と日数は金鳥（KINCHO）公式の製品サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "プレート",
+        "ベランダ"
+      ],
+      "forbid": [
+        "玄関"
+      ]
+    },
+    {
+      "id": "genkan",
+      "label": "虫コナーズ 玄関用",
+      "note": "※ 種類と日数は金鳥（KINCHO）公式の製品サイトで確認しています。",
+      "pack_word": "個",
+      "require_any": [
+        "玄関"
+      ],
+      "forbid": [
+        "プレートタイプ",
+        "ベランダ"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "plate-250",
+      "name": "虫コナーズ プレートタイプ 250日用 無臭",
+      "amazon_name": "金鳥 虫コナーズ プレートタイプ 250日用 無臭",
+      "group": "plate",
+      "note": "（1個）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987115544536",
+          "count": 1,
+          "units": 1,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/insecticide/m_plate/plate/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "plate-366",
+      "name": "虫コナーズ プレートタイプ 366日用 無臭",
+      "amazon_name": "金鳥 虫コナーズ プレートタイプ 366日用 無臭",
+      "group": "plate",
+      "note": "（1個）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987115544550",
+          "count": 1,
+          "units": 1,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/insecticide/m_plate/plate/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "genkan-250",
+      "name": "虫コナーズ 玄関用 250日用 無臭",
+      "amazon_name": "金鳥 虫コナーズ 玄関用 250日用 無臭",
+      "group": "genkan",
+      "note": "（1個）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987115544628",
+          "count": 1,
+          "units": 1,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/insecticide/m_genkan/genkan/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    },
+    {
+      "id": "genkan-366",
+      "name": "虫コナーズ 玄関用 366日用 無臭",
+      "amazon_name": "金鳥 虫コナーズ 玄関用 366日用 無臭",
+      "group": "genkan",
+      "note": "（1個）",
+      "must": [],
+      "not": [],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4987115544635",
+          "count": 1,
+          "units": 1,
+          "official": false,
+          "source": [
+            "https://www.kincho.co.jp/seihin/insecticide/m_genkan/genkan/index.html"
+          ],
+          "checked": "2026-12-20"
+        }
+      ]
+    }
+  ],
+  "sets_query": true
+}
