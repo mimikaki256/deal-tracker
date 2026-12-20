@@ -331,7 +331,7 @@ def build(con, conf, today: str, updated: str) -> int:
             specs.append(("出力（商品名より）", f"最大 {it['watts']:g}W"))
         specs += [("ショップ", it["shop"]), ("送料", "送料込" if it["postage_included"] else "送料別")]
         if TORI_RE.search(it["name"]):
-            specs.append(("お届け", "取り寄せ（出品名より。届くまで日数がかかる場合があります）"))
+            specs.append(("お届け", "取り寄せ（出品名の取り寄せ・納期の記載より。届くまで日数がかかる場合があります）"))
         specs += [
                   ("レビュー", f"★{it['review_avg']:.2f}（{it['review_count']:,}件）")]
         spec_html = "".join(f"<tr><th>{e(k)}</th><td>{e(str(v))}</td></tr>" for k, v in specs)
@@ -981,12 +981,15 @@ def _offer_text(it, cat) -> str:
     return f'{e(cap)} {yen(it["last_price"])}・{"送料込" if it["postage_included"] else "送料別"}'
 
 
-TORI_RE = re.compile(r"取り?寄せ?|取寄")  # 「[取寄]」「お取り寄せ」「取り寄せ商品」「取寄せ品」など。買える出品なので外さず、印を付ける
+TORI_RE = re.compile(r"取り?寄せ?|取寄|納期(?:目安|約)?[0-9０-９][0-9０-９\-－−〜~～]*(?:週間|か月|ヶ月)(?:以上|~|〜)?|納期未定")
+# 「[取寄]」「お取り寄せ」「取り寄せ商品」「取寄せ品」など。買える出品なので外さず、印を付ける。
+# 「(納期目安1-2週間)」「《納期約３－４週間》」「納期未定」「納期2か月以上」も、すぐ届かない点が取り寄せと同じなので含める
+# （DB の出品名で「納期」の付く 257 件はすべてこの形。「1週間消臭」「約2週間お試し」など納期でない「週間」は含めない）
 
 
 def _tori(name: str) -> str:
     """出品名に取り寄せとあれば、店名・値段の横に付ける小さな印（すぐ届かない場合がある）。無ければ空"""
-    return '<span class="badge" title="取り寄せの出品。届くまで日数がかかる場合があります">取り寄せ</span>' if TORI_RE.search(name or "") else ""
+    return '<span class="badge" title="出品名に取り寄せ・納期（1-2週間など）の記載がある出品。届くまで日数がかかる場合があります">取り寄せ</span>' if TORI_RE.search(name or "") else ""
 
 
 def cut70(name: str, limit: int) -> str:
