@@ -1293,7 +1293,7 @@ def cut_name(name: str, limit: int) -> str:
             u = t[:i].rstrip(" ・(（/-,:：、")
             if len(u) >= limit * 2 // 3:
                 t = u
-    return t.rstrip(" ,、") + "…"
+    return t.rstrip(" ,、(（") + "…"  # 開き括弧だけ残さない
 
 
 def item_title(name: str, limit: int = 39) -> str:  # 39 字：定型句「 最安値・価格推移」（9 字）を足して 48 字に収まる（BACKLOG 0seo）
@@ -1425,6 +1425,10 @@ def _item_desc(x, st, days: int, today: str, title: str = "") -> str:
     rest = f'の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
     name = cut_name(it["name"], 50)  # 数字・型番の途中では切らない
     model = _model_of(it["name"])
+    m = re.match(r"^(.*?)(（[^（）]*）)$", title) if title and title != item_title(it["name"]) else None
+    if m and not all(w in name for w in m.group(2)[1:-1].split("・")):  # title に区別の括弧（店名・容量・型番・色）が付く商品は、
+        # 区別の語が切った名前に無ければ、description にも括弧を残す（名前は 50 字まで、120 字に収まる分）
+        return f'{item_title(it["name"], min(50, max(20, 120 - len(rest) - len(m.group(2)))))}{m.group(2)}{rest}'
     if title and (len(name) + len(rest) > 120 or (name.endswith("…") and model and model not in name)):  # 切って型番が消えるときも title の名前（型番が先頭）にする
         name = title
         if len(name) + len(rest) > 120:
