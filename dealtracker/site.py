@@ -365,8 +365,10 @@ def build(con, conf, today: str, updated: str) -> int:
                     (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"],
                    ld={"@context": "https://schema.org", "@type": "Product", "name": shorten_name(it["name"], 80),
                        **({"image": it["image_url"]} if it["image_url"] else {}),
-                       "offers": {"@type": "Offer", "price": it["last_price"], "priceCurrency": "JPY",
-                                  "seller": {"@type": "Organization", "name": it["shop"]}}}))
+                       "description": _item_desc(x, st, len(rows), today, titles[it["item_code"]]),
+                       # プライスログは売り手ではないので Offer（販売者のリスティングの対象）ではなく AggregateOffer で出す（2026-12-20）
+                       "offers": {"@type": "AggregateOffer", "lowPrice": it["last_price"], "highPrice": it["last_price"],
+                                  "offerCount": 1, "priceCurrency": "JPY"}}))
         x["changed"] = changed_on([(h["date"], h["min_price"]) for h in rows])
         count += 1
 

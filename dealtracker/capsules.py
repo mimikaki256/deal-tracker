@@ -1247,15 +1247,19 @@ def _size_lines(cat: dict, fl: dict, offers: list[dict], box: dict, pk: str) -> 
     return out
 
 
-def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str) -> dict | None:
+def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str, desc: str = "") -> dict | None:
     """商品ページの構造化データ。同じ量（box と同じ本数・個数）の出品だけをまとめる（量の違う出品の値段を混ぜると、最安値が別の物の値段になる）。
-    お酒は、広告・検索の扱いが制限されることがあるので付けない"""
+    お酒は、広告・検索の扱いが制限されることがあるので付けない。
+    プライスログは売り手ではないので、価格は AggregateOffer（価格の幅）で出す（販売者のリスティングの対象にしない。送料・返品の方針は書かない）。
+    gtin13 は、その量の公式の JAN が 1 つに決まるときだけ（Search Console「グローバル ID が指定されていません」への対応、2026-12-20）"""
     if cat.get("alcohol"):
         return None
     same = [o for o in offers if o["cups"] == box["cups"]]
     prices = [o["price"] for o in same]
+    jans = {s["jan"] for s in fl["skus"] if not s.get("loose") and abs(float(s["units"]) - float(box["cups"])) < 1e-6}
     return {"@context": "https://schema.org", "@type": "Product", "name": f'{fl["name"]}（{_qty(box["cups"], cat["unit"])}分）',
-            **({"image": img} if img else {}),
+            **({"image": img} if img else {}), **({"description": desc} if desc else {}),
+            **({"gtin13": next(iter(jans))} if len(jans) == 1 and len(next(iter(jans))) == 13 else {}),
             "offers": {"@type": "AggregateOffer", "lowPrice": min(prices), "highPrice": max(prices), "offerCount": len(same), "priceCurrency": "JPY"}}
 
 
@@ -1420,7 +1424,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
               page(conf, _item_title(cat, fl), body, 2,
                    _item_desc(cat, fl, box, pk, today), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
-                   noindex=len(offers) <= THIN_OFFERS, ld=_product_ld(cat, fl, offers, box, img)))
+                   noindex=len(offers) <= THIN_OFFERS, ld=_product_ld(cat, fl, offers, box, img, _item_desc(cat, fl, box, pk, today))))
 
     # 一覧ページ
     sections = ""
