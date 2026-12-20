@@ -1266,6 +1266,9 @@ _NOT_MODEL = re.compile(r"(?i)^(?:usb|type|micro|uhs|pcie|ddr|gen|sdxc|sdhc|ps[3
 _WORD = re.compile(r"(?:\d{1,3}(?:,\d{3})+|[0-9A-Za-z.&;#\-])+")  # 途中で切らない語（英数字の続き。「7,000」の桁区切りや「&amp;」も 1 語）
 
 
+_KANA_KANJI = (re.compile(r"[ァ-ヺー]"), re.compile(r"[一-龯々]"))  # 途中で切らない連なり（片仮名・漢字）
+
+
 def cut_name(name: str, limit: int) -> str:
     """shorten_name と同じく装飾を除いて limit 字に切る。ただし英数字（容量・型番・数字）の途中では切らず、その語の前で切る
     （「10000mAh」が「100…」になるのを避ける。前で切ると半分より短くなる長い語だけは、従来どおり途中で切る）"""
@@ -1279,6 +1282,17 @@ def cut_name(name: str, limit: int) -> str:
         u = t[:w.start()].rstrip(" ・(（/-,:：、")
         if len(u) >= limit // 2:
             t = u
+    elif len(t) < len(full):  # 片仮名・漢字の語の途中（「ワイヤレスイヤホ…」）なら、その連なりの前で切る（短くなりすぎるときは切らない）
+        k = next((r for r in _KANA_KANJI if r.match(t[-1]) and r.match(full[len(t)])), None)
+        if k:
+            i = len(t)
+            while i > 0 and k.match(t[i - 1]):
+                i -= 1
+            while i > 0 and t[i - 1] in "0123456789.":  # 「4台同時充」「3ポート」の数字も一緒に外す（数字だけ残さない）
+                i -= 1
+            u = t[:i].rstrip(" ・(（/-,:：、")
+            if len(u) >= limit * 2 // 3:
+                t = u
     return t.rstrip(" ,、") + "…"
 
 
