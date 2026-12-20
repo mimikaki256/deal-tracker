@@ -9,6 +9,7 @@
 - 担当2（SEO）：title_name を bathmagiclean 8（「除菌EX」「パワフル」を外す。48 字超 9→2）・look 3（「タイプ」。8→7）・ecorica-canon 6（「6色パック（大容量）」→「6色・大容量」。6→0）・sawaday-stick 5（香りの「パルファム」、サボンの「つめ替用」の「用」。5→0）・nivea-bodywash 16（「W濃厚保湿」「W保水美肌」を外す。16→8）。カタログ内の 48 字超 218 → 約 191。kireikirei 6 は区別の語しか残らず見送り。h1 は name のまま。
 - 担当3（満足度）：(1) 375px でカタログの「買う量ごとの最安」と家電の 60 字の表 2 か所（選び方の候補・容量ごとのランキング）も table.list.allo にし、600px 以下だけ写真・「見る」・30日最安・判定の列を隠して名前・店名の下に出す（PC 幅は従来どおり）。表の幅 680〜718 → 325〜331px。(2) 「(納期目安1-2週間)」「《納期約３－４週間》」（U+2212 のハイフンも）「納期未定」も取り寄せの印に（site.TORI_RE）。DB の「納期」を含む 257 件すべてに付き、無作為 47 件を目視。「1週間消臭」「交換目安１週間」・即納・当日には付かない。メーカー直送・入荷予定・N営業日以内は含めない。
 - まとめ役：config に /bluelet-premium-pro/（トイレ用洗浄剤と「置くだけの洗浄剤」）。取り込み後に担当1 の DB の写しで生成：リンク切れ 0・お酒の誤り 0・検索向けの誤り 0・題名の重複 0。127.0.0.1:8765 を 375px で /bluelet-premium-pro/（scrollWidth 375、商品 6 ページの title）・/8x4-spray/aroma-paris-150/・/battery/（はみ出しなし）を確認。衝突の印 0。
+- 本番確認（04:16、run 50665341029 成功）：/bluelet-premium-pro/ と商品 6 ページが 200・/daily/home/ からリンク、/sawaday-stick/pink/ の title が title_name どおり、/battery/・/8x4-spray/aroma-paris-150/ に table.list.allo。
 - 次にやること：/battery/ の容量ごとのランキングが 375px で 5〜6px はみ出す（商品名の列が 171px より縮まない。原因の要素を特定）。sawaday-stick の kinmokusei-refill・musk-refill の title 末尾が「10mLあたりの価格」のままで表記がそろわない。bluelet-ex・bluelet-hanarium から /bluelet-premium-pro/ へのリンク。消臭力・サワデーの未収録品。title_name の続き（look・nivea-bodywash の残りは区別の語のみ）。
 - ユーザーへの確認事項：title だけ「パルファム」（サワデー 香るStick の香りの名前の一部）と「W濃厚保湿」「W保水美肌」（ニベア ボディウォッシュのシリーズ名）を外した。h1・本文には残している。検索の語として title にも残すべきなら、コミットを戻す。
 
