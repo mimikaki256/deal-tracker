@@ -294,7 +294,7 @@ def build(con, conf, today: str, updated: str) -> int:
     rc = recallm.load()
     _SITE["recall_on"] = bool(rc)
     try:
-        recall_made = recallm.build(conf, write, updated, rc) if rc else None
+        recall_made = recallm.build(conf, write, updated, rc, con=con) if rc else None
     except Exception as x:  # リコールのページの失敗で、ほかのページの生成を止めない
         print(f"[recall] リコールのページを作れなかった（作らずに続ける）: {type(x).__name__}: {x}")
         shutil.rmtree(SITE_DIR / recallm.TOP, ignore_errors=True)
