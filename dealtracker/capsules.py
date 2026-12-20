@@ -892,6 +892,20 @@ def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + sku.get("note", "") + fl.get("note", "")
 
 
+def _intro(tpl: str, cat: dict, fl: dict, packs: str, pk: str) -> str:
+    """1 件のページの導入文。1{pack}＝1{count_word}入りで注記も「（1個）」程度なら、「1個の中身：1個入り（1個）」と
+    同じことを重ねるだけなので、その一文を省く（グラム数・型番などの注記があるときや、2個入りなどは残す）"""
+    from .site import e
+    text = tpl.format(name=e(fl["name"]), packs=e(packs), pack=pk)
+    cw = cat["count_word"]
+    plain = {"", f"（1{cw}）", f"（1{cw}入）", f"（1{cw}入り）", f"（1{pk}1{cw}）"}
+    if (pk == cw and cw == cat["unit"] and fl["skus"]
+            and all(s["count"] == 1 and s["units"] == 1 and not s.get("loose") and s.get("note", "") in plain for s in fl["skus"])
+            and fl.get("note", "") in plain):
+        text = text.replace(f"1{pk}の中身：<b>{e(packs)}</b>。", "")
+    return text
+
+
 # 一覧ページに載せる図（catalogs/<id>.json の hub_figure で名前を指定）
 DIAGRAM = """<figure class="diagram"><svg viewBox="0 0 680 190" role="img" aria-label="16個入りでも、ブラックは16杯分、カプチーノは8杯分">
 <text x="0" y="18" class="t">ブラック（例：リッチブレンド 16個入り）</text>
@@ -1408,7 +1422,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                          if fl.get("fits") else ""))
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
         body = f"""<div class="caphead">{pic(img, 120, alt=fl["name"])}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
-<p>{tx["item_intro"].format(name=e(fl["name"]), packs=e(packs), pack=pk)}</p>
+<p>{_intro(tx["item_intro"], cat, fl, packs, pk)}</p>
 {recallm.item_box([s["jan"] for s in fl["skus"]], "../../")}{alc_top}{answer}
 {amz}
 {versus}
