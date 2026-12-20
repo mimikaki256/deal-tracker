@@ -358,7 +358,7 @@ def build(con, conf, today: str, updated: str) -> int:
 {_peers_html(x, peers)}
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
-              page(conf, titles[it["item_code"]] + " の価格推移と最安値", body, 2,
+              page(conf, titles[it["item_code"]] + " 最安値・価格推移", body, 2,
                    _item_desc(x, st, len(rows), today, titles[it["item_code"]]), updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
