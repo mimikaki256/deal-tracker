@@ -168,6 +168,7 @@
     {
       "id": "pink-refill",
       "name": "Sawaday 香るStick パルファムスパークリングピンク つめ替用 70ml",
+      "title_name": "Sawaday 香るStick スパークリングピンク つめ替用 70ml",
       "amazon_name": "小林製薬 Sawaday 香るStick パルファムスパークリングピンク つめ替用 70ml",
       "group": "refill",
       "note": "",
@@ -189,6 +190,7 @@
     {
       "id": "kinmokusei-refill",
       "name": "Sawaday 香るStick パルファムキンモクセイ つめ替用 70ml",
+      "title_name": "Sawaday 香るStick キンモクセイ つめ替用 70ml",
       "amazon_name": "小林製薬 Sawaday 香るStick パルファムキンモクセイ つめ替用 70ml",
       "group": "refill",
       "note": "",
@@ -210,6 +212,7 @@
     {
       "id": "musk-refill",
       "name": "Sawaday 香るStick パルファムホワイトムスク つめ替用 70ml",
+      "title_name": "Sawaday 香るStick ホワイトムスク つめ替用 70ml",
       "amazon_name": "小林製薬 Sawaday 香るStick パルファムホワイトムスク つめ替用 70ml",
       "group": "refill",
       "note": "",
@@ -231,6 +234,7 @@
     {
       "id": "savon-refill",
       "name": "Sawaday 香るStick ホワイティッシュサボン つめ替用 70ml",
+      "title_name": "Sawaday 香るStick ホワイティッシュサボン つめ替 70ml",
       "amazon_name": "小林製薬 Sawaday 香るStick ホワイティッシュサボン つめ替用 70ml",
       "group": "refill",
       "note": "",
@@ -315,6 +319,7 @@
     {
       "id": "pink",
       "name": "Sawaday 香るStick パルファムスパークリングピンク 本体 70ml",
+      "title_name": "Sawaday 香るStick スパークリングピンク 本体 70ml",
       "amazon_name": "小林製薬 Sawaday 香るStick パルファムスパークリングピンク 本体 70ml",
       "group": "body",
       "note": "",
