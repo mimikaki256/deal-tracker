@@ -1613,7 +1613,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             best.setdefault(s["fl"][("group" if mode == "group" else "id")], s)
         ids = [x["id"] for x in (cat["groups"] if mode == "group" else cat["items"])]
         top = design.sizes([row(best[i]) for i in ids if i in best], pl,
-                           design.when([best[i]["box"]["last_seen"] for i in ids if i in best]))
+                           design.when([best[i]["box"]["last_seen"] for i in ids if i in best]), *(("型番ごと", "の価格") if flat and mode == "item" else ()))
         top += _free_line(summary, [best[i]["box"] for i in ids if i in best], pu, (lambda o: "") if flat else (lambda o: f' {amount(o)}分 {yen(o["price"])}'), e)
     elif mode == "one" and xs:
         main, lines = row(xs[0]), []

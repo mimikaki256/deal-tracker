@@ -112,9 +112,10 @@ def when(stamps: list[str]) -> str:
     return f"{hi} 時点" if lo == hi else f"{lo}〜{hi} に取得"
 
 
-def sizes(xs: list[dict], per_label: str, asof: str = "") -> str:
-    """サイズ・種類ごとのきょうの最安（answer と同じ中身の行を、順位を付けずに並べる）。asof（when() の文字）は価格を取った日時"""
-    return (f'<p class="runh"><b>サイズ・種類ごとのきょうの最安</b><span class="muted small">{e(per_label)}あたり{"・" + e(asof) if asof else ""}</span></p><div class="run">'
+def sizes(xs: list[dict], per_label: str, asof: str = "", head: str = "サイズ・種類ごと", unit: str = "あたり") -> str:
+    """サイズ・種類ごとのきょうの最安（answer と同じ中身の行を、順位を付けずに並べる）。asof（when() の文字）は価格を取った日時。
+    1 台ずつ買う物では head を「型番ごと」、unit を「の価格」にする"""
+    return (f'<p class="runh"><b>{e(head)}のきょうの最安</b><span class="muted small">{e(per_label)}{unit}{"・" + e(asof) if asof else ""}</span></p><div class="run">'
             + "".join(f'<a href="{e(x["href"])}">' + (f'<img src="{e(x["img"])}" alt="" width="64" height="64" loading="lazy" decoding="async">' if x["img"] else "")
                       + f'<span class="t"><span class="n">{e(x["name"])}</span><small>{e(x["total"])}・{ship(x)}</small></span><span class="p">{x["per"]}<small>円</small></span></a>' for x in xs)
             + '</div>')
