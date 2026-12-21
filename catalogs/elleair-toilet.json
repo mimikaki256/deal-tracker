@@ -15,6 +15,7 @@
   "count_word": "ロール",
   "pack_word": "パック",
   "require_all": [],
+  "case_total": true,
   "qty_regex": "(\\d{1,3})(?:ロール|R(?!O)|巻(?!き?タイプ))",
   "qty_rewrite": [
     [

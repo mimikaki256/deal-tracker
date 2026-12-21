@@ -23,6 +23,8 @@ catalogs/<id>.json の主な項目
   値は、その入り数の品だとわかる語のリスト（例：40枚入りなら ["徳用", "20組"]）。どれかが商品名にあり、個数の表記が 1 通りのときだけ読む（_jan_packs）,
   name_strip（カタログ）＝正規化済みの商品名から判定の前に取り除く正規表現のリスト（店が後ろに並べる検索用の語。数量の表記を含まないものだけ）,
   one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
+  case_only（カタログ）＝loose で、本数を書かない「350ml×2ケース」を N × この数の本数と読む（350・500ml 缶のお酒だけ。24）,
+  case_total（カタログ）＝「【ケース販売】…25m×72ロール」のように合計の数だけの出品を、合計 ÷ 入り数のパック数と読む（トイレットペーパー）,
   unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
   ml（カタログか item）＝unit 1つ（1本）の中身の量。書くと「1本あたり」の単価の下に「100mLあたり」を小さく並べる（表示だけ。並び順・判定には使わない）,
   months＝1単位（カートリッジ1個など）を使える月数の目安（months_text があれば表示はそれ。例：「4週間」）。カタログに month_label があると「1か月あたり」も出す,
@@ -328,6 +330,33 @@ def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str, inner: int
     return True
 
 
+# 「1本72円（税別）」「1本あたり166円」は単価の説明。「…24本セット」の本数と 2 通りに読まれるので、本数を数える前に取り除く
+UNIT_NOTE_RE = re.compile(r"(?<!\d)1(?:本|缶)(?:あたり|当た?り)?約?[\d,]+円")
+# 缶のお酒の「350ml×2ケース」。350・500ml 缶は 1 ケース 24 本なので（ケース数と本数の両方が書いてある出品で、
+# case_only を付けたカタログの全件が一致。2026-12-22）、本数がどこにも無くケース数だけのときに読む
+CASE_ONLY_RE = re.compile(r"(?:350|500)(?:ML)?(?:缶)?[×X✕*]?([1-9])ケース(?!\d|まで|以上|限り)")
+
+
+def _case_only(n: str, per: int) -> int:
+    """本数の表記が無い「Nケース」を N × per 本と読む（読めなければ 0）。ほかの個数の表記が 1 つでもあれば読まない"""
+    ms = {m.group(1) for m in CASE_ONLY_RE.finditer(n)}
+    all_cases = set(re.findall(r"(?<!\d)(\d{1,2})(?:ケース|CS|箱)", n))
+    if len(ms) != 1 or all_cases != ms or re.search(r"\d(?:本|缶(?!\d?ケース)|個|入|袋|パック|P(?!%)|セット)", n):
+        return 0
+    return int(ms.pop()) * per
+
+
+def _case_total(n: str, sku: dict, cat: dict) -> int:
+    """「【ケース販売】…25m×72ロール」：パック数を書かず、合計の数だけを書いた出品のパック数（読めなければ 0）。
+    合計が 1 通りだけで入り数の倍数、1 個の長さの表記（25m）が品番と同じときだけ"""
+    total = {int(x) for x in re.findall(_lb(cat["qty_regex"]), n)}
+    if "ケース" not in n or len(total) != 1:
+        return 0
+    boxes, rest = divmod(total.pop(), sku["count"])
+    size = {float(x) for x in re.findall(r"(?<![\d.])(\d{2,3}(?:\.\d)?)M(?!M|L)", n)}
+    return boxes if not rest and boxes > 1 and size == {sku["units"] / sku["count"]} else 0
+
+
 def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | None = None) -> int:
     """1本ごとの JAN の出品で、合計の本数を商品名から読む（読めなければ 0）
 
@@ -343,6 +372,7 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
     if m and int(m.group(1)) == max(cases, 1) and int(m.group(2)) % int(m.group(1)) == 0:
         total = int(m.group(2))
         return total if 2 <= total <= 150 else 0
+    n = UNIT_NOTE_RE.sub(" ", n)
     unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
     nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
@@ -479,6 +509,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         n = _rewrite(n, rule)
     if sku.get("loose"):
         bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []), cat.get("loose_units"))
+        if not bottles and cat.get("case_only"):
+            bottles = _case_only(n, cat["case_only"])
         if not bottles:
             return no("本数を読めない")
         boxes, cups = 1, cups * bottles  # 出品1件＝1セット（本数は出品ごと）
@@ -490,6 +522,9 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         if not ok and caps == 1 and flavor.get("sets_are_packs"):
             boxes = _set_total(n)
             ok = 1 <= boxes <= cat.get("max_packs", 24)
+        if not ok and boxes == 1 and cat.get("case_total"):
+            boxes = _case_total(n, sku, cat)
+            ok = 1 < boxes <= cat.get("max_packs", 24)
         if not ok:
             return no("セット数が範囲外・数量の表記が合わない")
     # 1個入りしかない品番では「N個セット」を N 箱と読む。one_size のカタログ（全品が同じ入り数）では「N箱」だけでも N 箱と読む
