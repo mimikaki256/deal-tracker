@@ -655,6 +655,8 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         if dup[t] > 1:
             tt = (f"{t}（{r['start_date']} リコール情報・No.{int(r['rcl'])}）" if dup2[(t, r.get("start_date"))] > 1 or not r.get("start_date")
                   else f"{t}（{r['start_date']} リコール情報）")
+            if len(tt) > 48:  # 検索結果で切れるので、末尾の決まり文句を短くする。管理番号だけで分けられるときは日付も外す
+                tt = f"{t}（リコール No.{int(r['rcl'])}）" if "・No." in tt else f"{t}（{r['start_date']} リコール）"
         desc = _desc(r)
         if descs[desc] > 1:
             desc = _desc_same(r, days[(desc, r.get("start_date"))] > 1)
