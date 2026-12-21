@@ -1,0 +1,292 @@
+{
+ "id": "ionity-dryer",
+ "enabled": true,
+ "group": "kaden",
+ "section": "parts",
+ "dir": "ionity-dryer",
+ "about_label": "ヘアードライヤー（パナソニック イオニティ）",
+ "about_unit_note": "イオニティのドライヤーは1台あたり",
+ "nav_label": "イオニティのドライヤー",
+ "hub_name": "イオニティのドライヤー",
+ "card_title": "ヘアードライヤー（パナソニック イオニティ）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  3000,
+  40000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "パナソニック イオニティ ヘアードライヤー",
+ "amazon_hub_label": "Amazonでイオニティを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "本体なし",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ノズルのみ",
+  "ノズル単品",
+  "ブラシセット"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "パナソニック {name}（ヘアードライヤー）の最安値",
+  "item_intro": "パナソニックのヘアードライヤー「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "パナソニック {name} 最安値・価格比較（ドライヤー）",
+  "item_desc": "パナソニックのヘアードライヤー「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月21日に確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型番の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。店のおまけや無料の延長保証が付く出品も含みます。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "ヘアードライヤー「イオニティ」の最安値比較（1台の価格）",
+  "hub_intro": "パナソニックのヘアードライヤー「イオニティ」の5型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月21日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>風量（TURBO）</th><th>温風温度（TURBO）</th><th>低温ケアモード</th><th>高さ×幅×奥行</th><th>質量</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NE7N/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NE7N</a></td><td>1.6㎥/分</td><td>約90℃</td><td>約65℃</td><td>21.8×18.4×8.5cm</td><td>約550g</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NE7M/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NE7M</a></td><td>1.6㎥/分</td><td>約90℃</td><td>約65℃</td><td>21.8×18.4×8.5cm</td><td>約550g</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NE7L/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NE7L</a></td><td>1.6㎥/分</td><td>約90℃</td><td>約65℃</td><td>21.8×18.4×8.5cm</td><td>約550g</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NE5N/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NE5N</a></td><td>1.6㎥/分</td><td>約90℃</td><td>なし</td><td>21.6×18.4×8.5cm</td><td>約545g</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NE5M/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NE5M</a></td><td>1.6㎥/分</td><td>約90℃</td><td>なし</td><td>21.6×18.4×8.5cm</td><td>約545g</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "EH-NE7N・EH-NE7M・EH-NE7L と EH-NE5N・EH-NE5M は、風量・TURBO の温風温度・消費電力（1200W）が同じです。NE7 の型番には低温ケアモード（約65℃）があり、5g 重く、高さは 0.2cm 大きいです。",
+   "型番の数字が同じ組（末尾の文字だけが違う型番）は、公式の仕様で風量・温風温度・寸法・質量が同じです。",
+   "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月21日に確認しています。ほかの商品との組み合わせ、中古、有料の保証付きとわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "イオニティの最安値比較｜ドライヤーを型番ごとに",
+  "hub_desc": "パナソニックのヘアードライヤー イオニティ（EH-NE7N・EH-NE7M・EH-NE7L・EH-NE5N・EH-NE5M）の最安値を比較。風量・温度・大きさ・質量の違いも表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "ne7",
+   "label": "イオニティ EH-NE7 シリーズ",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "ne5",
+   "label": "イオニティ EH-NE5 シリーズ",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "eh-ne7n",
+   "name": "イオニティ EH-NE7N",
+   "amazon_name": "パナソニック イオニティ EH-NE7N",
+   "group": "ne7",
+   "must": [
+    "NE7N"
+   ],
+   "not": [
+    "NE7M",
+    "NE7L",
+    "NE5N",
+    "NE5M"
+   ],
+   "skus": [
+    {
+     "jan": "4550719001479",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719001486",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719001462",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    40000
+   ]
+  },
+  {
+   "id": "eh-ne7m",
+   "name": "イオニティ EH-NE7M",
+   "amazon_name": "パナソニック イオニティ EH-NE7M",
+   "group": "ne7",
+   "must": [
+    "NE7M"
+   ],
+   "not": [
+    "NE7N",
+    "NE7L",
+    "NE5N",
+    "NE5M"
+   ],
+   "skus": [
+    {
+     "jan": "4549980860168",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980860175",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980860182",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    40000
+   ]
+  },
+  {
+   "id": "eh-ne7l",
+   "name": "イオニティ EH-NE7L",
+   "amazon_name": "パナソニック イオニティ EH-NE7L",
+   "group": "ne7",
+   "must": [
+    "NE7L"
+   ],
+   "not": [
+    "NE7N",
+    "NE7M",
+    "NE5N",
+    "NE5M"
+   ],
+   "skus": [
+    {
+     "jan": "4549980746424",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980746431",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980746448",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    40000
+   ]
+  },
+  {
+   "id": "eh-ne5n",
+   "name": "イオニティ EH-NE5N",
+   "amazon_name": "パナソニック イオニティ EH-NE5N",
+   "group": "ne5",
+   "must": [
+    "NE5N"
+   ],
+   "not": [
+    "NE7N",
+    "NE7M",
+    "NE7L",
+    "NE5M"
+   ],
+   "skus": [
+    {
+     "jan": "4550719001455",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719001431",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719001448",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    40000
+   ]
+  },
+  {
+   "id": "eh-ne5m",
+   "name": "イオニティ EH-NE5M",
+   "amazon_name": "パナソニック イオニティ EH-NE5M",
+   "group": "ne5",
+   "must": [
+    "NE5M"
+   ],
+   "not": [
+    "NE7N",
+    "NE7M",
+    "NE7L",
+    "NE5N"
+   ],
+   "skus": [
+    {
+     "jan": "4549980860120",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980860137",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    40000
+   ]
+  }
+ ]
+}
