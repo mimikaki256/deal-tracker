@@ -1,0 +1,64 @@
+"""数量が読めずに比較から外れた出品の、カタログごとの件数と代表の名前（多い順）。API は使わない。
+
+  python scripts/miss_report.py [カタログID,...] [--db data/prices.db] [--top 30] [--names 3] [--kind pack|qty|loose|all]
+
+run.py fetch が JAN ごとに最新の取得分を cap_miss に残したもの（dealtracker/capsules.py の misses）を読む。
+  pack＝まとめ売りで、1パックの数量が商品名に無い／qty＝セット数が範囲外か、数量の表記が合わない／loose＝合計の本数が読めない
+  除外語・そのほかの理由で外れたものは件数だけ。まだ取り直していない JAN は数に入らない（「記録 n/全 JAN」で見る）
+"""
+import argparse
+import json
+import sqlite3
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
+from dealtracker import capsules  # noqa: E402
+from dealtracker.common import DATA_DIR, load_config  # noqa: E402
+
+KINDS = ("pack", "qty", "loose")
+
+
+def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")
+    p = argparse.ArgumentParser()
+    p.add_argument("catalogs", nargs="?", default="")
+    p.add_argument("--db", default=str(DATA_DIR / "prices.db"))
+    p.add_argument("--top", type=int, default=30)
+    p.add_argument("--names", type=int, default=3)
+    p.add_argument("--kind", choices=(*KINDS, "all"), default="all")
+    a = p.parse_args()
+    kinds = KINDS if a.kind == "all" else (a.kind,)
+    only = {c for c in a.catalogs.split(",") if c}
+    con = sqlite3.connect(Path(a.db).resolve().as_uri() + "?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    if not con.execute("SELECT 1 FROM sqlite_master WHERE name='cap_miss'").fetchone():
+        raise SystemExit("cap_miss がまだありません（この版で価格を取得すると作られます）")
+    rec = {(r["catalog"], r["jan"]): r for r in con.execute("SELECT * FROM cap_miss")}
+    hits = {(r["catalog"], r["jan"]): r["hits"] or 0 for r in con.execute("SELECT catalog, jan, hits FROM cap_fetch")}
+    out = []
+    for cat in capsules.load_catalogs(load_config()):
+        if only and cat["id"] not in only:
+            continue
+        jans = {sku["jan"]: fl["name"] for fl in cat["items"] for sku in fl["skus"]}
+        rows = [rec[cat["id"], j] for j in jans if (cat["id"], j) in rec]
+        if rows:
+            out.append((sum(r[k] for r in rows for k in kinds), cat["id"], jans, rows))
+    out.sort(key=lambda x: (-x[0], x[1]))
+    print(f"記録のあるカタログ {len(out)}・JAN {sum(len(x[3]) for x in out)}・数量が読めず外れた出品 {sum(x[0] for x in out)} 件"
+          + (f"（{a.kind} だけ）" if a.kind != "all" else ""))
+    for n, cid, jans, rows in out[:a.top]:
+        c = {k: sum(r[k] for r in rows) for k in (*KINDS, "excluded", "other")}
+        print(f"\n# {cid}：{n} 件（pack {c['pack']}・qty {c['qty']}・loose {c['loose']}）／取得 "
+              f"{sum(hits.get((cid, r['jan']), 0) for r in rows)} 件・除外語 {c['excluded']}・そのほか {c['other']}"
+              f"／記録 {len(rows)}/{len(jans)} JAN")
+        left = a.names
+        for r in sorted(rows, key=lambda r: -sum(r[k] for k in kinds)):  # 外れた件数の多い JAN から
+            for kind, price, name in json.loads(r["names"] or "[]"):
+                if left and kind in kinds:
+                    left -= 1
+                    print(f"  - [{kind}] {r['jan']} {jans[r['jan']]}｜{price:,}円｜{name}")
+
+
+if __name__ == "__main__":
+    main()
