@@ -262,6 +262,31 @@ def _box_match(n: str, patterns: list[str] | None = None, outer: bool = True) ->
 OUTER_RE = re.compile(r"(?:入り?)?[×X✕*]\(?([2-9])\)?(?:ケース|セット|CS)")
 
 
+# 1 個ずつの JAN で、合計の数がはっきり書かれている表記。「1セット(3個)」と「12本入2ケース(24本)」「12本×1ケース 全12本」
+SET_OF_RE = re.compile(r"(?<!\d)1セット\((\d{1,3})(?:個|コ|本|袋|パック)(?:入り?)?\)")
+CASE_OF_RE = re.compile(r"(?<!\d)(\d{1,3})(?:個|コ|本|袋)(?:入り?)?[×X✕*]?\(?(\d{1,2})(?:ケース|CS)\)?(?:[(,、/]?全?(\d{1,3})(?:個|コ|本|袋))?")
+_COUNT_RE = re.compile(r"(?<!\d)(\d{1,3})(?:個|コ|本|袋|パック|P|点|箱|セット|ケース|CS)")
+
+
+def _set_total(n: str) -> int:
+    """1 個ずつの JAN の出品で、書かれている合計の数を読む（読めなければ 0）。ふつうの読み方で数が合わなかったときだけ使う。
+    「N本×Mケース」は、合計も書かれていて N×M と合うときだけ（1ケースなら合計が無くてもよい。「2ケース/24本」の 24 が
+    1 ケースの本数のこともあるため）。ほかの数（「2個パック」など）が 1 つでも書かれていれば読まない"""
+    n = LIMIT_RE.sub(" ", n)
+    if m := SET_OF_RE.search(n):
+        total = int(m.group(1))
+        parts = {1, total}
+    elif m := CASE_OF_RE.search(n):
+        per, cases = int(m.group(1)), int(m.group(2))
+        total = int(m.group(3) or 0) or (per if cases == 1 else 0)
+        parts = {1, per, cases, total}
+        if per * cases != total:
+            return 0
+    else:
+        return 0
+    return total if {int(x) for x in _COUNT_RE.findall(n)} <= parts else 0
+
+
 def _outer(n: str, pos: int) -> int:
     """箱数の表記の直後に外側のまとめ数が続けば、その数（掛け算で読む）。なければ1"""
     m = OUTER_RE.match(n, pos)
@@ -450,7 +475,11 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         boxes = parse_boxes(n, cat.get("pack_regex"))
         # 1 個ずつの JAN の「10本入×(2ケース)」：20 本と読んだとき、1 ケースの本数（10）が書いてあってもよい
         inner = _box_match(n, cat.get("pack_regex"), outer=False)[0] if caps == 1 else boxes
-        if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re, inner):
+        ok = 1 <= boxes <= cat.get("max_packs", 24) and consistent(n, caps, cups, boxes, qty_re, inner)
+        if not ok and caps == 1 and flavor.get("sets_are_packs"):
+            boxes = _set_total(n)
+            ok = 1 <= boxes <= cat.get("max_packs", 24)
+        if not ok:
             return no("セット数が範囲外・数量の表記が合わない")
     # 1個入りしかない品番では「N個セット」を N 箱と読む。one_size のカタログ（全品が同じ入り数）では「N箱」だけでも N 箱と読む
     single = (flavor.get("sets_are_packs") and caps == 1) or cat.get("one_size")

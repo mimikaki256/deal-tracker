@@ -22,7 +22,7 @@
     "(\\d{1,2})セット",
     "(\\d{1,2})(?:個|袋|本)(?!入)"
   ],
-  "max_packs": 24,
+  "max_packs": 48,
   "sets_query": true,
   "qty_rewrite": [
     [
