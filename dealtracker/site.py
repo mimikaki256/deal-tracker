@@ -12,7 +12,7 @@ from . import design
 from . import db as dbm
 from . import picks as picksm
 from .capsules import CORP_ONLY_RE, _around, _pc, _per100, _qty, _rakuten
-from .common import SITE_DIR, rakuten_impression, rakuten_link, shop_html
+from .common import OPEN_BRACKETS, SITE_DIR, close_cut, open_brackets, rakuten_impression, rakuten_link, shop_html
 from .deals import price_stats, verdict
 from .specs import capacity_label, kind as spec_kind, kind_name, name_ok, unit_fmt, unit_price
 from .uses import USES, use_match
@@ -1359,6 +1359,7 @@ _WORD = re.compile(r"(?:\d{1,3}(?:,\d{3})+|[0-9A-Za-z.&;#\-])+")  # 途中で切
 
 
 _KANA_KANJI = (re.compile(r"[ァ-ヺー]"), re.compile(r"[一-龯々]"))  # 途中で切らない連なり（片仮名・漢字）
+_CLOSE = set(OPEN_BRACKETS.values()) | {")"}
 
 
 def cut_name(name: str, limit: int) -> str:
@@ -1385,7 +1386,14 @@ def cut_name(name: str, limit: int) -> str:
             u = t[:i].rstrip(" ・(（/-,:：、")
             if len(u) >= limit * 2 // 3:
                 t = u
-    return t.rstrip(" ,、(（") + "…"  # 開き括弧だけ残さない
+    st = open_brackets(t)
+    if st and not re.search(r"\d", t[st[0][0]:]):  # 数字の無い括弧（「Verbatim(バーベイタム)」の読みなど）の途中で切れるなら、括弧ごと省いて後ろの語を出す
+        i, depth = st[0][0], 0
+        for k in range(i, len(full)):
+            depth += (full[k] in OPEN_BRACKETS) - (full[k] in _CLOSE)
+            if not depth:
+                return cut_name(f"{full[:i].rstrip()} {full[k + 1:].lstrip()}", limit)
+    return close_cut(t, limit)  # 容量・出力などの入った括弧は、切ったところで閉じる
 
 
 def item_title(name: str, limit: int = 39) -> str:  # 39 字：定型句「 最安値・価格推移」（9 字）を足して 48 字に収まる（BACKLOG 0seo）
@@ -1516,12 +1524,14 @@ def _item_desc(x, st, days: int, today: str, title: str = "") -> str:
     low = f'記録した{days}日分の中での最安は{yen(st["min"])}。' if st and days >= THIN_DAYS else ""
     rest = f'の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
     name = cut_name(it["name"], 50)  # 数字・型番の途中では切らない
+    if len(name) + len(rest) == 121:  # 1 字だけ超えるときは、短い title の名前に替えずに 1 字短く切る（「S1000 (1000W…)」の機種名・出力を残す）
+        name = cut_name(it["name"], 49)
     model = _model_of(it["name"])
     m = re.match(r"^(.*?)(（[^（）]*）)$", title) if title and title != item_title(it["name"]) else None
     if m and not all(w in name for w in m.group(2)[1:-1].split("・")):  # title に区別の括弧（店名・容量・型番・色）が付く商品は、
         # 区別の語が切った名前に無ければ、description にも括弧を残す（名前は 50 字まで、120 字に収まる分）
         return f'{item_title(it["name"], min(50, max(20, 120 - len(rest) - len(m.group(2)))))}{m.group(2)}{rest}'
-    if title and (len(name) + len(rest) > 120 or (name.endswith("…") and model and model not in name)):  # 切って型番が消えるときも title の名前（型番が先頭）にする
+    if title and (len(name) + len(rest) > 120 or (name != shorten_name(it["name"], 1000) and model and model not in name)):  # 切って型番が消えるときも title の名前（型番が先頭）にする
         name = title
         if len(name) + len(rest) > 120:
             m = re.match(r"^(.*?)(（[^（）]*）)$", title)  # 区別の括弧書きは残し、名前の部分だけ縮める

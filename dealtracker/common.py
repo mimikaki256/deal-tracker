@@ -2,6 +2,7 @@
 import html
 import json
 import os
+import re
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
@@ -10,6 +11,43 @@ ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = ROOT / "data"
 SITE_DIR = ROOT / "site"
 JST = timezone(timedelta(hours=9))
+
+
+OPEN_BRACKETS = {"（": "）", "(": "）", "「": "」", "『": "』", "【": "】", "＜": "＞", "［": "］", "〈": "〉", "《": "》"}
+
+
+def open_brackets(t: str) -> list[tuple[int, str]]:
+    """閉じていない括弧の [(位置, 閉じる字)]（外側から）。全角と半角の丸括弧は同じものとして数える（公式の題名に混ざっている）"""
+    st: list = []
+    for i, c in enumerate(t):
+        if c in OPEN_BRACKETS:
+            st.append((i, OPEN_BRACKETS[c]))
+        else:
+            c = "）" if c == ")" else c
+            if st and st[-1][1] == c:
+                st.pop()
+    return st
+
+
+def close_cut(t: str, limit: int) -> str:
+    """途中で切った文字列 t に「…」を付ける。括弧が開いたままなら「…」の後ろで閉じる（「(250W, 6 Ports…)」）。
+    閉じる字も入れて limit 字に収まるように、括弧の中の区切り（読点・スラッシュ・空白）まで戻す。
+    括弧の中が 3 字も残らないときは、括弧の前で切る"""
+    seps = " 　,、/／・"
+    t = t.rstrip(seps + "(（")
+    while st := open_brackets(t):
+        i = st[-1][0]
+        end = "".join(")" if t[p] == "(" else c for p, c in reversed(st))
+        cut = re.sub(r"[ 　,、/／]+\d$", "", t)  # 「(100W, 3 Ports」が「3」で切れたら、その数字は残さない
+        t = cut if len(cut) > i + 3 else t
+        inner = t[i + 1:].strip(seps)
+        if len(inner) >= 3 and len(t) + 1 + len(end) <= limit:
+            return t + "…" + end
+        if len(inner) >= 3 and len(t) + len(end) <= limit:  # 1 字だけ足りないときは「…」を省いて、中身を残す（「(22.5W)」）
+            return t + end
+        k = max(t.rfind(c, i + 1) for c in seps)
+        t = (t[:k] if len(inner) >= 3 and k > i else t[:i]).rstrip(seps + "(（")
+    return t + "…"
 
 
 def now_jst() -> datetime:
