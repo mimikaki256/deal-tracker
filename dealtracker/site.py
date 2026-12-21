@@ -2,6 +2,7 @@
 import hashlib
 import html
 import json
+import math
 import re
 import shutil
 import statistics
@@ -326,9 +327,25 @@ def build(con, conf, today: str, updated: str) -> int:
             since90 = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d")
             xs = sorted(xs, key=lambda x: (-len(dbm.history(con, x["it"]["item_code"], since90)), x["it"]["last_price"], x["it"]["item_code"]))
             hidden |= {x["it"]["item_code"] for x in xs[1:]}
+    h1s: dict = {}  # 商品名（80 字まで）が同じページ。h1 に、店の名前か、title に添えた区別の語（容量・色・型番）を足して分ける
+    for x in enriched:
+        h1s.setdefault(shorten_name(x["it"]["name"], 80), []).append(x)
+
+    def h1_mark(x):
+        xs = h1s[shorten_name(x["it"]["name"], 80)]
+        if len(xs) < 2:
+            return ""
+        m = re.search(r"（([^（）]*)）$", titles[x["it"]["item_code"]])
+        shop = x["it"]["shop"]
+        t = shop if sum(p["it"]["shop"] == shop for p in xs) == 1 else m.group(1) if m else ""
+        return f'<span class="muted small">（{e(t)}）</span>' if t else ""
     peers: dict = {}  # 同じカテゴリ・種類・容量の出品（単価の安い順）
     for x in sorted([x for x in enriched if x["up"]], key=lambda x: x["up"]):
         peers.setdefault(_peer_key(x), []).append(x)
+    models: dict = {}  # 同じ型番・同じ容量の出品（安い順）
+    for x in sorted(enriched, key=lambda x: x["it"]["last_price"]):
+        if x["it"]["item_code"] not in hidden:
+            models.setdefault(same_item_key(x["it"]), []).append(x)
     for x in enriched:
         it, cat = x["it"], x["cat"]
         rows = dbm.history(con, it["item_code"],
@@ -356,7 +373,7 @@ def build(con, conf, today: str, updated: str) -> int:
         body = f"""
 <article class="item">
 <div class="itemhead">{thumb(it, 2, 120, main=True)}<div>
-<h1>{e(shorten_name(it['name'], 80))}</h1>
+<h1>{e(shorten_name(it['name'], 80))}{h1_mark(x)}</h1>
 <p class="price">{yen(it['last_price'])} <span class="unit">{f"{unit_fmt(x['up'])}{cat['unit_label']}" if x['up'] else ""}</span></p>
 <p class="muted small">{e(it["shop"])}・{"送料込" if it["postage_included"] else "送料別"}{"・" + design.when([it["last_seen"]]) if design.when([it["last_seen"]]) else ""}</p>
 <p><span class="badge {vcls}">{e(vlabel)}</span></p>
@@ -370,7 +387,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <table class="spec">{spec_html}</table>
 <p class="muted small">商品名: {e(it['name'])}</p>
 <p class="muted small">※ スペックは商品名から自動抽出したものです。正確な仕様は販売ページでご確認ください。</p>
-{_peers_html(x, peers)}
+{_same_model_html(x, models)}{_peers_html(x, peers) or _near_size_html(x, enriched)}
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
               page(conf, titles[it["item_code"]] + " 最安値・価格推移", body, 2,
@@ -1419,7 +1436,7 @@ _COLORS = ("ライトブルー", "ブラック", "ホワイト", "シルバー",
 _SERIES = ("Extreme PRO", "Extreme", "Ultra", "高耐久", "Apple Watch", "Slim", "Pro", "Max", "Mini", "Plus")  # 型番が名前に無い出品を分ける、シリーズ名
 
 
-_SHOP_WORDS = re.compile(r"\s*(?:Yahoo!ショッピング店|ヤフーショッピング店|Yahoo!?店|ヤフー店|公式ストア|楽天市場店)\s*")
+_SHOP_WORDS = re.compile(r"\s*(?:Yahoo!ショッピング店|ヤフーショッピング店|Yahoo!?店|ヤフー店|公式ストア|楽天市場店|\.co\.jp$)\s*")
 
 
 def _shop_short(shop: str) -> str:
@@ -1510,6 +1527,50 @@ def _peers_html(x, peers: dict) -> str:
                       f'<span>{yen(p["it"]["last_price"])}・{unit_fmt(p["up"])}{e(cat["unit_label"])}</span></a></li>'
                       for p in sorted(xs.values(), key=lambda p: p["up"]))
             + f'</ul><p class="small"><a href="../../{up}index.html">{e(kind["name"] if kind else cat["name"])}をすべて比べる ›</a></p>')
+
+
+def _size(cat, it) -> float:
+    return (it["mah"] if cat["metric"] == "mah" else it["capacity_gb"]) or 0
+
+
+def _same_model_html(x, models: dict) -> str:
+    """商品ページの下に出す、同じ型番・同じ容量の別の出品（ほかの店など）。安い順に 6 つまで（自分がその外なら、並びで次の出品も）。型番が読み取れない商品は空"""
+    k = same_item_key(x["it"])
+    xs = models.get(k, [])
+    i = next((i for i, p in enumerate(xs) if p is x), None)   # 検索に出さない重複の出品（hidden）は xs に入っていない
+    got = {p["it"]["item_code"]: p for p in [p for p in xs if p is not x][:5] + (_around(xs, i, 1) if i is not None else [])}
+    if k[0] != "m" or not got:
+        return ""
+    return (f'<h2>同じ型番（{e(model_no(x["it"]["name"]))}）の別の出品（安い順）</h2><ul class="mxs sibs peers">'
+            + "".join(f'<li><a href="../{slug(p["it"]["item_code"])}/index.html">{e(p["it"]["shop"])}：{e(cut_name(p["it"]["name"], 40))}'
+                      f'<span>{yen(p["it"]["last_price"])}・{"送料込" if p["it"]["postage_included"] else "送料別"}</span></a></li>'
+                      for p in sorted(got.values(), key=lambda p: p["it"]["last_price"]))
+            + '</ul>')
+
+
+def _near_size_html(x, enriched) -> str:
+    """同じ容量のほかの商品が無い商品のページに出す、同じ種類で容量の近い商品（4 倍・4 分の 1 まで。近い順に選び、容量の順に並べる）"""
+    cat, mine = x["cat"], _size(x["cat"], x["it"])
+    if not mine or not x["up"]:
+        return ""
+    far = lambda p: abs(math.log2(_size(cat, p["it"]) / mine))
+    pool = [p for p in enriched if p is not x and p["cat"] is cat and p["kind"] == x["kind"] and p["up"] and _size(cat, p["it"])]
+    xs, got = [], {same_item_key(x["it"])}
+    for p in sorted(pool, key=lambda p: (round(far(p), 2), p["up"])):
+        k = same_item_key(p["it"])
+        if far(p) <= 2 and k not in got:
+            got.add(k)
+            xs.append(p)
+    if not xs:
+        return ""
+    kind = next((c for c in cat.get("kinds", []) if c["id"] == x["kind"]), None)
+    name = kind["name"] if kind else cat["name"]
+    up = f'{cat["id"]}/{kind["id"]}/' if kind else f'{cat["id"]}/'
+    return (f'<h2>{e(_dim(cat))}が近い{e(name)}</h2><ul class="mxs sibs peers">'
+            + "".join(f'<li><a href="../{slug(p["it"]["item_code"])}/index.html">{e(cut_name(p["it"]["name"], 44))}'
+                      f'<span>{e(capacity_label(p["it"]["capacity_gb"], p["it"]["mah"], cat["metric"]))}・{yen(p["it"]["last_price"])}・{unit_fmt(p["up"])}{e(cat["unit_label"])}</span></a></li>'
+                      for p in sorted(xs[:6], key=lambda p: (_size(cat, p["it"]), p["up"])))
+            + f'</ul><p class="small"><a href="../../{up}index.html">{e(name)}をすべて比べる ›</a></p>')
 
 
 def _md(day: str) -> str:
@@ -1846,7 +1907,7 @@ def model_no(name: str) -> str:
         u = t.upper()
         if (re.fullmatch(r"[A-Z0-9][A-Z0-9\-.]{6,}", u) and re.search(r"\d", u)
                 and len(re.findall(r"[A-Z]", u)) >= 2 and ("-" in u or len(u) >= 9)
-                and not re.search(r"GBPS|MB/S|MAH|^USB|^PCIE|^TYPE|^GEN|^PD\d", u)):
+                and not re.search(r"GBPS|MB/S|MAH|^USB|^PCIE|^TYPE|^GEN|^PD\d|^WINDOWS|CPRM$", u)):
             return t
     return ""
 
@@ -1934,7 +1995,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
     write("use/index.html", page(conf, "用途別の最安値（条件で絞り込み、単価が安い順）",
                                  f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
                                  f'{by_cat or "<p class=muted>準備中です。</p>"}',
-                                 1, "ドラレコ用microSD、ノートPC対応モバイルバッテリーなど、用途別に最安値を比較できます。", updated,
+                                 1, "ドラレコ用microSD、ノートPC対応モバイルバッテリー、PC増設用のM.2 SSD、持ち運び用のポータブルHDDなど、用途に合う条件で絞り込んで単価の安い順に比較できます。", updated,
                                  [("用途別の最安値", "use/")]))
     return out
 
