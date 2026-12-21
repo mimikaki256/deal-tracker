@@ -497,8 +497,9 @@ def build(con, conf, today: str, updated: str) -> int:
                     if len(guide_tags) > 1 else "")
                  + "".join(f'<h2 id="{t}" class="subh">{e(n)}</h2><div class="gcards">{"".join(_guide_card(g) for g in lst)}</div>'
                            for t, n, lst in guide_tags))
-        write("guide/index.html", page(conf, "選び方ガイド（スペックの見方・単価での比べ方）", gbody, 1,
-                                       "SSD・microSD・モバイルバッテリーの選び方を、規格やスペックの面から解説します。", updated,
+        gnames = "・".join(n for t, n, _ in guide_tags if t != "howto")  # title・description に出す分類（買い方は商品の種類ではないので外す）
+        write("guide/index.html", page(conf, f"選び方ガイド一覧｜{gnames}のスペックと単価の見方", gbody, 1,
+                                       f"SSD・モバイルバッテリー・乾電池・洗剤・コーヒー・家電の消耗品などの選び方ガイド{len(guides)}本の一覧。規格・スペックの見方と、容量や入り数が違う商品を単価で比べる方法を、分類ごとに探せます。", updated,
                                        [("選び方ガイド", "guide/")]))
 
     recent = dedup_cheapest([d for d in deal_rows if d["date"] >= since])  # 店違いの同じ商品は、いちばん安い 1 件だけ
@@ -868,8 +869,9 @@ def build(con, conf, today: str, updated: str) -> int:
                            + "".join(f'<a class="card" href="../{cg["dir"]}/#calc"><h3>{e(cg["hub_name"])}</h3>'
                                      f'<p class="muted small">入れるもの：{e(cg["calc"]["label"])}</p></a>' for cg in lst)
                            + '</div>' for (kid, kname), lst in by_kind))
-        write("calc/index.html", page(conf, "1か月の費用を計算する（コーヒー・飲み物・ペットのおやつ）", cbody, 1,
-                                      "コーヒー・飲み物・ペットのおやつの1か月の費用を、1日に使う量と今日の最安の単価から計算します。",
+        cnames = "・".join(kname for (_, kname), _ in by_kind)
+        write("calc/index.html", page(conf, f"1か月の費用を計算する（{cnames}）", cbody, 1,
+                                      f"{cnames}の1か月（30日）の費用の目安を計算できるページの一覧。1日に使う量を入れると、今日いちばん安い単価（まとめ買いを含む・送料は含まない）で計算します。",
                                       updated, [("1か月の費用の計算", "calc/")]))
 
     def ecard(title, desc, links):
@@ -2470,7 +2472,9 @@ r.innerHTML=hit.slice(0,60).map(function(x){{var d=x[2];return'<li><span class="
 q.addEventListener("input",go);f.addEventListener("submit",function(ev){{ev.preventDefault();go()}});
 var m=/[?&]q=([^&]*)/.exec(location.search);if(m){{try{{q.value=decodeURIComponent(m[1].replace(/\\+/g," "))}}catch(_){{}}}}
 fetch("data.json?v={e(updated[:16]).replace(" ", "T")}").then(function(x){{return x.json()}}).then(function(a){{a.forEach(function(d){{d.T=k(d.t);d.K=k(d.t+" "+(d.c||"")+" "+(d.s||"")+" "+(d.x||""))}});D=a;go()}}).catch(function(){{n.textContent="検索データを読み込めませんでした。時間をおいてお試しください。"}});}})();</script>"""
-    write("search/index.html", page(conf, "サイト内検索", body, 1, desc, updated, [("サイト内検索", "search/")]))
+    meta = ("商品名・味の名前・本体の型番・JANコードで、商品ごとの最安値のページ、使える消耗品の対応表、選び方ガイド"
+            f"{'、リコール情報' if recalls else ''}をまとめて探せます。空白で区切ると、すべての語を含むものに絞れます。")
+    write("search/index.html", page(conf, "サイト内検索｜商品名・型番・JANコードで最安値を探す", body, 1, meta, updated, [("サイト内検索", "search/")]))
     return len(out)
 
 
