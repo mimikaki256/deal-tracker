@@ -61,6 +61,20 @@ CREATE TABLE IF NOT EXISTS cap_fetch (
 );
 """
 
+# 比較から外れた出品の記録（JAN ごとに最新の取得分だけを置き換える。日ごとにはためない。サイトの表示には使わない）。
+# pack・qty・loose＝数量が読めずに外れた件数（MISS_WHY）、excluded＝除外語の件数、other＝そのほかの理由の件数、
+# names＝数量が読めずに外れた出品の [区分, 価格, 商品名] を MISS_NAMES 件まで（JSON）。見るのは scripts/miss_report.py
+MISS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS cap_miss (
+    catalog TEXT NOT NULL, jan TEXT NOT NULL, ts TEXT, pack INTEGER, qty INTEGER, loose INTEGER,
+    excluded INTEGER, other INTEGER, names TEXT,
+    PRIMARY KEY (catalog, jan)
+) WITHOUT ROWID
+"""
+MISS_WHY = {"まとめ売りで1パックの数量の表記なし": "pack", "セット数が範囲外・数量の表記が合わない": "qty", "本数を読めない": "loose"}
+MISS_NAMES = 3       # 1 JAN で名前を残す件数
+MISS_NAME_LEN = 90   # 名前の長さ（文字）
+
 
 def _pc(v):
     """単位あたりの価格の表示。100円以上はカンマ付きの整数（1Lあたりなど）、それ未満は小数1桁。"""
@@ -597,6 +611,38 @@ def _sets_from(cat: dict, fl: dict, sku: dict, hits: list[dict], today: str) -> 
     return int(min(o["price"] for o in offers) * SETS_FROM)
 
 
+def misses(checked: list[tuple[dict, str]]) -> dict:
+    """外れた出品 [(生の結果, 理由)] を cap_miss の1行分に数える。名前は、まとめ売り（pack）を先に、安い順（取得の順）で残す"""
+    out = {"pack": 0, "qty": 0, "loose": 0, "excluded": 0, "other": 0}
+    names, seen = [], set()
+    for raw, reason in checked:
+        code = ((raw.get("seller") or {}).get("sellerId", ""), raw.get("code", ""))
+        if code in seen:  # まとめ売りの探し直しで、同じ出品が 2 回来ることがある
+            continue
+        seen.add(code)
+        kind = MISS_WHY.get(reason) or ("excluded" if reason == "除外語" else "other")
+        out[kind] += 1
+        if kind in ("excluded", "other"):
+            continue
+        name = re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", html.unescape(raw.get("name") or ""))).strip()[:MISS_NAME_LEN]
+        if all(name != x[2] for x in names):
+            names.append([kind, int(raw.get("price") or 0), name])
+    names.sort(key=lambda x: x[0] != "pack")
+    out["names"] = json.dumps(names[:MISS_NAMES], ensure_ascii=False, separators=(",", ":")) if names else ""
+    return out
+
+
+def _save_misses(con, cid: str, jan: str, ts: str, checked: list, log) -> None:
+    """外れた出品の記録。失敗しても、価格の取得は続ける"""
+    try:
+        con.execute(MISS_SCHEMA)
+        con.execute("INSERT OR REPLACE INTO cap_miss (catalog, jan, ts, pack, qty, loose, excluded, other, names) "
+                    "VALUES (:catalog, :jan, :ts, :pack, :qty, :loose, :excluded, :other, :names)",
+                    {**misses(checked), "catalog": cid, "jan": jan, "ts": ts})
+    except Exception as ex:
+        log(f"  [{cid}] {jan}: 外れた出品の記録に失敗（取得は続ける） {ex}")
+
+
 def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = None,
           only: set | None = None, deadline: float | None = None, raw_out: dict | None = None) -> int:
     """only：取得する (カタログID, JAN) の集合（plan() の結果。None なら全部）。
@@ -661,13 +707,17 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     continue
                 if raw_out is not None:
                     raw_out.setdefault(cat["id"], {})[sku["jan"]] = hits
-                found = {}
+                found, missed = {}, []
                 for i, raw in enumerate(hits):
-                    o = match_offer(cat, fl, sku, raw, today)
+                    why: list = []
+                    o = match_offer(cat, fl, sku, raw, today, why)
+                    if not o:
+                        missed.append((raw, why[0] if why else ""))
                     if o and from_sets(i, o):
                         continue
                     if o and o["offer_code"] != "yahoo::":
                         found[o["offer_code"]] = o
+                _save_misses(con, cat["id"], sku["jan"], ts, missed, log)
                 offers = _sane(list(found.values()), sku["units"])
                 for o in offers:
                     con.execute(
