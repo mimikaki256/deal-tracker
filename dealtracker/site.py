@@ -628,6 +628,10 @@ def build(con, conf, today: str, updated: str) -> int:
                     + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                     + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
             title = f"{name}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
+            if len(title) < 25:  # 短い題名は、何をどの単位で比べるページかが分かる形にする（商品数は日によって変わるので題名には入れない）
+                cgs = [o for k, o in lst if k == "cg"]
+                title = next((t for t in (f"{name} 最安値｜{len(lst)}シリーズの{_main_units(cgs, k)}の価格を毎日比較" for k in (2, 1))
+                              if _main_units(cgs, 1) and len(t) <= 40), title)
             write(f"{path}index.html", page(conf, title, body, 3, what, updated,
                                             [*group_trail(conf, {"group": g["id"], "section": s["id"]}), (name, path)]))
             sub_pages_made.append((name, path, s["name"], f'{sub["name"]} {sub.get("short", "")} {kinds}'))
