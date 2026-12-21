@@ -606,6 +606,7 @@ def build(con, conf, today: str, updated: str) -> int:
                 continue
             forms = sub_forms(s, sub, lst)
             name = re.sub(r"（.*?）", "", sub["name"])
+            tname = _SUB_TITLE.get(f'{s["id"]}-{sub["id"]}', name)  # 検索結果に出る title・description での呼び方
             alc = any(o.get("alcohol") for _, o in lst)
             model = any(k == "cg" and design.answer_mode(o) == "none" for k, o in lst) and g["id"] == models.GROUP
             mrows = [x for cg, summ in catalogs if model and cg["id"] in sub["ids"] for x in capsules.compat_index(cg, summ)]
@@ -624,8 +625,8 @@ def build(con, conf, today: str, updated: str) -> int:
             lead = (f"{len(lst)}シリーズ・{n}商品を、"
                     + ("ブランドをまたいで単位あたりの値段が安い順に比べられます。" if ranked else "シリーズごとに単位あたりの値段で比べられます。"))
             daily_ = "価格は毎日記録しています。"
-            fk = _fit_names(kinds.split("・"), DESC_MAX - len(f"{name}（）の{lead}{daily_}")) if len(forms) > 1 and kinds else ""
-            what = f'{name}{f"（{fk}）" if fk else ""}の{lead}{daily_}'
+            fk = _fit_names(kinds.split("・"), DESC_MAX - len(f"{tname}（）の{lead}{daily_}")) if len(forms) > 1 and kinds else ""
+            what = f'{tname}{f"（{fk}）" if fk else ""}の{lead}{daily_}'
             heads_ = {h["slug"]: h for k, o in lst for h in _guides_for(heads, o.get("dir") or o["id"])}
             others = "".join(f'<li><a href="{pre}{urls[sb["id"]].replace("#", "index.html#") if "#" in urls[sb["id"]] else urls[sb["id"]] + "index.html"}">{e(sb.get("short") or sb["name"])}</a></li>'
                              for sb, _ in subs if sb["id"] != sub["id"])
@@ -637,12 +638,12 @@ def build(con, conf, today: str, updated: str) -> int:
                     + (f'<h2>{e(s["name"])}のほかの種類</h2><ul class="mxs">{others}</ul>' if others else "")
                     + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                     + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
-            title = f"{name}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
-            if len(title) < 25 and not title.endswith("）"):  # 短い題名は、何をどの単位で比べるページかが分かる形にする（商品数は日によって変わるので題名には入れない）
+            title = f"{tname}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
+            if (len(title) < 25 or tname != name) and not title.endswith("）"):  # 短い題名は、何をどの単位で比べるページかが分かる形にする（商品数は日によって変わるので題名には入れない）
                 cgs = [o for k, o in lst if k == "cg"]
                 units = [u + "の" if u else "" for u in (_main_units(cgs, 2), _main_units(cgs, 1), "")]
                 # 「トイレ（洗剤・洗浄剤・そうじシート）」のように括弧で中身がわかる名前は、40 字に収まれば括弧ごと使う
-                title = next((t for nm in dict.fromkeys((sub["name"], name)) for u in units
+                title = next((t for nm in dict.fromkeys((sub["name"] if tname == name else tname, tname)) for u in units
                               if len(t := f"{nm} 最安値｜{len(lst)}シリーズの{u}価格を毎日比較") <= 40), title)
             write(f"{path}index.html", page(conf, title, body, 3, what, updated,
                                             [*group_trail(conf, {"group": g["id"], "section": s["id"]}), (name, path)]))
@@ -2078,6 +2079,12 @@ def _rank_amz(conf, kw) -> str:
 _SUB_KW = {"g-pet-dental": "ペット 歯みがき", "g-pet-care": "ペット シャンプー", "g-home-laundry": "洗濯洗剤",
            "g-home-clean": "掃除用洗剤", "g-home-drain": "パイプ洗浄剤", "g-home-wc": "トイレ洗剤", "g-home-deodor": "消臭剤",
            "g-home-paper": "ティッシュ", "g-parts-kashitsu": "加湿器 フィルター"}
+
+
+# まとまりのページの title・description での呼び方。サイトの中では上の分類（ペットなど）と並ぶのでわかるが、検索結果に
+# 1 行だけ出ると何のページかわからない名前だけを書く（中分類-まとまり → 呼び方。見出し・パンくず・目次は config の名前のまま）
+_SUB_TITLE = {"pet-care": "ペット用シャンプー・お手入れ用品", "pet-dental": "犬・猫の歯みがき・お口のケア", "home-clean": "掃除用品",
+              "home-drain": "パイプ洗浄剤・ぬめり取り・キッチン用洗剤", "parts-kashitsu": "加湿器・空気清浄機のフィルター・消耗品"}
 
 
 def _sub_kw(xid: str, name: str) -> str:
