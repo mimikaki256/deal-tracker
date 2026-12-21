@@ -1,0 +1,300 @@
+{
+ "id": "jetwasher-body",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "jetwasher-body",
+ "about_label": "口腔洗浄器の本体（パナソニック ジェットウォッシャー ドルツ）",
+ "about_unit_note": "口腔洗浄器の本体は1台あたり",
+ "nav_label": "口腔洗浄器の本体",
+ "hub_name": "口腔洗浄器の本体",
+ "card_title": "口腔洗浄器の本体（パナソニック ジェットウォッシャー ドルツ）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  5000,
+  60000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "パナソニック ジェットウォッシャー ドルツ 本体",
+ "amazon_hub_label": "Amazonでジェットウォッシャーの本体を見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "本体なし",
+  "充電器のみ",
+  "充電台のみ",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "替えノズル",
+  "替ノズル",
+  "ノズル付き",
+  "EW098",
+  "EW095",
+  "EW1211L"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "パナソニック {name}（口腔洗浄器の本体）の最安値",
+  "item_intro": "パナソニックの口腔洗浄器「{name}」の本体を、<b>1台の価格</b>で比べています。",
+  "item_title": "パナソニック {name} 最安値（口腔洗浄器の本体）",
+  "item_desc": "パナソニックの口腔洗浄器「{name}」本体の最安値を比較。今日は1台{per}円から。替えノズル単体や別売品とのセットは除き、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/teeth/products/）で2026年12月21日に確認しています。替えノズル単体、別売品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。店のおまけや無料の延長保証が付く出品は含みます。",
+   "※ 替えノズルの値段は<a href=\"../../doltz-nozzle/index.html\">口腔洗浄器の替えノズルの最安値比較</a>にあります。使える品番は、本体の取扱説明書かパナソニックの公式サイトで確認してください。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "口腔洗浄器「ジェットウォッシャー ドルツ」本体の最安値比較（1台の価格）",
+  "hub_intro": "パナソニックの口腔洗浄器「ジェットウォッシャー ドルツ」の本体（EW-DJ75・EW-DJ64・EW-DJ55・EW-DJ42・EW-DJ11・EW-NJ80）を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月21日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>電源</th><th>タンク容量</th><th>給水1回で使える時間</th><th>水圧の調節</th><th>消費電力</th><th>高さ×幅×奥行</th><th>質量</th><th>付属のノズルなど</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/teeth/products/EW-DJ75/spec.html\" target=\"_blank\" rel=\"noopener\">EW-DJ75</a></td><td>交流式</td><td>約600mL</td><td>超音波水流ノズル 約3分（水圧10）</td><td>10段階</td><td>約13W（使用時）</td><td>30×12.5×14cm（舌磨きノズル含む）</td><td>約998g（舌磨きノズル含む）</td><td>超音波水流・ポイント磨き・舌磨き 各1本、ノズルスタンド</td></tr><tr><td><a href=\"https://panasonic.jp/teeth/products/EW-DJ64/spec.html\" target=\"_blank\" rel=\"noopener\">EW-DJ64</a></td><td>交流式</td><td>約600mL</td><td>約1分50秒（水圧MAX）</td><td>無段階</td><td>約16W（使用時）</td><td>26.5×17.4×8.4cm（ノズル含む）</td><td>約870g（ノズル含む）</td><td>ノズル2本、ノズルスタンド</td></tr><tr><td><a href=\"https://panasonic.jp/teeth/products/EW-DJ55/spec.html\" target=\"_blank\" rel=\"noopener\">EW-DJ55</a></td><td>充電式（約1時間充電で約10分）</td><td>約200mL</td><td>超音波水流ノズル 約1分（水圧5）</td><td>5段階</td><td>約10W（充電時）</td><td>31×7.5×8.5cm（舌磨きノズル含む）</td><td>約276g（舌磨きノズル含む）</td><td>超音波水流・ポイント磨き・舌磨き 各1本</td></tr><tr><td><a href=\"https://panasonic.jp/teeth/products/EW-DJ42/spec.html\" target=\"_blank\" rel=\"noopener\">EW-DJ42</a></td><td>充電式（約1時間充電で約10分）</td><td>約150mL</td><td>約40秒（水圧4）</td><td>4段階</td><td>約10W（充電時）</td><td>30.9×5.2×5.7cm（ノズル含む。収納時の高さ15.4cm）</td><td>約240g（ノズル含む）</td><td>超音波水流 1本</td></tr><tr><td><a href=\"https://panasonic.jp/teeth/products/EW-DJ11/spec.html\" target=\"_blank\" rel=\"noopener\">EW-DJ11</a></td><td>電池式（約20分）</td><td>約150mL</td><td>約35秒（水圧2）</td><td>―</td><td>―</td><td>30.9×5.2×5.7cm（ノズル含む。収納時の高さ15.4cm）</td><td>約210g（電池含まず・ノズル含む）</td><td>ノズル 1本</td></tr><tr><td><a href=\"https://panasonic.jp/teeth/products/EW-NJ80/spec.html\" target=\"_blank\" rel=\"noopener\">EW-NJ80</a></td><td>充電式（約3時間充電で約20分）</td><td>約145mL</td><td>約1分20秒（連続モード3）</td><td>―</td><td>約6W（充電時）</td><td>30.7×5.3×8.9cm（ノズル含む）</td><td>約435g（ノズル含む）</td><td>ナノクレンズノズル 1本</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "据え置きの EW-DJ75・EW-DJ64 はコンセントにつないで使い、タンクは約600mL です。コードレスの型はタンクが約145〜200mL で、給水1回で使える時間も短くなります。",
+   "海外の電圧（AC100-240V）で使えると公式の仕様にあるのは、EW-DJ75・EW-DJ55・EW-DJ42・EW-NJ80 です。EW-DJ64 は AC100V だけ、EW-DJ11 は電池式です。",
+   "替えノズルは型番で違います。EW-DJ75・EW-DJ55・EW-DJ42・EW-DJ11 は、<a href=\"../doltz-nozzle/taiou/index.html\">本体の型番ごとの対応表</a>で使える品番と<a href=\"../doltz-nozzle/index.html\">1本あたりの価格</a>がわかります。公式の製品ページにある替えノズルは、EW-DJ64 が EW092P、EW-NJ80 が EW0870 です（どちらもこのサイトでは価格を載せていません）。",
+   "値段は送料・ポイントを含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/teeth/products/）で2026年12月21日に確認しています。替えノズル単体や別売品との組み合わせ、中古、有料の保証付きとわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "ジェットウォッシャー ドルツ本体の最安値比較｜口腔洗浄器を型番ごとに",
+  "hub_desc": "パナソニックの口腔洗浄器 ジェットウォッシャー ドルツ本体（EW-DJ75・EW-DJ64・EW-DJ55・EW-DJ42・EW-DJ11・EW-NJ80）の最安値を型番ごとに比較。電源・タンク容量・付属ノズルの違いも表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "sue",
+   "label": "ジェットウォッシャー ドルツ 据え置き（コンセント式）",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "cordless",
+   "label": "ジェットウォッシャー ドルツ コードレス（充電式・電池式）",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "ew-dj75",
+   "name": "ジェットウォッシャー ドルツ EW-DJ75",
+   "amazon_name": "パナソニック ジェットウォッシャー ドルツ EW-DJ75",
+   "group": "sue",
+   "must": [
+    "DJ75"
+   ],
+   "not": [
+    "DJ64",
+    "DJ55",
+    "DJ42",
+    "DJ11",
+    "NJ80",
+    "DJ74",
+    "DJ54",
+    "DJ41",
+    "DJ10"
+   ],
+   "skus": [
+    {
+     "jan": "4549980652657",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    12000,
+    45000
+   ]
+  },
+  {
+   "id": "ew-dj64",
+   "name": "ジェットウォッシャー ドルツ EW-DJ64",
+   "amazon_name": "パナソニック ジェットウォッシャー ドルツ EW-DJ64",
+   "group": "sue",
+   "must": [
+    "DJ64"
+   ],
+   "not": [
+    "DJ75",
+    "DJ55",
+    "DJ42",
+    "DJ11",
+    "NJ80",
+    "DJ74",
+    "DJ54",
+    "DJ41",
+    "DJ10"
+   ],
+   "skus": [
+    {
+     "jan": "4549980652664",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    9000,
+    35000
+   ]
+  },
+  {
+   "id": "ew-dj55",
+   "name": "ジェットウォッシャー ドルツ EW-DJ55",
+   "amazon_name": "パナソニック ジェットウォッシャー ドルツ EW-DJ55",
+   "group": "cordless",
+   "must": [
+    "DJ55"
+   ],
+   "not": [
+    "DJ75",
+    "DJ64",
+    "DJ42",
+    "DJ11",
+    "NJ80",
+    "DJ74",
+    "DJ54",
+    "DJ41",
+    "DJ10"
+   ],
+   "skus": [
+    {
+     "jan": "4549980652640",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    10000,
+    40000
+   ]
+  },
+  {
+   "id": "ew-dj42",
+   "name": "ジェットウォッシャー ドルツ EW-DJ42",
+   "amazon_name": "パナソニック ジェットウォッシャー ドルツ EW-DJ42",
+   "group": "cordless",
+   "must": [
+    "DJ42"
+   ],
+   "not": [
+    "DJ75",
+    "DJ64",
+    "DJ55",
+    "DJ11",
+    "NJ80",
+    "DJ74",
+    "DJ54",
+    "DJ41",
+    "DJ10"
+   ],
+   "skus": [
+    {
+     "jan": "4549980652633",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    8000,
+    35000
+   ]
+  },
+  {
+   "id": "ew-dj11",
+   "name": "ジェットウォッシャー ドルツ EW-DJ11",
+   "amazon_name": "パナソニック ジェットウォッシャー ドルツ EW-DJ11",
+   "group": "cordless",
+   "must": [
+    "DJ11"
+   ],
+   "not": [
+    "DJ75",
+    "DJ64",
+    "DJ55",
+    "DJ42",
+    "NJ80",
+    "DJ74",
+    "DJ54",
+    "DJ41",
+    "DJ10"
+   ],
+   "skus": [
+    {
+     "jan": "4549980652626",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    20000
+   ]
+  },
+  {
+   "id": "ew-nj80",
+   "name": "ジェットウォッシャー ドルツ EW-NJ80",
+   "amazon_name": "パナソニック ジェットウォッシャー ドルツ EW-NJ80",
+   "group": "cordless",
+   "must": [
+    "NJ80"
+   ],
+   "not": [
+    "DJ75",
+    "DJ64",
+    "DJ55",
+    "DJ42",
+    "DJ11",
+    "DJ74",
+    "DJ54",
+    "DJ41",
+    "DJ10"
+   ],
+   "skus": [
+    {
+     "jan": "4549980755402",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    18000,
+    60000
+   ]
+  }
+ ]
+}
