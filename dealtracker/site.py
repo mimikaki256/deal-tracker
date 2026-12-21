@@ -1525,7 +1525,7 @@ def _item_desc(x, st, days: int, today: str, title: str = "") -> str:
     rest = f'の価格は{_md(today)}時点で{yen(it["last_price"])}{per}。{low}毎日の価格の推移をグラフで見られます。'
     name = cut_name(it["name"], 50)  # 数字・型番の途中では切らない
     if len(name) + len(rest) == 121:  # 1 字だけ超えるときは、短い title の名前に替えずに 1 字短く切る（「S1000 (1000W…)」の機種名・出力を残す）
-        name = cut_name(it["name"], 49)
+        name = cut_name(it["name"], len(name) - 1)
     model = _model_of(it["name"])
     m = re.match(r"^(.*?)(（[^（）]*）)$", title) if title and title != item_title(it["name"]) else None
     if m and not all(w in name for w in m.group(2)[1:-1].split("・")):  # title に区別の括弧（店名・容量・型番・色）が付く商品は、
