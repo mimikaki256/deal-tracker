@@ -2049,7 +2049,7 @@ def _taiou(conf, catalogs, write, updated) -> int:
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
     # 検索結果に出る説明は 120 字まで（種類の名前は全部を本文に出している）
     d0, d1 = "お手元の本体の型番から、使えるメーカー純正の消耗品（", f"{len(kinds)}種類）と今日の最安値を探せます。対応する本体はメーカー公式の情報で確認しています。"
-    write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
+    write("taiou/index.html", page(conf, "家電・プリンター・浄水器の型番から純正の消耗品を探す（対応表）", body, 1,
                                    d0 + _fit_names(kinds, DESC_MAX - len(d0 + d1), more=True) + d1, updated, [("本体の型番で探す", "taiou/")]))
     return len(rows)
 
