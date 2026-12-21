@@ -1957,7 +1957,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
             diff = (b - a) / a * 100
             summary += f'<li>{e(cname)}の最安単価：{unit_fmt(a)} → <b>{unit_fmt(b)}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
             sections += (f'<h3>{e(cname)}の最安単価の推移（{e(cat["unit_label"])}）</h3>'
-                         f'{chart_figure(series, cap=f"図：{e(cname)}の追跡商品の中での最安単価（日ごと）")}')
+                         f'{chart_figure(series, dec=2 if cat["metric"] == "capacity" else 0, cap=f"図：{e(cname)}の追跡商品の中での最安単価（日ごと）")}')
         drops = []
         for code, m in per_item.items():
             it = items.get(code)
