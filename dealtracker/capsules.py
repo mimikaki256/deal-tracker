@@ -229,12 +229,13 @@ def parse_boxes(n: str, patterns: list[str] | None = None) -> int:
     return _box_match(n, patterns)[0]
 
 
-def _box_match(n: str, patterns: list[str] | None = None) -> tuple[int, str]:
-    """parse_boxes の本体。（箱数, 箱数の表記の部分を取り除いた商品名）を返す（表記がなければ (1, 商品名)）"""
+def _box_match(n: str, patterns: list[str] | None = None, outer: bool = True) -> tuple[int, str]:
+    """parse_boxes の本体。（箱数, 箱数の表記の部分を取り除いた商品名）を返す（表記がなければ (1, 商品名)）。
+    outer=False なら、外側のまとめ数を掛けない（「10本入×(2ケース)」の 10）"""
     n = LIMIT_RE.sub(" ", n)
 
     def hit(m, k: int) -> tuple[int, str]:
-        return k * _outer(n, m.end()), n[:m.start()] + " " + n[_outer_end(n, m.end()):]
+        return k * (_outer(n, m.end()) if outer else 1), n[:m.start()] + " " + n[_outer_end(n, m.end()):]
 
     if patterns:
         for pat in patterns:
@@ -282,9 +283,9 @@ def _rewrite(n: str, rule: list) -> str:
     return re.sub(pat, rep, n)
 
 
-def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str) -> bool:
+def consistent(n: str, caps: int, cups: int, boxes: int, qty_re: str, inner: int = 1) -> bool:
     """商品名に出てくる個数・杯数が、カタログの値と箱数で説明できるか"""
-    allowed = {1, boxes, caps, cups, caps * boxes, round(cups * boxes, 3)}  # 容量は小数のことがある（3.8L×3袋＝11.4L）
+    allowed = {1, inner, boxes, caps, cups, caps * boxes, round(cups * boxes, 3)}  # 容量は小数のことがある（3.8L×3袋＝11.4L）
     for m in re.finditer(qty_re, n):
         if float(m.group(1)) not in allowed:
             return False
@@ -447,7 +448,9 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         boxes, cups = 1, cups * bottles  # 出品1件＝1セット（本数は出品ごと）
     else:
         boxes = parse_boxes(n, cat.get("pack_regex"))
-        if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re):
+        # 1 個ずつの JAN の「10本入×(2ケース)」：20 本と読んだとき、1 ケースの本数（10）が書いてあってもよい
+        inner = _box_match(n, cat.get("pack_regex"), outer=False)[0] if caps == 1 else boxes
+        if not 1 <= boxes <= cat.get("max_packs", 24) or not consistent(n, caps, cups, boxes, qty_re, inner):
             return no("セット数が範囲外・数量の表記が合わない")
     # 1個入りしかない品番では「N個セット」を N 箱と読む。one_size のカタログ（全品が同じ入り数）では「N箱」だけでも N 箱と読む
     single = (flavor.get("sets_are_packs") and caps == 1) or cat.get("one_size")
