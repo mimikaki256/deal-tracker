@@ -1593,9 +1593,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                       + (f'<h2>対応するプリンター</h2><p>{e("、".join(fl["fits"]))}</p><p class="muted small">出典：<a href="{e(fl["source"])}" target="_blank" rel="noopener">メーカー公式の製品ページ</a>（{e(fl["checked"])} 確認）</p>'
                          if fl.get("fits") else ""))
         notes = "\n".join(f'<p class="muted small">{n}</p>' for n in g_item.get("item_notes", tx["item_notes"]))  # 見出しごとに注記を変えられる
+        # 「今日の答え」は h1 のすぐ下、説明文はその後（スマホの最初の画面に最安が入るように）。リコールとお酒の注意は、値段より先に目に入るよう枠の上に置く
         body = f"""<div class="caphead">{pic(img, 120, alt=fl["name"])}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
-<p>{_intro(tx["item_intro"], cat, fl, packs, pk)}</p>
 {recallm.item_box([s["jan"] for s in fl["skus"]], "../../")}{alc_top}{answer}
+<p>{_intro(tx["item_intro"], cat, fl, packs, pk)}</p>
 {old_new}{amz}
 {versus}
 {by_amount}{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}<figure class='diagram'>{_chart_pair(chart_svg, hist, 220)}</figure>{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{"" if flat else f"{pl}あたりが"}安い順）</h2>
