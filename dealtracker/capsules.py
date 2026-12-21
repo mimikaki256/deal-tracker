@@ -190,9 +190,10 @@ SALE_RE = re.compile(r"ブラックフライデー|ホワイトデー")
 SAME_CASE_RE = re.compile(r"^\((?:\d{0,2}ケース|まとめ)販売\)「([^「」]+)」(\d{1,3})個の詰め?合わ?せ$")
 
 
-# 購入数の制限の表記（「お1人様2箱限り」「お一人様3個まで」「1注文につき2ケースまで」など）
+# 購入数の制限の表記（「お1人様2箱限り」「お一人様3個まで」「1注文につき2ケースまで」など）と、送り方の注記（「3ケースまで1口で発送可」「2ケースまで同梱可」）
 LIMIT_RE = re.compile(r"(?:お?[1一]人様?|おひとり様|1注文(?:につき)?|1回(?:の注文)?(?:につき)?)(?:につき)?\d{1,2}"
-                      r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)")
+                      r"(?:箱|個|点|セット|ケース|パック|CS)?(?:限り|まで|限定)"
+                      r"|(?<!\d)\d{1,2}ケース(?:まで|迄)(?:1個?口|同梱)")
 
 
 # 「【法人限定】」「法人(会社・企業)様限定」「法人・企業様限定販売」など、個人が買えない出品。全カタログで外す（BACKLOG 7ak）。
@@ -342,6 +343,8 @@ LOOSE_COUNT_RE = re.compile(r"(?<!\d)入数[:：](\d{1,3})(?![\d本個缶])")
 # 「200ml×12」「1L x 6」（空白は取り除いて読む）：容量のすぐ後ろの、単位の無い「×N」も本数（loose の品だけ）。
 # 後ろにさらに「×」が続くもの（「350ml×6×4」）は、どれが本数か決まらないので読まない
 VOL_TIMES_RE = re.compile(r"(?<=\d)(ML|L)[×X✕*](\d{1,2})(?![\d.×X✕*]|ML|L|G|本|個|缶|入|P|袋|パック|セット|ケ|CS|箱|ロ)")
+# 「3個パック×10(30本入り)」：パックの本数 × パック数と、括弧の合計が合うときだけ、合計の本数と読む（loose の品だけ）
+PACK_TOTAL_RE = re.compile(r"(?<!\d)(\d{1,2})(?:個|本)(?:パック|P)[×X✕*](\d{1,2})\((\d{1,3})本入?り?\)")
 
 
 def _case_only(n: str, per: int) -> int:
@@ -382,6 +385,7 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
     n = UNIT_NOTE_RE.sub(" ", n)
     n = LOOSE_COUNT_RE.sub(r"\1本", n)
     n = VOL_TIMES_RE.sub(r"\1×\2本", n)
+    n = PACK_TOTAL_RE.sub(lambda m: f"{m.group(3)}本" if int(m.group(1)) * int(m.group(2)) == int(m.group(3)) else m.group(0), n)
     unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
     nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
