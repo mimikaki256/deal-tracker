@@ -1,0 +1,462 @@
+{
+ "id": "tiger-kettle",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "tiger-kettle",
+ "about_label": "電気ケトルの本体（タイガー）",
+ "about_unit_note": "電気ケトルの本体は1台あたり",
+ "nav_label": "電気ケトル（タイガー）",
+ "hub_name": "電気ケトル（タイガー）",
+ "card_title": "電気ケトルの本体（タイガー）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  2800,
+  27000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "タイガー 電気ケトル",
+ "amazon_hub_label": "Amazonでタイガーの電気ケトルを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ふたのみ",
+  "フタのみ",
+  "電源プレートのみ",
+  "部品",
+  "2台"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "タイガー {name} の最安値",
+  "item_intro": "タイガーの「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "タイガー {name} 最安値・価格比較",
+  "item_desc": "タイガーの「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・色・容量はタイガー魔法瓶の公式サイトの各製品ページで2026年12月22日に確認しています。公式ページにJANコードは載っていないため、JANコードは販売ページの型番・色とJANの表記の多数一致で確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型番の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。沸かす時間や大きさの違いは<a href=\"../index.html\">型番ごとの比較表</a>にあります。洗浄剤の値段は<a href=\"../../kettle-senjochu/index.html\">電気ケトル用洗浄剤の最安値</a>にあります。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "タイガーの電気ケトルの最安値比較（1台の価格）",
+  "hub_intro": "タイガー魔法瓶の電気ケトル10型番を、型番ごとに<b>1台の価格</b>で比べています。仕様は公式の数字です（2026年12月22日確認。消費電力はどれも1300W。沸かす時間は室温・水温23℃のとき）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>容量</th><th>カップ1杯（約140mL）</th><th>満水</th><th>幅×奥行×高さ（電源プレート含む）</th><th>質量（本体のみ）</th><th>蒸気</th><th>ほか</th></tr></thead><tbody><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pcv-a/\" target=\"_blank\" rel=\"noopener\">PCV-A060</a></td><td>0.6L</td><td>約57秒</td><td>約3分</td><td>約16.1×21.2×16.7cm</td><td>約0.7kg</td><td>蒸気レス</td><td>―</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pcs-a/\" target=\"_blank\" rel=\"noopener\">PCS-A080</a></td><td>0.8L</td><td>約59秒</td><td>約4分</td><td>約15.9×20.3×18.2cm</td><td>約0.64kg</td><td>省スチーム</td><td>一部が回収・部品交換の対象</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pcv-a/\" target=\"_blank\" rel=\"noopener\">PCV-A080</a></td><td>0.8L</td><td>約57秒</td><td>約4分</td><td>約16.1×21.3×18.5cm</td><td>約0.73kg</td><td>蒸気レス</td><td>―</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/ptv-a/\" target=\"_blank\" rel=\"noopener\">PTV-A080</a></td><td>0.8L</td><td>約57秒</td><td>約4分</td><td>約17.8×21.3×19.5cm</td><td>約0.74kg</td><td>蒸気レス</td><td>温度調節（6段階）</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pcs-a/\" target=\"_blank\" rel=\"noopener\">PCS-A100</a></td><td>1.0L</td><td>約59秒</td><td>約4分45秒</td><td>約15.9×20.4×20.1cm</td><td>約0.7kg</td><td>省スチーム</td><td>一部が回収・部品交換の対象</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pcv-a/\" target=\"_blank\" rel=\"noopener\">PCV-A100</a></td><td>1.0L</td><td>約57秒</td><td>約4分45秒</td><td>約16.6×22.3×21.5cm</td><td>約0.8kg</td><td>蒸気レス</td><td>―</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pct-a/\" target=\"_blank\" rel=\"noopener\">PCT-A120</a></td><td>1.2L</td><td>約59秒</td><td>約5分30秒</td><td>約15.8×21.1×21.3cm</td><td>約0.73kg</td><td>省スチーム</td><td>―</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pcv-a/\" target=\"_blank\" rel=\"noopener\">PCV-A120</a></td><td>1.2L</td><td>約57秒</td><td>約5分45秒</td><td>約16.6×22.4×23cm</td><td>約0.84kg</td><td>蒸気レス</td><td>―</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/ptv-a/\" target=\"_blank\" rel=\"noopener\">PTV-A120</a></td><td>1.2L</td><td>約57秒</td><td>約5分45秒</td><td>約17.8×22.4×24cm</td><td>約0.85kg</td><td>蒸気レス</td><td>温度調節（6段階）</td></tr><tr><td><a href=\"https://www.tiger-corporation.com/ja/jpn/product/kettle-pot/pct-a/\" target=\"_blank\" rel=\"noopener\">PCT-A150</a></td><td>1.5L</td><td>約59秒</td><td>約7分</td><td>約15.8×21.1×24.2cm</td><td>約0.77kg</td><td>省スチーム</td><td>―</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "PCS-A080・PCS-A100 は、製造期間が2026年3月9日〜5月21日のものが回収・部品交換（ふたユニットの交換）の対象です（消費者庁リコール情報サイト、2026年7月21日開始）。届いた品が対象かどうかは、公式の案内で確かめてください。",
+   "型番の数字は容量です（060＝0.6L、150＝1.5L）。カップ1杯はどれも約57〜59秒で、満水では 0.6L の約3分から 1.5L の約7分まで差があります。",
+   "「蒸気レス」は、公式が「蒸気を本体の外へ出さない」と説明している型で、PCV-A と PTV-A です。続けて沸かしたときなど、注ぎ口から蒸気が出る場合があると公式にあります。",
+   "PCS-A と PCT-A は「省スチーム」で、蒸気の量を抑える作りですが、蒸気は出ます。",
+   "温度を選んで沸かせるのは PTV-A080・PTV-A120 です（6段階のダイヤル式。目盛りの数字は目安と公式にあります）。",
+   "本体は、同じ容量なら PCS-A・PCT-A のほうが PCV-A・PTV-A より約0.1kg 軽くなります。",
+   "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・容量はタイガー魔法瓶の公式サイトの各製品ページで2026年12月22日に確認しています。公式ページにJANコードは載っていないため、JANコードは販売ページの型番・色とJANの表記の多数一致で確認しています。生産終了の PCM-A・PCK-A は載せていません。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "タイガー 電気ケトルの最安値比較｜容量・沸く時間・蒸気レスの違いも",
+  "hub_desc": "タイガーの電気ケトル（PCS-A080・PCV-A100・PCT-A120・PTV-A080 など10型番）の最安値を比較。容量・沸く時間・大きさ・蒸気レスや温度調節の違いも表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "small",
+   "label": "電気ケトル 0.6〜0.8L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "large",
+   "label": "電気ケトル 1.0〜1.5L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "pcv-a060",
+   "name": "電気ケトル PCV-A060（0.6L）",
+   "amazon_name": "タイガー 電気ケトル PCV-A060",
+   "group": "small",
+   "must": [
+    "A060"
+   ],
+   "not": [
+    "A080",
+    "A100",
+    "A120",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710439616",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439623",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    3800,
+    16000
+   ]
+  },
+  {
+   "id": "pcs-a080",
+   "name": "電気ケトル PCS-A080（0.8L）",
+   "amazon_name": "タイガー 電気ケトル PCS-A080",
+   "group": "small",
+   "must": [
+    "A080"
+   ],
+   "not": [
+    "A060",
+    "A100",
+    "A120",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710439333",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439340",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439357",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    2800,
+    13000
+   ]
+  },
+  {
+   "id": "pcv-a080",
+   "name": "電気ケトル PCV-A080（0.8L）",
+   "amazon_name": "タイガー 電気ケトル PCV-A080",
+   "group": "small",
+   "must": [
+    "A080"
+   ],
+   "not": [
+    "A060",
+    "A100",
+    "A120",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710439630",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439647",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439654",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    3800,
+    16000
+   ]
+  },
+  {
+   "id": "ptv-a080",
+   "name": "電気ケトル PTV-A080（0.8L）",
+   "amazon_name": "タイガー 電気ケトル PTV-A080",
+   "group": "small",
+   "must": [
+    "A080"
+   ],
+   "not": [
+    "A060",
+    "A100",
+    "A120",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710440803",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710440810",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    6500,
+    25000
+   ]
+  },
+  {
+   "id": "pcs-a100",
+   "name": "電気ケトル PCS-A100（1.0L）",
+   "amazon_name": "タイガー 電気ケトル PCS-A100",
+   "group": "large",
+   "must": [
+    "A100"
+   ],
+   "not": [
+    "A060",
+    "A080",
+    "A120",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710439364",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439371",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439388",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    3300,
+    14000
+   ]
+  },
+  {
+   "id": "pcv-a100",
+   "name": "電気ケトル PCV-A100（1.0L）",
+   "amazon_name": "タイガー 電気ケトル PCV-A100",
+   "group": "large",
+   "must": [
+    "A100"
+   ],
+   "not": [
+    "A060",
+    "A080",
+    "A120",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710439661",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439678",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439685",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    4000,
+    17000
+   ]
+  },
+  {
+   "id": "pct-a120",
+   "name": "電気ケトル PCT-A120（1.2L）",
+   "amazon_name": "タイガー 電気ケトル PCT-A120",
+   "group": "large",
+   "must": [
+    "A120"
+   ],
+   "not": [
+    "A060",
+    "A080",
+    "A100",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710443538",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710443545",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    4300,
+    16000
+   ]
+  },
+  {
+   "id": "pcv-a120",
+   "name": "電気ケトル PCV-A120（1.2L）",
+   "amazon_name": "タイガー 電気ケトル PCV-A120",
+   "group": "large",
+   "must": [
+    "A120"
+   ],
+   "not": [
+    "A060",
+    "A080",
+    "A100",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710439692",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710439708",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    4500,
+    18000
+   ]
+  },
+  {
+   "id": "ptv-a120",
+   "name": "電気ケトル PTV-A120（1.2L）",
+   "amazon_name": "タイガー 電気ケトル PTV-A120",
+   "group": "large",
+   "must": [
+    "A120"
+   ],
+   "not": [
+    "A060",
+    "A080",
+    "A100",
+    "A150"
+   ],
+   "skus": [
+    {
+     "jan": "4904710440827",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710440834",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    7500,
+    27000
+   ]
+  },
+  {
+   "id": "pct-a150",
+   "name": "電気ケトル PCT-A150（1.5L）",
+   "amazon_name": "タイガー 電気ケトル PCT-A150",
+   "group": "large",
+   "must": [
+    "A150"
+   ],
+   "not": [
+    "A060",
+    "A080",
+    "A100",
+    "A120"
+   ],
+   "skus": [
+    {
+     "jan": "4904710443552",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4904710443569",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    4500,
+    18000
+   ]
+  }
+ ]
+}
