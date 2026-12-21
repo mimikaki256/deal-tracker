@@ -589,7 +589,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         if r.get("jan"):
             rows.append(("JAN", e("、".join(str(x) for x in r["jan"]))))
         rows.append(("公式の案内", f'<a href="{e(r["url"])}" target="_blank" rel="noopener">消費者庁リコール情報サイト ›</a>'))
-        table = '<div class="tablewrap"><table class="list"><tbody>' + "".join(
+        table = '<div class="tablewrap"><table class="list rdet"><tbody>' + "".join(
             f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in rows) + '</tbody></table></div>'
         more = _more(r)
         pic = img_tag(r, rel, 120, False)
