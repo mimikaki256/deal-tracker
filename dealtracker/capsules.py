@@ -1306,6 +1306,18 @@ def _amount(fl: dict) -> float:
     return float(min(us)) if us else 0.0
 
 
+def _recall_mark(fl: dict) -> str:
+    """「きょうの最安」のカードに小さく添えるリコールの一言（JAN がリコール情報と一致した商品だけ。なければ空）。
+    製造期間が書かれていれば、対象がその期間の品だけだとわかるように期間も書く。くわしくは一覧の枠と商品ページ（recall.py）"""
+    rs = recallm._hits([s["jan"] for s in fl["skus"]])
+    if not rs:
+        return ""
+    m = re.search(r"製造(?:期間|時期)\s*[：:]\s*(\d{4}年[^\n]{1,30})", rs[0].get("target_info") or "")
+    span = re.sub(r"^(\d{4}年)(.+[～〜~])\1", r"\1\2", m.group(1).strip()) if m else ""  # 同じ年なら 2 つ目の年を省く
+    return (f"リコール対象は製造期間が{span}の品だけ" if m and len(rs) == 1
+            else "リコール情報あり（対象かどうかは公式の案内で確認）")
+
+
 def _sib_pick(sibs: list[dict], i: int, n: int = 8, sizes: int = 3) -> list[dict]:
     """商品ページの「ほかの商品」：同じ商品の別サイズ（_size_base が同じもの）を先頭に最大 sizes 件、
     残りは _around の順（次の商品から一周）で、合わせて n 件。別サイズが sizes 件より多いときは、量の近い順に選ぶ"""
@@ -1775,7 +1787,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 
     def row(s):
         o = s["box"]
-        x = _per100(cat, s["fl"], o)
+        x = "・".join(t for t in (_per100(cat, s["fl"], o), _recall_mark(s["fl"])) if t)
         return {"img": o.get("image_url") or s["img"], "name": s["fl"]["name"], "href": f'{s["fl"]["id"]}/index.html', "per": _pc(o["per_unit"]), "unit": pu,
                 "total": (amount(o) if flat else f'{yen(o["price"])}（{amount(o)}分）') + (f"・{x}" if x else ""), "shop": o["shop"], "free": o["shipping"] == 2,
                 "ship": SHIP.get(o["shipping"], SHIP[1])[0], "url": o["url"], "tori": bool(TORI_RE.search(o.get("name") or ""))}
