@@ -1,0 +1,370 @@
+{
+ "id": "nanocare-dryer",
+ "enabled": true,
+ "group": "kaden",
+ "section": "parts",
+ "dir": "nanocare-dryer",
+ "about_label": "ヘアードライヤー（パナソニック ナノケア）",
+ "about_unit_note": "ヘアードライヤーは1台あたり",
+ "nav_label": "ヘアードライヤー",
+ "hub_name": "ヘアードライヤー",
+ "card_title": "ヘアードライヤー（パナソニック ナノケア）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  8000,
+  100000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "パナソニック ナノケア ヘアードライヤー",
+ "amazon_hub_label": "Amazonでナノケアを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "本体なし",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ノズルのみ",
+  "ノズル単品",
+  "ブラシセット"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "パナソニック {name}（ヘアードライヤー）の最安値",
+  "item_intro": "パナソニックのヘアードライヤー「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "パナソニック {name} 最安値・価格比較（ドライヤー）",
+  "item_desc": "パナソニックのヘアードライヤー「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月21日に確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型番の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。店のおまけや無料の延長保証が付く出品も含みます。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "ヘアードライヤー「ナノケア」の最安値比較（1台の価格）",
+  "hub_intro": "パナソニックのヘアードライヤー「ナノケア」の7型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月21日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>風量（最大）</th><th>温風温度（室温30℃）</th><th>高さ×幅×奥行</th><th>質量</th><th>イオンの種類</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NB70/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NB70</a></td><td>0.8㎥/分</td><td>約80℃</td><td>21.7×9.6×7.7cm</td><td>約565g</td><td>高浸透ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NA0K/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NA0K</a></td><td>1.6㎥/分</td><td>約95℃</td><td>22.1×14.8×7.4cm</td><td>約550g</td><td>高浸透ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NA0J/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NA0J</a></td><td>1.6㎥/分</td><td>約95℃</td><td>22.1×14.8×7.4cm</td><td>約550g</td><td>高浸透ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NA9M/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NA9M</a></td><td>1.5㎥/分</td><td>約95℃</td><td>22.1×16.1×7.4cm</td><td>約580g</td><td>ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NA7M/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NA7M</a></td><td>1.5㎥/分</td><td>約95℃</td><td>22.1×16.1×7.4cm</td><td>約565g</td><td>ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NC80/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NC80</a></td><td>0.8㎥/分</td><td>約95℃</td><td>21.0×17.3×7.9cm</td><td>約590g</td><td>高浸透ナノイー（第2世代）</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-NC50/spec.html\" target=\"_blank\" rel=\"noopener\">EH-NC50</a></td><td>0.8㎥/分</td><td>約95℃</td><td>21.0×17.3×7.9cm</td><td>約590g</td><td>高浸透ナノイー（第2世代）</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "EH-NA0K（2025年9月発売）と EH-NA0J（2022年9月発売）は、公式の仕様で風量・温風温度・寸法・質量・搭載モードが同じです。EH-NA0K にはナイトキャップノズルも付きます。EH-NA0J は、公式の比較表に「販売を終了しております」とあります。",
+   "EH-NB70（2026年11月発売）は、幅が 9.6cm と7型番でいちばん細いですが、最大風量は 0.8㎥/分で EH-NA0K の 1.6㎥/分の半分です。",
+   "EH-NA9M と EH-NA7M は風量・大きさが同じです。EH-NA9M はミネラルとマイナスイオンも出ます。",
+   "EH-NA7M 以外の6型番には、温冷リズム・スカルプ・スキン・毛先集中ケアのモードがあります（EH-NA7M の公式の仕様には、モードの記載がありません）。",
+   "EH-NC80 と EH-NC50（nanocare ULTIMATE）は、風量・寸法・質量が同じです。どちらにも MOIST・STRAIGHT・AIRY のメニューがあり、EH-NC80 は SMOOTH と、ボリュームアップ＆ストレーターのアタッチメントが加わります。",
+   "どの型番も消費電力は 1200W で、公式は定格15A以上のコンセントを単独で使うよう案内しています。",
+   "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月21日に確認しています。ほかの商品との組み合わせ、中古、有料の保証付きとわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "ナノケアの最安値比較｜ドライヤーを型番ごとに",
+  "hub_desc": "パナソニックのヘアードライヤー ナノケア（EH-NB70・EH-NA0K・EH-NA0J・EH-NA9M・EH-NA7M・EH-NC80・EH-NC50）の最安値を比較。風量・大きさ・質量の違いも表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "nano",
+   "label": "ナノケア",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "ultimate",
+   "label": "ナノケア ULTIMATE",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "eh-nb70",
+   "name": "ナノケア EH-NB70",
+   "amazon_name": "パナソニック ナノケア EH-NB70",
+   "group": "nano",
+   "must": [
+    "NB70"
+   ],
+   "not": [
+    "NA0K",
+    "NA0J",
+    "NA9M",
+    "NA7M",
+    "NC80",
+    "NC50"
+   ],
+   "skus": [
+    {
+     "jan": "4550719162279",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719162286",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719162293",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    20000,
+    80000
+   ]
+  },
+  {
+   "id": "eh-na0k",
+   "name": "ナノケア EH-NA0K",
+   "amazon_name": "パナソニック ナノケア EH-NA0K",
+   "group": "nano",
+   "must": [
+    "NA0K"
+   ],
+   "not": [
+    "NB70",
+    "NA0J",
+    "NA9M",
+    "NA7M",
+    "NC80",
+    "NC50"
+   ],
+   "skus": [
+    {
+     "jan": "4549980975022",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980975039",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980975046",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    15000,
+    60000
+   ]
+  },
+  {
+   "id": "eh-na0j",
+   "name": "ナノケア EH-NA0J",
+   "amazon_name": "パナソニック ナノケア EH-NA0J",
+   "group": "nano",
+   "must": [
+    "NA0J"
+   ],
+   "not": [
+    "NB70",
+    "NA0K",
+    "NA9M",
+    "NA7M",
+    "NC80",
+    "NC50"
+   ],
+   "skus": [
+    {
+     "jan": "4549980652947",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980652954",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980652961",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980747773",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    15000,
+    60000
+   ]
+  },
+  {
+   "id": "eh-na9m",
+   "name": "ナノケア EH-NA9M",
+   "amazon_name": "パナソニック ナノケア EH-NA9M",
+   "group": "nano",
+   "must": [
+    "NA9M"
+   ],
+   "not": [
+    "NB70",
+    "NA0K",
+    "NA0J",
+    "NA7M",
+    "NC80",
+    "NC50"
+   ],
+   "skus": [
+    {
+     "jan": "4549980857793",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980857809",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    10000,
+    45000
+   ]
+  },
+  {
+   "id": "eh-na7m",
+   "name": "ナノケア EH-NA7M",
+   "amazon_name": "パナソニック ナノケア EH-NA7M",
+   "group": "nano",
+   "must": [
+    "NA7M"
+   ],
+   "not": [
+    "NB70",
+    "NA0K",
+    "NA0J",
+    "NA9M",
+    "NC80",
+    "NC50"
+   ],
+   "skus": [
+    {
+     "jan": "4549980857779",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980857786",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    8000,
+    35000
+   ]
+  },
+  {
+   "id": "eh-nc80",
+   "name": "ナノケア EH-NC80",
+   "amazon_name": "パナソニック ナノケア EH-NC80",
+   "group": "ultimate",
+   "must": [
+    "NC80"
+   ],
+   "not": [
+    "NB70",
+    "NA0K",
+    "NA0J",
+    "NA9M",
+    "NA7M",
+    "NC50"
+   ],
+   "skus": [
+    {
+     "jan": "4549980767948",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    25000,
+    100000
+   ]
+  },
+  {
+   "id": "eh-nc50",
+   "name": "ナノケア EH-NC50",
+   "amazon_name": "パナソニック ナノケア EH-NC50",
+   "group": "ultimate",
+   "must": [
+    "NC50"
+   ],
+   "not": [
+    "NB70",
+    "NA0K",
+    "NA0J",
+    "NA9M",
+    "NA7M",
+    "NC80"
+   ],
+   "skus": [
+    {
+     "jan": "4549980767931",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719001424",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    20000,
+    90000
+   ]
+  }
+ ]
+}
