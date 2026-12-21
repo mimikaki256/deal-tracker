@@ -10,7 +10,8 @@ catalogs/<id>.json の主な項目
   require_all（商品名に必ず含む言葉）, qty_regex（商品名の数量表記）, pack_regex（何パックセットかの表記。
   正規表現のリスト。省略時は箱・個・セット等）, qty_rewrite（[正規表現, 置換] のリスト。pack_regex の前に
   正規化済みの商品名へ適用し、「14G×20P」のような中身の表記を「14G20本」にそろえる。3つ目に "mul" を書くと
-  置換文字列の {p} が捕まえた数の積になる：「4種×10本」→「40本」）, max_packs, unit_price_range,
+  置換文字列の {p} が捕まえた数の積になる：「4種×10本」→「40本」）, max_packs（1 にすると、家電の本体のように 1 つずつ買う物として、
+  まとめ買い・買う量ごとの欄と文を出さない＝_single）, unit_price_range,
   groups（id, label, require_any / forbid, pack_word＝その見出しの商品だけ「1袋・1箱」の数え方を変える、item_notes＝その見出しの商品ページだけ text.item_notes の代わりに出す注記、note＝一覧ページのその見出しの表の下に出す注記）,
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなくても、期限の日付が 30 日以内か過去とはっきり読める出品は外す＝expiry_soon）, flavor_words, items（id, name, group, note, must, not,
@@ -789,7 +790,7 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
         out += (head + f'<p class="small">{ul}あたりの最安：{d0[5:].replace("-", "/")} {_pc(a)}円 → '
                 f'<b>{d1[5:].replace("-", "/")} {_pc(b)}円</b>（{note}）</p>'
                 f'<figure class="diagram">{_chart_pair(chart_svg, series)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
-                f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
+                f'（円・日ごと{"" if _single(cat) else "・まとめ買いを含む"}）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
     if not drawn:  # 全部の見出しが 2日分に満たないときは、節も目次の項目も出さない
         return ""
     return (f'<h2 id="trend">{used.pop() + "あたりの" if len(used) == 1 else ""}最安の推移</h2>'
@@ -824,6 +825,11 @@ def _per100(cat: dict, fl: dict, o: dict) -> str:
     """「100mLあたり 60.0円」（ml を書いた商品だけ。無ければ空）"""
     ml = fl.get("ml") or cat.get("ml")
     return f'100mLあたり {_pc(o["per_cup"] / ml * 100)}円' if ml else ""
+
+
+def _single(cat: dict) -> bool:
+    """1 つずつ買う物のカタログ（max_packs が 1）か。まとめ売りを比べないので、まとめ買い・買う量ごとの欄と文を出さない"""
+    return cat.get("max_packs") == 1
 
 
 def _pack_word(cat: dict, fl: dict) -> str:
@@ -1045,7 +1051,7 @@ def _calc_html(cat: dict, summary: list[dict], e) -> str:
 <p><label for="cq">{e(c["label"])}</label> <input id="cq" type="number" inputmode="decimal" min="{c["step"]}" max="{c["max"]}" step="{c["step"]}" value="{c["default"]}" style="width:6em;padding:4px;font-size:1rem"> {e(u)}
 <label for="cs" class="small">商品</label> <select id="cs" style="max-width:100%;padding:4px"><option value="">1か月が安い順（上位5件）</option>{opts}</select></p>
 <ul id="cr"></ul>
-<p class="muted small">※ 1か月＝30日、今日の{e(cat["per_label"])}あたりの最安（まとめ買いを含む・送料は含まない）で計算した目安です。価格は毎日変わります。</p></div>
+<p class="muted small">※ 1か月＝30日、今日の{e(cat["per_label"])}あたりの最安（{"" if _single(cat) else "まとめ買いを含む・"}送料は含まない）で計算した目安です。価格は毎日変わります。</p></div>
 <script type="application/json" id="cd">{data}</script>
 <script>(function(){{var b=document.getElementById("calc"),q=document.getElementById("cq"),s=document.getElementById("cs"),o=document.getElementById("cr"),D=JSON.parse(document.getElementById("cd").textContent),u=D.u,pu=D.pu,sc=D.sc;b.hidden=false;
 function y(v){{return Math.round(v).toLocaleString("ja-JP")+"円"}}
@@ -1424,6 +1430,9 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<tr><td class="num"><b>{c}{u}分</b><div class="muted small">{o["boxes"]}{pk}</div></td><td class="num">{yen(o["price"])}</td>'
             f'<td class="num">{_pc(o["per_unit"])}円{sub100(fl, o)}</td><td>{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}<div>{ship(o)}</div><div class="allo-sp">{buy(o, "見る")}</div></td><td class="pc">{buy(o, "見る")}</td></tr>'  # 狭い画面だけ：「見る」を店名の下に
             for c, o in sorted(by_total.items()))
+        by_amount = "" if _single(cat) else f"""<h2>買う量ごとの最安</h2>
+<div class="tablewrap"><table class="list allo"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th class="pc"></th></tr></thead><tbody>{rows_total}</tbody></table></div>
+"""
         rows_all = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(o.get("image_url"), 40)}</td><td>{e(keep_tori(o["name"], 70))}<div class="muted small">{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}</div>'
             f'<div class="allo-sp small">{o["cups"]}{u}・{ship(o)} {buy(o, "見る")}</div></td>'  # 狭い画面だけ：個数・送料・リンクを名前の下に（右の列を隠して単価を最初の画面に）
@@ -1450,9 +1459,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {recallm.item_box([s["jan"] for s in fl["skus"]], "../../")}{alc_top}{answer}
 {amz}
 {versus}
-<h2>買う量ごとの最安</h2>
-<div class="tablewrap"><table class="list allo"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th class="pc"></th></tr></thead><tbody>{rows_total}</tbody></table></div>
-{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}<figure class='diagram'>{_chart_pair(chart_svg, hist, 220)}</figure>{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
+{by_amount}{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}<figure class='diagram'>{_chart_pair(chart_svg, hist, 220)}</figure>{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
 <div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th><th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th><th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 {sib_html(fid)}
@@ -1499,7 +1506,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             box, bulk = (s["box"], s["bulk"]) if s["box"]["boxes"] == 1 else (None, s["box"])
             return ((f'<td class="num" data-l="1{pk}で買う最安（{pl}あたり）"><b>{_pc(box["per_unit"])}円</b>{sub100(s["fl"], box)}<div class="muted small">{box["cups"]}{u}分 {yen(box["price"])}</div></td>'
                      if box else f'<td class="num muted" data-l="1{pk}で買う最安（{pl}あたり）">―</td>')
-                    + (f'<td class="num" data-l="まとめ買いの最安（{pl}あたり）">{_pc(bulk["per_unit"])}円{sub100(s["fl"], bulk)}<div class="muted small">{bulk["boxes"]}{pk} {yen(bulk["price"])}</div></td>'
+                    + ("" if _single(cat) else f'<td class="num" data-l="まとめ買いの最安（{pl}あたり）">{_pc(bulk["per_unit"])}円{sub100(s["fl"], bulk)}<div class="muted small">{bulk["boxes"]}{pk} {yen(bulk["price"])}</div></td>'
                        if bulk else f'<td class="num muted" data-l="まとめ買いの最安（{pl}あたり）">―</td>'))
         rows = "".join(
             f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{pic(s["img"], 48)}</td><td class="nm"><a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>'
@@ -1508,14 +1515,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             + month_td(s)
             + ((f'<td class="num" data-l="純正品との差（1{pk}で買う最安どうし）">{_diff_text(s["box"]["per_unit"], genuine[s["fl"]["id"]][2]["per_unit"]).removeprefix("純正品より ")}</td>'
                 if s["fl"]["id"] in genuine and s["box"]["boxes"] == 1 else f'<td class="num muted" data-l="純正品との差（1{pk}で買う最安どうし）">―</td>') if cat.get("compatible") else "")
-            + f'<td class="num" data-l="少量で買う最安">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>'
-            f'<td class="num" data-l="出品数">{s["n"]}</td></tr>'
+            + ("" if _single(cat) else f'<td class="num" data-l="少量で買う最安">{yen(s["small"]["price"])}<div class="muted small">{s["small"]["cups"]}{u}分</div></td>')
+            + f'<td class="num" data-l="出品数">{s["n"]}</td></tr>'
             for i, s in enumerate(xs, 1))
         sections += (f'<section class="ser" id="{sid}"><h2>{e(g["label"])}</h2><div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順位</th><th></th><th>商品</th>'
-                     f'<th>1{pk}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th>'
+                     f'<th>1{pk}で買う最安<br>（{pl}あたり）</th>' + ("" if _single(cat) else f'<th>まとめ買いの最安<br>（{pl}あたり）</th>')
                      + (f'<th>1か月あたり<br>（1{pk}で買う場合）</th>' if monthly else "")
                      + (f"<th>純正品との差<br>（1{pk}で買う最安どうし）</th>" if cat.get("compatible") else "")
-                     + f'<th>少量で買う最安</th><th>出品数</th></tr></thead>'
+                     + ("" if _single(cat) else "<th>少量で買う最安</th>") + '<th>出品数</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>'
                      + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") and g["note"] not in shared_notes else "") + '</section>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
@@ -1594,7 +1601,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     pks = list(dict.fromkeys(g.get("pack_word") or cat["pack_word"] for g in shown))
     legend = (f'<p class="muted small">表の見方：「1{pks[0] if pks else ""}で買う最安」{"など" if len(pks) > 1 else ""}は1つだけで売っている出品、'
               f'「まとめ買いの最安」は2つ以上のまとめ売りの中の最安です。まとめ買いは、1つで買うより{e(pl)}あたりで安いときか、1つだけの出品が無いときに出します。'
-              f'「少量で買う最安」は、いちばん少ない量の出品の最安（総額）です。「―」は当てはまる出品が無いものです。</p>' if sections else "")
+              f'「少量で買う最安」は、いちばん少ない量の出品の最安（総額）です。「―」は当てはまる出品が無いものです。</p>' if sections and not _single(cat) else "")
     # 比べる表（きょうの最安・型番の入力欄・表）を説明文より先に置く。選び方ガイドへのリンク（LEAD）は表より上に残す
     hub = f"""{design.tag(design.genre(cat), "../")}<h1>{tx["hub_h1"]}</h1>
 {meta}{recallm.list_box([(s["fl"]["name"], f'{s["fl"]["id"]}/index.html', [k.get("jan", "") for k in s["fl"]["skus"]]) for s in listed], "../")}{alc_top}{top}{finder}{design.LEAD}
