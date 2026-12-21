@@ -1,0 +1,611 @@
+{
+ "id": "zojirushi-kettle",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "zojirushi-kettle",
+ "about_label": "電気ケトルの本体（象印）",
+ "about_unit_note": "電気ケトルの本体は1台あたり",
+ "nav_label": "電気ケトル（象印）",
+ "hub_name": "電気ケトル（象印）",
+ "card_title": "電気ケトルの本体（象印）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  3000,
+  25000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "象印 電気ケトル",
+ "amazon_hub_label": "Amazonで象印の電気ケトルを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ふたのみ",
+  "フタのみ",
+  "電源プレートのみ",
+  "部品",
+  "2台"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "象印 {name} の最安値",
+  "item_intro": "象印の「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "象印 {name} 最安値・価格比較",
+  "item_desc": "象印の「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・色・容量は象印の公式サイトの各型番のページで2026年12月21日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています（CK-SA06・CK-SA08 は公式の仕様にある番号とも同じです）。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型番の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。沸かす時間や大きさの違いは<a href=\"../index.html\">型番ごとの比較表</a>にあります。洗浄剤の値段は<a href=\"../../kettle-senjochu/index.html\">電気ケトル用洗浄剤の最安値</a>にあります。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "象印の電気ケトルの最安値比較（1台の価格）",
+  "hub_intro": "象印の電気ケトル12型番を、型番ごとに<b>1台の価格</b>で比べています。仕様は象印公式の数字です（2026年12月21日確認。沸かす時間は室温・水温23℃のとき）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>容量</th><th>消費電力</th><th>カップ1杯（約140mL）</th><th>満水</th><th>幅×奥行×高さ（電源プレート含む）</th><th>質量（本体のみ）</th><th>蒸気</th><th>ほか</th></tr></thead><tbody><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-sa/\" target=\"_blank\" rel=\"noopener\">CK-SA06</a></td><td>0.6L</td><td>1300W</td><td>約60秒</td><td>約3分</td><td>約23×16×17.5cm</td><td>約0.8kg</td><td>蒸気セーブ</td><td>―</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-sa/\" target=\"_blank\" rel=\"noopener\">CK-SA08</a></td><td>0.8L</td><td>1300W</td><td>約60秒</td><td>約4分</td><td>約23×16×19cm</td><td>約0.8kg</td><td>蒸気セーブ</td><td>―</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-ja/\" target=\"_blank\" rel=\"noopener\">CK-JA08</a></td><td>0.8L</td><td>1300W</td><td>約60秒</td><td>約3分55秒</td><td>約21.5×16×19.5cm</td><td>約0.8kg</td><td>蒸気レス</td><td>―</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-dc/\" target=\"_blank\" rel=\"noopener\">CK-DC08</a></td><td>0.8L</td><td>1300W</td><td>約60秒</td><td>約4分</td><td>約22×16.5×20cm</td><td>約0.8kg</td><td>蒸気セーブ</td><td>公式は「在庫限定品」</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/stan/product/electric_kettle/ck-pa.html\" target=\"_blank\" rel=\"noopener\">CK-PA08</a></td><td>0.8L</td><td>1300W</td><td>約60秒</td><td>約4分</td><td>約22.5×16×21cm</td><td>約0.9kg</td><td>蒸気セーブ</td><td>STAN.シリーズ</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-la/\" target=\"_blank\" rel=\"noopener\">CK-LA08</a></td><td>0.8L</td><td>1100W</td><td>約80秒</td><td>約5分</td><td>約28×16×23cm</td><td>約1.0kg</td><td>記載なし</td><td>細口（ドリップ向け）</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-dh/\" target=\"_blank\" rel=\"noopener\">CK-DH08</a></td><td>0.8L</td><td>600W</td><td>約120秒</td><td>約8分30秒</td><td>約22×16.5×20cm</td><td>約0.8kg</td><td>蒸気を抑えるふた</td><td>公式は「在庫限定品」</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-ja/\" target=\"_blank\" rel=\"noopener\">CK-JA10</a></td><td>1.0L</td><td>1300W</td><td>約60秒</td><td>約4分45秒</td><td>約21.5×16×21.5cm</td><td>約0.8kg</td><td>蒸気レス</td><td>―</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-dc/\" target=\"_blank\" rel=\"noopener\">CK-DC10</a></td><td>1.0L</td><td>1300W</td><td>約60秒</td><td>約5分</td><td>約22×16.5×21.5cm</td><td>約0.8kg</td><td>蒸気セーブ</td><td>公式は「在庫限定品」</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-ka/\" target=\"_blank\" rel=\"noopener\">CK-KA10</a></td><td>1.0L</td><td>1300W</td><td>約60秒</td><td>約5分</td><td>約25×16×23.5cm</td><td>約1.1kg</td><td>蒸気レス</td><td>1時間保温（選択式）</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-vb/\" target=\"_blank\" rel=\"noopener\">CK-VB12</a></td><td>1.2L</td><td>1300W</td><td>約60秒</td><td>約6分</td><td>約22.5×16.5×24cm</td><td>約0.9kg</td><td>蒸気セーブ</td><td>―</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/kettle/ck-vb/\" target=\"_blank\" rel=\"noopener\">CK-VB15</a></td><td>1.5L</td><td>1300W</td><td>約60秒</td><td>約7分</td><td>約22.5×16.5×26cm</td><td>約1.0kg</td><td>蒸気セーブ</td><td>―</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "型番の数字は容量です（06＝0.6L、15＝1.5L）。1300W の型はカップ1杯が約60秒で同じですが、満水では 0.6L の約3分から 1.5L の約7分まで差があります。",
+   "「蒸気レス」は、公式が「蒸気を本体の外に出さない」と説明している型で、CK-JA08・CK-JA10・CK-KA10 です。「蒸気セーブ」は蒸気を減らす構造で、蒸気は出ます。蒸気レスの型も、本体が温かいときや少量を沸かすときは注ぎ口から蒸気が出る場合があると公式にあります。",
+   "保温ができるのは CK-KA10 だけです。沸とう後に約90℃で保温し、約1時間で電源が切れます。ほかの型の公式ページに保温の記載はありません。",
+   "CK-LA08 は注ぎ口が細い型で、幅は約28cm（ハンドルから注ぎ口の先まで）と12型番でいちばん広くなります。",
+   "CK-DH08 は 600W の型です。使う電力が小さい分、満水まで約8分30秒かかります。",
+   "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・容量は象印の公式サイトの各型番のページで2026年12月21日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています（CK-SA06・CK-SA08 は公式の仕様にある番号とも同じです）。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "象印 電気ケトルの最安値比較｜容量・沸く時間の違いも型番ごとに",
+  "hub_desc": "象印の電気ケトル（CK-SA08・CK-JA08・CK-LA08・CK-KA10・CK-VB15 など12型番）の最安値を比較。容量・沸く時間・大きさ・蒸気レスの違いも表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "small",
+   "label": "電気ケトル 0.6〜0.8L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "large",
+   "label": "電気ケトル 1.0〜1.5L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "ck-sa06",
+   "name": "電気ケトル CK-SA06（0.6L）",
+   "amazon_name": "象印 電気ケトル CK-SA06",
+   "group": "small",
+   "must": [
+    "SA06"
+   ],
+   "not": [
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305224491",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305224507",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3500,
+    16000
+   ]
+  },
+  {
+   "id": "ck-sa08",
+   "name": "電気ケトル CK-SA08（0.8L）",
+   "amazon_name": "象印 電気ケトル CK-SA08",
+   "group": "small",
+   "must": [
+    "SA08"
+   ],
+   "not": [
+    "SA06",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305224514",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305224521",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305226976",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3500,
+    16000
+   ]
+  },
+  {
+   "id": "ck-ja08",
+   "name": "電気ケトル CK-JA08（0.8L）",
+   "amazon_name": "象印 電気ケトル CK-JA08",
+   "group": "small",
+   "must": [
+    "JA08"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305232021",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305232038",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305232045",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    15000
+   ]
+  },
+  {
+   "id": "ck-dc08",
+   "name": "電気ケトル CK-DC08（0.8L）",
+   "amazon_name": "象印 電気ケトル CK-DC08",
+   "group": "small",
+   "must": [
+    "DC08"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305230904",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230911",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230928",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    15000
+   ]
+  },
+  {
+   "id": "ck-pa08",
+   "name": "電気ケトル CK-PA08（0.8L）",
+   "amazon_name": "象印 電気ケトル CK-PA08",
+   "group": "small",
+   "must": [
+    "PA08"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305230782",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230799",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    22000
+   ]
+  },
+  {
+   "id": "ck-la08",
+   "name": "電気ケトル CK-LA08（0.8L）",
+   "amazon_name": "象印 電気ケトル CK-LA08",
+   "group": "small",
+   "must": [
+    "LA08"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305227867",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    25000
+   ]
+  },
+  {
+   "id": "ck-dh08",
+   "name": "電気ケトル CK-DH08（0.8L）",
+   "amazon_name": "象印 電気ケトル CK-DH08",
+   "group": "small",
+   "must": [
+    "DH08"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305224347",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305224330",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3500,
+    16000
+   ]
+  },
+  {
+   "id": "ck-ja10",
+   "name": "電気ケトル CK-JA10（1.0L）",
+   "amazon_name": "象印 電気ケトル CK-JA10",
+   "group": "large",
+   "must": [
+    "JA10"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "DC10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305232052",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305232069",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305232076",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    15000
+   ]
+  },
+  {
+   "id": "ck-dc10",
+   "name": "電気ケトル CK-DC10（1.0L）",
+   "amazon_name": "象印 電気ケトル CK-DC10",
+   "group": "large",
+   "must": [
+    "DC10"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "KA10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305230935",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230942",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230959",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3000,
+    15000
+   ]
+  },
+  {
+   "id": "ck-ka10",
+   "name": "電気ケトル CK-KA10（1.0L）",
+   "amazon_name": "象印 電気ケトル CK-KA10",
+   "group": "large",
+   "must": [
+    "KA10"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "VB12",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305227386",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305227393",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    22000
+   ]
+  },
+  {
+   "id": "ck-vb12",
+   "name": "電気ケトル CK-VB12（1.2L）",
+   "amazon_name": "象印 電気ケトル CK-VB12",
+   "group": "large",
+   "must": [
+    "VB12"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB15"
+   ],
+   "skus": [
+    {
+     "jan": "4974305230966",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230973",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3500,
+    17000
+   ]
+  },
+  {
+   "id": "ck-vb15",
+   "name": "電気ケトル CK-VB15（1.5L）",
+   "amazon_name": "象印 電気ケトル CK-VB15",
+   "group": "large",
+   "must": [
+    "VB15"
+   ],
+   "not": [
+    "SA06",
+    "SA08",
+    "JA08",
+    "DC08",
+    "PA08",
+    "LA08",
+    "DH08",
+    "JA10",
+    "DC10",
+    "KA10",
+    "VB12"
+   ],
+   "skus": [
+    {
+     "jan": "4974305230980",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305230997",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    3800,
+    18000
+   ]
+  }
+ ]
+}
