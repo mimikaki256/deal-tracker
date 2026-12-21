@@ -12,6 +12,7 @@
 - 確認：取り込み後に担当1 の DB の写しで全体を生成（14:40 完了）。127.0.0.1:8765 で 34 ページを 375px と 1280px で調べ、横のはみ出し 0。画面は /nanocare-dryer/・/shaver-body/es-p650u/（375px）、/kaden/parts/・/ionity-dryer/（1280px）を見た。変わったページ 304 件の内部リンク 11,881 本で切れ 0。衝突の印 0。site_check links の全件は流していない。
 - 本番の途中確認（14:19）：/sawaday-plus/（228 件）と /sawaday-car-clip/（329 件）は、まだ取り直し前のまま。
 - **ユーザーへの確認（小物家電の置き場所。10:14 の回から）**：案A＝タブを 7 つにする／案B＝「家電の消耗品」を「家電」にして中を 2 つに分ける（まとめ役の案は B）。見本は docs/mock/kogata-20261221/mock-375.png。本体のカタログは 4 つになり、「消耗品・交換部品」の中にドライヤーが並んでいるので、早めに決まると直しやすい。
+- 本番確認（15:27、run 50737391051 成功）：/shaver-body/（17 商品・802 件）・/nanocare-dryer/（507 件）・/ionity-dryer/（177 件）と商品ページが 200、/kaden/ と /kaden/parts/ からリンク。title・description を直した中分類・まとまり・/deals/・/recall/food/2/・3/・about・operator・privacy、仕様表のカードとボタン 36px の CSS、リコール 60 件（title の「」の閉じ忘れ 0）を確認。取得は 420/420 JAN、最も古い価格は 11.2 時間前。**未反映**：/asewaki-pad/（12:51 取得の 394 件）の「徳用×5個」、/sawaday-plus/（228 件）の個数の読み取り、/sawaday-car-clip/（329 件）の「クリツプ」は、次の取り直しから。
 - 次にやること：充実度＝小林製薬・エステーの消耗品（今回は手を付けていない）、ES-PV70・PV3A、EH-NB70KT、EW-DS42。SEO＝リコールの title 48 字超 9 件（「リコール情報・No.」を短く）、/item/ の重複（title 6 組・description 3 組）、カタログ内の title 48 字超 167 件。満足度＝商品ページの「今日の答え」を説明文より上に（高さ 667px だと 40 ページ中 約 30 ページで最安値が最初の画面に入らない。並び順が変わるので見本を作ってから）、パンくず・「すべて比べる」のリンク（19〜21px）を押しやすく、jan_packs をほかのカタログへ。記事タスク向け＝title が長い dish-detergent-guide 51 字・netsuper-guide 56 字、description が長い coffee-guide 137 字・netsuper-guide 136 字。
 
 ## 2026-12-21 12:14（JST）
