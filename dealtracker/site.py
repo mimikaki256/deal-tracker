@@ -67,6 +67,16 @@ def chart_svg(rows, w=680, h=220, dec=0) -> str:
 </svg>"""
 
 
+def chart_figure(rows, h=220, dec=0, cap="") -> str:
+    """推移のグラフ。狭い画面（600px 以下）は幅 360 で描いた図に替える（幅 680 の図を縮めると軸の数字が 5px ほどになり読めない）。
+    切り替えの CSS は .diagram の中だけに効く。cap は図の説明（HTML）"""
+    if len(rows) < 2:
+        return chart_svg(rows)
+    pc, sp = (chart_svg(rows, w=w, h=hh, dec=dec).replace('class="chart"', f'class="chart {c}"', 1)
+              for w, hh, c in ((680, h, "chart-pc"), (360, min(h, 180), "chart-sp")))
+    return f'<figure class="diagram">{pc}{sp}{f"<figcaption>{cap}</figcaption>" if cap else ""}</figure>'
+
+
 # ---------------------------------------------------------------- layout
 def groups(conf) -> list[dict]:
     """大分類（config.json の groups の順）と、それに属するカテゴリ（cats）・カタログ（catalogs）
@@ -354,7 +364,7 @@ def build(con, conf, today: str, updated: str) -> int:
 {_amazon_item(conf, it)}
 </div></div>
 <h2>価格推移（最大90日・日ごとの最安値）</h2>
-{chart_svg(rows)}
+{chart_figure(rows)}
 {stats_html}
 <h2>スペック</h2>
 <table class="spec">{spec_html}</table>
@@ -1647,8 +1657,7 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
                  f'<td class="num">{(b - a) / a * 100:+.1f}%</td><td class="num pc">{len(count[k])}</td></tr>')  # 狭い画面だけ：出品数の列を隠して区分名の下に
     figs = ""
     for k in sorted(groups, key=lambda k: -len(count[k]))[:charts]:
-        figs += (f'<h3>{e(str(label(k)))}</h3><figure class="diagram">{chart_svg(groups[k], h=160, dec=2 if cat["metric"] == "capacity" else 0)}'
-                 f'<figcaption>図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat["unit_label"])}・日ごと）</figcaption></figure>')
+        figs += (f'<h3>{e(str(label(k)))}</h3>{chart_figure(groups[k], 160, 2 if cat["metric"] == "capacity" else 0, f"図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat['unit_label'])}・日ごと）")}')
     return (f'<h2 id="trend">価格推移（{e(cat["unit_label"])}の最安）</h2>'
             f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{_dim(cat)}ごとの最安です。'
             f'記録開始（{md(first)}）から{ndays}日分（取得件数がまだ少なかった最初の日は除く）。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
@@ -1946,7 +1955,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
             diff = (b - a) / a * 100
             summary += f'<li>{e(cname)}の最安単価：{unit_fmt(a)} → <b>{unit_fmt(b)}{e(cat["unit_label"])}</b>（{diff:+.1f}%）</li>'
             sections += (f'<h3>{e(cname)}の最安単価の推移（{e(cat["unit_label"])}）</h3>'
-                         f'<figure class="diagram">{chart_svg(series)}<figcaption>図：{e(cname)}の追跡商品の中での最安単価（日ごと）</figcaption></figure>')
+                         f'{chart_figure(series, cap=f"図：{e(cname)}の追跡商品の中での最安単価（日ごと）")}')
         drops = []
         for code, m in per_item.items():
             it = items.get(code)
