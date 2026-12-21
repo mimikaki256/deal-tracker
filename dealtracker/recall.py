@@ -600,7 +600,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         title = scrub_contacts(_main_title(r))
         t = title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
         # 途中で切ったために「」が閉じていないときは閉じる
-        return t + "」" if t != title and t.count("「") > t.count("」") else t
+        return t + "」" * max(0, t.count("「") - t.count("」")) if t != title else t
     from collections import Counter
     descs, days = Counter(_desc(r) for r in made), Counter((_desc(r), r.get("start_date")) for r in made)
     dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
