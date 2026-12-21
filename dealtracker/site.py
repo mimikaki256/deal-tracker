@@ -933,7 +933,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合。記録が30日分たまるまでは「記録した○日の最安値」と、実際の日数で書きます。値段が一度も動いていない出品は「値動きなし」とします</li>
 <li><b>平均より安い / 高い</b>: 過去30日の中央値との比較</li></ul>
 <h2>ご注意</h2><p>スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
-    write("about/index.html", page(conf, "このサイトについて", about, 1, updated=updated, crumbs=[("このサイトについて", "about/")]))
+    write("about/index.html", page(conf, "このサイトについて", about, 1, "プライスログが価格を集める方法、単位あたりの価格への直し方、「30日最安値」などの判定の仕組み、扱っている商品の種類、広告についての説明です。", updated=updated, crumbs=[("このサイトについて", "about/")]))
 
     # 運営者情報・プライバシーポリシー
     op = e(s.get("operator_name", "運営者"))
@@ -947,7 +947,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <p>当サイトは、バリューコマース{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <h2>免責事項</h2>
 <p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
-    write("operator/index.html", page(conf, "運営者情報", operator, 1, updated=updated, crumbs=[("運営者情報", "operator/")]))
+    write("operator/index.html", page(conf, "運営者情報", operator, 1, "プライスログの運営者、お問い合わせ先、サイトの目的、広告・アフィリエイトの利用、免責事項を載せています。", updated=updated, crumbs=[("運営者情報", "operator/")]))
     # Google が AdSense の利用サイトに求めている記載（https://support.google.com/adsense/answer/1348695）
     ads_note = "" if not s.get("adsense_client") else """
 <p>当サイトは、Google LLC の広告サービス「Google AdSense」により、第三者が配信する広告を掲載することがあります。</p><ul>
@@ -961,7 +961,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>{ads_note}
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
-    write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
+    write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, "プライスログでの個人情報の取得、アクセス解析、Google Fonts・アフィリエイト・広告配信での Cookie の利用と無効にする方法についての説明です。", updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
 
     _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle, sub_pages_made, recall_made["search"] if recall_made else ())
 

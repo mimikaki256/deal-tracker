@@ -549,6 +549,33 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
             f'<ul class="repl">{lis}</ul>')
 
 
+def _desc(r: dict) -> str:
+    title = scrub_contacts(_main_title(r))
+    d = f"{title}。理由・対応方法・JANと、消費者庁リコール情報サイトの公式の案内へのリンク。"
+    return d if len(d) <= 120 else f"{title[:70]}…のリコール。理由・対応方法・JANと公式の案内へのリンク。"
+
+
+def _desc_same(r: dict, same_day: bool) -> str:
+    """題名が同じリコールが 2 件以上あるときの description。そのリコールに書いてあること（機種・商品名・対応開始日・理由・対応方法。
+    対応開始日も同じなら管理番号）で分ける"""
+    from .site import _fit_names
+    one = lambda s: re.sub(r"\s+", " ", scrub_contacts(str(s or ""))).strip()
+    title, names = scrub_contacts(_main_title(r)), re.findall(r"「([^」]+)」", str(r.get("product") or ""))
+    m = re.search(r"^機種[ \t\u3000]*：(.+)$", str(r.get("target_info") or ""), re.M)
+    # 商品名が題名のどこにも無いとき（題名と商品名が食い違う届け出がある）は、商品名も書く
+    what = one(m.group(1)) if m else _fit_names([one(n) for n in names], 40) if names and not any(n in title for n in names) else ""
+    mark = [f'対応開始日 {r["start_date"]}'] if r.get("start_date") else []
+    if same_day or not mark:
+        mark.append(f'管理番号 {int(r["rcl"])}')
+    head = f"{title[:70]}のリコール（{'・'.join(mark)}）。" + (f"対象：{what}。" if what else "")
+    act, link = f"対応：{one(r['action'])}。" if r.get("action") else "", "公式の案内へのリンク付き。"
+    why, room = one(r.get("reason")), 120 - len(head) - len(act) - len("理由：。")
+    if why and room >= 10:
+        head += f"理由：{why}。" if len(why) <= room else f"理由：{why[:room - 1]}…。"
+    d = head + act
+    return d + link if len(d + link) <= 120 else d
+
+
 def detail_pages(conf, data, write, updated, items: dict | None = None, con=None) -> list[str]:
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
@@ -572,6 +599,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         title = scrub_contacts(_main_title(r))
         return title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
     from collections import Counter
+    descs, days = Counter(_desc(r) for r in made), Counter((_desc(r), r.get("start_date")) for r in made)
     dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
     dup2 = Counter((short(r), r.get("start_date")) for r in made)
     for r in made:
@@ -624,9 +652,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         if dup[t] > 1:
             tt = (f"{t}（{r['start_date']} リコール情報・No.{int(r['rcl'])}）" if dup2[(t, r.get("start_date"))] > 1 or not r.get("start_date")
                   else f"{t}（{r['start_date']} リコール情報）")
-        desc = f"{title}。理由・対応方法・JANと、消費者庁リコール情報サイトの公式の案内へのリンク。"
-        if len(desc) > 120:
-            desc = f"{title[:70]}…のリコール。理由・対応方法・JANと公式の案内へのリンク。"
+        desc = _desc(r)
+        if descs[desc] > 1:
+            desc = _desc_same(r, days[(desc, r.get("start_date"))] > 1)
         write(f"{path}index.html", page(conf, tt, body, depth, desc, updated,
                                         [("リコール情報", f"{TOP}/"), (label[sl], f"{TOP}/{sl}/"), (t, path)]))
         out.append(path)
@@ -740,7 +768,8 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
                     + pager + _by_year(chunk, lambda r: dl(r, r_), r_) + pager
                     + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
-            desc = (f"{name}のリコール情報{len(xs)}件を対応開始日の新しい順に掲載。リコールの理由・対応方法・型番・JANと、"
+            # 2 ページ目からは、何ページ目の何件目かを書いて 1 ページ目と分ける
+            desc = (f"{name}のリコール情報{len(xs)}件" + (f"のうち{first}〜{last}件目（{p}ページ目）" if p > 1 else "") + "を対応開始日の新しい順に掲載。リコールの理由・対応方法・型番・JANと、"
                     "消費者庁リコール情報サイトの公式の案内へのリンクを載せています。")
             crumbs = [("リコール情報", f"{TOP}/"), (name, f"{TOP}/{sl}/")] + ([(f"{p}ページ目", path)] if p > 1 else [])
             write(f"{path}index.html", page(conf, title, body, depth, desc, updated, crumbs, noindex=thin))
