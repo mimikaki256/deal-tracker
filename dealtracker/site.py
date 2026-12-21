@@ -684,7 +684,7 @@ def build(con, conf, today: str, updated: str) -> int:
         toc = fold_toc([(s["id"], s["name"], [(f'{s["id"]}-{sub["id"]}', sub["name"]) for sub, _ in sec_subs(g, s)]) for s, _ in parts])
         return (toc
                 + "".join(f'<h2 id="{s["id"]}">{design.badge(s["id"])}<a href="{s["id"]}/index.html">{e(s["name"])}</a></h2>{sub_blocks(g, s, "../", "h3")}'
-                          f'<p class="small"><a href="{s["id"]}/index.html">{e(s["name"])}をすべて見る ›</a></p>' for s, html in parts))
+                          f'<p class="kall"><a href="{s["id"]}/index.html">{e(s["name"])}をすべて見る ›</a></p>' for s, html in parts))
 
     def section_pages(g):
         """中分類ページ（/<大分類>/<中分類>/）。カードのある中分類だけ作り、作ったページのパスを返す"""
@@ -719,7 +719,7 @@ def build(con, conf, today: str, updated: str) -> int:
                     + (f'<h2>{e(g["name"])}のほかの分類</h2><ul class="guidelist">'
                        + "".join(f'<li><a href="../{o["id"]}/index.html">{e(o["name"])}</a></li>' for o, _ in others)
                        + '</ul>' if others else "")
-                    + f'<p class="small"><a href="../index.html">{e(g["name"])}をすべて見る ›</a></p>')
+                    + f'<p class="kall"><a href="../index.html">{e(g["name"])}をすべて見る ›</a></p>')
             write(f"{g['id']}/{s['id']}/index.html",
                   page(conf, f"{what}の価格比較・最安値（{_fit_names(names, 22)}）", body, 2, desc, updated,
                        [group_crumb(conf, g["id"]), (s["name"], f"{g['id']}/{s['id']}/")]))
@@ -908,7 +908,7 @@ def build(con, conf, today: str, updated: str) -> int:
                + "".join(f'<a class="card subtile" href="use/index.html#{e(cid)}"><h3>{e(cats[cid]["name"])}</h3>'
                          f'<p class="muted small">{len(us)}つの用途：{e("・".join(u["short"] for u in us[:2]))}{"など" if len(us) > 2 else ""}</p></a>'
                          for cid, us in use_groups)
-               + '</div><p class="small"><a href="use/index.html">用途別の最安値をすべて見る ›</a></p>' if uses else ""),
+               + '</div><p class="kall"><a href="use/index.html">用途別の最安値をすべて見る ›</a></p>' if uses else ""),
             (f'<h2>週次まとめ</h2><ul class="guidelist">'
                + "".join(f'<li><a href="weekly/{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in weekly[:3])
                + '</ul>' if weekly else ""),
@@ -2473,7 +2473,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             blocks.append((cat, rid, cname, f'<HH id="{rid}">{e(cname)}（{kl}ごとの1位）</HH>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>', cname))
+                     f'<p class="kall"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>', cname))
         for cg in g["catalogs"]:
             caps = caps_by_id.get(cg["id"])
             if not caps or cg.get("alcohol"):  # お酒はランキングに出さない（注意書きのあるお酒のページだけで見せる）
@@ -2489,7 +2489,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             blocks.append((cg, rid, cg["hub_name"], f'<HH id="{rid}">{e(cg["hub_name"])}（{pl}あたりが安い順）</HH>'
                      f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
                      f'<th>1つで買う場合<br>（{pl}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
-                     f'<p class="small"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>',
+                     f'<p class="kall"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>',
                      (cg.get("amazon_hub_keyword") or cg["hub_name"]) if cg.get("amazon_keyword") else None))
         for sid, sname, subs in _rank_groups(g, blocks):
             # 中のまとまりが 1 つだけなら、まとまりの見出しは出さず、目次から直接それぞれの表へ飛ばす

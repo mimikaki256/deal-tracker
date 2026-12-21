@@ -649,7 +649,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             body += (f'<h2>{e(label[sl])}のほかのリコール</h2><ul>' + "".join(
                 f'<li><a href="{rel}{(detail_path(x) if x in made else f"{TOP}/{sl}/") + "index.html" + ("" if x in made else "#r" + e(x["rcl"]))}">'
                 f'{e(scrub_contacts(_main_title(x)))}</a>（{e(x.get("start_date", ""))}）</li>' for x in others) + '</ul>')
-        body += f'<p class="small"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
+        body += f'<p class="kall"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
         t = short(r)
         tt = f"{t}（リコール情報）"
         if dup[t] > 1:
@@ -769,7 +769,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
                     + (f"（このページは{first}〜{last}件目）" if len(pages) > 1 else "") + f'。{e(check)}</p>' + scope
                     + (search_box(r_, chips(xs), f"{TOP}/{sl}/", f"{name}のリコール", len(bat) if sl == "kaden" else 0) if p == 1 and len(xs) > 20 and sl != BATTERY[0] else "")
                     + pager + _by_year(chunk, lambda r: dl(r, r_), r_) + pager
-                    + f'<p class="small"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
+                    + f'<p class="kall"><a href="{r_}{TOP}/index.html">リコール情報の一覧へ ›</a></p>' + src)
             title = f"{name}のリコール情報の一覧（対応開始日の新しい順）" + (f"{p}ページ目" if p > 1 else "")
             # 2 ページ目からは、何ページ目の何件目かを書いて 1 ページ目と分ける
             desc = (f"{name}のリコール情報{len(xs)}件" + (f"のうち{first}〜{last}件目（{p}ページ目）" if p > 1 else "") + "を対応開始日の新しい順に掲載。リコールの理由・対応方法・型番・JANと、"
