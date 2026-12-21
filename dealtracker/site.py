@@ -852,7 +852,7 @@ def build(con, conf, today: str, updated: str) -> int:
     _write("assets/menu.json", json.dumps(
         {"genres": [{**m, "icon": design.icon(m["id"]), **({"note": design.SAKE_NOTE} if m["id"] == "sake" else {})} for m in menu], "links": mlinks},
         ensure_ascii=False, separators=(",", ":")))
-    write("menu/index.html", page(conf, "種類からさがす（単位あたりの値段の比較へ）", "<h1>種類からさがす</h1><p>さがしている物の種類を選ぶと、単位あたりの値段の比較へ移ります。</p>"
+    write("menu/index.html", page(conf, f'種類から最安値をさがす｜{"・".join(m["name"] for m in menu)}の一覧', "<h1>種類からさがす</h1><p>さがしている物の種類を選ぶと、単位あたりの値段の比較へ移ります。</p>"
                                   + "".join(f'<h2 id="{m["id"]}">{design.badge(m["id"])}{e(m["name"])}</h2>{design.tiles(m, "../")}' for m in menu)
                                   + '<h2>ほかの入口</h2><ul class="mxs">' + "".join(f'<li><a href="../{u}">{e(n)}</a></li>' for n, u in mlinks) + '</ul>', 1,
                                   f'{"・".join(m["name"] for m in menu)}の種類の一覧です。種類を選ぶと、単位あたりの値段の比較へ移ります。', updated, [("種類からさがす", "menu/")]))
@@ -1480,7 +1480,7 @@ def _fit_title(name: str, budget: int) -> str:
 
 def _item_titles(enriched, same: set) -> dict:
     """商品ページの title の名前（item_code → 名前）。同じ名前は店の名前で区別し、同じ店の同じ名前（容量・色・型番違いの出品）は
-    容量・型番・色のうち出品ごとに違うもので区別する（検索結果で同じ題名が並ばないように。BACKLOG 0seo）。
+    容量・型番・色（最後は送料込・送料別）のうち出品ごとに違うもので区別する（検索結果で同じ題名が並ばないように。BACKLOG 0seo）。
     商品名がまったく同じなど、それで分けられない組はそのままにする。足す語の分だけ商品名を短くして、題名を長くしない"""
     out, groups, shops = {}, {}, {}
     for x in enriched:  # title に出す店名は、どの店にも付く語（「Yahoo!店」「公式ストア」など）を省く。同じ名前の組で区別できなくなるなら元のまま
@@ -1503,7 +1503,8 @@ def _item_titles(enriched, same: set) -> dict:
         col = [next((c for c in _COLORS if c in x["it"]["name"]), "") for x in xs]
         wat = [f'{x["it"]["watts"]:g}W' if x["it"]["watts"] and x["cat"]["metric"] != "w" else "" for x in xs]
         ser = [next((c for c in _SERIES if re.search(rf"(?<![A-Za-z]){re.escape(c)}(?![A-Za-z])", x["it"]["name"])), "") for x in xs]
-        for keys in ((cap,), (mod,), (col,), (cap, col), (cap, mod), (wat,), (ser,), (cap, ser)):
+        pos = ["送料込" if x["it"]["postage_included"] else "送料別" for x in xs]  # 同じ店が同じ名前で送料込と送料別の 2 つを出しているとき
+        for keys in ((cap,), (mod,), (col,), (cap, col), (cap, mod), (wat,), (ser,), (cap, ser), (pos,)):
             extra = [" ".join(k[i] for k in keys) for i in range(len(xs))]
             if all(all(k[i] for k in keys) for i in range(len(xs))) and len(set(extra)) == len(xs):
                 break
@@ -1839,6 +1840,7 @@ def _group_order(k):
 GROUP_TITLES = {
     "gadget": "SSD・microSD・HDD・モバイルバッテリー 最安値｜容量あたりの価格を毎日比較",
     "kaden": "家電 最安値｜シェーバー・電動歯ブラシ・ドライヤーの本体と替刃・フィルター・インク",
+    "daily": "日用品・食品・ペット 最安値｜1杯・1本・1Lあたりの価格を毎日比較",
 }
 
 
