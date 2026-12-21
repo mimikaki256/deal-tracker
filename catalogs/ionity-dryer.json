@@ -2,7 +2,7 @@
  "id": "ionity-dryer",
  "enabled": true,
  "group": "kaden",
- "section": "parts",
+ "section": "kogata",
  "dir": "ionity-dryer",
  "about_label": "ヘアードライヤー（パナソニック イオニティ）",
  "about_unit_note": "イオニティのドライヤーは1台あたり",

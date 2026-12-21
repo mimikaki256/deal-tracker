@@ -2,7 +2,7 @@
  "id": "nanocare-dryer",
  "enabled": true,
  "group": "kaden",
- "section": "parts",
+ "section": "kogata",
  "dir": "nanocare-dryer",
  "about_label": "ヘアードライヤー（パナソニック ナノケア）",
  "about_unit_note": "ヘアードライヤーは1台あたり",

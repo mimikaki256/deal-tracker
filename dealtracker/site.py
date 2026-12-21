@@ -592,9 +592,16 @@ def build(con, conf, today: str, updated: str) -> int:
         - それ以外（安い順の無い 2〜3 個の一覧）→ 中分類ページの見出し（#food-coffee など）"""
         if len(lst) == 1:
             return f'{lst[0][1].get("dir") or lst[0][1]["id"]}/'
-        if sub["id"] != "other" and (len(lst) >= 4 or any(form_lists(f, "") for f in sub_forms(s, sub, lst))):
+        # page: true のまとまりは、数が減ってもページを残す（公開した URL を消さないため）
+        if sub["id"] != "other" and (sub.get("page") or len(lst) >= 4 or any(form_lists(f, "") for f in sub_forms(s, sub, lst))):
             return f'{g["id"]}/{s["id"]}/{sub["id"]}/'
         return f'{g["id"]}/{s["id"]}/' + (f'#{s["id"]}-{sub["id"]}' if many else "")
+
+    def also_links(sub, pre):
+        """本体 ↔ 替えの部品のカタログへのリンク（config の subs[].also＝{"name": 見出し, "ids": [カタログ id]}）"""
+        cgs = {cg["id"]: cg for cg, _ in catalogs if cg["id"] in caps_by_id}
+        lis = "".join(f'<li><a href="{pre}{cgs[i]["dir"]}/index.html">{e(cgs[i]["hub_name"])}</a></li>' for i in (sub.get("also") or {}).get("ids", []) if i in cgs)
+        return f'<h2>{e(sub["also"]["name"])}</h2><ul class="mxs">{lis}</ul>' if lis else ""
 
     def sub_pages(g, s):
         """まとまりごとのページ（/<大分類>/<中分類>/<まとまり>/）。形のボタン → 安い順 → ブランドから選ぶ。作ったページのパスを返す"""
@@ -638,6 +645,7 @@ def build(con, conf, today: str, updated: str) -> int:
                     + _guide_bar(list(heads_.values())[:2], pre)
                     + (models.finder_html(pre, updated, mrows[0]["body"], "本体の型番で探す", what=models.kinds_text(mrows)) if mrows else "")
                     + f'<div class="forms">{chips}{panes}</div>{design.FORM_JS if chips else ""}'
+                    + also_links(sub, pre)
                     + (f'<h2>{e(s["name"])}のほかの種類</h2><ul class="mxs">{others}</ul>' if others else "")
                     + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                     + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
@@ -697,7 +705,7 @@ def build(con, conf, today: str, updated: str) -> int:
             count += f"・{n}商品" if n else ""
             units = _main_units(items, 3)
             tname = _SUB_TITLE.get(s["id"])
-            what = tname or s["name"] if "・" in g["name"] else f'{g["name"]}の{s["name"]}'  # 「日用品・食品・ペットのうち日用品」とは書かない
+            what = tname or (s["name"] if "・" in g["name"] else f'{g["name"]}の{s["name"]}')  # 「日用品・食品・ペットのうち日用品」とは書かない
             rest = f'の価格を毎日記録し、{units + "の" if units else ""}値段で比較します。'
             got = _fit_names(names, DESC_MAX - len(f"{what}（、{count}）{rest}"), "、", any(sb["id"] == "other" for sb, _ in subs[1:]))
             desc = f'{what}（{got}{"" if got.endswith("など") or not got else "の"}{count}）{rest}'
@@ -786,7 +794,7 @@ def build(con, conf, today: str, updated: str) -> int:
         名前は config の subs（中分類の無いガジェットはカテゴリ）の short、無ければ name"""
         out = []
         for k in design.MENU_ORDER:
-            xs = []
+            xs, hs = [], []
             for g in glist:
                 if g["id"] == k and not g.get("sections"):
                     xs += [(o.get("short") or o.get("hub_name") or o["name"], f'{o.get("dir") or o["id"]}/', sub_pic([(t, o)]))
@@ -795,10 +803,12 @@ def build(con, conf, today: str, updated: str) -> int:
                     if k != (s["id"] if g["id"] == "daily" else g["id"]):
                         continue
                     subs = sec_subs(g, s)
+                    if subs and g["id"] != "daily" and len(g["sections"]) > 1:  # 家電：「小物家電」「消耗品・交換部品」の見出し
+                        hs.append((s["name"], len(xs)))
                     xs += [(sub.get("short") or sub["name"], sub_url(g, s, sub, lst, len(subs) > 1), sub_pic(lst))
                            for sub, lst in subs]
             if xs:
-                out.append({"id": k, "name": design.GENRES[k]["name"], "url": design.GENRES[k]["url"], "items": xs})
+                out.append({"id": k, "name": design.GENRES[k]["name"], "url": design.GENRES[k]["url"], "items": xs, **({"heads": hs} if len(hs) > 1 else {})})
         return out
 
     menu = genre_menu()
@@ -1705,7 +1715,7 @@ def _group_order(k):
 # 大分類のページの title（検索の言い方に寄せる。h1・URL は変えない）。無い大分類は「○○の価格比較・最安値」
 GROUP_TITLES = {
     "gadget": "SSD・microSD・HDD・モバイルバッテリー 最安値｜容量あたりの価格を毎日比較",
-    "kaden": "家電の消耗品 最安値｜紙パック・替えブラシ・フィルター・インクを1個あたりで比較",
+    "kaden": "家電 最安値｜シェーバー・電動歯ブラシ・ドライヤーの本体と替刃・フィルター・インク",
 }
 
 
@@ -2090,7 +2100,7 @@ _SUB_KW = {"g-pet-dental": "ペット 歯みがき", "g-pet-care": "ペット �
 # 中分類だけのキー（pet）は中分類ページの呼び方。「ペットの価格比較」だと動物の値段に見えるため
 _SUB_TITLE = {"pet": "ペット用品・フード", "home-deo": "制汗剤・あせワキパット・ボディシート・日焼け止め",
               "pet-care": "ペット用シャンプー・お手入れ用品", "pet-dental": "犬・猫の歯みがき・お口のケア", "home-clean": "掃除用品",
-              "pet-treat": "犬・猫のおやつ・ちゅ～る", "parts-shaver": "シェーバーの替刃・洗浄剤・本体",
+              "pet-treat": "犬・猫のおやつ・ちゅ～る", "parts-shaver": "シェーバーの替刃・洗浄剤", "kogata": "小物家電", "parts": "家電の消耗品・交換部品",
               "home-drain": "パイプ洗浄剤・ぬめり取り・キッチン用洗剤", "parts-kashitsu": "加湿器・空気清浄機のフィルター・消耗品"}
 
 

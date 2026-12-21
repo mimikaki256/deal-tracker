@@ -1257,7 +1257,7 @@ def _sub_ids(conf, cat: dict) -> set:
     g = next((g for g in conf.get("groups", []) if g["id"] == cat["group"]), {})
     s = next((s for s in g.get("sections", []) if s["id"] == cat.get("section")), {})
     sub = next((x for x in s.get("subs", []) if cat["id"] in x["ids"]), None)
-    return set(sub["ids"]) if sub else set()
+    return set(sub["ids"]) | set((sub.get("also") or {}).get("ids", [])) if sub else set()
 
 
 def _related_sub(conf, cat: dict, e, con=None, today: str = "") -> str:
@@ -1271,13 +1271,17 @@ def _related_sub(conf, cat: dict, e, con=None, today: str = "") -> str:
     byid = {c["id"]: c for c in load_catalogs(conf)}
     ids = [i for i in sub["ids"] if i in byid and (i in live or i == cat["id"])]
     xs = _around(ids, ids.index(cat["id"]), 12)
-    if not xs:
+    also = sub.get("also") or {}  # 本体 ↔ 替えの部品（config の subs[].also＝{"name": 見出し, "ids": [カタログ id]}）
+    ys = [i for i in also.get("ids", []) if i in byid and i in live]
+    if not xs and not ys:
         return ""
     def low(c):
         v = _cat_low(con, c, today) if con is not None else ""
         return f'<span>{e(v)}</span>' if v else ""
-    return (f'<h2>ほかの{e(re.sub(r"（.*?）", "", sub["name"]))}の最安値</h2><ul class="mxs sibs">'
-            + "".join(f'<li><a href="../{byid[i]["dir"]}/index.html">{e(byid[i]["hub_name"])}{low(byid[i])}</a></li>' for i in xs) + '</ul>')
+    def block(head, ids_):
+        return (f'<h2>{e(head)}</h2><ul class="mxs sibs">'
+                + "".join(f'<li><a href="../{byid[i]["dir"]}/index.html">{e(byid[i]["hub_name"])}{low(byid[i])}</a></li>' for i in ids_) + '</ul>') if ids_ else ""
+    return block(also.get("name", ""), ys) + block(f'ほかの{re.sub(r"（.*?）", "", sub["name"])}の最安値', xs)
 
 
 _DESC_PRICE = re.compile(r"(?:1\{pack\}なら)?今日は[^。]*?\{per\}円[^。]*?から。")

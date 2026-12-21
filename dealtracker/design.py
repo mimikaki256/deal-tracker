@@ -25,7 +25,7 @@ GENRES = {
             "svg": '<path d="M8 9h8l1.5 3v7.5A1.5 1.5 0 0 1 16 21H8a1.5 1.5 0 0 1-1.5-1.5V12L8 9ZM10 9V5.5h4.5L17 7M10 3h4"/>'},
     "pet": {"name": "ペット", "c": "#A23C66", "b": "#F9E4EC", "url": "daily/pet/", "ex": "おやつ・猫砂など",
            "svg": '<g fill="currentColor" stroke="none"><circle cx="5" cy="11" r="2.1"/><circle cx="19" cy="11" r="2.1"/><circle cx="9" cy="6" r="2.1"/><circle cx="15" cy="6" r="2.1"/></g><path d="M12 11.5c-2.6 0-5 2.8-5 5.2 0 1.6 1.3 2.6 2.8 2.3 1.500-.3 2.900-.3 4.400 0 1.500.3 2.800-.7 2.800-2.300 0-2.400-2.400-5.200-5-5.200Z"/>'},
-    "kaden": {"name": "家電の消耗品", "c": "#5F4AA6", "b": "#ECE8F8", "url": "kaden/", "ex": "インク・替刃など",
+    "kaden": {"name": "家電", "c": "#5F4AA6", "b": "#ECE8F8", "url": "kaden/", "ex": "シェーバー・インクなど",
              "svg": '<rect x="5" y="3" width="14" height="18" rx="2.5"/><circle cx="12" cy="13" r="4.2"/><path d="M8.500 6.200h3M12 10.600v2.400l1.700 1"/>'},
 }
 LOGO = '''<svg class="mark" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#0E6B66"/><path d="M8 12h7v7h7v6h6" fill="none" stroke="#fff" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30.5" cy="27.5" r="4.2" fill="#FFC94A"/></svg>'''
@@ -211,7 +211,7 @@ def picker(menu: list[dict], extra: dict) -> str:
         return ""
     first = menu[0]["id"]  # 左端のジャンル（いまは食品・飲料）を最初に開く（ユーザーの指示、2026-12-19）
     tabs = "".join(f'<a class="g-{m["id"]}{" on" if m["id"] == first else ""}" id="tab-{m["id"]}" href="#pick-{m["id"]}">{icon(m["id"])}<b>{e(m["name"])}</b></a>' for m in menu)
-    panes = "".join(f'<div class="pane{" on" if m["id"] == first else ""}" id="pick-{m["id"]}"><h3>{e(m["name"])}</h3>{tiles(m, "")}{extra.get(m["id"], "")}</div>' for m in menu)
+    panes = "".join(f'<div class="pane{" on" if m["id"] == first else ""}" id="pick-{m["id"]}"><h3{' class="hh"' if m.get("heads") else ""}>{e(m["name"])}</h3>{tiles(m, "")}{extra.get(m["id"], "")}</div>' for m in menu)
     return (f'<section class="pick" id="pick"><h2>なにをさがしますか？</h2><div class="tabs n{len(menu)}" aria-label="ジャンル">{tabs}</div>{panes}</section>{PICK_JS}')
 
 
@@ -235,13 +235,21 @@ a.addEventListener("keydown",function(v){var k=v.key,n=t.length;if(k==="ArrowRig
 function h(){var i=t.map(function(a){return a.hash}).indexOf(location.hash);return i<0?0:i}sel(h());addEventListener("hashchange",function(){sel(h())})})();</script>"""
 
 
+def _split(m: dict) -> list[tuple]:
+    """ジャンルの種類を、heads の見出しごとに分ける。heads が無ければ見出しなしの 1 つ"""
+    hs = m.get("heads") or [("", 0)]
+    return [(h, m["items"][i:(hs[j + 1][1] if j + 1 < len(hs) else None)]) for j, (h, i) in enumerate(hs)]
+
+
 def tiles(m: dict, pre: str) -> str:
-    """1 つのジャンルの種類（写真＋短い名前）。m は {id, name, url, items: [(名前, URL, 写真)]}。pre はルートへの相対パス"""
+    """1 つのジャンルの種類（写真＋短い名前）。m は {id, name, url, items: [(名前, URL, 写真)]}。pre はルートへの相対パス。
+    heads（[(見出し, items の何番目からか)]）があれば、見出しごとに分ける（家電の「小物家電」「消耗品・交換部品」）"""
     def pic(u):
         return (f'<img src="{e(u)}" alt="" width="60" height="60" loading="lazy" decoding="async">' if u
                 else '<span class="np" aria-hidden="true"></span>')
     return ((f'<p class="snote">{SAKE_NOTE}</p>' if m["id"] == "sake" else "")
-            + '<ul class="kt">' + "".join(f'<li><a href="{pre}{e(u)}">{pic(img)}<b>{e(n)}</b></a></li>' for n, u, img in m["items"]) + '</ul>'
+            + "".join((f'<h3 class="kh">{e(h)}</h3>' if h else "") + '<ul class="kt">'
+                      + "".join(f'<li><a href="{pre}{e(u)}">{pic(img)}<b>{e(n)}</b></a></li>' for n, u, img in xs) + '</ul>' for h, xs in _split(m))
             + f'<p class="kall"><a href="{pre}{m["url"]}index.html">{e(m["name"])}をすべて見る ›</a></p>')
 
 
@@ -257,7 +265,7 @@ a.appendChild(el("b","",n));return a}
 function show(i){var g=D.genres[i],r=d.querySelector(".mr");r.textContent="";r.scrollTop=0;
 [].forEach.call(d.querySelectorAll(".ml button"),function(x,j){x.setAttribute("aria-pressed",i===j)});
 r.appendChild(el("h3","",g.name));if(g.note)r.appendChild(el("p","snote",g.note));
-var l=el("div","mk");g.items.forEach(function(x){l.appendChild(link(x[0],x[1],x[2]))});r.appendChild(l);
+var l,H=g.heads||[["",0]];H.forEach(function(h,j){if(h[0])r.appendChild(el("h4","",h[0]));l=el("div","mk");g.items.slice(h[1],H[j+1]?H[j+1][1]:undefined).forEach(function(x){l.appendChild(link(x[0],x[1],x[2]))});r.appendChild(l)});
 r.appendChild(link(g.name+"をすべて見る",g.url,undefined,"mall"));
 r.appendChild(el("h3","mo","ほかの入口"));l=el("div","mx");D.links.forEach(function(x){l.appendChild(link(x[0],x[1]))});r.appendChild(l)}
 function make(){d=el("dialog","menu");d.setAttribute("aria-labelledby","menut");
@@ -314,11 +322,11 @@ header .wrap{flex-wrap:nowrap;gap:16px;justify-content:flex-start}header .logo{f
 .mopen{overflow:hidden}.menu{width:min(960px,calc(100vw - 48px));max-width:none;height:min(720px,calc(100dvh - 48px));max-height:none;margin:auto;padding:0;border:0;border-radius:18px;overflow:hidden;background:var(--card);color:var(--ink)}.menu[open]{display:flex;flex-direction:column}.menu::backdrop{background:rgba(20,28,30,.55)}
 .menu button{font:inherit;cursor:pointer}.mh{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px 8px 20px;border-bottom:1px solid var(--line)}.mh h2{margin:0;padding:0;border:0;font-size:1.1rem}.mh .mc{min-height:44px;padding:0 16px;border:1px solid var(--iline);border-radius:12px;background:var(--card);color:var(--ink);font-weight:700;font-size:.92rem}
 .mb{flex:1;min-height:0;display:flex}.ml{flex:none;width:200px;overflow:auto;overscroll-behavior:contain;background:#E9E8E2}.ml button{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:10px 14px;border:0;border-bottom:1px solid #D9D7CF;border-left:4px solid transparent;background:none;color:var(--gc);text-align:left;font-size:.95rem;line-height:1.4}.ml button b{color:var(--ink)}.ml [aria-pressed=true]{background:var(--card);border-left-color:var(--gc)}.ml button:focus-visible{outline-offset:-4px}
-.mr{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 28px}.mr h3{margin:0 0 6px;font-size:1.1rem}.mr .mo{margin-top:28px}.mr a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.45}.mr a:hover b{color:var(--acc)}.mr a:after{content:"›";margin-left:auto;color:var(--acc);font-size:1.2rem}.mr a b{min-width:0;overflow-wrap:anywhere}.mr img,.mr .np{flex:none;width:46px;height:46px}.mr .mall b{color:var(--acc)}.mr a:focus-visible{outline-offset:-3px}
+.mr{flex:1;min-width:0;overflow:auto;overscroll-behavior:contain;padding:16px 24px 28px}.mr h3{margin:0 0 6px;font-size:1.1rem}.mr h4{margin:18px 0 2px;font-size:.95rem}.mr .mo{margin-top:28px}.mr a{display:flex;align-items:center;gap:12px;min-height:52px;padding:8px 2px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:.95rem;line-height:1.45}.mr a:hover b{color:var(--acc)}.mr a:after{content:"›";margin-left:auto;color:var(--acc);font-size:1.2rem}.mr a b{min-width:0;overflow-wrap:anywhere}.mr img,.mr .np{flex:none;width:46px;height:46px}.mr .mall b{color:var(--acc)}.mr a:focus-visible{outline-offset:-3px}
 .mk,.mx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.np{display:block;border-radius:10px;background:#EFEDE6}
 .snote{margin:6px 0 12px;padding:10px 14px;background:#FBF0CC;border-radius:12px;color:var(--ink);font-size:.92rem;font-weight:700;line-height:1.6}
 .kt{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:12px}.kt li{min-width:0;display:flex}.kt a{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px 12px;background:var(--card);border:1px solid var(--line);border-radius:14px;color:var(--ink);text-decoration:none;text-align:center;font-size:.9rem;line-height:1.4}.kt a:hover{border-color:var(--acc)}.kt img,.kt .np{width:72px;height:72px;object-fit:contain;flex:none}.kt b{max-width:100%;word-break:auto-phrase;overflow-wrap:anywhere}
-.pick{margin:24px 0 8px}.pick h2{margin:0 0 14px;padding:0;border:0;font-size:1.4rem}.pick h3{margin:22px 0 10px;font-size:1.1rem}.pick.js .pane:not(.on){display:none}.pick .mfind{margin-top:18px}
+.pick{margin:24px 0 8px}.pick h2{margin:0 0 14px;padding:0;border:0;font-size:1.4rem}.pick h3{margin:22px 0 10px;font-size:1.1rem}.pick.js .pane:not(.on),.pick.js .hh{display:none}.pick .mfind{margin-top:18px}
 .tabs{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}.tabs.n5{grid-template-columns:repeat(5,minmax(0,1fr))}.tabs a{display:flex;align-items:center;justify-content:center;gap:9px;min-height:60px;padding:8px 6px;background:var(--card);border:2px solid var(--line);border-radius:14px;color:var(--gc);text-decoration:none;font-size:.95rem;line-height:1.35}.tabs a:hover{border-color:var(--gc)}.tabs b{color:var(--ink)}.tabs .ic{flex:none}.pick.js .tabs .on{background:var(--gb);border-color:var(--gc)}.pick.js{display:contents}.pick.js>h2{margin-top:24px}.pick.js .tabs{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;margin:-8px 0 0}.pick.js .pane{scroll-margin-top:84px}
 .kall{margin:10px 0 0}.kall a{display:inline-flex;align-items:center;min-height:44px;font-weight:700;font-size:.95rem}
 .fchips{display:flex;flex-wrap:wrap;gap:8px;margin:18px 0 8px}.fchips a{margin:0;max-width:100%;white-space:normal;display:inline-flex;align-items:center;min-height:44px;padding:4px 18px;border:1px solid var(--iline);border-radius:999px;background:var(--card);color:var(--ink);font-weight:700;font-size:.92rem;line-height:1.4;text-decoration:none}.fchips a:hover{border-color:var(--acc)}.forms.js .fchips .on{background:var(--acc);border-color:var(--acc);color:#fff}.forms.js .pane:not(.on),.forms.js .pane>h2{display:none}.forms .pane{scroll-margin-top:12px}.forms .pane>h2{margin-top:22px}.forms .pane>h3{margin:28px 0 12px}
