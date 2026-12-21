@@ -268,6 +268,17 @@ CASE_OF_RE = re.compile(r"(?<!\d)(\d{1,3})(?:個|コ|本|袋)(?:入り?)?[×X✕
 _COUNT_RE = re.compile(r"(?<!\d)(\d{1,3})(?:個|コ|本|袋|パック|P|点|箱|セット|ケース|CS)")
 
 
+# 1 個の中身（入り数）を書かずに「この JAN の品を N 個」とだけ書く店の決まった形。「単品2個セット …」と、名前の最後の「… × 4点」。
+# どちらも N は JAN の品の個数で、中身の数ではない（中身も書いてある出品 3,662 件・283 件で、入り数 × N と全件一致。2026-12-22）
+JAN_SET_RE = re.compile(r"(?<!\d)単品(\d{1,2})(?:個|コ)セット|[×X✕*](\d{1,2})点$")
+
+
+def _jan_set(n: str, boxes: int) -> bool:
+    """名前に入り数が無くても、JAN の品の入り数 × boxes と読んでよい形か（全カタログ共通）"""
+    m = JAN_SET_RE.search(n)
+    return bool(m) and int(m.group(1) or m.group(2)) == boxes
+
+
 def _set_total(n: str) -> int:
     """1 個ずつの JAN の出品で、書かれている合計の数を読む（読めなければ 0）。ふつうの読み方で数が合わなかったときだけ使う。
     「N本×Mケース」は、合計も書かれていて N×M と合うときだけ（1ケースなら合計が無くてもよい。「2ケース/24本」の 24 が
@@ -488,7 +499,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         if not stated & {caps, cups, caps * boxes, round(cups * boxes, 3)} - {1, boxes}:
             # 入り数＝箱数（「6本入×6個」）のときは、箱数の表記の部分を取り除いた商品名に入り数が書かれていればよい
             rest = {float(m.group(1)) for m in re.finditer(qty_re, _box_match(n, cat.get("pack_regex"))[1])}
-            if (boxes not in {caps, cups} or not rest & {caps, cups} - {1}) and not _jan_packs(n, cat, flavor, boxes):
+            if (boxes not in {caps, cups} or not rest & {caps, cups} - {1}) \
+                    and not _jan_packs(n, cat, flavor, boxes) and not _jan_set(n, boxes):
                 return no("まとめ売りで1パックの数量の表記なし")
     price = int(raw.get("price") or 0)
     if price <= 0:

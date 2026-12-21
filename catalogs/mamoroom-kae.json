@@ -136,6 +136,7 @@
       "note": "（ダニ用・45mL・約2ヵ月用）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4901080325518",
@@ -167,6 +168,7 @@
       "note": "（ゴキブリ用・45mL・約2ヵ月用）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4901080325419",
