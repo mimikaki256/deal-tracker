@@ -638,10 +638,12 @@ def build(con, conf, today: str, updated: str) -> int:
                     + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                     + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
             title = f"{name}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
-            if len(title) < 25:  # 短い題名は、何をどの単位で比べるページかが分かる形にする（商品数は日によって変わるので題名には入れない）
+            if len(title) < 25 and not title.endswith("）"):  # 短い題名は、何をどの単位で比べるページかが分かる形にする（商品数は日によって変わるので題名には入れない）
                 cgs = [o for k, o in lst if k == "cg"]
-                title = next((t for t in (f"{name} 最安値｜{len(lst)}シリーズの{_main_units(cgs, k)}の価格を毎日比較" for k in (2, 1))
-                              if _main_units(cgs, 1) and len(t) <= 40), title)
+                units = [u + "の" if u else "" for u in (_main_units(cgs, 2), _main_units(cgs, 1), "")]
+                # 「トイレ（洗剤・洗浄剤・そうじシート）」のように括弧で中身がわかる名前は、40 字に収まれば括弧ごと使う
+                title = next((t for nm in dict.fromkeys((sub["name"], name)) for u in units
+                              if len(t := f"{nm} 最安値｜{len(lst)}シリーズの{u}価格を毎日比較") <= 40), title)
             write(f"{path}index.html", page(conf, title, body, 3, what, updated,
                                             [*group_trail(conf, {"group": g["id"], "section": s["id"]}), (name, path)]))
             sub_pages_made.append((name, path, s["name"], f'{sub["name"]} {sub.get("short", "")} {kinds}'))
@@ -693,7 +695,7 @@ def build(con, conf, today: str, updated: str) -> int:
             what = s["name"] if "・" in g["name"] else f'{g["name"]}の{s["name"]}'  # 「日用品・食品・ペットのうち日用品」とは書かない
             rest = f'の価格を毎日記録し、{units + "の" if units else ""}値段で比較します。'
             got = _fit_names(names, DESC_MAX - len(f"{what}（、{count}）{rest}"), "、", any(sb["id"] == "other" for sb, _ in subs[1:]))
-            desc = f'{what}（{got}{"" if got.endswith("など") or not got else "、"}{count}）{rest}'
+            desc = f'{what}（{got}{"" if got.endswith("など") or not got else "の"}{count}）{rest}'
             others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
             xs = [x for x in cross if x["group"] == g["id"] and x.get("section") == s["id"]]
             body = (f'<h1>{design.badge(s["id"])}{e(s["name"])}の価格比較</h1><p>{e(desc)}</p>'
