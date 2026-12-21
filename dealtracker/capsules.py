@@ -1221,6 +1221,14 @@ _DESC_PRICE = re.compile(r"(?:1\{pack\}なら)?今日は[^。]*?\{per\}円[^。]
 _DESC_COMPARE = re.compile(r"の最安値を[^。「」]*?あたりで比較。")
 
 
+def _same_qty(name: str, amount: str) -> bool:
+    """商品名に書かれた量が 1 つだけで、amount（「1L分」など）と単位違いの同じ量か（1000ml＝1L、1000g＝1kg）"""
+    base = {"ml": ("ml", 1), "l": ("ml", 1000), "g": ("g", 1), "kg": ("g", 1000)}
+    qs = [(base[u.lower()][0], round(float(n) * base[u.lower()][1], 3))
+          for n, u in re.findall(r"(?<![\d.])(\d+(?:\.\d+)?)\s*(k?g|m?l)(?![a-z])", f"{name} {amount}", re.I)]
+    return len(qs) == 2 and qs[0] == qs[1]
+
+
 def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
     """商品ページの説明文。検索結果に出るので、カタログの「今日は○円/100gから。」を、日付・値段・量・送料のわかる文に置き換える"""
     per, amount = _pc(box["per_unit"]), _qty(box["cups"], cat["unit"]) + "分"
@@ -1246,11 +1254,16 @@ def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
     d = d.replace("セットセット", "セット")
     # 検索結果で切れない長さ（ITEM_DESC_MAX 字）を超えるときだけ、内容を変えずに縮める：
     # 末尾の「…のどれが安いか、送料無料の最安もわかります。」→「…の比較、送料無料の最安も掲載。」、
-    # まだ長ければ「」の最安値。12月19日の最安は」の「の最安値」（すぐ後の「最安は」と重なる）を外す
+    # まだ長ければ、日付の文の直前の「の最安値。」「の最安値を1個あたりで比較。」（すぐ後の「最安は○円（1個分…」と重なる）を外し、
+    # 商品名の「1000ml」と同じ量の「1L分」を外し、最後に「1個と何個セットの比較、送料無料の最安も掲載。」→「何個セット・送料無料の最安も比較。」
     if len(d) > ITEM_DESC_MAX:
         d = re.sub(r"のどれが安いか、送料無料の最安もわかります。$", "の比較、送料無料の最安も掲載。", d)
     if len(d) > ITEM_DESC_MAX:
-        d = re.sub(r"」の最安値。(?=\d+月\d+日の最安は)", "」。", d, count=1)
+        d = re.sub(r"の最安値(?:を[^。「」]*?比較)?。(?=\d+月\d+日の最安は)", "。", d, count=1)
+    if len(d) > ITEM_DESC_MAX and amount and _same_qty(fl["name"], amount):
+        d = d.replace(f"円（{amount}・", "円（", 1)
+    if len(d) > ITEM_DESC_MAX:
+        d = re.sub(r"(?<=。)1\D{1,2}と([^。、]+)の比較、送料無料の最安も掲載。$", r"\1・送料無料の最安も比較。", d)
     return d
 
 
