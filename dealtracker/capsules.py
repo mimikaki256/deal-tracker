@@ -898,7 +898,7 @@ def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     if sku.get("loose"):  # 1本ごとの JAN（本数は出品ごと）
         return f"1{cat['count_word']}{_qty(sku['units'], cat['unit'])}、本数は出品ごと" + sku.get("note", "")
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
-        return f"{sku['count']}{cat['count_word']}入り" + sku.get("note", "") + fl.get("note", "")
+        return f"{sku['count']}{cat['count_word']}{'' if cat['unit'] == '台' else '入り'}" + sku.get("note", "") + fl.get("note", "")
     return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + sku.get("note", "") + fl.get("note", "")
 
 
@@ -1492,7 +1492,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                 return f"{u}数は出品ごと"
             if all(s.get("loose") for s in fl["skus"]):
                 return f"1{cw}{_qty(fl['skus'][0]['units'], u)}・本数は出品ごと"
-            return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}入り" + fl.get("note", "")
+            return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}{'' if cat['unit'] == '台' else '入り'}" + fl.get("note", "")
 
         def price_tds(s):
             """「1個で買う最安」と「まとめ買いの最安」の 2 列。1個だけの出品が無い商品は、左を「―」にして、まとめ売りを右に出す"""
