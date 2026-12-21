@@ -577,6 +577,55 @@ def _desc_same(r: dict, same_day: bool) -> str:
     return d + link if len(d + link) <= 120 else d
 
 
+_OPEN = {"（": "）", "(": "）", "「": "」", "『": "』", "【": "】", "＜": "＞", "［": "］", "〈": "〉", "《": "》"}
+
+
+def _open_brackets(t: str) -> list[tuple[int, str]]:
+    """閉じていない括弧の [(位置, 閉じる字)]（外側から）。全角と半角の丸括弧は同じものとして数える（公式の題名に混ざっている）"""
+    st: list = []
+    for i, c in enumerate(t):
+        if c in _OPEN:
+            st.append((i, _OPEN[c]))
+        else:
+            c = "）" if c == ")" else c
+            if st and st[-1][1] == c:
+                st.pop()
+    return st
+
+
+def _short_title(title: str, unique: bool) -> str:
+    """1 件のページの title・パンくずに使う短い題名。30 字を超えるときだけ切る。
+    切ったところで括弧が閉じないときは、次の順で、括弧の閉じた形にする：
+    題名が 40 字以内で同じ題名がほかに無ければ全部書く（「（リコール情報）」を足して 48 字以内）→ 後ろに商品名の「」があれば、店名などの（）を省く
+    → 括弧の中の「、」の切れ目までで「など」 → 後ろの（）の補足を省く → 途中で切って閉じる"""
+    if len(title) <= 30:
+        return title
+    p = title.rfind("（", 0, 30)
+    t = title[:p] if p >= 12 else title[:29] + "…"
+    st = _open_brackets(t)
+    if not st:
+        return t
+    if all(c == "」" for _, c in st):  # 「」だけが開いているときは、これまでどおり閉じるだけ
+        return t + "」" * len(st)
+    if unique and len(title) <= 40 and not _open_brackets(title):
+        return title
+    i, close = st[0]
+    if close == "）":
+        depth = end = 0
+        for k in range(i, len(title)):
+            depth += (title[k] in "（(") - (title[k] in "）)")
+            if not depth:
+                end = k + 1
+                break
+        if end and title[end:end + 1] == "「" and len(title) - (end - i) <= 40:
+            return _short_title(title[:i] + title[end:], unique)
+    k = title.rfind("、", st[-1][0], 37 if unique else 27)
+    if k < 0 and close == "）" and i >= 12:  # 後ろの「(東京駅で販売)」のような補足は、途中で切らずに省く
+        return title[:i]
+    t = title[:k] + "など" if k > 0 else title[:28].rstrip("、・ 　") + "…"
+    return t + "".join(c for _, c in reversed(_open_brackets(t)))
+
+
 def detail_pages(conf, data, write, updated, items: dict | None = None, con=None) -> list[str]:
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
@@ -596,12 +645,11 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
     pps = [r for r in rs if is_portable(r)]
     pp_offers, pp_day = battery_offers(conf, con, "portable-power", "capacity_gb") if any(portable_wh(r) for r in pps) else ([], "")
     pp_marks = _recall_marks(pps)
+    from collections import Counter
+    full = Counter(scrub_contacts(_main_title(r)) for r in made)
     def short(r):
         title = scrub_contacts(_main_title(r))
-        t = title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
-        # 途中で切ったために「」が閉じていないときは閉じる
-        return t + "」" * max(0, t.count("「") - t.count("」")) if t != title else t
-    from collections import Counter
+        return _short_title(title, full[title] == 1)
     descs, days = Counter(_desc(r) for r in made), Counter((_desc(r), r.get("start_date")) for r in made)
     dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
     dup2 = Counter((short(r), r.get("start_date")) for r in made)
