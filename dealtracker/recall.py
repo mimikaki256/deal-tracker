@@ -242,7 +242,7 @@ def _anchor_paths(groups: dict) -> dict:
 CATALOG_DIR = DATA_DIR.parent / "catalogs"
 DETAIL_ALL = True    # 全件の 1 件のページを作る（ユーザーの決定 2026-12-20）。False で JAN が一致したものだけ
 SIBS = 6             # 1 件のページに出す「同じ種類のほかの商品」の数
-OTHERS = 10          # 1 件のページに出す「同じ区分のほかのリコール」の数
+OTHERS = 5           # 1 件のページに出す「同じ区分の新しいリコール」の数（近いリコールは kin_of が別に出す）
 
 
 def catalog_items(root=CATALOG_DIR) -> dict:
@@ -549,6 +549,111 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
             f'<ul class="repl">{lis}</ul>')
 
 
+# ---- 1 件のページの「近いリコール」（同じ事業者・同じ種類・同じ理由）
+KIN = 6               # 1 つの見出しに出す件数
+# 題名・商品名の言い方から分ける種類。上から順に見て、最初に当たったもの。どれにも当たらないものは種類を決めない（無理に寄せない）
+_KINDS = {
+    "food": [(n, re.compile(p)) for n, p in (
+        ("健康食品", r"健康食品|サプリ|機能性表示食品|栄養機能食品|プロテイン|青汁"),
+        ("めん類", r"うどん|そば(?!粉|茶)|ラーメン|らーめん|冷麺|そうめん|ひやむぎ|にゅうめん|春雨|パスタ|スパゲッ|焼きそば|中華麺"),
+        ("アイス・ジェラート", r"アイスクリーム|アイスキャンデ|ジェラート|アイスバー|シャーベット"),
+        ("菓子", r"菓子|クッキー|ケーキ|チョコ|ショコラ|グミ|せんべい|煎餅|あられ|おかき|柿の種|かりんとう|クラッカー|ビスケット|サブレ|マドレーヌ|フィナンシェ|ボーロ|饅頭|まんじゅう|大福|モナカ|もなか|最中|羊羹|どら焼"
+                 r"|プリン(?!ト)|ティラミス|バウム|ウエハース|ゼリー|キャンディ|飴|ラムネ|スナック|かきたね|ポテトチップ|フルーツクランチ|グラノーラ|クレープ|ドーナツ|マカロン|カステラ|団子|だんご"),
+        ("パン", r"パン(?!粉|プキン|ケーキ|ダ)(?![ァ-ヶー])|サンドイッチ|ベーグル"),
+        ("弁当・そうざい・カレー", r"弁当|惣菜|そうざい|おにぎり|おむすび|餃子|ぎょうざ|コロッケ|サラダ(?!ドレッシング)|カレー|カツ[0-9０-９P]|メンチカツ|串かつ|煮物|ロールキャベツ|竜田揚げ"),
+        ("みそ・しょうゆ・たれなどの調味料", r"みそ(?!汁|落花生)|味噌(?!汁)|醤油|しょうゆ|ドレッシング|ごまドレ|ソース|たれ|ぽん酢|ポン酢|調味料|香辛料|スパイス|チリパウダー|コチュジャン|ケチャップ|マヨネーズ|つゆ|割り下|ラー油"),
+        ("飲料・お茶", r"清涼飲料|飲料|ジュース|天然水|サイダー|ひやしあめ|せん茶|煎茶|緑茶|紅茶|番茶|玄米茶|高瀬茶|ルイボスティー|茶の葉|あまざけ|甘酒|ドリンク"),
+        ("果物・野菜・ナッツの加工品", r"ジャム|JAM|マーマレード|ドライフルーツ|デーツ|あんず|なつめ|トマト缶|コーン(?![ァ-ヶー])|菜の花|ほうれん草|ブロッコリー|だいこん|れんこん|オニオンリング|ナッツ|落花生|果実加工|干しいも|干し芋"),
+        ("漬物・キムチ", r"キムチ|漬物|一夜漬け|梅干|うめぼし|たくあん|高菜|たかな"),
+        ("肉・肉の加工品", r"鶏|若どり|合鴨|牛肉|牛タタキ|豚肉|豚肩|ソーセージ|ウィンナー|ハム(?!スター)|(?<!鯨)ベーコン|ステーキ|ハンバーグ|焼豚|チャーシュー|加工肉|山羊|ジャーキー|馬刺"),
+        ("魚・海産物", r"かつお|鰹|まぐろ|ツナ|さば|サバ|鮭|サーモン|イカ|ガニ(?!ッ)|むきふぐ|フグ|生かき|刺身|ちりめん|しらす|数の子|もずく|明太子|たらこ|ちくわ|かまぼこ|水産加工|わかめ|ひじき|のり佃煮|海苔|ほたて"),
+        ("チーズ・乳製品", r"チーズ|ヨーグルト|牛乳|クロテッドクリーム|クローテッドクリーム"),
+    )],
+    "health": [(n, re.compile(p)) for n, p in (
+        ("シャンプー・せっけんなど", r"シャンプー|トリートメント|リンス|石けん|石鹸|ソープ|ウォッシュ|ヘアミルク|洗い流し"),
+        ("薬・検査薬", r"錠|カプセル|散「|散\(|注(?:射用|\d)|皮下注|内用剤|塩酸塩|酢酸塩|点眼|ヘパリン|デルモゾール|テクネ|アルブミン|軟膏|テープ|胃腸薬|整腸薬|ドルドミン"),
+        ("化粧品", r"化粧|美容液|リップ|口紅|マスカラ|ローション|クリーム(?!剤)|コンシーラー|メイク|乳液|(?<!防毒)マスク|ジェル|香水|染毛|ネイル"),
+    )],
+    "kaden": [(n, re.compile(p, re.I)) for n, p in (
+        ("製氷機の部品", r"製氷"), ("ドライヤー", r"ドライヤー"), ("電気ケトル", r"ケトル"), ("サーキュレーター", r"サーキュレーター"),
+        ("蓄電システム・無停電電源装置", r"家庭用蓄電システム|無停電電源"), ("暖房器具・加湿器", r"ストーブ|ヒーター|加湿器"),
+        ("充電器・電源タップ", r"タップ|ワイヤレス充電器|PD 充電器"),
+    )],
+    "vehicle": [(n, re.compile(p)) for n, p in (
+        ("乗用車", r"^乗用車"), ("バイク", r"^バイク"), ("ヘルメット", r"ヘルメット"), ("電動アシスト自転車・電動キックボード", r"電動アシスト自転車|電動キックボード"),
+        ("車の部品・タイヤ", r"タイヤ|バッテリ|部品"))],
+}
+_WHY = [(n, re.compile(p)) for n, p in (
+    ("アレルゲンの表示欠落", r"アレルゲン|アレルギー"), ("賞味期限・消費期限の誤表示など", r"(?:賞味|消費)期限"), ("カビ", r"カビ|かび|黴"), ("異物混入", r"異物|混入"),
+    ("細菌・酵母など", r"細菌|大腸菌|酵母|耐熱性菌|カンピロ|サルモネラ|微生物"), ("保存温度の逸脱", r"-18℃|温度|要冷蔵"),
+    ("無許可の製造など", r"許可"))]
+
+
+def _maker_of(r: dict) -> str:
+    """題名に書いてある事業者（「事業者「商品名」」の形。車とバイクは「乗用車（メーカー　車名）」）。読み取れなければ空"""
+    t = _main_title(r)
+    m = re.match(r"^(?:乗用車|バイク)（([^\s　）]+(?: Japan)?)", t) or re.match(r"^([^「]{2,40}?)(?:（[^「]*）)?「", t)
+    return re.sub(r"^(?:株式会社|有限会社)|(?:株式会社|有限会社)$", "", m.group(1).strip()).strip() if m else ""
+
+
+def _kind_of(r: dict) -> str:
+    """製品の種類（見出しに出す名前）。商品名と、題名の「」より後ろだけを見る（「〇〇醤油店「漬物」」の事業者名で決めない）"""
+    if is_portable(r):
+        return "ポータブル電源"
+    if is_battery(r):
+        return BATTERY[1]
+    t = _main_title(r)
+    s = t if re.match(r"乗用車|バイク|タイヤ", t) else (t[t.find("「"):] if "「" in t else t)
+    s = re.sub(r"」（[^「」]*(?:販売|店)[^「」]*）\s*$", "」", s)   # 「（〇〇パン店で販売）」の店の名前も見ない
+    return next((n for n, p in _KINDS.get(slug_of(r), []) if p.search(s)), "")
+
+
+def _cut_why(r: dict) -> str:
+    """理由の短い形（30 字まで。括弧は閉じる）"""
+    t = re.sub(r"\s+", " ", scrub_contacts(str(r.get("reason") or ""))).strip()
+    return t if len(t) <= 30 else close_cut(t[:29], 32)
+
+
+def _near(xs: list, r: dict, n: int) -> list:
+    """対応開始日の順に並んだ xs のうち、r の前後 n 件。最新の n 件に固定しないので、どのリコールにもほかのページからのリンクが付く"""
+    i = next(k for k, x in enumerate(xs) if x["rcl"] == r["rcl"])
+    a = max(0, min(i - n // 2, len(xs) - n - 1))
+    return [x for x in xs[a:a + n + 1] if x["rcl"] != r["rcl"]]
+
+
+def kin_of(rs: list[dict]):
+    """リコール → [(見出し, [ほかのリコール])] を返す関数。同じ事業者 → 同じ種類（種類が決まらなければ同じ理由 → 同じ区分の前後）の順"""
+    by, own, keys = {}, {}, {}   # own は、その見出しが 1 番目に使われるリコールだけ（互いにリンクが付くように、2 件以上あればこちらから選ぶ）
+    for r in rs:
+        sl, why = slug_of(r), str(r.get("reason") or "")
+        mk, kd = _maker_of(r), _kind_of(r)
+        keys[r["rcl"]] = [("m", mk) if mk else None, ("k", sl, kd) if kd else None,
+                          ("w", sl, next((n for n, p in _WHY if p.search(why)), "")) if sl == "food" else None, ("c", sl)]
+        for k in keys[r["rcl"]]:
+            if k and k[-1]:
+                by.setdefault(k, []).append(r)
+        own.setdefault(next(k for k in keys[r["rcl"]][1:] if k and k[-1]), []).append(r)
+
+    def f(r: dict) -> list[tuple[str, list[dict]]]:
+        out, seen = [], {r["rcl"]}
+        mk, *rest = keys[r["rcl"]]
+        if mk and len(by[mk]) > 1:
+            xs = _near(by[mk], r, KIN)
+            out.append((f"{mk[1]}のほかのリコール", xs))
+            seen |= {x["rcl"] for x in xs}
+        for k in rest:
+            if not k or not k[-1]:
+                continue
+            xs = next((xs for g in (own, by) if len(xs := [x for x in g.get(k, []) if x["rcl"] not in seen or x is r]) > 1 and r in xs), [])
+            if xs:
+                name = {"k": f"{k[-1]}のほかのリコール", "w": f"同じ理由（{k[-1]}）のほかの{LABEL[slug_of(r)]}のリコール",
+                        "c": f"{LABEL[slug_of(r)]}のほかのリコール"}[k[0]]
+                out.append((f"{name}（対応開始日が近いもの）", _near(xs, r, KIN)))
+                break
+        return out
+    return f
+
+
 def _desc_title(r: dict) -> str:
     """description に書く題名。70 字を超えたら切り、括弧は閉じる（公式の題名で閉じ忘れている括弧も）"""
     title = scrub_contacts(_main_title(r))
@@ -621,7 +726,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
     """1 件ごとのページ（/recall/<区分>/r<管理番号>/）を作り、サイトマップに入れるパスを返す。
 
     全件に作る（ユーザーの決定 2026-12-20。DETAIL_ALL）。JAN がカタログの商品と一致したものは、その商品と同じ種類のほかの商品も出す。中身：リコールの内容（公式どおり）→ 一致した商品 → 同じ種類のほかの商品
-    （「後継」とは書かない）→ 同じ区分のほかのリコール
+    （「後継」とは書かない）→ 近いリコール（同じ事業者・同じ種類・同じ理由。kin_of）→ 同じ区分の新しいリコール
     """
     from .site import page
     items = catalog_items() if items is None else items
@@ -638,12 +743,22 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
     pp_marks = _recall_marks(pps)
     from collections import Counter
     full = Counter(scrub_contacts(_main_title(r)) for r in made)
+    full_day = Counter((scrub_contacts(_main_title(r)), r.get("start_date")) for r in made)
     def short(r):
         title = scrub_contacts(_main_title(r))
         return _short_title(title, full[title] == 1)
     descs, days = Counter(_desc(r) for r in made), Counter((_desc(r), r.get("start_date")) for r in made)
     dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
     dup2 = Counter((short(r), r.get("start_date")) for r in made)
+    kin = kin_of(made)
+
+    def link_list(head, xs, rel):
+        # 同じ題名が並ぶとき（同じ車種の別のリコールなど）に違いが分かるよう、理由も短く添える
+        same = Counter(_main_title(x) for x in xs)
+        why = lambda x: f'・{e(_cut_why(x))}' if (same[_main_title(x)] > 1 or full[scrub_contacts(_main_title(x))] > 1) and x.get("reason") else ""
+        return (f'<h2>{e(head)}</h2><ul>' + "".join(
+            f'<li><a href="{rel}{detail_path(x)}index.html">{e(scrub_contacts(_main_title(x)))}</a>（{e(x.get("start_date", ""))}{why(x)}）</li>' for x in xs) + '</ul>')
+
     for r in made:
         sl, path = slug_of(r), detail_path(r)
         depth, rel = path.count("/"), "../" * path.count("/")
@@ -663,7 +778,11 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in rows) + '</tbody></table></div>'
         more = _more(r)
         pic = img_tag(r, rel, 120, False)
-        body = ((f'<div class="caphead">{pic}<h1>{e(title)}</h1></div>' if pic else f'<h1>{e(title)}</h1>') +
+        h1 = e(title)
+        if full[title] > 1:  # 同じ題名のリコールがほかにもあるページは、対応開始日（同じ日もあれば管理番号も）を h1 に添えて分ける。公式の題名は変えない
+            no = f'・No.{int(r["rcl"])}' if full_day[(title, r.get("start_date"))] > 1 or not r.get("start_date") else ""
+            h1 += f'<span class="muted small">（対応開始日 {e(r.get("start_date") or "不明")}{no}）</span>'
+        body = ((f'<div class="caphead">{pic}<h1>{h1}</h1></div>' if pic else f'<h1>{h1}</h1>') +
                 f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
         if pp_offers and is_portable(r):
@@ -683,11 +802,13 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             if sibs:
                 body += ('<h2>同じ種類のほかの商品</h2><p class="muted small">同じカタログに載っているほかの商品です（後継品・交換品という意味ではありません）。</p><ul>'
                          + "".join(sibs[:SIBS]) + '</ul>')
-        others = [x for x in rs if slug_of(x) == sl and x["rcl"] != r["rcl"]][:OTHERS]
+        shown = {r["rcl"]}
+        for head, xs in kin(r):
+            body += link_list(head, xs, rel)
+            shown |= {x["rcl"] for x in xs}
+        others = [x for x in made if slug_of(x) == sl and x["rcl"] not in shown][:OTHERS]
         if others:
-            body += (f'<h2>{e(label[sl])}のほかのリコール</h2><ul>' + "".join(
-                f'<li><a href="{rel}{(detail_path(x) if x in made else f"{TOP}/{sl}/") + "index.html" + ("" if x in made else "#r" + e(x["rcl"]))}">'
-                f'{e(scrub_contacts(_main_title(x)))}</a>（{e(x.get("start_date", ""))}）</li>' for x in others) + '</ul>')
+            body += link_list(f"{label[sl]}の新しいリコール", others, rel)
         body += f'<p class="kall"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
         t = short(r)
         tt = f"{t}（リコール情報）"
