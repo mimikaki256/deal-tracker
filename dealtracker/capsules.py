@@ -728,6 +728,13 @@ def _history(con, cid: str, fid: str, today: str, days=90) -> list[dict]:
     return [{"date": d, "min_price": round(v, 1)} for d, v in _lows(con, since).get(cid, {}).get(fid, [])]
 
 
+def _chart_pair(chart_svg, rows: list[dict], h: int = 160) -> str:
+    """推移の図を、広い画面用（幅 680）と狭い画面用（600px 以下。幅 360・高さ 160）の 2 枚で返す。<figure class="diagram"> の中に置く。
+    幅 680 の図をスマホの幅に縮めると、軸の数字が 5px ほどになり読めない（切り替えは site.py の CSS）"""
+    return (chart_svg(rows, h=h, dec=1).replace('class="chart"', 'class="chart chart-pc"', 1)
+            + chart_svg(rows, w=360, h=160, dec=1).replace('class="chart"', 'class="chart chart-sp"', 1))
+
+
 def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
     """一覧ページの「最安の推移」：見出し（groups）ごとに、その見出しの全商品の中での 1単位あたりの最安を日ごとに描く。
     交換目安（months）がある見出しは 1か月あたりで描く（カートリッジごとに使える期間が違うため）"""
@@ -779,11 +786,9 @@ def _trend_html(con, cat: dict, today: str, chart_svg, e, days=90) -> str:
                 if same else "記録する商品が変わったため、変化率は出していません")
         else:
             note = f"{(b - a) / a * 100:+.1f}%"
-        # 狭い画面（600px 以下）は幅 360 で描いた図に替える（幅 680 の図を縮めると軸の数字が 5px ほどになり読めない）
         out += (head + f'<p class="small">{ul}あたりの最安：{d0[5:].replace("-", "/")} {_pc(a)}円 → '
                 f'<b>{d1[5:].replace("-", "/")} {_pc(b)}円</b>（{note}）</p>'
-                f'<figure class="diagram">{chart_svg(series, h=160, dec=1).replace("class=\"chart\"", "class=\"chart chart-pc\"", 1)}'
-                f'{chart_svg(series, w=360, h=160, dec=1).replace("class=\"chart\"", "class=\"chart chart-sp\"", 1)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
+                f'<figure class="diagram">{_chart_pair(chart_svg, series)}<figcaption>図：この見出しの全商品の中での、{ul}あたりの最安'
                 f'（円・日ごと・まとめ買いを含む）。記録開始（{first[5:].replace("-", "/")}）から{len(series)}日分</figcaption></figure>')
     if not drawn:  # 全部の見出しが 2日分に満たないときは、節も目次の項目も出さない
         return ""
@@ -1434,7 +1439,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {versus}
 <h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list allo"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th class="pc"></th></tr></thead><tbody>{rows_total}</tbody></table></div>
-{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}{chart_svg(hist, dec=1)}{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
+{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}<figure class='diagram'>{_chart_pair(chart_svg, hist, 220)}</figure>{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
 <div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th><th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th><th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 {sib_html(fid)}
