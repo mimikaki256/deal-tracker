@@ -1074,8 +1074,8 @@ def _rakuten(conf, kw: str, cls: str) -> str:
 NOT_RECORDED = "Amazon・楽天市場の価格は当サイトでは記録していません。ボタンから各サイトで確かめて比べてください"
 
 
-def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
-    """Amazon で現在の価格を見るボタン（価格は表示しない。規約上、Amazonの価格は記録・比較しない）"""
+def _amazon_cta(conf, cat: dict, fl: dict, e, explain: bool = True) -> str:
+    """Amazon で現在の価格を見るボタン（価格は表示しない。規約上、Amazonの価格は記録・比較しない）。説明文は、1ページで 1 回目だけに付ける"""
     if not conf["site"].get("amazon_tag"):
         return ""
     nm = fl.get("amazon_name", fl["name"])  # 商品名に「（本数で売られている出品）」などが付くときの、Amazon の検索語
@@ -1088,8 +1088,8 @@ def _amazon_cta(conf, cat: dict, fl: dict, e) -> str:
             f'Amazonの価格と比べる（{e(cat.get("amazon_item_name", "{name}").format(name=nm))}） ›</a>'
             + _rakuten(conf, base, "rktbtn")
             + (f'<p class="small">Amazonをサイズで探す：{size_links}</p>' if len(sizes) > 1 else "")
-            + f'<p class="muted small">{NOT_RECORDED}（上の最安値はYahoo!ショッピングの価格です）。'
-              'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p></div>')
+            + (f'<p class="muted small">{NOT_RECORDED}（上の最安値はYahoo!ショッピングの価格です）。'
+               'Amazonでは定期おトク便などで価格が変わることがあるため、購入前に商品ページでご確認ください。</p>' if explain else "") + '</div>')
 
 
 def _amz_label(label: str) -> str:
@@ -1600,7 +1600,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {versus}
 {by_amount}{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}<figure class='diagram'>{_chart_pair(chart_svg, hist, 220)}</figure>{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{"" if flat else f"{pl}あたりが"}安い順）</h2>
 <div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th>{"<th>価格</th>" if flat else f'<th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th>'}<th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
-{amz}
+{_amazon_cta(conf, cat, fl, e, explain=False)}
 {sib_html(fid)}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(_got(offers, updated))}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}{alc_bottom}"""
