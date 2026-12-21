@@ -551,8 +551,9 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
 
 def _desc(r: dict) -> str:
     title = scrub_contacts(_main_title(r))
-    d = f"{title}。理由・対応方法・JANと、消費者庁リコール情報サイトの公式の案内へのリンク。"
-    return d if len(d) <= 120 else f"{title[:70]}…のリコール。理由・対応方法・JANと公式の案内へのリンク。"
+    what = "理由・対応方法" + ("・JAN" if r.get("jan") or r.get("jan_check_ng") else "")   # JAN の無いリコールには書かない
+    d = f"{title}。{what}と、消費者庁リコール情報サイトの公式の案内へのリンク。"
+    return d if len(d) <= 120 else f"{title[:70]}…のリコール。{what}と公式の案内へのリンク。"
 
 
 def _desc_same(r: dict, same_day: bool) -> str:
@@ -597,7 +598,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
     pp_marks = _recall_marks(pps)
     def short(r):
         title = scrub_contacts(_main_title(r))
-        return title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
+        t = title if len(title) <= 30 else (title[:title.rfind("（", 0, 30)] if title.rfind("（", 0, 30) >= 12 else title[:29] + "…")
+        # 途中で切ったために「」が閉じていないときは閉じる
+        return t + "」" if t != title and t.count("「") > t.count("」") else t
     from collections import Counter
     descs, days = Counter(_desc(r) for r in made), Counter((_desc(r), r.get("start_date")) for r in made)
     dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
