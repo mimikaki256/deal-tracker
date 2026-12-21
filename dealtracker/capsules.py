@@ -337,6 +337,10 @@ UNIT_NOTE_RE = re.compile(r"(?<!\d)1(?:本|缶)(?:あたり|当た?り)?約?[\d,
 CASE_ONLY_RE = re.compile(r"(?:350|500)(?:ML)?(?:缶)?[×X✕*]?([1-9])ケース(?!\d|まで|以上|限り)")
 
 
+# 1本ごとの JAN で、本数を「入数:24」と書く表記。1 本の品の入り数なので、そのまま本数と読む（loose の品だけ）
+LOOSE_COUNT_RE = re.compile(r"(?<!\d)入数[:：](\d{1,3})(?![\d本個缶])")
+
+
 def _case_only(n: str, per: int) -> int:
     """本数の表記が無い「Nケース」を N × per 本と読む（読めなければ 0）。ほかの個数の表記が 1 つでもあれば読まない"""
     ms = {m.group(1) for m in CASE_ONLY_RE.finditer(n)}
@@ -373,6 +377,7 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
         total = int(m.group(2))
         return total if 2 <= total <= 150 else 0
     n = UNIT_NOTE_RE.sub(" ", n)
+    n = LOOSE_COUNT_RE.sub(r"\1本", n)
     unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
     nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
