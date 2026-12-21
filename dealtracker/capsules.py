@@ -16,6 +16,8 @@ catalogs/<id>.json の主な項目
   exclude, expiry_min_days（指定すると、商品名に期限の表記がある出品は、その日付が今日から N 日以上先と
   読めるものだけ使う。見切り販売の除外用。指定しなくても、期限の日付が 30 日以内か過去とはっきり読める出品は外す＝expiry_soon）, flavor_words, items（id, name, group, note, must, not,
   amazon_name＝Amazon の検索語・ボタンに使う名前（省略時は name）,
+  old_model＝メーカーが旧型（従来品など）と書いている商品との組。新型の側に {id＝旧型の商品 id, source＝そう書いてある公式ページの URL,
+  note＝一緒に出す事実（発売時期など。省略可）} を書くと、今日の価格の差を一覧と両方の商品ページに出す（_old_model_html）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
   name_strip（カタログ）＝正規化済みの商品名から判定の前に取り除く正規表現のリスト（店が後ろに並べる検索用の語。数量の表記を含まないものだけ）,
   one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
@@ -832,6 +834,42 @@ def _single(cat: dict) -> bool:
     return cat.get("max_packs") == 1
 
 
+def _old_model_html(cat: dict, cur: dict, new: dict, here: str, pre: str) -> str:
+    """旧型と新型の今日の最安の差（商品の old_model）。比べるのは 1 つだけの出品どうし。here＝今いる商品ページの id（一覧は空）。
+    pre＝商品ページのフォルダまでの相対パス。どちらかの出品が無い日は、差を出さずに無いことを書く。両方とも無ければ空"""
+    from . import design
+    from .site import e, yen
+    om = new.get("old_model")
+    old = next((f for f in cat["items"] if om and f["id"] == om["id"]), None)
+    if not old:
+        return ""
+
+    def low(f):
+        return next((o for o in cur.get(f["id"], []) if o["boxes"] == 1), None)
+
+    def name(f):  # 出品が 1 件も無い日は商品ページが作られないので、リンクしない
+        n = e(f["name"])
+        return n if f["id"] == here or not cur.get(f["id"]) else f'<a href="{pre}{f["id"]}/index.html">{n}</a>'
+
+    def price(o):
+        return f'{yen(o["price"])}・{SHIP.get(o["shipping"], SHIP[1])[0]}'
+    a, b = low(old), low(new)
+    if not a and not b:
+        return ""
+    if a and b:
+        if a["cups"] != b["cups"]:  # 量が違うと、値段の差は新旧の差にならない
+            return ""
+        d = b["price"] - a["price"]
+        diff = f'より<b>{yen(abs(d))}{"安い" if d > 0 else "高い"}</b>です' if d else "と<b>同額</b>です"
+        text = f'旧型の{name(old)}（{price(a)}）は、新型の{name(new)}（{price(b)}）{diff}。'
+    else:
+        (lab, f, o), (lab2, f2) = (("旧型", old, a), ("新型", new)) if a else (("新型", new, b), ("旧型", old))
+        text = f'{lab}の{name(f)}は{yen(o["price"])}（{SHIP.get(o["shipping"], SHIP[1])[0]}）です。{lab2}の{name(f2)}は{"" if _single(cat) else f"1{_pack_word(cat, f2)}だけの"}出品が見つからないため、差は出していません。'
+    asof = design.when([o["last_seen"] for o in (a, b) if o])
+    return (f'<p><b>旧型と新型の今日の最安</b>：{text}<br><span class="muted small">{asof}。{"差に送料は含みません。" if a and b else ""}{e(om.get("note", ""))}'
+            f'<a href="{e(om["source"])}" target="_blank" rel="noopener">出典（メーカー公式） ›</a></span></p>')
+
+
 def _pack_word(cat: dict, fl: dict) -> str:
     """その商品の「1袋・1箱」の数え方（見出しの pack_word があればそれ、なければカタログの pack_word）"""
     g = next((g for g in cat["groups"] if g["id"] == fl["group"]), {})
@@ -1430,6 +1468,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             f'<tr><td class="num"><b>{c}{u}分</b><div class="muted small">{o["boxes"]}{pk}</div></td><td class="num">{yen(o["price"])}</td>'
             f'<td class="num">{_pc(o["per_unit"])}円{sub100(fl, o)}</td><td>{shop_html(o["shop"])}{(" " + _tori(o["name"])) if _tori(o["name"]) else ""}<div>{ship(o)}</div><div class="allo-sp">{buy(o, "見る")}</div></td><td class="pc">{buy(o, "見る")}</td></tr>'  # 狭い画面だけ：「見る」を店名の下に
             for c, o in sorted(by_total.items()))
+        old_new = "".join(_old_model_html(cat, cur, f, fid, "../") for f in cat["items"]
+                          if f.get("old_model") and fid in (f["id"], f["old_model"]["id"]))
         by_amount = "" if _single(cat) else f"""<h2>買う量ごとの最安</h2>
 <div class="tablewrap"><table class="list allo"><thead><tr><th>量</th><th>価格</th><th>{pl}あたり</th><th>ショップ</th><th class="pc"></th></tr></thead><tbody>{rows_total}</tbody></table></div>
 """
@@ -1457,7 +1497,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         body = f"""<div class="caphead">{pic(img, 120, alt=fl["name"])}<h1>{tx["item_h1"].format(name=e(fl["name"]))}</h1></div>
 <p>{_intro(tx["item_intro"], cat, fl, packs, pk)}</p>
 {recallm.item_box([s["jan"] for s in fl["skus"]], "../../")}{alc_top}{answer}
-{amz}
+{old_new}{amz}
 {versus}
 {by_amount}{f"<h2>{pl}あたりの最安値の推移</h2>{chr(10)}<figure class='diagram'>{_chart_pair(chart_svg, hist, 220)}</figure>{chr(10)}" if len(hist) >= 2 else ""}<h2>すべての出品（{pl}あたりが安い順）</h2>
 <div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th><th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th><th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
@@ -1524,6 +1564,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                      + (f"<th>純正品との差<br>（1{pk}で買う最安どうし）</th>" if cat.get("compatible") else "")
                      + ("" if _single(cat) else "<th>少量で買う最安</th>") + '<th>出品数</th></tr></thead>'
                      f'<tbody>{rows}</tbody></table></div>'
+                     + "".join(_old_model_html(cat, cur, f, "", "") for f in cat["items"] if f["group"] == g["id"])
                      + (f'<p class="muted small">{g["note"]}</p>' if g.get("note") and g["note"] not in shared_notes else "") + '</section>')
     points = "\n".join(f"<li>{p}</li>" for p in tx["hub_points"])
     fig = FIGURES[cat["hub_figure"]]() if cat.get("hub_figure") else ""
