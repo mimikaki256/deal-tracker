@@ -411,7 +411,7 @@ def build(con, conf, today: str, updated: str) -> int:
     deal_rows = con.execute(
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
-    write("deals/index.html", page(conf, "値下がり・最安値の履歴", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1), 1,
+    write("deals/index.html", page(conf, "値下がり・最安値の履歴（SSD・microSDなどのガジェット）", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1), 1,
                                    "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
@@ -713,7 +713,7 @@ def build(con, conf, today: str, updated: str) -> int:
                        + '</ul>' if others else "")
                     + f'<p class="small"><a href="../index.html">{e(g["name"])}をすべて見る ›</a></p>')
             write(f"{g['id']}/{s['id']}/index.html",
-                  page(conf, f"{tname}の価格比較・最安値（{_fit_names(names, 22)}）" if tname else f"{s['name']}の価格比較・最安値（{g['name']}）", body, 2, desc, updated,
+                  page(conf, f"{what}の価格比較・最安値（{_fit_names(names, 22)}）", body, 2, desc, updated,
                        [group_crumb(conf, g["id"]), (s["name"], f"{g['id']}/{s['id']}/")]))
             out.append(f"{g['id']}/{s['id']}/")
             out += sub_pages(g, s)
@@ -2090,6 +2090,7 @@ _SUB_KW = {"g-pet-dental": "ペット 歯みがき", "g-pet-care": "ペット �
 # 中分類だけのキー（pet）は中分類ページの呼び方。「ペットの価格比較」だと動物の値段に見えるため
 _SUB_TITLE = {"pet": "ペット用品・フード", "home-deo": "制汗剤・あせワキパット・ボディシート・日焼け止め",
               "pet-care": "ペット用シャンプー・お手入れ用品", "pet-dental": "犬・猫の歯みがき・お口のケア", "home-clean": "掃除用品",
+              "pet-treat": "犬・猫のおやつ・ちゅ～る", "parts-shaver": "シェーバーの替刃・洗浄剤・本体",
               "home-drain": "パイプ洗浄剤・ぬめり取り・キッチン用洗剤", "parts-kashitsu": "加湿器・空気清浄機のフィルター・消耗品"}
 
 
