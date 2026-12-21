@@ -1,0 +1,399 @@
+{
+ "id": "tfal-kettle",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "tfal-kettle",
+ "about_label": "電気ケトルの本体（ティファール）",
+ "about_unit_note": "電気ケトルの本体は1台あたり",
+ "nav_label": "電気ケトル（ティファール）",
+ "hub_name": "電気ケトル（ティファール）",
+ "card_title": "電気ケトルの本体（ティファール）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  2600,
+  25000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "ティファール 電気ケトル",
+ "amazon_hub_label": "Amazonでティファールの電気ケトルを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ふたのみ",
+  "フタのみ",
+  "電源プレートのみ",
+  "部品",
+  "2台",
+  "選べる2",
+  "洗浄剤セット",
+  "2個セット"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "ティファール {name} の最安値",
+  "item_intro": "ティファールの「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "ティファール {name} 最安値・価格比較",
+  "item_desc": "ティファールの「{name}」の最安値を比較。今日は1台{per}円から。色違いのある型は色もまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・容量はティファール公式サイトの各製品ページで2026年12月22日に確認し、JANコードは販売ページの型番・色とJANの表記の多数一致で確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。大きさや温度調節の違いは<a href=\"../index.html\">型ごとの比較表</a>にあります。洗浄剤の値段は<a href=\"../../kettle-senjochu/index.html\">電気ケトル用洗浄剤の最安値</a>にあります。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "ティファールの電気ケトルの最安値比較（1台の価格）",
+  "hub_intro": "ティファールの電気ケトル10種類を、型ごとに<b>1台の価格</b>で比べています。仕様は公式の数字です（2026年12月22日確認。消費電力はどれも1,250W）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型（公式の仕様）</th><th>容量</th><th>幅×奥行×高さ</th><th>質量（本体のみ）</th><th>温度調節</th><th>保温</th><th>給湯ロックボタン</th><th>ほか</th></tr></thead><tbody><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/aprecia-lock-7211419314/\" target=\"_blank\" rel=\"noopener\">アプレシア ロック</a><br>KO6401JP ほか</td><td>0.8L</td><td>約22×15×20cm</td><td>約770g</td><td>―</td><td>―</td><td>あり</td><td>省スチーム設計</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/aprecia-lock-control-7211419697/\" target=\"_blank\" rel=\"noopener\">アプレシア ロック コントロール</a><br>KO8601J0・KO8608J0</td><td>0.8L</td><td>約22×22×21cm</td><td>約790g</td><td>あり</td><td>あり</td><td>あり</td><td>省スチーム設計</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/display-lock-control-7211419089/\" target=\"_blank\" rel=\"noopener\">ディスプレイ ロック コントロール</a><br>KO8568JP</td><td>0.8L</td><td>約21×16.2×22.5cm</td><td>約1,100g</td><td>あり</td><td>あり</td><td>あり</td><td>二重構造</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/cafe-lock-7211419337/\" target=\"_blank\" rel=\"noopener\">カフェ ロック</a><br>KO9218JP</td><td>0.8L</td><td>約29×15×21cm</td><td>約750g</td><td>―</td><td>―</td><td>なし</td><td>ステンレス製内容器</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/cafe-lock-control-7211419487/\" target=\"_blank\" rel=\"noopener\">カフェ ロック コントロール</a><br>KO9208JP・KO9201JP</td><td>0.8L</td><td>約29×22×22cm</td><td>約760g</td><td>あり</td><td>あり</td><td>なし</td><td>ステンレス製内容器</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/delfini-lock-7211420239/\" target=\"_blank\" rel=\"noopener\">デルフィニ ロック</a><br>KO1648J0・KO1641J0・KO164AJ0</td><td>1.0L</td><td>約23×16×19cm</td><td>約740g</td><td>―</td><td>―</td><td>あり</td><td>省スチーム設計</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/justine-7211005923/\" target=\"_blank\" rel=\"noopener\">ジャスティン</a><br>KO5J1BJ0</td><td>1.0L</td><td>約25×16×23cm</td><td>約895g</td><td>―</td><td>―</td><td>あり</td><td>省スチーム設計</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/justine-7211420123/\" target=\"_blank\" rel=\"noopener\">ジャスティン</a><br>KO5J01J0 ほか</td><td>1.2L</td><td>約25×16×23cm</td><td>約895g</td><td>―</td><td>―</td><td>あり</td><td>省スチーム設計</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/justine-control-7211005715/\" target=\"_blank\" rel=\"noopener\">ジャスティン コントロール</a><br>KO5T08J0・KO5T0AJ0</td><td>1.2L</td><td>約25×21×24cm</td><td>約850g</td><td>あり</td><td>あり</td><td>あり</td><td>省スチーム設計</td></tr><tr><td><a href=\"https://www.t-fal.co.jp/kettle/products/theiere-lock-control-7211419119/\" target=\"_blank\" rel=\"noopener\">テイエール ロック コントロール</a><br>BJ8158JP</td><td>1.5L</td><td>約23.3×17.3×26.6cm</td><td>約1,150g</td><td>あり</td><td>あり</td><td>あり</td><td>―</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "温度調節と保温があるのは、名前に「コントロール」が付く5種類です。",
+   "どの型も、倒れてもお湯がこぼれにくいフタです。カフェ ロックとカフェ ロック コントロールには、給湯ロックボタンはありません（公式の仕様表）。倒れたときにお湯が少しこぼれることはあると、公式に注意書きがあります。",
+   "「省スチーム設計」は、沸騰したときに注ぎ口から蒸気が出にくい構造です。蒸気が出ないわけではないと公式にあります。",
+   "テイエール ロック コントロールは、名前は1.5Lですが、公式の仕様表の容量は1,620mLです。",
+   "電源プレートの無償交換が、2021年10月〜2024年7月に製造された電気ケトルの一部で行われています（<a href=\"https://www.t-fal.co.jp/news/250916-1/\" target=\"_blank\" rel=\"noopener\">公式のお知らせ</a>、2025年9月16日）。公式の対象製品一覧表に、このページの型番は載っていません（2026年12月22日確認）。",
+   "電源コードの長さは、公式の仕様表では約1.1mです。0.8Lの型とテイエールは、2026年12月の仕様変更で1.3mから順次切り替わっているため、古い仕様の品が届くことがあります。",
+   "値段は送料・ポイントを含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・容量・大きさはティファール公式サイトの各製品ページで2026年12月22日に確認し、JANコードは販売ページの型番・色とJANの表記の多数一致で確認しています。公式の製品一覧にある型のうち、Yahoo!ショッピングの出品が3件に満たない型は載せていません。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "ティファール 電気ケトルの最安値比較｜容量・温度調節・大きさの違いも",
+  "hub_desc": "ティファールの電気ケトル（アプレシア ロック・ジャスティン・カフェ ロック・デルフィニ ロックなど10種類）の最安値を比較。容量・大きさ・温度調節や保温の違いも表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "small",
+   "label": "電気ケトル 0.8L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "large",
+   "label": "電気ケトル 1.0〜1.5L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "aprecia-lock",
+   "name": "アプレシア ロック 0.8L",
+   "amazon_name": "ティファール 電気ケトル アプレシア ロック 0.8L",
+   "group": "small",
+   "must": [
+    "KO640"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "3045387293147",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387293154",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387293130",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    2600,
+    10500
+   ]
+  },
+  {
+   "id": "aprecia-lock-control",
+   "name": "アプレシア ロック コントロール 0.8L",
+   "amazon_name": "ティファール 電気ケトル アプレシア ロック コントロール 0.8L",
+   "group": "small",
+   "must": [
+    "KO860"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "3045387296964",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387296971",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    5200,
+    21000
+   ]
+  },
+  {
+   "id": "display-lock-control",
+   "name": "ディスプレイ ロック コントロール 0.8L",
+   "amazon_name": "ティファール 電気ケトル ディスプレイ ロック コントロール 0.8L",
+   "group": "small",
+   "must": [
+    "KO8568"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "3045387290894",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    22000
+   ]
+  },
+  {
+   "id": "cafe-lock",
+   "name": "カフェ ロック 0.8L",
+   "amazon_name": "ティファール 電気ケトル カフェ ロック 0.8L",
+   "group": "small",
+   "must": [
+    "KO921"
+   ],
+   "not": [
+    "KO920"
+   ],
+   "skus": [
+    {
+     "jan": "3045387293376",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    5500,
+    20000
+   ]
+  },
+  {
+   "id": "cafe-lock-control",
+   "name": "カフェ ロック コントロール 0.8L",
+   "amazon_name": "ティファール 電気ケトル カフェ ロック コントロール 0.8L",
+   "group": "small",
+   "must": [
+    "KO920"
+   ],
+   "not": [
+    "KO921"
+   ],
+   "skus": [
+    {
+     "jan": "3045387294878",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387220006",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    6500,
+    25000
+   ]
+  },
+  {
+   "id": "delfini-lock-10",
+   "name": "デルフィニ ロック 1.0L",
+   "amazon_name": "ティファール 電気ケトル デルフィニ ロック 1.0L",
+   "group": "large",
+   "must": [
+    "KO164"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "3045387211806",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387211790",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387211783",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    3200,
+    11000
+   ]
+  },
+  {
+   "id": "justine-10",
+   "name": "ジャスティン 1.0L",
+   "amazon_name": "ティファール 電気ケトル ジャスティン 1.0L",
+   "group": "large",
+   "must": [
+    "KO5J1"
+   ],
+   "not": [
+    "KO5J0"
+   ],
+   "skus": [
+    {
+     "jan": "3045387212520",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    3300,
+    11500
+   ]
+  },
+  {
+   "id": "justine-12",
+   "name": "ジャスティン 1.2L",
+   "amazon_name": "ティファール 電気ケトル ジャスティン 1.2L",
+   "group": "large",
+   "must": [
+    "KO5J0"
+   ],
+   "not": [
+    "KO5J1"
+   ],
+   "skus": [
+    {
+     "jan": "3045387211233",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387211240",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387211264",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3016667201251",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    3600,
+    13000
+   ]
+  },
+  {
+   "id": "justine-control-12",
+   "name": "ジャスティン コントロール 1.2L",
+   "amazon_name": "ティファール 電気ケトル ジャスティン コントロール 1.2L",
+   "group": "large",
+   "must": [
+    "KO5T0"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "3045387212223",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "3045387212247",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    7000,
+    22000
+   ]
+  },
+  {
+   "id": "theiere-lock-control",
+   "name": "テイエール ロック コントロール 1.5L",
+   "amazon_name": "ティファール 電気ケトル テイエール ロック コントロール 1.5L",
+   "group": "large",
+   "must": [
+    "BJ8158"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "3045387291198",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    7000,
+    24000
+   ]
+  }
+ ]
+}
