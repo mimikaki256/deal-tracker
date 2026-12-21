@@ -11,6 +11,7 @@
 - まとめ役：(1) config のまとまりに 2 カタログ（shaver、deo に「あせワキパット」の形）、シェーバー本体の表の「枚刃」を折り返さない。(2) 1台ずつ買うカタログの見出しを「型番ごとのきょうの最安」に。
 - 気づいたこと：C:\tools\deal-tracker\data\prices.db の中身は 2026-12-11 の 4 カタログ分だけ（ファイルの日時は 12/20）。作業担当には、始める前に `gh release download data --pattern prices.db` の写しを渡す。
 - 確認：取り込み後に担当1 の DB の写しで生成（商品ページ 931、12:48 完了）。変わったページ 32 件から出る内部リンクは切れ 0。127.0.0.1:8765 で 22 ページを 375px と 1280px で調べ、横のはみ出し 0。画面は /shaver-body/・/doltz-body/ew-dt73/（375px）、/shaver-body/es-p330u/・/asewaki-pad/・/daily/home/deo/（1280px）を見た。/daily/home/deo/ の title は「あせワキパット」が加わって 54 字に伸びた（次回、括弧の繰り返しと一緒に直す）。衝突の印 0。site_check links の全件は流していない
+- 本番確認（13:18、run 50723773238 成功）：/shaver-body/（466 件）・/asewaki-pad/（394 件）と商品ページが 200、/shaver-blade/・/kaden/parts/shaver/・/daily/home/deo/ からリンク。まとまり 5 ページ・/taiou/・比較 6 件の title、/water-filter/taiou/ の description 120 字、/doltz-body/・DT88・DT73 の旧型との差、「型番ごとのきょうの最安」、リコール 3 件の表（list rdet と CSS）を確認。**未反映**：/sawaday-plus/ は 08:43 取得の 228 件のまま（個数の読み取りは次の取り直しから）、/sawaday-car-clip/ も 05:47 取得の 329 件のままで「クリツプ」6 件は未確認。取得は 449/449 JAN・429 は 0 回・最も古い価格は 11.1 時間前。
 - **ユーザーへの確認（小物家電の置き場所。10:14 の回から）**：案A＝タブを 7 つにする／案B＝「家電の消耗品」を「家電」にして中を 2 つに分ける（まとめ役の案は B）。見本は docs/mock/kogata-20261221/mock-375.png。決まるまで /shaver-body/ は「シェーバー」に入れ、上のタブには出さない。
 - 次にやること：充実度＝ラムダッシュ本体の追加（ES-L650U・P550U・P650U・L362D・L382W・LVHX・PV6A。出品数は未確認）、枚数の表記が無い「N個セット」を品番ごとに読めるようにする（入り数が 2 種類以上のカタログ。あせワキパットの除外 24 件）。SEO＝/daily/pet/ の title「ペットの価格比較」が動物の値段に見える、括弧が名前の繰り返しの title 5 件（closet・hand・oral・cooking・deo）、description の重複 9 組（リコール 7・/recall/food/ のページ送り・共通の紹介文）。満足度＝シェーバー本体の仕様表を 375px で読みやすく。
 
