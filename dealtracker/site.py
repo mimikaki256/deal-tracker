@@ -347,11 +347,15 @@ def build(con, conf, today: str, updated: str) -> int:
         if x["it"]["item_code"] not in hidden:
             models.setdefault(same_item_key(x["it"]), []).append(x)
     for x in enriched:
+        x["rows"] = dbm.history(con, x["it"]["item_code"],
+                                (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d"))
+        x["thin"] = len(x["rows"]) < THIN_DAYS or x["it"]["item_code"] in hidden  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
+        x["rel"] = _same_model_html(x, models) + (_peers_html(x, peers) or _near_size_html(x, enriched))
+    close = _few_linked(enriched)
+    for x in enriched:
         it, cat = x["it"], x["cat"]
-        rows = dbm.history(con, it["item_code"],
-                           (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d"))
+        rows = x["rows"]
         st = price_stats(con, it["item_code"], today, 90, include_today=True)
-        x["thin"] = len(rows) < THIN_DAYS or it["item_code"] in hidden  # 記録が少ない商品ページは、データがたまるまで検索結果に出さない（サイトマップからも外す）
         vlabel, vcls = x["verdict"]
         specs = [({"w": "出力（商品名より）", "disc": "容量×枚数（商品名より）", "cell": "容量×本数（商品名より）"}.get(cat["metric"], "容量"), capacity_label(it["capacity_gb"], it["mah"], cat["metric"]))]
         if it["speed"]:
@@ -387,7 +391,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <table class="spec">{spec_html}</table>
 <p class="muted small">商品名: {e(it['name'])}</p>
 <p class="muted small">※ スペックは商品名から自動抽出したものです。正確な仕様は販売ページでご確認ください。</p>
-{_same_model_html(x, models)}{_peers_html(x, peers) or _near_size_html(x, enriched)}
+{x["rel"]}{_close_html(x, close.get(it["item_code"], []))}
 </article>"""
         write(f"item/{slug(it['item_code'])}/index.html",
               page(conf, titles[it["item_code"]] + " 最安値・価格推移", body, 2,
@@ -621,6 +625,16 @@ def build(con, conf, today: str, updated: str) -> int:
         lis = "".join(f'<li><a href="{pre}{cgs[i]["dir"]}/index.html">{e(cgs[i]["hub_name"])}</a></li>' for i in (sub.get("also") or {}).get("ids", []) if i in cgs)
         return f'<h2>{e(sub["also"]["name"])}</h2><ul class="mxs">{lis}</ul>' if lis else ""
 
+    def single_links(got, pre, shown):
+        """商品が 1 つだけのシリーズは一覧を開いても 1 つしか無いので、商品ページへ直接のリンクも出す（shown＝上の「安い順」に出ている物は除く）"""
+        xs = [(o, caps_by_id[o["id"]][0]) for k, o in got if k == "cg" and len(caps_by_id[o["id"]]) == 1]
+        xs = [(o, sm) for o, sm in xs if f'{pre}{o["dir"]}/{sm["fl"]["id"]}/index.html' not in shown]
+        if not xs:
+            return ""
+        return ('<h3>商品が1つだけのシリーズ（商品ページへ）</h3><ul class="mxs sibs peers">'
+                + "".join(f'<li><a href="{pre}{o["dir"]}/{sm["fl"]["id"]}/index.html">{e(sm["fl"]["name"])}'
+                          f'<span>1{e(sm["pk"])}で買う最安 {_pc(sm["box"]["per_unit"])}円/{e(o["price_unit"])}</span></a></li>' for o, sm in xs) + '</ul>')
+
     def sub_pages(g, s):
         """まとまりごとのページ（/<大分類>/<中分類>/<まとまり>/）。形のボタン → 安い順 → ブランドから選ぶ。作ったページのパスを返す"""
         out, pre, subs = [], "../../../", sec_subs(g, s)
@@ -642,7 +656,8 @@ def build(con, conf, today: str, updated: str) -> int:
                 panes += (f'<section class="pane" id="f-{e(f["id"])}">' + (f'<h2>{e(f["name"])}</h2>' if len(forms) > 1 else "")
                           + (f'<p class="small fnote">{e(f["note"])}</p>' if f.get("note") else "")
                           + (f'<p class="muted small">ブランド・シリーズごとに、1個（1箱・1袋など）で買うときにいちばん安い1つを、安い順に{"5つまで" if f["xs"] else ""}並べています。</p>{fl}' if fl else "")
-                          + (f'<h3>ブランドから選ぶ</h3><div class="clist">{sub_cards(f["got"], pre)}</div>' if f["got"] else "") + '</section>')
+                          + (f'<h3>ブランドから選ぶ</h3><div class="clist">{sub_cards(f["got"], pre)}</div>' if f["got"] else "")
+                          + single_links(f["got"], pre, fl) + '</section>')
             chips = ('<nav class="fchips" aria-label="形で分ける">' + "".join(f'<a href="#f-{e(f["id"])}">{e(f["name"])}</a>' for f in forms) + '</nav>'
                      if len(forms) > 1 else "")
             n = sum(len(caps_by_id[o["id"]]) for k, o in lst if k == "cg")
@@ -1573,6 +1588,41 @@ def _near_size_html(x, enriched) -> str:
                       f'<span>{e(capacity_label(p["it"]["capacity_gb"], p["it"]["mah"], cat["metric"]))}・{yen(p["it"]["last_price"])}・{unit_fmt(p["up"])}{e(cat["unit_label"])}</span></a></li>'
                       for p in sorted(xs[:6], key=lambda p: (_size(cat, p["it"]), p["up"])))
             + f'</ul><p class="small"><a href="../../{up}index.html">{e(name)}をすべて比べる ›</a></p>')
+
+
+def _few_linked(enriched) -> dict:
+    """検索に出る商品ページからのリンクが 1 本以下の商品を、どの商品のページに足すか（item_code → 足す商品）。
+    足す先は、同じ種類で容量が近い（4 倍・4 分の 1 まで）、検索に出る商品 2 つ（容量が同じくらいなら単価の近い順）"""
+    shown = [x for x in enriched if not x["thin"]]
+    to = {x["it"]["item_code"]: set(re.findall(r'href="\.\./([^/"]+)/index\.html"', x["rel"])) for x in shown}
+    n: dict = {}
+    for v in to.values():
+        for s in v:
+            n[s] = n.get(s, 0) + 1
+    out: dict = {}
+    for x in shown:
+        code, cat = x["it"]["item_code"], x["cat"]
+        mine, key = slug(code), same_item_key(x["it"])
+        if n.get(mine, 0) > 1 or not x["up"] or not _size(cat, x["it"]):
+            continue
+        far = lambda p: abs(math.log2(_size(cat, p["it"]) / _size(cat, x["it"])))
+        pool = [p for p in shown if p["cat"] is cat and p["kind"] == x["kind"] and p["up"] and _size(cat, p["it"]) and far(p) <= 2
+                and same_item_key(p["it"]) != key and mine not in to[p["it"]["item_code"]]]
+        for p in sorted(pool, key=lambda p: (round(far(p), 2), abs(math.log2(p["up"] / x["up"])), p["it"]["item_code"]))[:2]:
+            out.setdefault(p["it"]["item_code"], []).append(x)
+    return out
+
+
+def _close_html(x, xs: list) -> str:
+    """商品ページの下に出す、容量の近い商品（_few_linked が選んだもの。単価は離れていることもあるので、見出しでは近いと書かない）"""
+    if not xs:
+        return ""
+    cat = x["cat"]
+    kind = next((c for c in cat.get("kinds", []) if c["id"] == x["kind"]), None)
+    return (f'<h2>{e(_dim(cat))}が近い、ほかの{e(kind["name"] if kind else cat["name"])}</h2><ul class="mxs sibs peers">'
+            + "".join(f'<li><a href="../{slug(p["it"]["item_code"])}/index.html">{e(cut_name(p["it"]["name"], 44))}'
+                      f'<span>{e(capacity_label(p["it"]["capacity_gb"], p["it"]["mah"], cat["metric"]))}・{yen(p["it"]["last_price"])}・{unit_fmt(p["up"])}{e(cat["unit_label"])}</span></a></li>'
+                      for p in sorted(xs, key=lambda p: p["up"])) + '</ul>')
 
 
 def _md(day: str) -> str:
