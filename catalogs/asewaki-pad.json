@@ -119,6 +119,10 @@
         "メンズ"
       ],
       "sets_are_packs": true,
+      "jan_packs": [
+        "徳用",
+        "20組"
+      ],
       "skus": [
         {
           "jan": "4987072026335",
@@ -141,6 +145,10 @@
         "メンズ"
       ],
       "sets_are_packs": true,
+      "jan_packs": [
+        "徳用",
+        "20組"
+      ],
       "skus": [
         {
           "jan": "4987072026328",
@@ -163,6 +171,9 @@
         "メンズ"
       ],
       "sets_are_packs": true,
+      "jan_packs": [
+        "10組"
+      ],
       "skus": [
         {
           "jan": "4987072026281",
@@ -185,6 +196,9 @@
         "メンズ"
       ],
       "sets_are_packs": true,
+      "jan_packs": [
+        "10組"
+      ],
       "skus": [
         {
           "jan": "4987072026298",
@@ -206,6 +220,9 @@
         "ブラック"
       ],
       "sets_are_packs": true,
+      "jan_packs": [
+        "10組"
+      ],
       "skus": [
         {
           "jan": "4987072029527",

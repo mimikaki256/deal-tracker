@@ -19,6 +19,8 @@ catalogs/<id>.json の主な項目
   old_model＝メーカーが旧型（従来品など）と書いている商品との組。新型の側に {id＝旧型の商品 id, source＝そう書いてある公式ページの URL,
   note＝一緒に出す事実（発売時期など。省略可）} を書くと、今日の価格の差を一覧と両方の商品ページに出す（_old_model_html）,
   sets_are_packs＝1個入りしか無い品番で「N個セット」を N 箱のまとめ売りと読む,
+  jan_packs＝入り数が 2 種類以上あるカタログで、入り数の表記が無い「徳用×5個」「4個セット…10組」を N 箱のまとめ売りと読む品番に書く。
+  値は、その入り数の品だとわかる語のリスト（例：40枚入りなら ["徳用", "20組"]）。どれかが商品名にあり、個数の表記が 1 通りのときだけ読む（_jan_packs）,
   name_strip（カタログ）＝正規化済みの商品名から判定の前に取り除く正規表現のリスト（店が後ろに並べる検索用の語。数量の表記を含まないものだけ）,
   one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
   unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
@@ -368,6 +370,18 @@ def _search_tail_cut(n: str, cat: dict, group: dict, flavor: dict) -> str:
     return head
 
 
+def _jan_packs(n: str, cat: dict, flavor: dict, boxes: int) -> bool:
+    """入り数の表記が無いまとめ売りを、JAN の品番の入り数 × boxes と読んでよいか（商品に jan_packs があるときだけ）。
+    入り数の品だとわかる語（「徳用」「20組」など）があり、入り数らしい表記（「20枚」）がどこにも無く、
+    個数の表記が boxes の 1 通りだけのとき。「1個…3個」「3個×2セット」のように数が 2 通り以上あるものは読まない（単価が安く出る誤りを防ぐ）"""
+    if not any(_norm(w) in n for w in flavor.get("jan_packs", [])):
+        return False
+    n = LIMIT_RE.sub(" ", n)
+    if re.search(r"\d\s*" + re.escape(cat["count_word"]), n):
+        return False
+    return {int(x) for x in re.findall(r"(\d+)(?:入り?)?(?:個|コ|箱|袋|パック|点|セット|ケース)", n)} == {boxes}
+
+
 def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None = None,
                 why: list | None = None) -> dict | None:
     """出品1件をカタログの品番に当てる。合わなければ None。why（リスト）を渡すと、除外の理由を1つ追加する
@@ -428,7 +442,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         if not stated & {caps, cups, caps * boxes, round(cups * boxes, 3)} - {1, boxes}:
             # 入り数＝箱数（「6本入×6個」）のときは、箱数の表記の部分を取り除いた商品名に入り数が書かれていればよい
             rest = {float(m.group(1)) for m in re.finditer(qty_re, _box_match(n, cat.get("pack_regex"))[1])}
-            if boxes not in {caps, cups} or not rest & {caps, cups} - {1}:
+            if (boxes not in {caps, cups} or not rest & {caps, cups} - {1}) and not _jan_packs(n, cat, flavor, boxes):
                 return no("まとめ売りで1パックの数量の表記なし")
     price = int(raw.get("price") or 0)
     if price <= 0:
