@@ -621,10 +621,13 @@ def build(con, conf, today: str, updated: str) -> int:
             chips = ('<nav class="fchips" aria-label="形で分ける">' + "".join(f'<a href="#f-{e(f["id"])}">{e(f["name"])}</a>' for f in forms) + '</nav>'
                      if len(forms) > 1 else "")
             n = sum(len(caps_by_id[o["id"]]) for k, o in lst if k == "cg")
-            kinds = "・".join(f["name"] for f in forms if f["id"] != "other")
+            kinds = all_kinds = "・".join(f["name"] for f in forms if f["id"] != "other")
             lead = (f"{len(lst)}シリーズ・{n}商品を、"
                     + ("ブランドをまたいで単位あたりの値段が安い順に比べられます。" if ranked else "シリーズごとに単位あたりの値段で比べられます。"))
             daily_ = "価格は毎日記録しています。"
+            # 括弧の中の種類が全部、名前にも書いてあるときは括弧を付けない（「ハンドソープ・手指の消毒液…（ハンドソープ・手指の消毒液）」になるため）
+            if all(f["name"] in tname for f in forms if f["id"] != "other"):
+                kinds = ""
             fk = _fit_names(kinds.split("・"), DESC_MAX - len(f"{tname}（）の{lead}{daily_}")) if len(forms) > 1 and kinds else ""
             what = f'{tname}{f"（{fk}）" if fk else ""}の{lead}{daily_}'
             heads_ = {h["slug"]: h for k, o in lst for h in _guides_for(heads, o.get("dir") or o["id"])}
@@ -647,7 +650,7 @@ def build(con, conf, today: str, updated: str) -> int:
                               if len(t := f"{nm} 最安値｜{len(lst)}シリーズの{u}価格を毎日比較") <= 40), title)
             write(f"{path}index.html", page(conf, title, body, 3, what, updated,
                                             [*group_trail(conf, {"group": g["id"], "section": s["id"]}), (name, path)]))
-            sub_pages_made.append((name, path, s["name"], f'{sub["name"]} {sub.get("short", "")} {kinds}'))
+            sub_pages_made.append((name, path, s["name"], f'{sub["name"]} {sub.get("short", "")} {all_kinds}'))
             out.append(path)
         return out
 
@@ -693,7 +696,8 @@ def build(con, conf, today: str, updated: str) -> int:
             n = sum(len(caps_by_id[c["id"]]) for c in items if c["id"] in caps_by_id)
             count += f"・{n}商品" if n else ""
             units = _main_units(items, 3)
-            what = s["name"] if "・" in g["name"] else f'{g["name"]}の{s["name"]}'  # 「日用品・食品・ペットのうち日用品」とは書かない
+            tname = _SUB_TITLE.get(s["id"])
+            what = tname or s["name"] if "・" in g["name"] else f'{g["name"]}の{s["name"]}'  # 「日用品・食品・ペットのうち日用品」とは書かない
             rest = f'の価格を毎日記録し、{units + "の" if units else ""}値段で比較します。'
             got = _fit_names(names, DESC_MAX - len(f"{what}（、{count}）{rest}"), "、", any(sb["id"] == "other" for sb, _ in subs[1:]))
             desc = f'{what}（{got}{"" if got.endswith("など") or not got else "の"}{count}）{rest}'
@@ -709,7 +713,7 @@ def build(con, conf, today: str, updated: str) -> int:
                        + '</ul>' if others else "")
                     + f'<p class="small"><a href="../index.html">{e(g["name"])}をすべて見る ›</a></p>')
             write(f"{g['id']}/{s['id']}/index.html",
-                  page(conf, f"{s['name']}の価格比較・最安値（{g['name']}）", body, 2, desc, updated,
+                  page(conf, f"{tname}の価格比較・最安値（{_fit_names(names, 22)}）" if tname else f"{s['name']}の価格比較・最安値（{g['name']}）", body, 2, desc, updated,
                        [group_crumb(conf, g["id"]), (s["name"], f"{g['id']}/{s['id']}/")]))
             out.append(f"{g['id']}/{s['id']}/")
             out += sub_pages(g, s)
@@ -2082,8 +2086,10 @@ _SUB_KW = {"g-pet-dental": "ペット 歯みがき", "g-pet-care": "ペット �
 
 
 # まとまりのページの title・description での呼び方。サイトの中では上の分類（ペットなど）と並ぶのでわかるが、検索結果に
-# 1 行だけ出ると何のページかわからない名前だけを書く（中分類-まとまり → 呼び方。見出し・パンくず・目次は config の名前のまま）
-_SUB_TITLE = {"pet-care": "ペット用シャンプー・お手入れ用品", "pet-dental": "犬・猫の歯みがき・お口のケア", "home-clean": "掃除用品",
+# 1 行だけ出ると何のページかわからない名前だけを書く（中分類-まとまり → 呼び方。見出し・パンくず・目次は config の名前のまま）。
+# 中分類だけのキー（pet）は中分類ページの呼び方。「ペットの価格比較」だと動物の値段に見えるため
+_SUB_TITLE = {"pet": "ペット用品・フード", "home-deo": "制汗剤・あせワキパット・ボディシート・日焼け止め",
+              "pet-care": "ペット用シャンプー・お手入れ用品", "pet-dental": "犬・猫の歯みがき・お口のケア", "home-clean": "掃除用品",
               "home-drain": "パイプ洗浄剤・ぬめり取り・キッチン用洗剤", "parts-kashitsu": "加湿器・空気清浄機のフィルター・消耗品"}
 
 
