@@ -196,7 +196,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
 {blocks}
 <h2>対応表</h2><ul class="guidelist">{tables}</ul>
 {finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
         u = model_path(m["body"])
         hidden = sum(1 for _, _, sm in ps if sm) < 2 or m["key"] not in reps
         write(f"{u}index.html",

@@ -1406,6 +1406,13 @@ def _spec_table(text: str) -> str:
     return re.sub(r'<table class="list">.*?</table>', one, text, flags=re.S)
 
 
+def _got(offers: list[dict], updated: str) -> str:
+    """そのページに出している出品の価格を取った日時（例「12/21 12:51」「12/21 05:47〜12/21 07:01」）。
+    updated（サイトを作り直した時刻）は、価格を取った時刻より数時間あとのことがあるので「取得時点」には使わない"""
+    from . import design
+    return design.when([o["last_seen"] for o in offers]).removesuffix(" 時点").removesuffix(" に取得") or updated
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
     from .site import TORI_RE, _tori, changed_on, keep_tori, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
@@ -1545,7 +1552,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th>{"<th>価格</th>" if flat else f'<th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th>'}<th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {amz}
 {sib_html(fid)}
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(_got(offers, updated))}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
               page(conf, _item_title(cat, fl), body, 2,
@@ -1677,7 +1684,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     # 説明文は比べる表の下に置くので、たたまずに見せる（読む人は表を見たあとに読む）
     intro = f'<p>{_spec_table(tx["hub_intro"])}</p>'
     # 「購入・使用していません」はフッターにも同じことが書いてあるので、一覧ページの注記からは外す
-    hub_note = re.sub(r"当サイトは、?商品を実際に購入・使用していません。", "", tx["hub_note"].format(updated=e(updated))).strip()
+    hub_note = re.sub(r"当サイトは、?商品を実際に購入・使用していません。", "", tx["hub_note"].format(updated=e(_got([o for s in summary for o in s["offers"]], updated)))).strip()
     # 見出しの下に、比べている商品数・出品数と送料の扱い（表に出している商品の出品だけを数える）
     shown_ids = {g["id"] for g in shown}
     listed = [s for s in summary if s["fl"]["group"] in shown_ids]
@@ -1751,7 +1758,7 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
 {sections}
 <p><a href="../index.html">{e(cat["hub_name"])}の最安値比較（一覧）へ ›</a></p>
 <p><a href="../../taiou/index.html">ほかの消耗品も、本体の型番から探す ›</a></p>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(_got([o for s in summary for o in s["offers"]], updated))}）。</p>
 {notes}"""
     write(f"{d}/{cp['dir']}/index.html",
           page(conf, cp["title"], body, 2, cp["desc"], updated,

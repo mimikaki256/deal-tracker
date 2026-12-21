@@ -184,7 +184,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </main>
 {band}<footer><div class="wrap">
 <p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a>{f'<a href="{r}recall/index.html">リコール情報</a>' if _SITE.get("recall_on") else ""}<a href="{r}search/index.html">検索</a><a href="{r}menu/index.html">種類からさがす</a></p>
-<p>価格・在庫は取得時点（{e(updated)}）のものです。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
+<p>価格・在庫は取得時点のものです（このページの更新：{e(updated)}）。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
 <p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
@@ -648,7 +648,7 @@ def build(con, conf, today: str, updated: str) -> int:
                     + also_links(sub, pre)
                     + (f'<h2>{e(s["name"])}のほかの種類</h2><ul class="mxs">{others}</ul>' if others else "")
                     + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
-                    + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
+                    + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
             title = f"{tname}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
             if (len(title) < 25 or tname != name) and not title.endswith("）"):  # 短い題名は、何をどの単位で比べるページかが分かる形にする（商品数は日によって変わるので題名には入れない）
                 cgs = [o for k, o in lst if k == "cg"]
@@ -2060,7 +2060,7 @@ def _taiou(conf, catalogs, write, updated) -> int:
 <h2>型番の一覧</h2><p class="small">型番を押すと、使える純正の消耗品と今日の最安が出ます。</p><nav class="subtoc" id="toc" aria-label="型番の頭文字">{heads}</nav>
 <div id="tb">{trs}</div>
 <p class="muted small">※ 対応する本体は、各メーカーの公式の製品情報で確認したものだけを載せています。載っていない本体や、ご不明な点は、各メーカーにお問い合わせください。メーカー純正品だけを載せています（互換品は含みません）。</p>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
     # 検索結果に出る説明は 120 字まで（種類の名前は全部を本文に出している）
     d0, d1 = "お手元の本体の型番から、使えるメーカー純正の消耗品（", f"{len(kinds)}種類）と今日の最安値を探せます。対応する本体はメーカー公式の情報で確認しています。"
     write("taiou/index.html", page(conf, "家電・プリンター・浄水器の型番から純正の消耗品を探す（対応表）", body, 1,
@@ -2313,7 +2313,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
 <li>「まとめ買いの最安」は、同じ{pw}を何{pw}かまとめて売る出品のほうが安いときだけ出しています。{f"1{pw}だけの出品が今日は見つからない商品は、左の列を「―」にして、まとめ売りの最安だけを出しています。" if no_single else ""}</li>"""}
 <li>{x.get("note") or f"{pl}あたりは、本数で割った価格です。送料・ポイントは含みません。電池の性能や持ちの比較ではありません。"}</li></ul></div>
 <h2>シリーズごとのページ</h2><ul class="guidelist">{lists}</ul>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}）。品番と本数は各メーカーの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。</p>"""
         write(f'{x["id"]}/index.html', page(conf, x["title"], body, 1, x["desc"], updated, [*group_trail(conf, x), (x["label"], f'{x["id"]}/')]))
         made.append(x)
     return made
@@ -2383,7 +2383,7 @@ def _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross
 <ul id="sr" class="guidelist"></ul>
 <noscript><p>検索には JavaScript を使います。次の分類のページからたどってください。</p></noscript>
 <h2>分類から探す</h2><ul class="guidelist">{"".join(f'<li><a href="../{g["id"]}/index.html">{e(g["name"])}</a></li>' for g in glist)}<li><a href="../taiou/index.html">本体の型番から消耗品を探す</a></li><li><a href="../guide/index.html">選び方ガイド</a></li></ul>
-<p class="muted small">※ 価格は取得時点（{e(updated)}）のものです。当サイトは、商品を実際に購入・使用していません。</p>
+<p class="muted small">※ 価格は商品ごとの取得時点のものです（このページの更新：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>
 <script>(function(){{var f=document.getElementById("sf"),q=document.getElementById("sq"),n=document.getElementById("sn"),r=document.getElementById("sr"),D=null;f.hidden=false;
 function k(s){{s=(s||"");s=s.normalize?s.normalize("NFKC"):s;s=s.toUpperCase().replace(/[\\u30a1-\\u30f6]/g,function(c){{return String.fromCharCode(c.charCodeAt(0)-96)}});return s.replace(/[\\s\\-‐－ー～〜~・()（）「」]/g,"")}}
 function h(s){{return String(s).replace(/[&<>"]/g,function(c){{return{{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}}[c]}})}}
@@ -2516,7 +2516,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             + (f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
                f'<tbody>{drop_html}</tbody></table></div>' if drops else '<p class="muted">この7日間の値下がり検知はありません。</p>')
             + sections
-            + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(updated)}）。送料・ポイントは含みません。'
+            + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（商品ごとに順に取得。このページの更新：{e(updated)}）。送料・ポイントは含みません。'
               f'Amazonの価格は記録・比較していません。</p>')
     # 表の中の小さな補足（約 1,000 個）は class を「ms」（.muted.small と同じ見た目）に縮める（/ranking/ を軽くする。BACKLOG 0aim）
     body = body.replace('<div class="muted small">', '<div class="ms">')
