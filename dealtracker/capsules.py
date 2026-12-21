@@ -952,6 +952,9 @@ def _item_title(cat: dict, fl: dict) -> str:
     if len(t) > ITEM_TITLE_MAX:
         # 8. 先頭のメーカー名「ユニ・チャーム」を外す（すぐ後ろのブランド名「デオシート」「デオサンド」などは残る）
         t = re.sub(r"^ユニ・チャーム\s+(?=\S)", "", t)
+    if len(t) > ITEM_TITLE_MAX:
+        # 9. 末尾の「・100mLあたり」などを外す（ユーザーの決定、2026-12-20。48 字以内のときは残す）
+        t = re.sub(r"・[^・ ]+あたり(?:の価格)?$", "", t)
     return t
 
 
