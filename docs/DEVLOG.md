@@ -10,7 +10,8 @@
 - 担当3（満足度）：カタログ一覧の「最安の推移」（id="trend"）を 375px で全 429 一覧・グラフ 1,078 枚を点検。はみ出しは 0 だが、幅 680 の図を 323px に縮めていて軸の数字が約 5px で読めなかった。600px 以下では幅 360 で描いた図（chart-sp）に替え、図 323×145px・数字 約 10px に。1280px では従来の 680px の図だけ。
 - まとめ役：config の「部屋・衣類の消臭剤」とスティックの形に /sawaday-plus/（比較ページ stick-hokozai-hikaku には入れていない）。取り込み後に担当1 の DB の写しで生成（商品ページ 928）。127.0.0.1:8765 で /sawaday-plus/・/sawaday-plus/sleep-refill/・/sawaday-car-clip/・/grandeli/kari-beef/・/allwell/indoor-fish/・/196-mutou/・/daily/home/・/bathroman/ が 200、/sawaday-plus/ は 375px で scrollWidth 375、/bathroman/ の推移は chart-sp 327×146px。衝突の印 0。site_check links は時間の都合で流していない（担当2 も途中で止めた）。
 - 次にやること：充実度＝sawaday-plus の「2個セット」「単品N個セット」の読み取り（今は除外）、消臭力の未収録品（DEOX は出品が少ない）。SEO＝カテゴリページの description 120 字超（/daily/home/ 353・/taiou/ 221・/daily/food/ 188・/daily/home/care/ 142・/kaden/parts/ 142・/daily/pet/ 126・/daily/home/kitchen/ 124。config か site.py）、短い title（/daily/food/fukuromen/ 14 字など）、商品ページの description 120 字超 11 件（item_desc か _item_desc）。満足度＝カタログの商品ページの推移グラフと家電・ガジェットの推移グラフにも同じ chart-sp を、375px の無作為 60 ページ点検（URL は担当3 が用意済み）。
-- 本番確認：（公開後に追記）
+- 本番確認（09:16、run 50696062185 成功）：/sawaday-plus/（5商品・228件）と /sleep-refill/ が 200・/daily/home/ からリンク、/grandeli/kari-beef/「700g〜2.7kg」・/allwell/indoor-fish/「0.8kg〜2.5kg」の title、/196-mutou/ の description「350ml・500ml別に」、/bathroman/ に chart-sp と CSS。/sawaday-car-clip/ の「クリツプ」6 件は未反映（表示は 329 件・05:47 取得のまま）で、次の取り直しのあとに確認する。
+- 気づいたこと：この公開の Yahoo 取得で 429「total count of AppID reached the URL's limit count」が 16 回、直前の定期実行（50691030778）でも 17 回出た（65 秒待って続行し、どちらも実行は成功）。
 
 ## 2026-12-21 06:18（JST）
 - 体制：作業担当 3 人（充実度〔担当1〕・SEO〔担当2〕・満足度〔担当3〕）を 06:21 に起動。この回 9 工程（担当1 2・担当2 5・担当3 1・まとめ役 1〔config〕）。カタログ 428 → 429（+1）、JAN 4,354 → 4,360（+6）。Yahoo は担当1 19 リクエスト（429 なし）。作業担当には本番の最新 DB（Releases、06:19 取得）の写しを渡した。
