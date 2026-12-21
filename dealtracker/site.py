@@ -432,7 +432,7 @@ def build(con, conf, today: str, updated: str) -> int:
                                    "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
-    weekly = _weekly(con, conf, cats, deal_rows, write, updated)
+    weekly = _weekly(con, conf, cats, deal_rows, write, updated, {x["it"]["item_code"] for x in enriched})
     uses = _uses(conf, cats, enriched, write, updated)
     from . import capsules, models, netsuper
     _cross_units(conf, capsules.load_catalogs(conf))
@@ -2000,7 +2000,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
     return out
 
 
-def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
+def _weekly(con, conf, cats, deal_rows, write, updated, paged: set) -> list:
     """週次まとめ（データから機械的に生成。月〜日のISO週ごと）。生成したページの一覧を返す"""
     dates = [r["date"] for r in con.execute("SELECT DISTINCT date FROM daily ORDER BY date")]
     weeks: dict = {}
@@ -2009,6 +2009,11 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
         weeks.setdefault((y, w), []).append(d)
     items = {r["item_code"]: r for r in con.execute("SELECT * FROM items")}
     out = []
+
+    def _wname(it) -> str:  # 今は追跡していない商品はページが無いので、名前だけ出す
+        nm = e(shorten_name(it["name"], 50))
+        return f'<a href="../../item/{slug(it["item_code"])}/index.html">{nm}</a>' if it["item_code"] in paged else nm
+
     for (y, w), ds in sorted(weeks.items()):
         if len(ds) < 2:
             continue
@@ -2055,7 +2060,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated) -> list:
         drops.sort(key=lambda t: t[0])
         if drops:
             trs = "".join(
-                f'<tr><td><a href="../../item/{slug(it["item_code"])}/index.html">{e(shorten_name(it["name"], 50))}</a>'
+                f'<tr><td>{_wname(it)}'
                 f'<div class="muted small">{e(kind_name(cats[it["category"]], it["name"]) or cats[it["category"]]["name"])}</div></td>'
                 f'<td class="num">{yen(p0)}</td><td class="num">{yen(p1)}</td><td class="num"><b class="down">{ch:.1f}%</b></td></tr>'
                 for ch, it, p0, p1 in drops[:8])
