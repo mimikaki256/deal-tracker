@@ -611,9 +611,11 @@ def build(con, conf, today: str, updated: str) -> int:
                      if len(forms) > 1 else "")
             n = sum(len(caps_by_id[o["id"]]) for k, o in lst if k == "cg")
             kinds = "・".join(f["name"] for f in forms if f["id"] != "other")
-            what = (f'{name}{f"（{kinds}）" if len(forms) > 1 and kinds else ""}の{len(lst)}シリーズ・{n}商品を、'
+            lead = (f"{len(lst)}シリーズ・{n}商品を、"
                     + ("ブランドをまたいで単位あたりの値段が安い順に比べられます。" if ranked else "シリーズごとに単位あたりの値段で比べられます。"))
-            lead = f"{len(lst)}シリーズ・{n}商品を、" + what.split("商品を、", 1)[1]
+            daily_ = "価格は毎日記録しています。"
+            fk = _fit_names(kinds.split("・"), DESC_MAX - len(f"{name}（）の{lead}{daily_}")) if len(forms) > 1 and kinds else ""
+            what = f'{name}{f"（{fk}）" if fk else ""}の{lead}{daily_}'
             heads_ = {h["slug"]: h for k, o in lst for h in _guides_for(heads, o.get("dir") or o["id"])}
             others = "".join(f'<li><a href="{pre}{urls[sb["id"]].replace("#", "index.html#") if "#" in urls[sb["id"]] else urls[sb["id"]] + "index.html"}">{e(sb.get("short") or sb["name"])}</a></li>'
                              for sb, _ in subs if sb["id"] != sub["id"])
@@ -626,7 +628,7 @@ def build(con, conf, today: str, updated: str) -> int:
                     + f'<p class="kall"><a href="../index.html">{e(s["name"])}をすべて見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                     + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。単位あたりの値段に、送料・ポイントは含みません。</p>')
             title = f"{name}の最安値{'をブランドで比較' if ranked else 'の一覧'}" + (f"（{kinds}）" if len(forms) > 1 and kinds and len(kinds) <= 24 else "")
-            write(f"{path}index.html", page(conf, title, body, 3, what + "価格は毎日記録しています。", updated,
+            write(f"{path}index.html", page(conf, title, body, 3, what, updated,
                                             [*group_trail(conf, {"group": g["id"], "section": s["id"]}), (name, path)]))
             sub_pages_made.append((name, path, s["name"], f'{sub["name"]} {sub.get("short", "")} {kinds}'))
             out.append(path)
@@ -664,12 +666,20 @@ def build(con, conf, today: str, updated: str) -> int:
         for s, html in parts:
             items = [c for c in g["cats"] if c.get("section") == s["id"]] + \
                     [cg for cg in g["catalogs"] if cg.get("section") == s["id"] and cg["id"] in caps_by_id]
-            names = "・".join(c.get("hub_name") or c["name"] for c in items)
             subs = sec_subs(g, s)
-            if len(subs) > 1:  # まとまりがあるときは、まとまりの名前で短く書く（全商品名を並べると長すぎる）
-                names = "・".join(re.sub(r"（.*?）", "", sb["name"]) for sb, _ in subs) + f"など{len(items)}種類"
-            units = "・".join(dict.fromkeys(cg.get("per_label") or f'1{cg["unit"]}' for cg in items if cg.get("unit")))
-            desc = f'{g["name"]}のうち{s["name"]}（{names}）の価格を{units + "あたりで" if units else ""}比較します。'
+            # まとまりと単位を全部並べると長すぎるので、先頭から 120 字に収まるだけ書いて件数を添える（全部の名前は、すぐ下の目次・一覧に出る）
+            if len(subs) > 1:
+                names = [re.sub(r"（.*?）", "", sb["name"]) for sb, _ in subs if sb["id"] != "other"]
+                count = f"{len(names)}分類・{len(items)}シリーズ"
+            else:
+                names, count = [c.get("hub_name") or c["name"] for c in items], f"{len(items)}シリーズ"
+            n = sum(len(caps_by_id[c["id"]]) for c in items if c["id"] in caps_by_id)
+            count += f"・{n}商品" if n else ""
+            units = _main_units(items, 3)
+            what = s["name"] if "・" in g["name"] else f'{g["name"]}の{s["name"]}'  # 「日用品・食品・ペットのうち日用品」とは書かない
+            rest = f'の価格を毎日記録し、{units + "の" if units else ""}値段で比較します。'
+            got = _fit_names(names, DESC_MAX - len(f"{what}（、{count}）{rest}"), "、", any(sb["id"] == "other" for sb, _ in subs[1:]))
+            desc = f'{what}（{got}{"" if got.endswith("など") or not got else "、"}{count}）{rest}'
             others = [(o, _) for o, _ in parts if o["id"] != s["id"]]
             xs = [x for x in cross if x["group"] == g["id"] and x.get("section") == s["id"]]
             body = (f'<h1>{design.badge(s["id"])}{e(s["name"])}の価格比較</h1><p>{e(desc)}</p>'
@@ -1685,6 +1695,30 @@ def _per1(cat: dict) -> str:
     return u if u[:1].isdigit() else f"1{u}"
 
 
+DESC_MAX = 120  # description の字数の上限（検索結果で切れない長さ）
+
+
+def _fit_names(names: list, room: int, sep: str = "・", more: bool = False) -> str:
+    """description 用：names を先頭から room 字に収まるだけつなぐ（名前の途中では切らない）。
+    入り切らないとき（more のときは常に）、最後に「など」を付ける。1 つも入らなければ空"""
+    for n in range(len(names), 0, -1):
+        s = sep.join(names[:n]) + ("など" if more or n < len(names) else "")
+        if len(s) <= room:
+            return s
+    return ""
+
+
+def _main_units(cgs: list, top: int) -> str:
+    """カタログの単価の単位を、使っているカタログが多い順に top 個まで：「1枚・10mL・1個あたりなど」"""
+    n: dict = {}
+    for cg in cgs:
+        if cg.get("unit"):
+            u = cg.get("per_label") or f'1{cg["unit"]}'
+            n[u] = n.get(u, 0) + 1
+    us = sorted(n, key=lambda u: -n[u])
+    return "・".join(us[:top]) + ("あたりなど" if len(us) > top else "あたり") if us else ""
+
+
 def _dim(cat) -> str:
     """区分の呼び方：SSD などは「容量」、モバイルバッテリー・ポータブル電源は「容量帯」、USB 充電器は「出力帯」、録画用ブルーレイは「1枚の容量」"""
     return {"capacity": "容量", "w": "出力帯", "disc": "1枚の容量", "cell": "1本の容量"}.get(cat["metric"], "容量帯")
@@ -1997,8 +2031,10 @@ def _taiou(conf, catalogs, write, updated) -> int:
 <div id="tb">{trs}</div>
 <p class="muted small">※ 対応する本体は、各メーカーの公式の製品情報で確認したものだけを載せています。載っていない本体や、ご不明な点は、各メーカーにお問い合わせください。メーカー純正品だけを載せています（互換品は含みません）。</p>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(updated)}）。当サイトは、商品を実際に購入・使用していません。</p>"""
+    # 検索結果に出る説明は 120 字まで（種類の名前は全部を本文に出している）
+    d0, d1 = "お手元の本体の型番から、使えるメーカー純正の消耗品（", f"{len(kinds)}種類）と今日の最安値を探せます。対応する本体はメーカー公式の情報で確認しています。"
     write("taiou/index.html", page(conf, "本体の型番から消耗品を探す（純正品の対応表）", body, 1,
-                                   desc + "対応する本体はメーカー公式の情報で確認しています。", updated, [("本体の型番で探す", "taiou/")]))
+                                   d0 + _fit_names(kinds, DESC_MAX - len(d0 + d1), more=True) + d1, updated, [("本体の型番で探す", "taiou/")]))
     return len(rows)
 
 
