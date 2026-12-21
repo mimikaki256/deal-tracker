@@ -339,6 +339,9 @@ CASE_ONLY_RE = re.compile(r"(?:350|500)(?:ML)?(?:缶)?[×X✕*]?([1-9])ケース
 
 # 1本ごとの JAN で、本数を「入数:24」と書く表記。1 本の品の入り数なので、そのまま本数と読む（loose の品だけ）
 LOOSE_COUNT_RE = re.compile(r"(?<!\d)入数[:：](\d{1,3})(?![\d本個缶])")
+# 「200ml×12」「1L x 6」（空白は取り除いて読む）：容量のすぐ後ろの、単位の無い「×N」も本数（loose の品だけ）。
+# 後ろにさらに「×」が続くもの（「350ml×6×4」）は、どれが本数か決まらないので読まない
+VOL_TIMES_RE = re.compile(r"(?<=\d)(ML|L)[×X✕*](\d{1,2})(?![\d.×X✕*]|ML|L|G|本|個|缶|入|P|袋|パック|セット|ケ|CS|箱|ロ)")
 
 
 def _case_only(n: str, per: int) -> int:
@@ -378,6 +381,7 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
         return total if 2 <= total <= 150 else 0
     n = UNIT_NOTE_RE.sub(" ", n)
     n = LOOSE_COUNT_RE.sub(r"\1本", n)
+    n = VOL_TIMES_RE.sub(r"\1×\2本", n)
     unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
     nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
