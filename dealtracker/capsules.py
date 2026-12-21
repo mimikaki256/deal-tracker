@@ -1581,7 +1581,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             amt = f'<b>{yen(o["price"])}</b>（' if flat else f'<b>{_pc(o["per_unit"])}円/{pu}</b>（{o["cups"]}{u}分 {yen(o["price"])}・'
             return f'{amt}{e(o["shop"])}）{(" " + _tori(o["name"])) if _tori(o["name"]) else ""} {ship(o)} {buy(o)}{sub100(fl, o)}'
         by_size = _size_lines(cat, fl, offers, box, pk)
-        answer = (f'<div class="summary answer"><h2>今日の答え</h2><p class="muted small">Yahoo!ショッピングの価格（{e(design.when([o["last_seen"] for o in offers]))}）</p><ul>'
+        note = f'<b style="color:var(--ink)">{e(cat["answer_note"])}</b><br>' if cat.get("answer_note") else ""  # 互換品の「純正品ではありません」など、値段と一緒に見せる注意
+        answer = (f'<div class="summary answer"><h2>今日の答え</h2><p class="muted small">{note}Yahoo!ショッピングの価格（{e(design.when([o["last_seen"] for o in offers]))}）</p><ul>'
                   + (f'<li><b>{"一番安い" if flat else f"1{pk}で買うなら、{pl}あたり一番安い"}</b>：{line(box)}</li>' if one else
                      f'<li><b>{pl}あたり一番安い（{box["boxes"]}{pk}のまとめ買い）</b>：{line(box)}</li><li>1{pk}だけの出品は、今日は見つかりません。</li>')
                   + (f'<li><b>まとめ買い（{bulk["boxes"]}{pk}）なら</b>：{line(bulk)}</li>' if bulk else "")
