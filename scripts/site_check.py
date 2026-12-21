@@ -27,7 +27,7 @@
       --before（例 C:/tools/deal-tracker/site）を付けると、同じページで title・description が変わったものを並べる。
       --tsv で全ページの一覧（種類・パス・字数・title・description）を書き出す
 
-  links（--pages なし）と diff のときは、検索向けの確認（HTML が 1.8MB 以下・canonical・構造化データの書式・title の重なり）もする
+  links（--pages なし）と diff のときは、検索向けの確認（HTML が 1.8MB 以下・canonical・構造化データの書式と中身・title の重なり）もする
 
 終了コード：リンク切れ・お酒のカタログの誤り・検索向けの誤りがあれば 1、無ければ 0。
 """
@@ -192,10 +192,65 @@ def _visible_text(page: str) -> str:
 MAX_HTML = 1_800_000  # Google 検索が読むのは HTML の先頭 2MB まで（圧縮前）。余裕を見て 1.8MB
 
 
+def _ld_errors(site: Path, base_url: str, rel: str, text: str, noindex: set) -> tuple[list, list]:
+    """1 ページの構造化データの中身の誤りと、そのページにある種類（@type）を返す。
+    パンくず：表示の段の名前・リンク先と一致し、最後の段がそのページの正規の URL か。
+    一覧（ItemList）：順位が 1 からの連番・件数が合う・重複なし・リンク先が実在し noindex でない。
+    ほか：サイト内の URL が実在するページの正規の形か、評価・レビューが入っていないか"""
+    errs, types = [], []
+    here = f"{base_url}/" + re.sub(r"index\.html$", "", rel)
+
+    def bad(u: str) -> str:
+        if not u.startswith(f"{base_url}/"):
+            return "サイト外の URL"
+        path = u[len(base_url) + 1:]
+        if "#" in path or "?" in path or path.endswith("index.html"):
+            return "正規の形でない"
+        return "" if (site / path / "index.html" if not path or path.endswith("/") else site / path).is_file() else "ページが無い"
+
+    nav = re.search(r'<nav class="crumb"[^>]*>(.*?)</nav>', text, flags=re.S)
+    crumbs = []
+    for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S):
+        try:
+            d = json.loads(m)
+        except ValueError as x:
+            errs.append(f"/{rel}：構造化データが読めない（{x}）")
+            continue
+        t = d.get("@type", "")
+        types.append(t)
+        if d.get("@context") != "https://schema.org":
+            errs.append(f"/{rel}：{t} の @context が違う")
+        if re.search(r'"(?:aggregateRating|review|ratingValue)"', m):
+            errs.append(f"/{rel}：{t} に評価・レビューがある")
+        if t not in ("BreadcrumbList", "ItemList"):
+            continue
+        els = d.get("itemListElement", [])
+        if [x.get("position") for x in els] != list(range(1, len(els) + 1)) or any(x.get("@type") != "ListItem" or not x.get("name") for x in els):
+            errs.append(f"/{rel}：{t} の順位・名前が正しくない")
+        urls = [x.get("item" if t == "BreadcrumbList" else "url", "") for x in els]
+        errs += [f"/{rel}：{t} の {u} が{w}" for u in urls if (w := bad(u))]
+        if t == "BreadcrumbList":
+            crumbs.append([(x.get("name"), u) for x, u in zip(els, urls)])
+        else:
+            if d.get("numberOfItems") != len(els) or len(set(urls)) != len(urls):
+                errs.append(f"/{rel}：ItemList の件数が合わないか、同じ URL が重なっている")
+            errs += [f"/{rel}：ItemList の {u} が noindex のページ" for u in urls if u in noindex]
+    if nav:
+        seen = [(html.unescape(n), urllib.parse.urljoin(here, html.unescape(h))) for h, n in re.findall(r'<a href="([^"]*)">(.*?)</a>', nav.group(1), flags=re.S)]
+        seen += [(html.unescape(n), here) for n in re.findall(r'<span aria-current="page">(.*?)</span>', nav.group(1), flags=re.S)]
+        if crumbs != [seen]:
+            errs.append(f"/{rel}：パンくずの表示と BreadcrumbList が違う（表示 {seen}／構造化データ {crumbs}）")
+    elif crumbs:
+        errs.append(f"/{rel}：パンくずの表示が無いのに BreadcrumbList がある")
+    return errs, types
+
+
 def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
     """検索向けの確認（BACKLOG 0seo）：ページの重さ・canonical・title の重なり・構造化データの書式"""
-    errors, titles, heavy = [], {}, []
+    errors, titles, heavy, kinds = [], {}, [], {}
     pages = [p for p in sorted(site.rglob("*.html")) if p.name != "404.html" and not p.name.startswith("google")]
+    noindex = {f"{base_url}/" + re.sub(r"index\.html$", "", p.relative_to(site).as_posix()) for p in pages
+               if 'name="robots" content="noindex' in _read_head(p)}
     for p in pages:
         raw, rel = p.read_bytes(), p.relative_to(site).as_posix()
         heavy.append((len(raw), rel))
@@ -206,16 +261,17 @@ def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
         want = f"{base_url}/" + re.sub(r"index\.html$", "", rel)
         if can != [want]:
             errors.append(f"/{rel}：canonical が違う（{can}）")
-        for m in re.findall(r'<script type="application/ld\+json">(.*?)</script>', head, flags=re.S):
-            try:
-                json.loads(m)
-            except ValueError as x:
-                errors.append(f"/{rel}：構造化データが読めない（{x}）")
+        text = raw.decode("utf-8")
+        ld_errs, found = _ld_errors(site, base_url, rel, text, noindex)
+        errors += ld_errs
+        for t in found:
+            kinds[t] = kinds.get(t, 0) + 1
         if 'name="robots" content="noindex' not in head:
             titles.setdefault("".join(re.findall(r"<title>(.*?)</title>", head)), []).append(rel)
     dup = {t: v for t, v in titles.items() if len(v) > 1}
     print(f"\n== 検索向けの確認：{len(pages)} ページ。重い順：" + "、".join(f"/{r}（{n / 1e6:.2f}MB）" for n, r in sorted(heavy, reverse=True)[:3]))
     print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:show_dups]))
+    print("構造化データ（ページ数）：" + "、".join(f"{t} {n}" for t, n in sorted(kinds.items())))
     print(f"検索向けの誤り {len(errors)} 件" if errors else "検索向けの誤り 0")
     for x in errors[:20]:
         print("  ", x)
