@@ -16,7 +16,7 @@ import re
 import unicodedata
 from urllib.parse import quote
 
-from .common import DATA_DIR
+from .common import DATA_DIR, close_cut, open_brackets
 from .design import e
 
 RECALLS_JSON = DATA_DIR / "recalls.json"
@@ -549,15 +549,22 @@ def portable_html(r: dict, offers: list[dict], day: str, marks, n_pp: int, rel: 
             f'<ul class="repl">{lis}</ul>')
 
 
+def _desc_title(r: dict) -> str:
+    """description に書く題名。70 字を超えたら切り、括弧は閉じる（公式の題名で閉じ忘れている括弧も）"""
+    title = scrub_contacts(_main_title(r))
+    return close_cut(title[:70], 73) if len(title) > 70 else title + "".join(c for _, c in reversed(open_brackets(title)))
+
+
 def _desc(r: dict) -> str:
     title = scrub_contacts(_main_title(r))
+    title = title + "".join(c for _, c in reversed(open_brackets(title)))
     what = "理由・対応方法" + ("・JAN" if r.get("jan") or r.get("jan_check_ng") else "")   # JAN の無いリコールには書かない
     d = f"{title}。{what}と、消費者庁リコール情報サイトの公式の案内へのリンク。"
-    return d if len(d) <= 120 else f"{title[:70]}…のリコール。{what}と公式の案内へのリンク。"
+    return d if len(d) <= 120 else f"{_desc_title(r)}のリコール。{what}と公式の案内へのリンク。"
 
 
 def _desc_same(r: dict, same_day: bool) -> str:
-    """題名が同じリコールが 2 件以上あるときの description。そのリコールに書いてあること（機種・商品名・対応開始日・理由・対応方法。
+    """題名が同じリコールが 2 件以上あるとき・題名が短いときの description。そのリコールに書いてあること（機種・商品名・対応開始日・理由・対応方法。
     対応開始日も同じなら管理番号）で分ける"""
     from .site import _fit_names
     one = lambda s: re.sub(r"\s+", " ", scrub_contacts(str(s or ""))).strip()
@@ -568,29 +575,13 @@ def _desc_same(r: dict, same_day: bool) -> str:
     mark = [f'対応開始日 {r["start_date"]}'] if r.get("start_date") else []
     if same_day or not mark:
         mark.append(f'管理番号 {int(r["rcl"])}')
-    head = f"{title[:70]}のリコール（{'・'.join(mark)}）。" + (f"対象：{what}。" if what else "")
+    head = f"{_desc_title(r)}のリコール（{'・'.join(mark)}）。" + (f"対象：{what}。" if what else "")
     act, link = f"対応：{one(r['action'])}。" if r.get("action") else "", "公式の案内へのリンク付き。"
     why, room = one(r.get("reason")), 120 - len(head) - len(act) - len("理由：。")
     if why and room >= 10:
         head += f"理由：{why}。" if len(why) <= room else f"理由：{why[:room - 1]}…。"
     d = head + act
     return d + link if len(d + link) <= 120 else d
-
-
-_OPEN = {"（": "）", "(": "）", "「": "」", "『": "』", "【": "】", "＜": "＞", "［": "］", "〈": "〉", "《": "》"}
-
-
-def _open_brackets(t: str) -> list[tuple[int, str]]:
-    """閉じていない括弧の [(位置, 閉じる字)]（外側から）。全角と半角の丸括弧は同じものとして数える（公式の題名に混ざっている）"""
-    st: list = []
-    for i, c in enumerate(t):
-        if c in _OPEN:
-            st.append((i, _OPEN[c]))
-        else:
-            c = "）" if c == ")" else c
-            if st and st[-1][1] == c:
-                st.pop()
-    return st
 
 
 def _short_title(title: str, unique: bool) -> str:
@@ -602,12 +593,12 @@ def _short_title(title: str, unique: bool) -> str:
         return title
     p = title.rfind("（", 0, 30)
     t = title[:p] if p >= 12 else title[:29] + "…"
-    st = _open_brackets(t)
+    st = open_brackets(t)
     if not st:
         return t
     if all(c == "」" for _, c in st):  # 「」だけが開いているときは、これまでどおり閉じるだけ
         return t + "」" * len(st)
-    if unique and len(title) <= 40 and not _open_brackets(title):
+    if unique and len(title) <= 40 and not open_brackets(title):
         return title
     i, close = st[0]
     if close == "）":
@@ -623,7 +614,7 @@ def _short_title(title: str, unique: bool) -> str:
     if k < 0 and close == "）" and i >= 12:  # 後ろの「(東京駅で販売)」のような補足は、途中で切らずに省く
         return title[:i]
     t = title[:k] + "など" if k > 0 else title[:28].rstrip("、・ 　") + "…"
-    return t + "".join(c for _, c in reversed(_open_brackets(t)))
+    return t + "".join(c for _, c in reversed(open_brackets(t)))
 
 
 def detail_pages(conf, data, write, updated, items: dict | None = None, con=None) -> list[str]:
@@ -706,7 +697,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             if len(tt) > 48:  # 検索結果で切れるので、末尾の決まり文句を短くする。管理番号だけで分けられるときは日付も外す
                 tt = f"{t}（リコール No.{int(r['rcl'])}）" if "・No." in tt else f"{t}（{r['start_date']} リコール）"
         desc = _desc(r)
-        if descs[desc] > 1:
+        if descs[desc] > 1 or len(desc) < 50:  # 題名が短いリコールも、対応開始日・理由・対応方法まで書く
             desc = _desc_same(r, days[(desc, r.get("start_date"))] > 1)
         write(f"{path}index.html", page(conf, tt, body, depth, desc, updated,
                                         [("リコール情報", f"{TOP}/"), (label[sl], f"{TOP}/{sl}/"), (t, path)]))
