@@ -123,6 +123,7 @@
       "note": "（1個 70mL）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4987072090695",
@@ -140,6 +141,7 @@
       "note": "（1個 70mL）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4987072090718",
@@ -157,6 +159,7 @@
       "note": "（1個 70mL）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4987072092590",
@@ -174,6 +177,7 @@
       "note": "（1個 70mL）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4987072100660",
@@ -191,6 +195,7 @@
       "note": "（1個 70mL）",
       "must": [],
       "not": [],
+      "sets_are_packs": true,
       "skus": [
         {
           "jan": "4987072100677",
