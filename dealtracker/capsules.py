@@ -1372,6 +1372,19 @@ def _free_line(summary: list[dict], shown: list[dict], pu: str, detail, e) -> st
             f'（<a href="{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a>{detail(o)}）。上の最安は送料別です。</p>')
 
 
+def _spec_table(text: str) -> str:
+    """説明文の中の仕様の表（<table class="list">）に、狭い画面用の印を付ける。各マスに列の見出し（data-l）を持たせ、
+    スマホでは 1 商品を 1 枚のカードにして横スクロールなしで読めるようにする（design.py の .list.sptb）。PC 幅の表示は変わらない"""
+    def one(m):
+        heads = [re.sub(r"<[^>]+>", "", h) for h in re.findall(r"<th[^>]*>(.*?)</th>", m.group(0), re.S)]
+
+        def tr(r):
+            it = iter(heads)
+            return re.sub(r"<td(?=[ >])", lambda _: f'<td data-l="{next(it, "")}"', r.group(0))
+        return re.sub(r"<tr>.*?</tr>", tr, m.group(0).replace('class="list"', 'class="list sptb"', 1), flags=re.S)
+    return re.sub(r'<table class="list">.*?</table>', one, text, flags=re.S)
+
+
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
     from .site import TORI_RE, _tori, changed_on, keep_tori, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
@@ -1641,7 +1654,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
             design.when([o["last_seen"]]),
             "使える物は本体の型番で決まります。下の入力欄か表で、使える物を確かめてから選んでください。" if cat.get("compat") or cat.get("compatible") else "")
     # 説明文は比べる表の下に置くので、たたまずに見せる（読む人は表を見たあとに読む）
-    intro = f'<p>{tx["hub_intro"]}</p>'
+    intro = f'<p>{_spec_table(tx["hub_intro"])}</p>'
     # 「購入・使用していません」はフッターにも同じことが書いてあるので、一覧ページの注記からは外す
     hub_note = re.sub(r"当サイトは、?商品を実際に購入・使用していません。", "", tx["hub_note"].format(updated=e(updated))).strip()
     # 見出しの下に、比べている商品数・出品数と送料の扱い（表に出している商品の出品だけを数える）
