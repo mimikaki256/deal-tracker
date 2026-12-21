@@ -1,0 +1,478 @@
+{
+ "id": "shaver-body",
+ "enabled": true,
+ "group": "kaden",
+ "section": "parts",
+ "dir": "shaver-body",
+ "about_label": "メンズシェーバーの本体（パナソニック ラムダッシュ）",
+ "about_unit_note": "メンズシェーバーの本体は1台あたり",
+ "nav_label": "メンズシェーバーの本体",
+ "hub_name": "メンズシェーバーの本体",
+ "card_title": "メンズシェーバーの本体（パナソニック ラムダッシュ）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  5000,
+  100000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "パナソニック ラムダッシュ メンズシェーバー 本体",
+ "amazon_hub_label": "Amazonでラムダッシュの本体を見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "本体なし",
+  "充電器のみ",
+  "充電台のみ",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "替刃付",
+  "替え刃付",
+  "替刃セット",
+  "替え刃セット",
+  "洗浄剤セット",
+  "ES9",
+  "ES-9",
+  "替刃あり",
+  "長期5年保証付"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "パナソニック {name}（メンズシェーバー本体）の最安値",
+  "item_intro": "パナソニックのメンズシェーバー「{name}」の本体を、<b>1台の価格</b>で比べています。",
+  "item_title": "パナソニック {name} 最安値・価格比較",
+  "item_desc": "パナソニックのメンズシェーバー「{name}」本体の最安値を比較。今日は1台{per}円から。送料無料の最安と、使う替刃の品番もわかります。",
+  "item_notes": [
+   "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/shaver/products/）で2026年12月21日に確認しています。替刃や洗浄剤との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 店の無料の延長保証などが付く出品も含みます。色は販売ページで確認してください。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "メンズシェーバー「ラムダッシュ」本体の最安値比較（1台の価格）",
+  "hub_intro": "パナソニックのメンズシェーバー「ラムダッシュ」の本体10型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月21日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>刃</th><th>急速充電</th><th>全自動洗浄充電器</th><th>高さ×幅×奥行</th><th>質量</th><th>使うセット刃</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L690U/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L690U</a></td><td>6枚刃</td><td>1時間（洗浄充電器）</td><td>付属</td><td>18.1×7.2×5.8cm</td><td>約230g</td><td><a href=\"../shaver-blade/es9610/index.html\">ES9610</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L670U/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L670U</a></td><td>6枚刃</td><td>1時間（洗浄充電器）</td><td>付属</td><td>18.1×7.2×5.8cm</td><td>約225g</td><td><a href=\"../shaver-blade/es9610/index.html\">ES9610</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L650D/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L650D</a></td><td>6枚刃</td><td>1時間（ACアダプター）</td><td>なし</td><td>18.1×7.2×5.8cm</td><td>約215g</td><td><a href=\"../shaver-blade/es9610/index.html\">ES9610</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-LVFX/spec.html\" target=\"_blank\" rel=\"noopener\">ES-LVFX</a></td><td>5枚刃</td><td>1時間（ACアダプター）</td><td>なし</td><td>16.7×7.2×5.9cm</td><td>約200g</td><td><a href=\"../shaver-blade/es9032/index.html\">ES9032</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-P530U/spec.html\" target=\"_blank\" rel=\"noopener\">ES-P530U</a></td><td>5枚刃</td><td>2時間（USB）</td><td>なし</td><td>5.7×7.2×4.5cm</td><td>約135g</td><td><a href=\"../shaver-blade/es9040/index.html\">ES9040</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-P330U/spec.html\" target=\"_blank\" rel=\"noopener\">ES-P330U</a></td><td>3枚刃</td><td>2時間（USB）</td><td>なし</td><td>6.0×7.1×4.2cm</td><td>約130g</td><td><a href=\"../shaver-blade/es9310/index.html\">ES9310</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L342D/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L342D</a></td><td>3枚刃</td><td>1時間（ACアダプター）</td><td>なし</td><td>15.5×6.4×5.0cm</td><td>約155g</td><td><a href=\"../shaver-blade/es9013/index.html\">ES9013</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L342W/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L342W</a></td><td>3枚刃</td><td>1時間（ACアダプター）</td><td>なし</td><td>15.5×6.4×5.0cm</td><td>約155g</td><td><a href=\"../shaver-blade/es9013/index.html\">ES9013</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L322D/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L322D</a></td><td>3枚刃</td><td>1時間（ACアダプター）</td><td>なし</td><td>15.5×6.4×5.0cm</td><td>約145g</td><td><a href=\"../shaver-blade/es9013/index.html\">ES9013</a></td></tr><tr><td><a href=\"https://panasonic.jp/shaver/products/ES-L322W/spec.html\" target=\"_blank\" rel=\"noopener\">ES-L322W</a></td><td>3枚刃</td><td>1時間（ACアダプター）</td><td>なし</td><td>15.5×6.4×5.0cm</td><td>約145g</td><td><a href=\"../shaver-blade/es9013/index.html\">ES9013</a></td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "6枚刃の3型番は、付属品と充電の方法が違います。ES-L690U と ES-L670U は全自動洗浄充電器とセミハードケース付き、ES-L650D は洗浄充電器なしでポーチ付きです。ナビモニターがあるのは ES-L690U だけです。",
+   "3枚刃は、末尾が D の型番が充電・交流式、W の型番が充電式です。ES-L342D・ES-L342W は「密着スイングヘッド」付きで充電スタンドでも充電でき、ES-L322D・ES-L322W は AC アダプターだけです。",
+   "ES-P530U・ES-P330U（パームイン）は USB 充電で、電源アダプターは別売です。",
+   "替刃は<a href=\"../shaver-blade/index.html\">シェーバーの替刃の最安値比較</a>で、品番ごとに比べています。表の「使うセット刃」は、パナソニック公式の替刃互換一覧表によります。ほかの本体は<a href=\"../shaver-blade/taiou/index.html\">本体の型番ごとの対応表</a>で探せます。",
+   "値段は送料・ポイントを含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/shaver/products/）で2026年12月21日に確認しています。替刃などとの組み合わせ、中古、有料の保証付きとわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "ラムダッシュ本体の最安値比較｜型番ごとの価格",
+  "hub_desc": "パナソニックのメンズシェーバー ラムダッシュ本体（6枚刃・5枚刃・3枚刃・パームイン）10型番の最安値を比較。付属品・充電方法・質量の違いと、使う替刃の品番も表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "six",
+   "label": "ラムダッシュPRO 6枚刃",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": [],
+   "item_notes": [
+    "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/shaver/products/）で2026年12月21日に確認しています。替刃や洗浄剤との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+    "※ ES-L690U・ES-L670U・ES-L650D で使う替刃は、一体型セット刃の<a href=\"../../shaver-blade/es9610/index.html\">ES9610</a>です（パナソニック公式の替刃互換一覧表より）。替刃の値段は品番のページで比べています。",
+    "※ 店の無料の延長保証などが付く出品も含みます。色は販売ページで確認してください。当サイトは、商品を実際に購入・使用していません。"
+   ]
+  },
+  {
+   "id": "five",
+   "label": "ラムダッシュ 5枚刃",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": [],
+   "item_notes": [
+    "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/shaver/products/）で2026年12月21日に確認しています。替刃や洗浄剤との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+    "※ ES-LVFX で使うセット刃は<a href=\"../../shaver-blade/es9032/index.html\">ES9032</a>です（パナソニック公式の替刃互換一覧表より）。替刃の値段は品番のページで比べています。",
+    "※ 店の無料の延長保証などが付く出品も含みます。色は販売ページで確認してください。当サイトは、商品を実際に購入・使用していません。"
+   ]
+  },
+  {
+   "id": "palm",
+   "label": "ラムダッシュ パームイン",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": [],
+   "item_notes": [
+    "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/shaver/products/）で2026年12月21日に確認しています。替刃や洗浄剤との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+    "※ 使うセット刃は、ES-P530U が<a href=\"../../shaver-blade/es9040/index.html\">ES9040</a>、ES-P330U が<a href=\"../../shaver-blade/es9310/index.html\">ES9310</a>です（パナソニック公式の替刃互換一覧表より）。替刃の値段は品番のページで比べています。",
+    "※ 店の無料の延長保証などが付く出品も含みます。色は販売ページで確認してください。当サイトは、商品を実際に購入・使用していません。"
+   ]
+  },
+  {
+   "id": "three",
+   "label": "ラムダッシュ 3枚刃",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": [],
+   "item_notes": [
+    "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/shaver/products/）で2026年12月21日に確認しています。替刃や洗浄剤との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+    "※ ES-L342D・ES-L342W・ES-L322D・ES-L322W で使うセット刃は<a href=\"../../shaver-blade/es9013/index.html\">ES9013</a>です（パナソニック公式の替刃互換一覧表より）。替刃の値段は品番のページで比べています。",
+    "※ 店の無料の延長保証などが付く出品も含みます。色は販売ページで確認してください。当サイトは、商品を実際に購入・使用していません。"
+   ]
+  }
+ ],
+ "items": [
+  {
+   "id": "es-l690u",
+   "name": "ラムダッシュ ES-L690U",
+   "amazon_name": "パナソニック ラムダッシュ ES-L690U",
+   "group": "six",
+   "must": [
+    "L690U"
+   ],
+   "not": [
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4549980852361",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    35000,
+    100000
+   ]
+  },
+  {
+   "id": "es-l670u",
+   "name": "ラムダッシュ ES-L670U",
+   "amazon_name": "パナソニック ラムダッシュ ES-L670U",
+   "group": "six",
+   "must": [
+    "L670U"
+   ],
+   "not": [
+    "L690U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4549980852378",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    30000,
+    90000
+   ]
+  },
+  {
+   "id": "es-l650d",
+   "name": "ラムダッシュ ES-L650D",
+   "amazon_name": "パナソニック ラムダッシュ ES-L650D",
+   "group": "six",
+   "must": [
+    "L650D"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4549980852392",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    25000,
+    80000
+   ]
+  },
+  {
+   "id": "es-lvfx",
+   "name": "ラムダッシュ ES-LVFX",
+   "amazon_name": "パナソニック ラムダッシュ ES-LVFX",
+   "group": "five",
+   "must": [
+    "LVFX"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4549980997970",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    10000,
+    50000
+   ]
+  },
+  {
+   "id": "es-p530u",
+   "name": "ラムダッシュ ES-P530U",
+   "amazon_name": "パナソニック ラムダッシュ ES-P530U",
+   "group": "palm",
+   "must": [
+    "P530U"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4550719178447",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    18000,
+    60000
+   ]
+  },
+  {
+   "id": "es-p330u",
+   "name": "ラムダッシュ ES-P330U",
+   "amazon_name": "パナソニック ラムダッシュ ES-P330U",
+   "group": "palm",
+   "must": [
+    "P330U"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "L342D",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4549980885512",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980885529",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980885536",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    10000,
+    40000
+   ]
+  },
+  {
+   "id": "es-l342d",
+   "name": "ラムダッシュ ES-L342D",
+   "amazon_name": "パナソニック ラムダッシュ ES-L342D",
+   "group": "three",
+   "must": [
+    "L342D"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342W",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4550719178294",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    30000
+   ]
+  },
+  {
+   "id": "es-l342w",
+   "name": "ラムダッシュ ES-L342W",
+   "amazon_name": "パナソニック ラムダッシュ ES-L342W",
+   "group": "three",
+   "must": [
+    "L342W"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L322D",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4550719178287",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    30000
+   ]
+  },
+  {
+   "id": "es-l322d",
+   "name": "ラムダッシュ ES-L322D",
+   "amazon_name": "パナソニック ラムダッシュ ES-L322D",
+   "group": "three",
+   "must": [
+    "L322D"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322W"
+   ],
+   "skus": [
+    {
+     "jan": "4550719178317",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    25000
+   ]
+  },
+  {
+   "id": "es-l322w",
+   "name": "ラムダッシュ ES-L322W",
+   "amazon_name": "パナソニック ラムダッシュ ES-L322W",
+   "group": "three",
+   "must": [
+    "L322W"
+   ],
+   "not": [
+    "L690U",
+    "L670U",
+    "L650D",
+    "LVFX",
+    "P530U",
+    "P330U",
+    "L342D",
+    "L342W",
+    "L322D"
+   ],
+   "skus": [
+    {
+     "jan": "4550719178300",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    25000
+   ]
+  }
+ ]
+}
