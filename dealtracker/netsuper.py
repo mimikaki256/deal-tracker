@@ -123,7 +123,7 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
 <nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
 {out}
 <h2>関連ページ</h2><ul class="guidelist"><li><a href="../{GROUP}/index.html">{e(g["name"])}の価格比較</a></li></ul>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}）。今日の出品が少ない店・種類は載せていません。当サイトは、商品を実際に購入・使用していません。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a href="../about/data/index.html">価格の取り方とデータの決まり</a>）。今日の出品が少ない店・種類は載せていません。当サイトは、商品を実際に購入・使用していません。</p>
 {FILTER_JS}"""
     write(f"{PATH}index.html",
           page(conf, "まとめて届く店で買える日用品・食品・ペット用品の単価比較", body, 1,
