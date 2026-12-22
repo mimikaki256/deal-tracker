@@ -1391,7 +1391,7 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
             f'<p class="muted small">選び方ガイドに書いた基準（{e(picksm.BASIS.get(cat["id"], "容量・規格"))}）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
             f'同じ製品は1件にまとめて最大3件ずつ並べています。当サイトは商品を使っておらず、商品の評価はしていません（並びは単価の順だけです）。'
             f'規格をメーカー公式サイトで確かめられた型番だけを候補にしているため、下の容量ごとの表にはこれより単価が安い出品が載っていることがあります。'
-            f'価格は記録した時点のもので、仕様・価格は販売ページでご確認ください。</p>{out}</section>')
+            f'価格は記録した時点のもので（<a href="{r}about/data/index.html">価格の取り方</a>）、仕様・価格は販売ページでご確認ください。</p>{out}</section>')
 
 
 def _cheap(cat, xs, n: int) -> list:
@@ -1422,8 +1422,9 @@ def _answer(con, cat, xs, today: str, depth: int, kind: str = "all") -> str:
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d")
     pts = [(h["date"], h["min_price"]) for h in dbm.history(con, top[0]["it"]["item_code"], since)]
     main = row(top[0])
+    # 候補へのリンクは <b> で包む（design.py の p>b:only-child>a:only-child で 600px 以下は上下 4px 足され、押せる高さが 20px から 24px 以上になる）
     main["lines"] = [f'容量・本数・出力は商品名から読み取っています。メーカーと仕様は販売ページで確認してください。'
-                     + (f'規格を確かめた型番だけで選ぶなら<a href="#picks-{kind}">選び方ガイドの基準で選んだ候補</a>へ。' if picksm.select(cat["id"], kind, xs) else "")]
+                     + (f'規格を確かめた型番だけで選ぶなら<b><a href="#picks-{kind}">選び方ガイドの基準で選んだ候補</a></b>へ。' if picksm.select(cat["id"], kind, xs) else "")]
     return design.answer(main, [row(x) for x in top[1:]], design.spark(pts, "この商品の価格の推移"),
                          design.when([x["it"]["last_seen"] for x in top]))  # 価格を取った日時
 
