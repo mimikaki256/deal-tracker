@@ -4,12 +4,15 @@
 今日のデータがあるカタログが MIN_CATALOGS 以上のメーカーだけページを作る。カタログは config の groups の
 中分類（sections）・まとまり（subs）ごとに、一覧と同じカード（site._catalog_card）で並べる。新しい見た目は作らない
 """
+import re
 from html import escape as e
+from pathlib import Path
 
 from . import capsules
 
 DIR = "maker"
 MIN_CATALOGS = 3
+TITLE_LEN = 32  # メーカーのページの title の字数の目安（末尾の「 | プライスログ」を足して 40 字前後）
 
 # メーカー名 → URL のフォルダ名（capsules.MAKERS と BRAND_MAKER の社名すべて）。表に無いメーカーはページを作らない
 SLUG = {"小林製薬": "kobayashi", "花王": "kao", "ライオン": "lion", "P&G": "pg", "ユニ・チャーム": "unicharm",
@@ -84,6 +87,35 @@ def _fit(names: list, room: int) -> str:
     return "・".join(out)
 
 
+def _guides(cs: list) -> list:
+    """[(ガイドのフォルダ名, 題名の前半)]。articles/*.html のうち、このメーカーのカタログのページ（../../<dir>/）へリンクしているガイドだけ"""
+    dirs = {c.get("dir") or c["id"] for c in cs}
+    out = []
+    for f in sorted((Path(__file__).resolve().parent.parent / "articles").glob("*.html")):
+        raw = f.read_text(encoding="utf-8")
+        mt = re.search(r"<!--\s*title:\s*(.*?)\s*-->", raw)
+        if mt and dirs & set(re.findall(r'href="\.\./\.\./([^/"#]+)/', raw)):
+            out.append((f.stem, mt.group(1).split("｜")[0]))
+    return out
+
+
+_GENERIC = ("ワイン", "焼酎", "ジュース", "袋麺", "缶", "パウチ", "カップ", "パック")
+
+
+def _brand(mk: str, name: str) -> str:
+    """カタログの hub_name から、title・description に出す銘柄の名前。「シャンプー（エッセンシャル）」→「エッセンシャル」、
+    「アルパカ（チリワイン）」→「アルパカ」、「キリン 氷結」→「氷結」。括弧の中が社名や種類の語なら外の名前を使う"""
+    m = re.fullmatch(r"(.+?)（(.+)）", name)
+    if m:
+        out, ins = m.groups()
+        name = out if (mk in ins or ins in mk or "など" in ins or re.search(r"\d", ins)
+                       or any(w in ins for w in _GENERIC)) else ins
+    for p in (f"{mk}の", f"{mk} "):
+        if name.startswith(p) and len(name) > len(p):
+            name = name[len(p):]
+    return name.strip()
+
+
 def build(conf, catalogs: list, write, updated: str) -> list[str]:
     """メーカーごとのページと一覧ページを書き出し、サイトマップ用の URL（"maker/", "maker/kao/" ...）を返す。
     catalogs は site.build の [(カタログ, 商品ごとのまとめ)]（データがあるものだけ）"""
@@ -123,14 +155,30 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
                             for g, s, subs in secs])
         else:
             toc = fold_toc(flat) if len(flat) >= 3 else ""
-        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>{toc}{parts}'
+        # このメーカーのシリーズが入っているメーカー横断の比較ページ（config の cross_pages。作られたものだけ）
+        mine = {c["id"] for c in cs}
+        crs = [x for x in conf.get("cross_pages", []) if not x.get("_off") and mine & set(x["catalogs"])]
+        cross = ('<h2 id="cross">ほかのメーカーと比べる</h2><ul class="sibs">'
+                 + "".join(f'<li><a href="{pre}{e(x["id"])}/index.html">{e(x.get("label") or x["title"])}</a></li>' for x in crs)
+                 + '</ul>') if crs else ""
+        gds = _guides(cs)
+        guides = ('<h2 id="guides">選び方ガイド</h2><ul class="sibs">'
+                  + "".join(f'<li><a href="{pre}guide/{e(g)}/index.html">{e(t)}</a></li>' for g, t in gds) + '</ul>') if gds else ""
+        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>{toc}{parts}{cross}{guides}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
-        title = f"{mk}の商品の最安値一覧｜{n}シリーズを単位あたりの値段で比較"
-        head_ = f"{mk}の"
-        tail = f"{n}シリーズの今日の最安値。シリーズごとに、1個で買うときに単位あたりがいちばん安い商品と値段を並べています。"
-        kinds = _fit(names, 120 - len(head_ + tail) - 1)
-        desc = f"{head_}{kinds + '、' if kinds else ''}{tail}"
+        # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
+        brands = list(dict.fromkeys(_brand(mk, c.get("hub_name") or "")
+                                    for c in sorted(cs, key=lambda c: -len(caps_by_id[c["id"]]))))
+        brands = [b for b in brands if b]
+        tb = _fit(brands, TITLE_LEN - len(f"{mk}の最安値｜{n}シリーズ比較"))
+        title = (f"{mk}の最安値｜{tb}{'' if tb.endswith('など') else 'の'}{n}シリーズ比較" if tb
+                 else f"{mk}の商品の最安値一覧｜{n}シリーズを単位あたりで比較")
+        tail = "シリーズごとに、1個で買うときに単位あたりがいちばん安い商品と今日の最安値を載せています。"
+        kinds = _fit(names, 26) if len(names) > 1 else ""
+        mid = f"{n}シリーズを{kinds + 'の種類ごとに' if kinds else ''}比較。"
+        db = _fit(brands, 120 - len(f"{mk}の{mid}{tail}"))
+        desc = f"{mk}の{db}{'' if not db or db.endswith('など') else 'の'}{mid}{tail}"
         write(f"{DIR}/{slug}/index.html", page(conf, title, body, 2, desc, updated,
                                                [("メーカー別", f"{DIR}/"), (mk, f"{DIR}/{slug}/")]))
         rows.append((mk, slug, n, names))
