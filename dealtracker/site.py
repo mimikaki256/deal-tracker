@@ -1422,9 +1422,9 @@ def _answer(con, cat, xs, today: str, depth: int, kind: str = "all") -> str:
     since = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=90)).strftime("%Y-%m-%d")
     pts = [(h["date"], h["min_price"]) for h in dbm.history(con, top[0]["it"]["item_code"], since)]
     main = row(top[0])
-    # 候補へのリンクは <b> で包む（design.py の p>b:only-child>a:only-child で 600px 以下は上下 4px 足され、押せる高さが 20px から 24px 以上になる）
+    # 候補へのリンクは文中で 20px しか押せないので、600px 以下は a.pklink（CSS）で上下 7px 足して 32px 以上にする
     main["lines"] = [f'容量・本数・出力は商品名から読み取っています。メーカーと仕様は販売ページで確認してください。'
-                     + (f'規格を確かめた型番だけで選ぶなら<b><a href="#picks-{kind}">選び方ガイドの基準で選んだ候補</a></b>へ。' if picksm.select(cat["id"], kind, xs) else "")]
+                     + (f'規格を確かめた型番だけで選ぶなら<a class="pklink" href="#picks-{kind}">選び方ガイドの基準で選んだ候補</a>へ。' if picksm.select(cat["id"], kind, xs) else "")]
     return design.answer(main, [row(x) for x in top[1:]], design.spark(pts, "この商品の価格の推移"),
                          design.when([x["it"]["last_seen"] for x in top]))  # 価格を取った日時
 
@@ -2809,6 +2809,7 @@ def _write(rel: str, text: str) -> None:
 
 
 CSS = """
+a.pklink{font-weight:700}@media(max-width:600px){a.pklink{display:inline-block;padding:7px 0;min-height:32px;box-sizing:border-box}}
 .mlst{list-style:none;margin:0 0 1em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 14px}.mlst a{display:flex;align-items:center;min-height:40px;font-size:.92rem;text-decoration:none;overflow-wrap:anywhere}.sibs{margin-top:.6em}.sibs a{justify-content:space-between;gap:12px}.sibs span{white-space:nowrap;font-weight:400;font-size:.9rem;color:var(--sub)}
 .amz{border:1px dashed #d9d2c5;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
 .buy.sm{padding:3px 10px;font-size:.8rem;margin-top:2px}.list td a.buy{display:inline-block;min-width:0;white-space:nowrap}.answer h2{margin:.2em 0 .3em;font-size:1.1rem}.answer li{margin-bottom:.45em}
