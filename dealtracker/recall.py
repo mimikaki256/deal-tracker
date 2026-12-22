@@ -812,6 +812,12 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         body += f'<p class="kall"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
         t = short(r)
         tt = f"{t}（リコール情報）"
+        if dup[t] == 1 and len(tt) < 34 and r.get("reason") and r.get("action") not in (None, "", "その他"):  # 短い題名は、ページに書いてある対応方法・理由（型番があれば型番）を足して 40 字前後に（48 字以内）
+            for x in (f"{t}のリコール情報（{r['action']}・理由と{'対象の型番' if r.get('models') else '対応開始日'}）",
+                      f"{t}のリコール情報（{r['action']}・理由）"):
+                if len(x) <= 48:
+                    tt = x
+                    break
         if dup[t] > 1:
             tt = (f"{t}（{r['start_date']} リコール情報・No.{int(r['rcl'])}）" if dup2[(t, r.get("start_date"))] > 1 or not r.get("start_date")
                   else f"{t}（{r['start_date']} リコール情報）")
