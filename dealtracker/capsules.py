@@ -1134,7 +1134,11 @@ def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
         return f"1{cat['count_word']}{_qty(sku['units'], cat['unit'])}、本数は出品ごと" + sku.get("note", "")
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
         return f"{sku['count']}{cat['count_word']}{'' if cat['unit'] == '台' else '入り'}" + sku.get("note", "") + fl.get("note", "")
-    return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + sku.get("note", "") + fl.get("note", "")
+    note = sku.get("note", "") + fl.get("note", "")
+    # 2本パックの品（注記に「（1000mL×2本＝2L）」と中身が書いてある）は、「2個入り＝2.0L分（…）」と重ねず注記の中身だけにする
+    if sku["count"] > 1 and (m := re.fullmatch(r"（([^（）]*[×X]%d本＝[^（）]*)）" % sku["count"], note)):
+        return m.group(1)
+    return f"{sku['count']}{cat['count_word']}入り＝{sku['units']}{cat['unit']}分" + note
 
 
 def _intro(tpl: str, cat: dict, fl: dict, packs: str, pk: str) -> str:
