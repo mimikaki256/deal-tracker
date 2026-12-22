@@ -371,4 +371,6 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(max-width:600px){#guides+.sibs a{display:inline-block;padding:5px 0}}
 /* 加湿空気清浄機などの仕様の表（.list.sptb）の「使える消耗品」のリンク（29px。/panasonic-kashitsu/・/sharp-kashitsu/ で 14 か所）を 32px 以上に */
 @media(max-width:600px){.list.sptb td a{padding:6px 0}}
+/* 一覧ページのリコールの枠の出典（.recall .src、site.py で 11px）を 12px に */
+.recall .src{font-size:12px}
 """
