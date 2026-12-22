@@ -812,7 +812,36 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
     descs, days = Counter(_desc(r) for r in made), Counter((_desc(r), r.get("start_date")) for r in made)
     dup = Counter(short(r) for r in made)   # 題名が同じリコールは title に対応開始日（同じ日もあれば管理番号）を足して分ける
     dup2 = Counter((short(r), r.get("start_date")) for r in made)
-    kin = kin_of(made)
+    kin_f = kin_of(made)
+    kins = {r["rcl"]: kin_f(r) for r in made}
+    # どの 1 件のページからもリンクされないリコールは、自分がリンクしている先（同じ事業者・種類・理由のリコール）の同じ見出しに足し返す
+    linked = {x["rcl"] for ks in kins.values() for _, xs in ks for x in xs}
+    newest: dict = {}
+    for x in made:
+        newest.setdefault(slug_of(x), []).append(x)
+    for r in made:   # 「新しいリコール」の欄（下の others と同じ選び方）
+        sh = {r["rcl"]} | {x["rcl"] for _, xs in kins[r["rcl"]] for x in xs}
+        linked |= {x["rcl"] for x in [y for y in newest[slug_of(r)] if y["rcl"] not in sh][:OTHERS]}
+    for r in made:
+        if r["rcl"] in linked or not kins[r["rcl"]]:
+            continue
+        head, xs = kins[r["rcl"]][0]
+        for x in xs:
+            ks = kins[x["rcl"]]
+            i = next((i for i, (h2, _) in enumerate(ks) if h2 == head), None)
+            if i is None:   # 相手に同じ見出しが無ければ、その見出し（相手にも当てはまる）を足す。足しすぎないよう 2 件まで
+                short_head = head.replace("（対応開始日が近いもの）", "")   # 足すのは 1 件なので「近いもの」とは書かない
+                if sum(h2 == short_head for y in xs[:xs.index(x)] for h2, _ in kins[y["rcl"]]) >= 2:
+                    continue
+                ks.append((short_head, [r]))
+            elif r not in ks[i][1]:
+                ks[i] = (head, ks[i][1] + [r])
+    kin = lambda r: kins[r["rcl"]]
+    # 一覧へのリンクは、その行が載っている区分のページ（2 ページ目以降も）へ
+    groups: dict = {}
+    for x in rs:
+        groups.setdefault(slug_of(x), []).append(x)
+    rows_at = _anchor_paths(groups)
 
     def link_list(head, xs, rel):
         # 同じ題名が並ぶとき（同じ車種の別のリコールなど）に違いが分かるよう、理由も短く添える
@@ -880,7 +909,10 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         others = [x for x in made if slug_of(x) == sl and x["rcl"] not in shown][:OTHERS]
         if others:
             body += link_list(f"{label[sl]}の新しいリコール", others, rel)
-        body += f'<p class="kall"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
+        at = rows_at.get(r["rcl"], f"{TOP}/{sl}/")
+        page_at = at.split("#")[0]
+        body += (f'<p class="kall"><a href="{rel}{page_at}index.html#r{r["rcl"]}">{e(label[sl])}のリコールの一覧へ'
+                 + (f'（{page_at.rstrip("/").rsplit("/", 1)[-1]}ページ目）' if page_at != f"{TOP}/{sl}/" else "") + ' ›</a></p>' + src)
         t = short(r)
         tt = f"{t}（リコール情報）"
         if dup[t] == 1 and len(tt) < 34:  # 短い題名は、ページの表にある対応方法（「その他」は除く）・理由・型番（無ければ対応開始日）を足して 40 字前後に（48 字以内）
