@@ -112,6 +112,41 @@ def _few(xs: list, n: int, width: int = 140) -> str:
     return e(t) + ("…（全部は下の詳細に）" if cut else "")
 
 
+# 対象の特定情報の行のうち、お手元の品が対象かを確かめるのに使う項目（見出し → 行の名前）。書いてあるものだけ出す
+_FACT_KEYS = (
+    ("期間", ("販売期間", "販売日", "製造期間", "製造日", "出荷時期", "出荷日", "製作期間", "製作期間の全体の範囲")),
+    ("期限", ("賞味期限", "消費期限")),
+    ("ロット・製造番号", ("対象ロット", "ロット番号", "ロット", "製造番号")),
+    ("事業者", ("リコール事業者名", "製造販売業者の名称")),
+)
+_FACT_LINE = re.compile(r"^\s*[（(]?([^：:\n（）()]{1,12}?)[）)]?[\s\u3000]*[：:）)][\s\u3000]*(.*)$")
+
+
+def facts(r: dict) -> list[tuple[str, str]]:
+    """対象の特定情報から、期間・期限・ロット・事業者の行を取り出す（[(見出し, 本文)]。本文は公式の書き方のまま、法人番号は省く。
+    次の行が「項目：」で始まらず空行でもなければ続きとして足す。長いものは 160 字で切る（全部は詳細に）"""
+    lines = str(r.get("target_info") or "").splitlines()
+    got: dict = {}
+    for i, l in enumerate(lines):
+        m = _FACT_LINE.match(l)
+        if not m:
+            continue
+        key = re.sub(r"[\s\u3000]", "", m.group(1))
+        key = "製作期間（全体の範囲）" if key == "製作期間の全体の範囲" else key
+        head = next((h for h, ks in _FACT_KEYS if key.replace("（全体の範囲）", "の全体の範囲") in ks), None)
+        if not head or head in got:
+            continue
+        v = [m.group(2).strip()]
+        for nx in lines[i + 1:]:
+            if not nx.strip() or _FACT_LINE.match(nx):
+                break
+            v.append(nx.strip())
+        t = re.sub(r"[（(]法人番号[^）)]*[）)]", "", " ".join(x for x in v if x)).strip(" \u3000\xa0")
+        if t:
+            got[head] = (key, t if len(t) <= 160 else close_cut(t[:158], 162) + "…（全部は下の詳細に）")
+    return [(f"{k}" if h in ("期間", "期限", "事業者") else h, t) for h, (k, t) in ((h, got[h]) for h, _ in _FACT_KEYS if h in got)]
+
+
 def source_line(updated: str) -> str:
     return (f'<p class="muted small">出典：消費者庁リコール情報サイト（<a href="{SOURCE_URL}" target="_blank" rel="noopener">{SOURCE_URL}</a>）'
             f'の情報（商品の写真を含む）をもとにプライスログが加工して作成。取得日 {e(updated)}。</p>')
@@ -137,14 +172,16 @@ def row(r: dict, cat_link: str = "", detail: str = "", rel: str | None = None) -
     lines = [f'<b>{e(title)}</b>']
     if product and product not in title:
         lines.append(f"商品名：{e(product)}")
-    if r.get("reason"):
-        lines.append(f"理由：{e(r['reason'])}")
     if r.get("action"):
         lines.append(f"対応方法：{e(r['action'])}")
+    if r.get("reason"):
+        lines.append(f"理由：{e(r['reason'])}")
     if r.get("models"):
         lines.append(f'<span class="small">型番など：{_few(r["models"], 6)}</span>')
     if r.get("jan"):
         lines.append(f'<span class="small">JAN：{_few(r["jan"], 8)}</span>')
+    if r.get("sale_periods"):
+        lines.append(f'<span class="small">販売期間など：{_few(r["sale_periods"], 3)}</span>')
     lines.append(f'<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内（消費者庁リコール情報サイト）›</a>')
     if detail:
         lines.append(f'<a href="{detail}">このリコールのページ ›</a>')
@@ -763,17 +800,22 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         sl, path = slug_of(r), detail_path(r)
         depth, rel = path.count("/"), "../" * path.count("/")
         title = scrub_contacts(_main_title(r))
-        rows = [("区分", e(label[sl])), ("対応開始日", e(r.get("start_date", "")))]
+        # 読者が先に知りたい順：対応 → 対象（型番・JAN・期間・ロット）→ 理由 → 事業者 → 日付・区分
+        rows = [("対応方法", _text(r["action"]))] if r.get("action") else []
         if r.get("product") and str(r["product"]).strip() not in title:
             rows.append(("商品名", _text(r["product"])))
-        for k, name in (("reason", "理由"), ("action", "対応方法")):
-            if r.get(k):
-                rows.append((name, _text(r[k])))
         if r.get("models"):
             rows.append(("型番など", e("、".join(str(x) for x in r["models"]))))
         if r.get("jan"):
             rows.append(("JAN", e("、".join(str(x) for x in r["jan"]))))
-        rows.append(("公式の案内", f'<a href="{e(r["url"])}" target="_blank" rel="noopener">消費者庁リコール情報サイト ›</a>'))
+        fs = facts(r)
+        rows += [(k, _text(v)) for k, v in fs if k not in ("リコール事業者名", "製造販売業者の名称")]
+        if r.get("reason"):
+            rows.append(("理由", _text(r["reason"])))
+        rows += [("事業者", _text(v)) for k, v in fs if k in ("リコール事業者名", "製造販売業者の名称")]
+        rows += [("対応開始日", e(r.get("start_date", ""))), ("区分", e(label[sl]))]
+        rows.append(("公式の案内", f'<a href="{e(r["url"])}" target="_blank" rel="noopener">消費者庁リコール情報サイト ›</a>'
+                     '<br><span class="muted small">連絡先（電話番号など）はこのページに載せていません。公式の案内で確かめてください。</span>'))
         table = '<div class="tablewrap"><table class="list rdet"><tbody>' + "".join(
             f'<tr><th>{k}</th><td>{v}</td></tr>' for k, v in rows) + '</tbody></table></div>'
         more = _more(r)
@@ -791,7 +833,9 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             body += replacement_html(r, offers, day, marks, len(bat), rel, updated)
         hs = hits[r["rcl"]]
         if hs:
-            body += ('<h2>プライスログに載っている、JAN が同じ商品</h2><ul>' + "".join(
+            body += ('<h2>プライスログに載っている、JAN が同じ商品</h2>'
+                     '<p class="small">この JAN の商品はプライスログの価格の一覧に載っていて、いまも売られている可能性があります。'
+                     '買う前・使う前に、型番・ロット・期間などが対象に当たるかを公式の案内で確かめてください。</p><ul>' + "".join(
                 f'<li><a href="{rel}{e(h["dir"])}/{e(h["fid"])}/index.html">{e(h["name"])}</a>（JAN {e(h["jan"])}）</li>' for h in hs) + '</ul>')
             seen, sibs = {h["fid"] for h in hs}, []
             for h in hs:
