@@ -28,6 +28,7 @@
     "(\\d{1,2})セット",
     "本入り?[×X✕*](\\d{1,2})(?=まとめ|[)）])"
   ],
+  "loose_single": true,
   "max_packs": 10,
   "unit_price_range": [
     40,
