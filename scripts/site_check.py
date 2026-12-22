@@ -14,6 +14,13 @@
       出るリンクだけを見る（sitemap.xml は見ない）。--also（例 C:/tools/deal-tracker/site）を付けると、<dir> に無い
       リンク先はそのフォルダにあれば切れとしない。部分的に生成したサイト（fetch --catalog の後の確認など）で、
       生成していない既存ページへのリンクが全部切れと出るのを避ける
+      --pages なしのときは、被リンクの少ないページの数（inlinks の要約）も出す
+
+  python scripts/site_check.py inlinks [<dir>] [--show 40] [--tsv <file>]
+      検索に出すページ（noindex 以外）ごとに、ほかのページからの内部リンクの数（リンク元のページの数。同じページからの
+      複数のリンクは 1 と数え、自分自身・sitemap.xml からは数えない）を数え、被リンクが 0 本・1 本のページを
+      ページの種類（カタログ一覧・カテゴリ・その他・カタログ内・商品）と最上位のフォルダごとに出す（お知らせだけ。誤りには数えない）。
+      --tsv で全ページの一覧（種類・パス・被リンク数・リンク元の例）を書き出す
 
   python scripts/site_check.py alcohol [<dir>]
       お酒のカタログの確認。(1) catalogs/*.json で section が "sake" なのに "alcohol": true が無いもの、またはその逆。
@@ -33,6 +40,7 @@
 """
 import argparse
 import difflib
+import functools
 import html
 import html.parser
 import json
@@ -129,6 +137,7 @@ class _Links(html.parser.HTMLParser):
                 self.urls.append(v)
 
 
+@functools.lru_cache(maxsize=None)  # 同じリンク先が何万回も出るので、ファイルの有無の確認を覚えておく
 def _target(site: Path, path: str) -> bool:
     path = urllib.parse.unquote(path)
     p = site / path.lstrip("/")
@@ -137,7 +146,20 @@ def _target(site: Path, path: str) -> bool:
     return p.is_file() or (p / "index.html").is_file()
 
 
-def check_links(site: Path, base_url: str, only: list[str] | None = None, also: Path | None = None) -> int:
+@functools.lru_cache(maxsize=None)
+def _page_file(site: Path, path: str) -> str:
+    """内部リンクの行き先（/ から始まるパス）を、実在するページのファイル（サイトのフォルダからの相対）にする。無ければ """""
+    path = urllib.parse.unquote(path).lstrip("/")
+    if not path or path.endswith("/"):
+        path += "index.html"
+    elif not (site / path).is_file():
+        path += "/index.html"
+    return path if path.endswith(".html") and (site / path).is_file() else ""
+
+
+def check_links(site: Path, base_url: str, only: list[str] | None = None, also: Path | None = None,
+                inbound: dict | None = None) -> int:
+    """inbound を渡すと、ページのファイル → そのページへリンクしているほかのページ（/ から始まるパス）の集合を入れる"""
     broken: dict[str, list[str]] = {}
     if only:  # 指定した glob に当たるページから出るリンクだけ
         pages = sorted({p for g in only for p in site.glob(g) if p.suffix == ".html" and p.is_file()})
@@ -161,6 +183,8 @@ def check_links(site: Path, base_url: str, only: list[str] | None = None, also: 
             nlinks += 1
             if not _target(site, path) and not (also and _target(also, path)):
                 broken.setdefault(path, []).append(rel)
+            elif inbound is not None and (key := _page_file(site, path)) and "/" + key != rel:
+                inbound.setdefault(key, set()).add(rel)
     sm = site / "sitemap.xml"
     nsm = 0
     if sm.is_file() and not only:
@@ -177,6 +201,52 @@ def check_links(site: Path, base_url: str, only: list[str] | None = None, also: 
     for path, srcs in sorted(broken.items()):
         print(f"  {path}  ← {', '.join(sorted(set(srcs))[:3])}{' …' if len(set(srcs)) > 3 else ''}")
     return 1
+
+
+def _catalog_tops() -> set:
+    cats = set()
+    for f in (ROOT / "catalogs").glob("*.json"):
+        try:
+            cats.add(json.loads(f.read_text(encoding="utf-8")).get("dir", f.stem).strip("/").split("/")[0])
+        except ValueError:
+            pass
+    return cats
+
+
+def check_inlinks(site: Path, inbound: dict, show: int = 40, tsv: str | None = None) -> int:
+    """検索に出すページの被リンク数（リンク元のページの数）を数え、0 本・1 本のページを種類・フォルダごとに出す"""
+    cats = _catalog_tops()
+    rows = []
+    for p in sorted(site.rglob("*.html")):
+        rel = p.relative_to(site).as_posix()
+        if p.name == "404.html" or p.name.startswith("google") or 'name="robots" content="noindex' in _read_head(p):
+            continue
+        rows.append((_kind(rel, cats), rel, sorted(inbound.get(rel, ()))))
+    stats: dict = {}
+    tops: dict = {}
+    for k, rel, src in rows:
+        s = stats.setdefault(k, [0, 0, 0])
+        s[0] += 1
+        if len(src) <= 1:
+            s[1 + len(src)] += 1
+            tops.setdefault((k, rel.split("/", 1)[0] + "/" if "/" in rel else "（直下）"), []).append((rel, src))
+    print(f"\n== 被リンク数：検索に出す {len(rows)} ページ（ほかのページからのリンク元の数。お知らせだけ）")
+    for k, (n, z, o) in sorted(stats.items()):
+        print(f"  {k}：{n} ページ　被リンク 0 本 {z}・1 本 {o}")
+    order = {"カタログ一覧": 0, "カテゴリ・その他": 1, "カタログ内": 2, "商品": 3}
+    groups = sorted(tops.items(), key=lambda kv: (order.get(kv[0][0], 9), -len(kv[1])))
+    if groups:
+        print("  被リンク 0〜1 本のページ（種類・最上位のフォルダごと。例は 0 本を先に）：")
+    for (k, top), lst in groups[:show]:
+        lst.sort(key=lambda r: (len(r[1]), r[0]))
+        z = sum(1 for _, src in lst if not src)
+        ex = "、".join(f"/{r}" + (f"←{src[0]}" if src else "") for r, src in lst[:3])
+        print(f"   [{k}] {top}：{len(lst)}（0 本 {z}）　{ex}")
+    if len(groups) > show:
+        print(f"   …ほか {len(groups) - show} 組")
+    if tsv:
+        Path(tsv).write_text("".join(f"{k}\t/{rel}\t{len(src)}\t{' '.join(src[:3])}\n" for k, rel, src in rows), encoding="utf-8")
+    return 0
 
 
 SAKE_SECTION = "sake"
@@ -315,12 +385,7 @@ def _kind(rel: str, catalog_dirs: set) -> str:
 
 def check_titles(site: Path, before: Path | None, tsv: str | None, show: int) -> int:
     """title・description の長さの一覧と、--before との差分（BACKLOG 0aim の SEO）"""
-    cats = set()
-    for f in (ROOT / "catalogs").glob("*.json"):
-        try:
-            cats.add(json.loads(f.read_text(encoding="utf-8")).get("dir", f.stem).strip("/").split("/")[0])
-        except ValueError:
-            pass
+    cats = _catalog_tops()
     rows = []
     for p in sorted(site.rglob("*.html")):
         rel = p.relative_to(site).as_posix()
@@ -417,6 +482,10 @@ def main():
     ti.add_argument("--before")
     ti.add_argument("--tsv")
     ti.add_argument("--show", type=int, default=40)
+    il = sub.add_parser("inlinks")
+    il.add_argument("dir", nargs="?", default=str(ROOT / "site"))
+    il.add_argument("--show", type=int, default=40, help="被リンク 0〜1 本のページを、種類・フォルダの組で何組まで出すか")
+    il.add_argument("--tsv")
     al = sub.add_parser("alcohol")
     al.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     a = ap.parse_args()
@@ -426,9 +495,17 @@ def main():
     if a.cmd == "alcohol":
         raise SystemExit(check_alcohol(Path(a.dir)))
     base_url = _base_url()
+    if a.cmd == "inlinks":
+        inbound: dict = {}
+        check_links(Path(a.dir), base_url, inbound=inbound)
+        raise SystemExit(check_inlinks(Path(a.dir), inbound, a.show, a.tsv))
     if a.cmd == "links":
-        bad = check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None)
-        raise SystemExit(bad if a.pages else max(bad, check_alcohol(Path(a.dir)), check_seo(Path(a.dir), _base_url(), a.dups)))
+        inbound = {} if not a.pages else None
+        bad = check_links(Path(a.dir), base_url, a.pages, Path(a.also) if a.also else None, inbound)
+        if a.pages:
+            raise SystemExit(bad)
+        check_inlinks(Path(a.dir), inbound, 15)
+        raise SystemExit(max(bad, check_alcohol(Path(a.dir)), check_seo(Path(a.dir), _base_url(), a.dups)))
 
     db = Path(a.db)
     if not db.is_file():
@@ -454,7 +531,10 @@ def main():
         _git("worktree", "remove", "--force", str(wt))
     after = _build(ROOT, db, work, today, updated, "after")
     diff_dirs(before, after, a.show)
-    raise SystemExit(max(check_links(after, base_url), check_alcohol(after), check_seo(after, base_url)))
+    inbound = {}
+    bad = check_links(after, base_url, inbound=inbound)
+    check_inlinks(after, inbound, 15)
+    raise SystemExit(max(bad, check_alcohol(after), check_seo(after, base_url)))
 
 
 if __name__ == "__main__":
