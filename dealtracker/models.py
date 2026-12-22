@@ -131,15 +131,15 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     同じシリーズの型番どうしも同じ理由で、代表 1 つだけを検索に載せる（representatives）。ページと URL はすべて残す
     """
     from .capsules import SHIP, _mlabel, _pc, body_anchor, source_html
-    from . import design
     from .common import shop_html
-    from .site import group_crumb, page, yen
+    from .site import _guide_bar, group_crumb, page, yen
     ents = [m for m in entries(catalogs) if any(has_page(x) for x in m["rows"])]
     users: dict = {}  # 消耗品 → それを使う型番
     for m in ents:
         for x, fl, _ in pairs(m):
             users.setdefault((x["cat"]["id"], fl["id"]), []).append(m)
     reps = representatives(ents)
+    gpick = guide_picker(conf)
     r = "../../../"
 
     def offer_row(label, cg, sm, o):
@@ -187,14 +187,17 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         klist = list(dict.fromkeys(x["kind"] for x, _, _ in ps))
         kinds = "・".join(klist)
         blocks = "".join("".join(block(m, *p, len(klist) > 1) for p in ps if p[0] is x) + row_foot(x) for x in m["rows"])
+        blocks = with_toc(blocks)
         series = "、".join(dict.fromkeys(x["series"] for x in m["rows"]))
         status = "、".join(dict.fromkeys(x["status"] for x in m["rows"] if x["status"]))
         names = "、".join(dict.fromkeys(fl["name"] for _, fl, _ in ps))
         tables = "".join(f'<li><a href="{r}{c["dir"]}/{c["compat"]["dir"]}/#{body_anchor(x["body"])}">{e(c["compat"]["h1"])}</a></li>'
                          for x, c in {x["cat"]["id"]: (x, x["cat"]) for x in m["rows"]}.values())
+        # 最初の説明文は <div> で包む（h1 のすぐ後が <p> だと、site._with_guides が大分類「家電」のガイド（ドライヤー・電気ケトルなど）を差し込むため。
+        # この型番に関係するガイドは、下の design.LEAD の代わりに自分で出す）
         body = f"""<h1>{e(m["body"])} に使える純正の消耗品と最安値</h1>
-<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です（{e(updated)} 時点）。対応する型番は、メーカー公式の情報で確認したものです。</p>
-{blocks}{design.LEAD}
+<div><p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です（{e(updated)} 時点）。対応する型番は、メーカー公式の情報で確認したものです。</p></div>
+{blocks}{_guide_bar(gpick(m), r)}
 <h2>対応表</h2><ul class="guidelist">{tables}</ul>
 {finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a href="{r}about/data/index.html">価格の取り方とデータの決まり</a>）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
@@ -207,6 +210,50 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         if not hidden:
             urls.append(u)
     return urls
+
+
+def with_toc(blocks: str) -> str:
+    """消耗品が 3 つ以上ある型番ページの目次。最初の消耗品の表のすぐ後に入れる（スマホの最初の画面に、説明と 1 つめの最安が入るように）。
+    ここで目次を作るので、site._with_toc は型番ページの先頭（h1 の直後）に目次を入れない"""
+    heads = re.findall(r"<h2>(.*?)</h2>", blocks)
+    if len(heads) < 3:
+        return blocks
+    n = iter(range(1, len(heads) + 1))
+    blocks = re.sub(r"<h2>", lambda _: f'<h2 id="c{next(n)}">', blocks)
+    nav = ('<nav class="subtoc" id="toc" aria-label="この型番に使える消耗品">'
+           + "".join(f'<a href="#c{i}">{re.sub(r"<[^>]+>", "", h)}</a>' for i, h in enumerate(heads, 1)) + '</nav>')
+    i = blocks.find('<h2 id="c2">')
+    return blocks[:i] + nav + blocks[i:]
+
+
+def guide_picker(conf):
+    """型番ページに出す選び方ガイドを返す関数（m → ガイドのリスト。多くて 3 本、無ければ空）。
+
+    型番の消耗品が入っているカタログごとに、カタログの一覧ページと同じ決め方（site._guides_for、無ければ同じ形・同じ種類のカタログのもの）で選び、
+    さらに記事の <!-- for: --> に taiou（本体の型番で探す）を書いたガイドを足す。
+    大分類「家電」全体のガイド（ドライヤー・電気ケトルの選び方など）は、その型番の消耗品と関係が無いので出さない
+    """
+    from . import site
+    heads, kin, skin = site._guide_heads(), site._form_kin(conf), site._sub_kin(conf)
+    memo: dict = {}
+
+    def for_cat(c):
+        if c not in memo:
+            gs = site._guides_for(heads, c)
+            if not gs and c in kin:
+                gs = [g for k in kin[c] for g in site._guides_for(heads, k)]
+            if not gs and c in skin:
+                gs = [g for k in skin[c][1] for g in site._guides_for(heads, k) if g["tag"] in (skin[c][0], "howto")]
+            memo[c] = gs
+        return memo[c]
+
+    common = [g for g in heads if "taiou" in g["for"]]
+
+    def pick(m):
+        got = {g["slug"]: g for x in m["rows"] for g in for_cat(x["cat"]["dir"].split("/")[0])}
+        got.update({g["slug"]: g for g in common})
+        return sorted(got.values(), key=lambda g: (not g["main"], g["slug"]))[:3]
+    return pick
 
 
 DESC_MAX = 120  # description の目安の字数（BACKLOG 0aim）
