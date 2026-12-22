@@ -291,6 +291,9 @@
       "name": "根本消臭 クリーンシトラスの香り 容器入 8枚",
       "amazon_name": "根本消臭 クリーンシトラスの香り 容器入 8枚",
       "group": "konpon",
+      "jan_packs": [
+        "容器入"
+      ],
       "note": "",
       "must": [],
       "not": [
@@ -321,6 +324,9 @@
       "name": "根本消臭 ローズの香り 容器入 8枚",
       "amazon_name": "根本消臭 ローズの香り 容器入 8枚",
       "group": "konpon",
+      "jan_packs": [
+        "容器入"
+      ],
       "note": "",
       "must": [],
       "not": [
