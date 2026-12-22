@@ -1,0 +1,498 @@
+{
+  "id": "sharp-kashitsu",
+  "enabled": true,
+  "group": "kaden",
+  "section": "kogata",
+  "dir": "sharp-kashitsu",
+  "about_label": "加湿空気清浄機の本体（シャープ）",
+  "about_unit_note": "加湿空気清浄機の本体は1台あたり",
+  "nav_label": "加湿空気清浄機（シャープ）",
+  "hub_name": "加湿空気清浄機（シャープ）",
+  "card_title": "加湿空気清浄機の本体（シャープ）",
+  "unit": "台",
+  "count_word": "台",
+  "pack_word": "台",
+  "answer": "item",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})台",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+    "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+  ],
+  "max_packs": 1,
+  "unit_price_range": [
+    15000,
+    220000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "シャープ 加湿空気清浄機",
+  "amazon_hub_label": "Amazonでシャープの加湿空気清浄機を見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "展示品",
+    "開封済",
+    "未使用品",
+    "箱不良",
+    "箱破損",
+    "箱汚れ",
+    "箱傷",
+    "破れ",
+    "箱潰れ",
+    "箱つぶれ",
+    "アウトレット",
+    "再生品",
+    "選べる",
+    "よりどり",
+    "互換",
+    "長期保証付",
+    "延長保証付",
+    "保証セット",
+    "保証付き",
+    "とセット",
+    "セット品",
+    "レンタル",
+    "長期5年保証付",
+    "部品",
+    "2台",
+    "フィルターのみ"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "シャープ {name} の最安値",
+    "item_intro": "シャープの「{name}」を、<b>1台の価格</b>で比べています。",
+    "item_title": "シャープ {name} 最安値・価格比較",
+    "item_desc": "シャープの「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 型番・色はシャープ公式のオンラインストア（cocorostore.jp.sharp）の加湿空気清浄機の一覧と、シャープ公式サイトの各型番の仕様のページで2026年12月23日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+      "※ 同じ型番の色違い（-W ホワイト系・-H グレー系）は、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。適用床面積や加湿量の違いは<a href=\"../index.html\">型番ごとの比較表</a>にあります。交換フィルター・Ag+イオンカートリッジなどの値段は<a href=\"../../sharp-filter/taiou/index.html\">シャープの交換フィルターの対応表</a>から探せます。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "シャープの加湿空気清浄機の最安値比較（1台の価格）",
+    "hub_intro": "シャープの加湿空気清浄機（除湿もできる型を含む）11型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はシャープ公式の数字です（2026年12月23日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>空気清浄の適用床面積</th><th>加湿の適用床面積（プレハブ洋室／木造和室）</th><th>最大加湿量</th><th>除湿能力（50/60Hz）</th><th>幅×奥行×高さ</th><th>質量</th><th>プラズマクラスター</th><th>フィルターなど</th></tr></thead><tbody><tr><td><a href=\"https://jp.sharp/kuusei/products/kiwx100/spec/\" target=\"_blank\" rel=\"noopener\">KI-WX100</a></td><td>～46畳（新基準 ～28畳）</td><td>～31畳／～19畳</td><td>1,100mL/h</td><td>―</td><td>427×305×700mm</td><td>約14kg</td><td>NEXT</td><td><a href=\"../kaden/model/kiwx100/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiux100/spec/\" target=\"_blank\" rel=\"noopener\">KI-UX100</a></td><td>～46畳</td><td>～31畳／～19畳</td><td>1,100mL/h</td><td>―</td><td>427×305×700mm</td><td>約14kg</td><td>NEXT</td><td><a href=\"../kaden/model/kiux100/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiwx75/spec/\" target=\"_blank\" rel=\"noopener\">KI-WX75</a></td><td>～34畳（新基準 ～22畳）</td><td>～25畳／～15畳</td><td>900mL/h</td><td>―</td><td>395×265×650mm</td><td>約12kg</td><td>NEXT</td><td><a href=\"../kaden/model/kiwx75/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiux75/spec/\" target=\"_blank\" rel=\"noopener\">KI-UX75</a></td><td>～34畳</td><td>～25畳／～15畳</td><td>900mL/h</td><td>―</td><td>395×265×650mm</td><td>約12kg</td><td>NEXT</td><td><a href=\"../kaden/model/kiux75/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiwx70/spec/\" target=\"_blank\" rel=\"noopener\">KI-WX70</a></td><td>～31畳（新基準 ～21畳）</td><td>～21畳／～12.5畳</td><td>750mL/h</td><td>―</td><td>395×265×650mm</td><td>約12kg</td><td>NEXT</td><td><a href=\"../kaden/model/kiwx70/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiux70/spec/\" target=\"_blank\" rel=\"noopener\">KI-UX70</a></td><td>～31畳</td><td>～21畳／～12.5畳</td><td>750mL/h</td><td>―</td><td>395×265×650mm</td><td>約12kg</td><td>NEXT</td><td><a href=\"../kaden/model/kiux70/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiws50/spec/\" target=\"_blank\" rel=\"noopener\">KI-WS50</a></td><td>～23畳（新基準 ～14畳）</td><td>～17畳／～10畳</td><td>600mL/h</td><td>―</td><td>384×230×619mm</td><td>約7.9kg</td><td>25000</td><td><a href=\"../kaden/model/kiws50/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kius50/spec/\" target=\"_blank\" rel=\"noopener\">KI-US50</a></td><td>～23畳</td><td>～17畳／～10畳</td><td>600mL/h</td><td>―</td><td>384×230×619mm</td><td>約7.9kg</td><td>25000</td><td><a href=\"../kaden/model/kius50/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kcu50/spec/\" target=\"_blank\" rel=\"noopener\">KC-U50</a></td><td>～23畳</td><td>～14畳／～8.5畳</td><td>500mL/h</td><td>―</td><td>399×230×613mm</td><td>約7.5kg</td><td>7000</td><td><a href=\"../kaden/model/kcu50/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kiud50/spec/\" target=\"_blank\" rel=\"noopener\">KI-UD50</a></td><td>～21畳（除湿運転時 ～19畳）</td><td>～11畳／～7畳</td><td>400mL/h</td><td>5.0/5.6L/日</td><td>350×285×656mm</td><td>約13kg</td><td>25000</td><td><a href=\"../kaden/model/kiud50/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://jp.sharp/kuusei/products/kitd50/spec/\" target=\"_blank\" rel=\"noopener\">KI-TD50</a></td><td>～21畳（除湿運転時 ～19畳）</td><td>～11畳／～7畳</td><td>400mL/h</td><td>5.0/5.6L/日</td><td>350×285×656mm</td><td>約13kg</td><td>25000</td><td><a href=\"../kaden/model/kitd50/index.html\">使える消耗品</a></td></tr></tbody></table></div><p>",
+    "hub_points": [
+      "空気清浄の適用床面積は、30分で部屋の空気をきれいにできる広さの目安（JEM1467:2015 による数字）です。KI-WX100・KI-WX75・KI-WX70・KI-WS50 の公式の仕様には、新しい基準（JEM1467:2026）の数字も載っていて、表の「新基準」はその数字です。",
+      "KI-WX100 と KI-UX100、KI-WX75 と KI-UX75、KI-WX70 と KI-UX70、KI-WS50 と KI-US50 は、表の公式の数字（床面積・加湿量・大きさ・質量）が同じです。",
+      "KI-UD50・KI-TD50 は除湿もできる型です。加湿の最大は 400mL/h で、ほかの型より小さく、本体は約13kgです。",
+      "フィルター・プラズマクラスターのユニットなど、型番ごとに使える純正の消耗品と今日の最安は、表の「使える消耗品」から見られます。",
+      "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色はシャープ公式のオンラインストア（cocorostore.jp.sharp）の加湿空気清浄機の一覧と、シャープ公式サイトの各型番の仕様のページで2026年12月23日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています。公式ストアの一覧にある KC-W50 は、販売ページが見つからなかったため載せていません。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "シャープ 加湿空気清浄機の最安値比較｜適用床面積・加湿量も型番ごとに",
+    "hub_desc": "シャープの加湿空気清浄機（KI-WX75・KI-UX75・KI-WS50・KI-US50・KC-U50・KI-UD50 など11型番）の最安値を比較。適用床面積・加湿量・大きさの違いも表でわかります。"
+  },
+  "groups": [
+    {
+      "id": "large",
+      "label": "加湿空気清浄機 空気清浄 ～31畳以上",
+      "pack_word": "台",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "small",
+      "label": "加湿空気清浄機 空気清浄 ～23畳",
+      "pack_word": "台",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "dehumid",
+      "label": "除加湿空気清浄機（除湿もできる型）",
+      "pack_word": "台",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "ki-wx100",
+      "name": "加湿空気清浄機 KI-WX100",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-WX100",
+      "group": "large",
+      "must": [
+        "WX100"
+      ],
+      "not": [
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556207140",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        70000,
+        220000
+      ]
+    },
+    {
+      "id": "ki-ux100",
+      "name": "加湿空気清浄機 KI-UX100",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-UX100",
+      "group": "large",
+      "must": [
+        "UX100"
+      ],
+      "not": [
+        "WX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556176132",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        55000,
+        200000
+      ]
+    },
+    {
+      "id": "ki-wx75",
+      "name": "加湿空気清浄機 KI-WX75",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-WX75",
+      "group": "large",
+      "must": [
+        "WX75"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556207164",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4550556207157",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        45000,
+        150000
+      ]
+    },
+    {
+      "id": "ki-ux75",
+      "name": "加湿空気清浄機 KI-UX75",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-UX75",
+      "group": "large",
+      "must": [
+        "UX75"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556176156",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4550556176149",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        38000,
+        150000
+      ]
+    },
+    {
+      "id": "ki-wx70",
+      "name": "加湿空気清浄機 KI-WX70",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-WX70",
+      "group": "large",
+      "must": [
+        "WX70"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556207171",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        38000,
+        130000
+      ]
+    },
+    {
+      "id": "ki-ux70",
+      "name": "加湿空気清浄機 KI-UX70",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-UX70",
+      "group": "large",
+      "must": [
+        "UX70"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556176163",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        28000,
+        120000
+      ]
+    },
+    {
+      "id": "ki-ws50",
+      "name": "加湿空気清浄機 KI-WS50",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-WS50",
+      "group": "small",
+      "must": [
+        "WS50"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "US50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556207195",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4550556207188",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        33000,
+        100000
+      ]
+    },
+    {
+      "id": "ki-us50",
+      "name": "加湿空気清浄機 KI-US50",
+      "amazon_name": "シャープ 加湿空気清浄機 KI-US50",
+      "group": "small",
+      "must": [
+        "US50"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "U50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556176187",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4550556176170",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        22000,
+        90000
+      ]
+    },
+    {
+      "id": "kc-u50",
+      "name": "加湿空気清浄機 KC-U50",
+      "amazon_name": "シャープ 加湿空気清浄機 KC-U50",
+      "group": "small",
+      "must": [
+        "U50"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "UD50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556176194",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        15000,
+        70000
+      ]
+    },
+    {
+      "id": "ki-ud50",
+      "name": "除加湿空気清浄機 KI-UD50",
+      "amazon_name": "シャープ 除加湿空気清浄機 KI-UD50",
+      "group": "dehumid",
+      "must": [
+        "UD50"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "TD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556189675",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        25000,
+        110000
+      ]
+    },
+    {
+      "id": "ki-td50",
+      "name": "除加湿空気清浄機 KI-TD50",
+      "amazon_name": "シャープ 除加湿空気清浄機 KI-TD50",
+      "group": "dehumid",
+      "must": [
+        "TD50"
+      ],
+      "not": [
+        "WX100",
+        "UX100",
+        "WX75",
+        "UX75",
+        "WX70",
+        "UX70",
+        "WS50",
+        "US50",
+        "U50",
+        "UD50"
+      ],
+      "skus": [
+        {
+          "jan": "4550556164078",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        25000,
+        110000
+      ]
+    }
+  ]
+}
