@@ -1515,7 +1515,19 @@ def _item_titles(enriched, same: set) -> dict:
             shop = short[item_title(it["name"])][it["shop"]] + "・" if item_title(it["name"]) in same else ""
             n = _fit_title(it["name"], 39 - len(shop) - len(ex) - 2)
             out[it["item_code"]] = f'{n}（{shop}{ex}）'
+    for x in enriched:  # 型番だけの題名（ツクモなど、仕様を [] に書く店）は、種類名と商品名にあるメーカー名を前に足す（39 字以内のときだけ）
+        t = out[x["it"]["item_code"]]
+        if re.fullmatch(r"[A-Za-z0-9.\-/ ]+", t.split("（")[0]):
+            mk = next((v for k, v in _MAKERS if k in x["it"]["name"]), "")
+            pre = " ".join(w for w in (mk, kind_name(x["cat"], x["it"]["name"]) or x["cat"]["name"]) if w)
+            if len(pre) + 1 + len(t) <= 39:
+                out[x["it"]["item_code"]] = f"{pre} {t}"
     return out
+
+
+_MAKERS = (("Western Digital", "WD"), ("ウエスタンデジタル", "WD"), ("Samsung", "Samsung"), ("SAMSUNG", "Samsung"), ("サムスン", "Samsung"),
+           ("SanDisk", "SanDisk"), ("サンディスク", "SanDisk"), ("Seagate", "Seagate"), ("シーゲイト", "Seagate"), ("TOSHIBA", "東芝"), ("東芝", "東芝"),
+           ("KIOXIA", "キオクシア"), ("キオクシア", "キオクシア"), ("BUFFALO", "バッファロー"), ("バッファロー", "バッファロー"))  # 商品名にあるときだけ使う
 
 
 def _peer_key(x) -> tuple:
