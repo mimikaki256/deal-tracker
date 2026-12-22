@@ -213,6 +213,16 @@ USED_RE = re.compile(r"アウトレット|OUTLET|訳アリ|ワケアリ|ワケ�
 # 「※ご注文時に欠品となる場合がございます」（ふつうは届く）・「[取寄]」「お取り寄せ」（数日で届く）は残す
 NO_STOCK_RE = re.compile(r"\[予約\]|【予約[^】]{0,6}】|予約受付中|[【\[]欠品[】\]]|(?:^|[)】\]])欠品|メーカー欠品中"
                          r"|[(【\[]・?(?:販売終了|売り?切れ|品切れ?)[)】\]]")
+# 店の最低注文金額を名前に書いた出品（「2980円以上で注文可能」）。その金額より安い出品は単品では買えないので外す（価格がその金額以上なら残す）。
+# 「3000円以上で注文可」「3000円以上のご注文で発送」も同じ扱い。「3980円以上で送料無料」「あわせ買い2999円以上で送料お得」のような送料の話は外さない
+MIN_ORDER_RE = re.compile(r"(?<!\d)(\d{1,2},?\d{3})円(?:\(税込\))?以上(?:で|の)?(?:ご|お)?(?:注文|購入)"
+                          r"(?:可能|可|受付|OK|で(?:発送|出荷)|より(?:発送|出荷)|から(?:発送|出荷))")
+
+
+def min_order_short(n: str, price: int) -> bool:
+    """正規化済みの商品名に最低注文金額が書かれていて、価格がそれより安いか（単品では買えない出品）"""
+    m = MIN_ORDER_RE.search(n)
+    return bool(m) and price < int(m.group(1).replace(",", ""))
 
 
 # 数量・パック数の正規表現（qty_regex・pack_regex）の「(\d」の前に付ける「直前が数字でない」条件。
@@ -550,6 +560,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         return no("アウトレット・訳あり・中古")
     if NO_STOCK_RE.search(n):
         return no("予約・欠品")
+    if min_order_short(n, int(raw.get("price") or 0)):
+        return no("最低注文金額に届かない")
     group = next(g for g in cat["groups"] if g["id"] == flavor["group"])
     if group.get("require_any") and not any(_norm(k) in n for k in group["require_any"]):
         return no("見出しの必須語なし")
@@ -913,7 +925,8 @@ def _current(con, cid: str, today: str, scale: float = 1) -> dict:
         for r in rows:
             # 法人限定の判定を足す前に記録した出品も、取り直しを待たずに外す
             if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit and not CORP_ONLY_RE.search(_norm(r["name"])) \
-                    and not AREA_ONLY_RE.search(_norm(r["name"])) and not NO_STOCK_RE.search(_norm(r["name"])):
+                    and not AREA_ONLY_RE.search(_norm(r["name"])) and not NO_STOCK_RE.search(_norm(r["name"])) \
+                    and not min_order_short(_norm(r["name"]), r["price"]):
                 cups = r["cups"]
                 if isinstance(cups, float):  # 13.2L はそのまま、66.0L は 66L と表示する
                     cups = int(cups) if cups.is_integer() else round(cups, 3)
