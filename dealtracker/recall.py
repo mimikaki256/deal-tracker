@@ -982,7 +982,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
     label = dict(LABEL, **{BATTERY[0]: BATTERY[1]})
     urls, mod, search = [f"{TOP}/"], {f"{TOP}/": max(str(r.get("fetched", got)) for r in rs)}, []
     src = source_line(got)
-    check = "お手元の品が対象かどうかは、型番・ロット・期限などを各行の「公式の案内」で確かめてください。"
+    check = "お手元の品が対象か（型番・ロット・期限など）は、各行の「公式の案内」のリンク先で確かめてください。"
 
     # 区分のページ（とモバイルバッテリー）
     for sl in order + ([BATTERY[0]] if bat else []):
