@@ -869,27 +869,37 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
 SHIP = {2: ("送料無料", "good"), 3: ("条件付き送料無料", ""), 1: ("送料別", "bad")}
 
 
+_CURRENT: dict = {}
+
+
 def _current(con, cid: str, today: str, scale: float = 1) -> dict:
-    """商品ごとの現在の出品（各JANの最新取得分のみ。2日以上前のものは使わない）"""
-    _schema(con)
-    rows = con.execute("SELECT * FROM cap_offers WHERE catalog=?", (cid,)).fetchall()
-    latest = {}
-    for r in rows:
-        latest[r["jan"]] = max(latest.get(r["jan"], ""), r["last_seen"])
-    limit = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=2)).strftime("%Y-%m-%d")
-    out: dict = {}
-    for r in rows:
-        # 法人限定の判定を足す前に記録した出品も、取り直しを待たずに外す
-        if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit and not CORP_ONLY_RE.search(_norm(r["name"])) \
-                and not AREA_ONLY_RE.search(_norm(r["name"])) and not NO_STOCK_RE.search(_norm(r["name"])):
-            cups = r["cups"]
-            if isinstance(cups, float):  # 13.2L はそのまま、66.0L は 66L と表示する
-                cups = int(cups) if cups.is_integer() else round(cups, 3)
-            out.setdefault(r["flavor"], []).append({**dict(r), "cups": cups, "per_cup": r["price"] / cups,
-                                                   "per_unit": r["price"] / cups * scale})  # per_unit＝表示用（price_unit あたり）
-    for v in out.values():
-        v.sort(key=lambda o: (o["per_cup"], o["price"]))
-    return out
+    """商品ごとの現在の出品（各JANの最新取得分のみ。2日以上前のものは使わない）。
+    同じカタログで何度も呼ばれる（データの有無・一覧の最安・カタログのページ）ので、表を読んで選んだ結果はカタログごとに
+    1 回だけ作って使い回す（DB に書き込みがあれば作り直す）。呼び出し側が書き換えても困らないよう、出品は毎回複製して返す"""
+    key = (id(con), con.total_changes, cid, today)
+    if key not in _CURRENT:
+        _schema(con)
+        rows = con.execute("SELECT * FROM cap_offers WHERE catalog=?", (cid,)).fetchall()
+        latest = {}
+        for r in rows:
+            latest[r["jan"]] = max(latest.get(r["jan"], ""), r["last_seen"])
+        limit = (datetime.strptime(today, "%Y-%m-%d") - timedelta(days=2)).strftime("%Y-%m-%d")
+        base: dict = {}
+        for r in rows:
+            # 法人限定の判定を足す前に記録した出品も、取り直しを待たずに外す
+            if r["last_seen"] == latest[r["jan"]] and r["last_seen"][:10] >= limit and not CORP_ONLY_RE.search(_norm(r["name"])) \
+                    and not AREA_ONLY_RE.search(_norm(r["name"])) and not NO_STOCK_RE.search(_norm(r["name"])):
+                cups = r["cups"]
+                if isinstance(cups, float):  # 13.2L はそのまま、66.0L は 66L と表示する
+                    cups = int(cups) if cups.is_integer() else round(cups, 3)
+                base.setdefault(r["flavor"], []).append({**dict(r), "cups": cups, "per_cup": r["price"] / cups})
+        for v in base.values():
+            v.sort(key=lambda o: (o["per_cup"], o["price"]))
+        if len(_CURRENT) > 2000:  # 別の DB・日付で何度も生成するとき（確認用）に増え続けないように
+            _CURRENT.clear()
+        _CURRENT[key] = base
+    # per_unit＝表示用（price_unit あたり）。price / cups * scale（以前と同じ計算の順）
+    return {fl: [{**o, "per_unit": o["price"] / o["cups"] * scale} for o in v] for fl, v in _CURRENT[key].items()}
 
 
 _LOWS: dict = {}
