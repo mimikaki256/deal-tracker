@@ -23,6 +23,7 @@
     "(?<!\\d)(\\d{1,2})セット"
   ],
   "max_packs": 12,
+  "one_size": true,
   "unit_price_range": [
     5,
     60
