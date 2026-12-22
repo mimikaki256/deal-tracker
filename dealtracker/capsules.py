@@ -394,6 +394,9 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
     出てくる本数が「1ケースの本数」と「その×ケース数」で説明できるものだけ使う。
     数える単位は 本・個・缶 と、units（カタログの loose_units。例 ["袋", "パック"]）
     """
+    # 合計の上限は 150 本。ケース数を読めたときは「1ケースの本数×ケース数」まで（「350ml×12ケース/288本」の 288 本を読む）。
+    # 1 本あたりの値段は、このあと unit_price_range で確かめる
+    cap = max(150, max(case_sizes, default=0) * cases)
     # 「(24本入×2セット(1本525ML))」「1缶185G」の「1本525ML」は1本の容量の説明なので、本数として数えない
     # （「×12本1000ML」の 12 は本数なので、外すのは「1本」のときだけ）
     # 「200ml×2ケース/24本」「×2ケース/48本」の「Nケース/M本」は、M を合計の本数として読む（BACKLOG 7z。
@@ -401,12 +404,12 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
     m = re.search(r"(?<!\d)(\d{1,2})(?:ケース|CS)[/／](\d{1,3})本", n)
     if m and int(m.group(1)) == max(cases, 1) and int(m.group(2)) % int(m.group(1)) == 0:
         total = int(m.group(2))
-        return total if 2 <= total <= 150 else 0
+        return total if 2 <= total <= cap else 0
     n = UNIT_NOTE_RE.sub(" ", n)
     if m := VOL_SET_RE.search(n):
         per, sets = int(m.group(1)), int(m.group(2))
         others = {int(x) for x in re.findall(r"(?<!\d)(\d{1,3})(?:本|個|缶|入|袋|パック|P(?!%)|セット|ケース|CS|箱)", n)}
-        return per * sets if others <= {1, per, sets, per * sets} and 2 <= per * sets <= 150 else 0
+        return per * sets if others <= {1, per, sets, per * sets} and 2 <= per * sets <= cap else 0
     n = LOOSE_COUNT_RE.sub(r"\1本", n)
     n = VOL_TIMES_RE.sub(r"\1×\2本", n)
     n = PACK_TOTAL_RE.sub(lambda m: f"{m.group(3)}本" if int(m.group(1)) * int(m.group(2)) == int(m.group(3)) else m.group(0), n)
@@ -427,7 +430,7 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
         total = per  # 「48本(2ケース)」は合計
     else:
         total = 0
-    return total if 2 <= total <= 150 else 0
+    return total if 2 <= total <= cap else 0
 
 
 def expiry_ok(n: str, min_days: int, today: str) -> bool:
