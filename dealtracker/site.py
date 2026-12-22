@@ -921,7 +921,7 @@ def build(con, conf, today: str, updated: str) -> int:
             s, o = xs[0], xs[0]["box"]
             cands.setdefault(design.genre(cg), []).append(
                 {"genre": design.genre(cg), "id": cg["id"], "img": o["image_url"], "sub": cg["hub_name"], "name": s["fl"]["name"],
-                 "href": f'{cg["dir"]}/index.html', "per": _pc(o["per_unit"]), "unit": cg["price_unit"], "total": f'{yen(o["price"])}（' + (f'{round(o["cups"] * 1000)}g' if cg["unit"] == "kg" and o["cups"] < 1 else _qty(o["cups"], cg["unit"])) + '分）'})
+                 "href": f'{cg["dir"]}/index.html', "per": _pc(o["per_unit"]), "unit": cg["price_unit"], "total": f'{yen(o["price"])}（' + _qty(o["cups"], cg["unit"]) + '分）'})
     for c in conf["categories"]:
         for x in _cheap(c, [x for x in enriched if x["cat"]["id"] == c["id"]], 1):
             cands.setdefault(design.genre(c), []).append(
@@ -2404,7 +2404,7 @@ def _form_list(head, unit_label, unit, rows, pre, series=False) -> str:
     for i, (cg, s, v) in enumerate(rows, 1):
         b = s["box"]
         big, sub = (cg["hub_name"], s["fl"]["name"]) if series else (s["fl"]["name"], cg["hub_name"])
-        amount = f'{round(b["cups"] * 1000)}g' if cg["unit"] == "kg" and b["cups"] < 1 else _qty(b["cups"], cg["unit"])
+        amount = _qty(b["cups"], cg["unit"])
         img = f'<img src="{e(s["img"])}" alt="" width="64" height="64" loading="lazy" decoding="async">' if s.get("img") else ""
         out += (f'<a href="{pre}{cg["dir"]}/{s["fl"]["id"]}/index.html"><span class="rk">{i}</span>{img}'
                 f'<span class="t"><span class="n">{e(big)}</span><small class="sr">{e(sub)}</small>'
@@ -2423,7 +2423,7 @@ def _sub_tops(tops, pre) -> str:
     out, n = "", len(tops)
     for head, pl, unit, (cg, s, v) in tops[:1] if n > 3 else tops:
         b = s["box"]
-        amount = f'{round(b["cups"] * 1000)}g' if cg["unit"] == "kg" and b["cups"] < 1 else _qty(b["cups"], cg["unit"])
+        amount = _qty(b["cups"], cg["unit"])
         row = {"href": f'{pre}{cg["dir"]}/{s["fl"]["id"]}/index.html', "name": s["fl"]["name"] if len(s["fl"]["name"]) > 8 else f'{cg["hub_name"]} {s["fl"]["name"]}', "per": _pc(v), "unit": unit,
                "total": f'{yen(b["price"])}（{amount}分{f"・{b["boxes"]}{s["pk"]}まとめ" if b["boxes"] > 1 else ""}）', "shop": b["shop"],
                "free": b["shipping"] == 2, "ship": SHIP.get(b["shipping"], SHIP[1])[0]}

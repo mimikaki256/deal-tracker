@@ -1013,9 +1013,11 @@ def _verdict(hist: list[dict], unit: str, scale: float = 1) -> tuple[str, str]:
 
 
 def _qty(v, unit: str) -> str:
-    """0.55L は 550ml、2L は 2L と書く（1本の量の表示用）"""
+    """0.55L は 550ml、0.5kg は 500g、2L は 2L と書く（1L・1kg 未満は ml・g）"""
     if unit == "L" and v < 1:
         return f"{round(v * 1000)}ml"
+    if unit == "kg" and v < 1:
+        return f"{round(v * 1000)}g"
     return f"{int(v) if float(v).is_integer() else v}{unit}"
 
 
@@ -1528,8 +1530,6 @@ def _same_qty(name: str, amount: str) -> bool:
 def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
     """商品ページの説明文。検索結果に出るので、カタログの「今日は○円/100gから。」を、日付・値段・量・送料のわかる文に置き換える"""
     per, amount = _pc(box["per_unit"]), _qty(box["cups"], cat["unit"]) + "分"
-    if cat["unit"] == "kg" and box["cups"] < 1:
-        amount = f'{round(box["cups"] * 1000)}g分'
     price = f'{box["price"]:,}'
     # 商品名に同じ量（「24本」など）が 1 つだけ書いてあれば、括弧の中の「24本分」は重複なので外す。
     # 「750g・1.7kg・2.9kg」のように名前に量が複数あるときは、どの量が最安かを残す
@@ -1868,7 +1868,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 
     def amount(o):
         """65ml・580g のように書く（0.065L・0.58kg とは書かない）"""
-        return f'{round(o["cups"] * 1000)}g' if u == "kg" and o["cups"] < 1 else _qty(o["cups"], u)
+        return _qty(o["cups"], u)
 
     def row(s):
         o = s["box"]
