@@ -49,7 +49,7 @@ def path_of(conf, mk: str) -> str:
 
 
 def _sections(conf, cs: list) -> list:
-    """[(大分類, 中分類 or None, [(まとまりの名前, [カタログ])])]。config の groups・sections・subs の順。
+    """[(大分類, 中分類 or None, [(まとまりのアンカー, まとまりの名前, [カタログ])])]。config の groups・sections・subs の順。
     どのまとまりにも入らないカタログは、その中分類の最後に「その他」（まとまりが 1 つも無ければ中分類の名前）でまとめる"""
     ids = {c["id"] for c in cs}
     out = []
@@ -60,15 +60,16 @@ def _sections(conf, cs: list) -> list:
             if not mine:
                 continue
             subs, used = [], set()
+            aid = f'{g["id"]}-{s["id"]}' if s else g["id"]
             for sub in (s or {}).get("subs", []):
                 got = sorted([c for c in mine if c["id"] in sub["ids"]], key=lambda c: sub["ids"].index(c["id"]))
                 got = [c for c in got if c["id"] not in used]
                 used |= {c["id"] for c in got}
                 if got:
-                    subs.append((sub["name"], got))
+                    subs.append((f'{aid}-{sub["id"]}', sub["name"], got))
             rest = [c for c in mine if c["id"] not in used and c["id"] in ids]
             if rest:
-                subs.append(("その他" if subs else (s or g)["name"], rest))
+                subs.append((f"{aid}-rest", "その他" if subs else (s or g)["name"], rest))
             out.append((g, s, subs))
     return out
 
@@ -104,14 +105,17 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         for g, s, subs in secs:
             head = (s or g)["name"]
             aid = f'{g["id"]}-{s["id"]}' if s else g["id"]
-            parts += f'<h2 id="{e(aid)}">{e(head)} <span class="muted small">{sum(len(x) for _, x in subs)}種類</span></h2>'
-            for name, got in subs:
+            parts += f'<h2 id="{e(aid)}">{e(head)} <span class="muted small">{sum(len(x) for *_, x in subs)}種類</span></h2>'
+            for sid, name, got in subs:
                 if len(subs) > 1:
-                    parts += f'<h3 class="subh">{e(name)} <span class="muted small">{len(got)}種類</span></h3>'
+                    parts += f'<h3 class="subh" id="{e(sid)}">{e(name)} <span class="muted small">{len(got)}種類</span></h3>'
                 parts += '<div class="clist">' + "".join(_catalog_card(c, caps_by_id[c["id"]], pre) for c in got) + '</div>'
         lead = (f"{mk}の商品{n}シリーズを、種類ごとに並べています。カードの値段は、シリーズの中で1個（1箱・1袋など）で買うときに"
                 f"単位あたりがいちばん安い商品の、今日の最安値です。")
-        toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"], []) for g, s, _ in secs]) if len(secs) >= 3 else ""
+        # まとまりが 2 つ以上ある中分類は、目次の行をたたんで中にまとまりへのリンクを並べる（花王のようにシリーズが多いメーカー向け）
+        toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"],
+                         [(sid, name) for sid, name, _ in subs] if len(subs) > 1 else [])
+                        for g, s, subs in secs]) if len(secs) >= 3 else ""
         body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>{toc}{parts}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
