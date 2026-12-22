@@ -7,6 +7,7 @@ import re
 import shutil
 import statistics
 import urllib.parse
+from collections import Counter
 from datetime import datetime, timedelta
 
 from . import design
@@ -102,7 +103,7 @@ def groups(conf) -> list[dict]:
             + [g["id"] for g in conf.get("groups", [])]
             + [x["id"] for x in conf.get("cross_pages", [])]
             + ["about", "assets", "deals", "guide", "item", "maker", "menu", "netsuper", "operator", "privacy", "ranking", "recall", "search", "taiou", "use", "weekly"])
-    dup = sorted({t for t in tops if tops.count(t) > 1})
+    dup = sorted(t for t, n in Counter(tops).items() if n > 1)  # list.count だと全ページで数百万回になる（BACKLOG 0next (7)）
     if dup:
         raise ValueError(f"URL（最上位のフォルダ）が重なるカテゴリ／カタログ: {dup}")
     return [{**g, "cats": [c for c in conf["categories"] if c["group"] == g["id"]],
