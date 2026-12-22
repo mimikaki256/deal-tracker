@@ -180,11 +180,14 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
             g["lst"].append(o)
         if len(out) < 2:
             return [("", lst)]
-        res = []
+        res = []  # [(頭の並び, 型番の並び)]。3 個以下の区切りが続くときは 1 つの見出しにまとめる（ES-J・ES-K で始まる型番）
         for (w, c), g in out.items():
             h = w + ("-" if w and sum(g["sep"]) * 2 >= len(g["sep"]) else "")
-            res.append((f'{h}{c} で始まる型番' if c else (f'{h} のあとが数字の型番' if w else "数字などで始まる型番"), g["lst"]))
-        return res
+            if c and len(g["lst"]) <= 3 and res and res[-1][0] and all(len(x) <= 3 for x in res[-1][2]):
+                res[-1][0].append(h + c); res[-1][1].extend(g["lst"]); res[-1][2].append(g["lst"])
+            else:
+                res.append(([h + c] if c else [], list(g["lst"]), [g["lst"]], h, w))
+        return [("・".join(r[0]) + " で始まる型番" if r[0] else (f'{r[3]} のあとが数字の型番' if r[4] else "数字などで始まる型番"), r[1]) for r in res]
 
     def grouped(lst, ckey):
         """開閉の中の型番（30 個以上のとき）を見出しで区切って並べる。型番が対応表の 2 つ以上の見出しにまたがるときはその見出し（カタログに書いた見出しそのもの）で、
