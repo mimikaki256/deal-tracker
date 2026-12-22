@@ -1762,7 +1762,7 @@ def _use_links(cat, uses) -> str:
     """カテゴリページ（/microsd/ など）の「用途で選ぶ」：そのカテゴリで出した用途別のページ（depth 1 から）"""
     us = [u for u in uses if u["category"] == cat["id"]]
     return (f'<h2 id="use">用途で選ぶ</h2><ul class="guidelist">'
-            + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["title"])}</b></a>（{u["n"]}商品）</li>' for u in us)
+            + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["short"])}</b></a>（{u["n"]}商品）</li>' for u in us)
             + '</ul>' if us else "")
 
 
@@ -2103,8 +2103,8 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 + "".join(f'<p>種類で分けた一覧：<a href="../../{cat["id"]}/{k["id"]}/index.html">{e(k["name"])}の全商品と{e(cat["unit_label"])}の推移</a></p>'
                           for k in cat.get("kinds", []) if k["id"] == u.get("kind"))
                 + (f'<h2>{e(cat["name"])}のほかの用途</h2><ul class="guidelist">'
-                   + "".join(f'<li><a href="../{v["id"]}/index.html"><b>{e(v["title"])}</b></a>（{len(ys)}商品）</li>' for v, ys in sibs)
-                   + f'<li><a href="../../{cat["id"]}/index.html">{e(cat["name"])}の全商品（{e(cat["unit_label"])}の安い順）</a></li></ul>' if sibs else "")
+                   + "".join(f'<li><a href="../{v["id"]}/index.html"><b>{e(v["short"])}</b></a>（{len(ys)}商品）</li>' for v, ys in sibs)
+                   + f'<li><a href="../../{cat["id"]}/index.html">{e(cat["name"])}の全商品（単価の安い順）</a></li></ul>' if sibs else "")
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
         # パンくずの最後は短い名前（題名は「…の最安値｜1GBあたりで比較」まで入り、パンくずでは長すぎる）
         write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated,
