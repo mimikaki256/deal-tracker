@@ -109,12 +109,14 @@ _GENERIC = ("ワイン", "焼酎", "ジュース", "袋麺", "缶", "パウチ",
 # 「愛犬元気 パックン」）、括弧が無ければカタログの card_title の括弧の中の最初の名前（「炭酸水」→「ウィルキンソン」）を使う
 _NOT_BRAND = ("スプレー", "ロールオン", "ドッグフード", "キャットフード", "歯ブラシ", "衣類の防虫剤", "ツナ缶", "歯みがき粉",
               "使いすてカイロ", "炭酸水", "サイダー", "猫砂", "脱臭剤", "トイレ用洗剤", "電動歯ブラシの本体",
-              "電動歯ブラシの替えブラシ", "口腔洗浄器の本体", "口腔洗浄器の替えノズル", "メンズシェーバーの本体", "部分洗い剤")
+              "電動歯ブラシの替えブラシ", "口腔洗浄器の本体", "口腔洗浄器の替えノズル", "メンズシェーバーの本体", "部分洗い剤", "吸水パッド")
 # 括弧の中にあっても銘柄ではない、種類・用途の語（「ルックプラス くん煙剤（おふろの防カビ・トイレ）」は外の名前）
 _NOT_BRAND_IN = ("固形", "おふろの防カビ・トイレ", "エリそで用")
 
 
 _QTY = re.compile(r"\d+(?:\.\d+)?(?:g|kg|ml|mL|L|枚|個|本|種|年|入|コ|袋|回|日|包)")
+_SIZE = re.compile(r"(?:つめかえ)?\d+(?:\.\d+)?(?:g|kg|ml|mL|L|食パック)|分包")  # 銘柄の後ろに付いた容量・食数・包装の語（空白で区切られたもの）
+_SIZE_TAIL = re.compile(r"(?<=）)\d+(?:\.\d+)?(?:g|kg|ml|mL|L)$")  # 括弧の後ろにくっついた容量（「Sawaday+（サワデープラス）70mL」）
 
 
 def _clean(mk: str, s: str) -> str:
@@ -146,7 +148,11 @@ def _brand(mk: str, name: str, card: str = "") -> str:
     for p in (f"{mk}の", f"{mk} "):
         if name.startswith(p) and len(name) > len(p):
             name = name[len(p):]
-    name = name.strip()
+    name = _SIZE_TAIL.sub("", name.strip())
+    # 容量・食数・包装の語は銘柄ではない（「バスクリン 360g」→「バスクリン」、「しょうゆ 1L・500ml」→「しょうゆ」、
+    # 「きき湯 30g 分包」→「きき湯」）。同じ銘柄の容量違いのシリーズが title に 2 回並ばないように
+    items = [" ".join(w for w in it.split() if not _SIZE.fullmatch(w)) for it in name.split("・")]
+    name = "・".join(it for it in items if it) or name
     return "" if name in _NOT_BRAND else name
 
 
