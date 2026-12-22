@@ -73,7 +73,7 @@ def _in_cooldown(con, code: str, price: int, ts: str, dc: dict) -> bool:
 
 
 def verdict(con, item_code: str, today: str, window_days: int = 30) -> tuple[str, str]:
-    """商品ページ用の「買い時」判定 → (ラベル, CSSクラス)"""
+    """商品ページ用の「買い時」判定 → (ラベル, CSSクラス)。今の価格を、window_days 日の日ごとの最安値の中央値・最安値と比べる"""
     item = con.execute("SELECT last_price FROM items WHERE item_code=?", (item_code,)).fetchone()
     rows = dbm.history(con, item_code, _days_ago(today, window_days))
     if item is None or len(rows) < 5:
@@ -85,8 +85,10 @@ def verdict(con, item_code: str, today: str, window_days: int = 30) -> tuple[str
         return (f"{span}値動きなし", "neutral")  # 値段が動かない出品を「最安値」と言わない
     if cur <= lo:
         return (f"{span}最安値", "good")
+    # 比べる相手は平均ではなく中央値（日ごとの最安値の真ん中）。一時的な大きな値上げ・値下げに引っ張られないため。
+    # 表示は「普段（の価格）」と書く（site.py の値下がり一覧の「普段の価格（中央値）」と同じ言い方）
     if cur < med * 0.97:
-        return ("平均より安い", "good")
+        return ("普段より安い", "good")
     if cur > med * 1.05:
-        return ("平均より高い", "bad")
-    return ("平均的な価格", "neutral")
+        return ("普段より高い", "bad")
+    return ("普段どおりの価格", "neutral")
