@@ -131,6 +131,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     同じシリーズの型番どうしも同じ理由で、代表 1 つだけを検索に載せる（representatives）。ページと URL はすべて残す
     """
     from .capsules import SHIP, _mlabel, _pc, body_anchor, source_html
+    from . import design
     from .common import shop_html
     from .site import group_crumb, page, yen
     ents = [m for m in entries(catalogs) if any(has_page(x) for x in m["rows"])]
@@ -192,8 +193,8 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         tables = "".join(f'<li><a href="{r}{c["dir"]}/{c["compat"]["dir"]}/#{body_anchor(x["body"])}">{e(c["compat"]["h1"])}</a></li>'
                          for x, c in {x["cat"]["id"]: (x, x["cat"]) for x in m["rows"]}.values())
         body = f"""<h1>{e(m["body"])} に使える純正の消耗品と最安値</h1>
-<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です。対応する型番は、メーカー公式の情報で確認したものです。</p>
-{blocks}
+<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です（{e(updated)} 時点）。対応する型番は、メーカー公式の情報で確認したものです。</p>
+{blocks}{design.LEAD}
 <h2>対応表</h2><ul class="guidelist">{tables}</ul>
 {finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a href="{r}about/data/index.html">価格の取り方とデータの決まり</a>）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
