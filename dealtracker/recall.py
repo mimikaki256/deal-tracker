@@ -223,7 +223,7 @@ def _more(r: dict) -> str:
 CHIP_WORDS = ("モバイルバッテリー", "ポータブル電源", "充電器", "製氷機", "タップ", "ヒーター", "ストーブ", "加湿器", "扇風機",
               "ドライヤー", "炊飯器", "照明", "自転車", "乗用車", "バイク", "タイヤ", "チャイルドシート", "ベビーカー", "おもちゃ",
               "アレルゲン", "異物", "カビ", "細菌", "化粧品", "シャンプー", "医薬品")
-CHIP_MIN, CHIP_MAX = 2, 12
+CHIP_MIN, CHIP_MAX, CHIP_TOP = 2, 12, 4
 
 
 def _key(s: str) -> str:
@@ -259,12 +259,16 @@ def search_box(rel: str, cs: list[tuple[str, int]], prefix: str = "", what: str 
     （専用のページは「リチウム電池内蔵充電器」なども含めて集めているので、語で探すより多い）"""
     if n_bat:
         cs = sorted([(w, n_bat if w == BATTERY[1] else n) for w, n in cs if w != BATTERY[1]] + [(BATTERY[1], n_bat)], key=lambda x: -x[1])
-    chip = "".join(f'<a href="{rel}{TOP}/{BATTERY[0]}/index.html">{e(w)}（{n}）</a>' if w == BATTERY[1] and n_bat else
-                   f'<a href="{rel}search/index.html?q={quote(w)}" data-q="{e(w)}">{e(w)}（{n}）</a>' for w, n in cs)
+    a = [f'<a href="{rel}{TOP}/{BATTERY[0]}/index.html">{e(w)}（{n}）</a>' if w == BATTERY[1] and n_bat else
+         f'<a href="{rel}search/index.html?q={quote(w)}" data-q="{e(w)}">{e(w)}（{n}）</a>' for w, n in cs]
+    # 375px では 12 個並べると約 360px を取り新着が下がるので、件数の多い CHIP_TOP 個だけ出し、残りは開閉の中に入れる（リンクは全部残す）
+    chip = (f'<nav class="subtoc" aria-label="よく探される種類">{"".join(a[:CHIP_TOP])}</nav>'
+            + (f'<details class="small"><summary>ほかの種類（あと {len(a) - CHIP_TOP}）</summary><nav class="subtoc" aria-label="よく探されるほかの種類">{"".join(a[CHIP_TOP:])}</nav></details>'
+               if len(a) > CHIP_TOP else "")) if a else ""
     return (f'<h2 id="find">{e(what)}を探す</h2>'
             f'<form id="rsf" class="sbox hs" role="search" hidden><input id="rsq" type="search" placeholder="メーカー名・商品名・型番・JAN（例：モバイルバッテリー）" autocomplete="off" aria-label="リコールを探す語"><button type="submit">探す</button></form>'
             + '<p id="rsn" class="muted small" aria-live="polite"></p><ul id="rsr" class="guidelist"></ul>'
-            + (f'<p class="small muted">よく探される種類（件数）</p><nav class="subtoc" aria-label="よく探される種類">{chip}</nav>' if chip else "")
+            + (f'<p class="small muted">よく探される種類（件数）</p>{chip}' if chip else "")
             + '<script>(function(){var f=document.getElementById("rsf"),q=document.getElementById("rsq"),n=document.getElementById("rsn"),r=document.getElementById("rsr"),D=null,L=0;f.hidden=false;'
             + 'function k(s){s=(s||"");s=s.normalize?s.normalize("NFKC"):s;s=s.toUpperCase().replace(/[\\u30a1-\\u30f6]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-96)});return s.replace(/[\\s\\-‐－ー～〜~・()（）「」]/g,"")}'
             + 'function h(s){return String(s).replace(/[&<>"]/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",\'"\':"&quot;"}[c]})}'
