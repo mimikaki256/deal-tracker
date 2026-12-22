@@ -103,18 +103,44 @@ def _guides(cs: list) -> list:
 
 
 _GENERIC = ("ワイン", "焼酎", "ジュース", "袋麺", "缶", "パウチ", "カップ", "パック")
-# 括弧の外にあっても銘柄ではない、種類の語（「スプレー（8x4）」は括弧の中の「8x4」を使う）
-_NOT_BRAND = ("スプレー",)
+# 括弧の外にあっても銘柄ではない、種類の語。外がこれなら括弧の中（「スプレー（8x4）」→「8x4」、「ドッグフード（愛犬元気 パックン）」→
+# 「愛犬元気 パックン」）、括弧が無ければカタログの card_title の括弧の中の最初の名前（「炭酸水」→「ウィルキンソン」）を使う
+_NOT_BRAND = ("スプレー", "ロールオン", "ドッグフード", "キャットフード", "歯ブラシ", "衣類の防虫剤", "ツナ缶", "歯みがき粉",
+              "使いすてカイロ", "炭酸水", "サイダー", "猫砂", "脱臭剤", "トイレ用洗剤", "電動歯ブラシの本体",
+              "電動歯ブラシの替えブラシ", "口腔洗浄器の本体", "口腔洗浄器の替えノズル", "メンズシェーバーの本体", "部分洗い剤")
+# 括弧の中にあっても銘柄ではない、種類・用途の語（「ルックプラス くん煙剤（おふろの防カビ・トイレ）」は外の名前）
+_NOT_BRAND_IN = ("固形", "おふろの防カビ・トイレ", "エリそで用")
 
 
-def _brand(mk: str, name: str) -> str:
+_QTY = re.compile(r"\d+(?:\.\d+)?(?:g|kg|ml|mL|L|枚|個|本|種|年|入|コ|袋|回|日|包)")
+
+
+def _clean(mk: str, s: str) -> str:
+    """括弧の中の名前から、社名・容量や入数の語・「など」を外す（「花王 ピュオーラ・クリアクリーン」→「ピュオーラ・クリアクリーン」、
+    「銀のスプーン 3種の素材」→「銀のスプーン」）"""
+    s = re.sub(r"など$", "", s.strip())
+    items = [" ".join(w for w in it.split() if w != mk and not _QTY.match(w) and w != "純正") for it in s.split("・")]
+    return "・".join(it for it in items if it)
+
+
+def _brand(mk: str, name: str, card: str = "") -> str:
     """カタログの hub_name から、title・description に出す銘柄の名前。「シャンプー（エッセンシャル）」→「エッセンシャル」、
-    「アルパカ（チリワイン）」→「アルパカ」、「キリン 氷結」→「氷結」、「スプレー（8x4）」→「8x4」。括弧の中が社名や種類の語なら外の名前を使う（外が「スプレー」なら中）"""
+    「アルパカ（チリワイン）」→「アルパカ」、「キリン 氷結」→「氷結」、「スプレー（8x4）」→「8x4」。括弧の中が社名や種類の語なら外の名前を使う
+    （外が種類の語 _NOT_BRAND なら中から社名・容量を外したもの）。hub_name が種類の語だけなら card_title の括弧の中の最初の名前"""
     m = re.fullmatch(r"(.+?)（(.+)）", name)
     if m:
         out, ins = m.groups()
-        name = ins if out in _NOT_BRAND else out if (mk in ins or ins in mk or "など" in ins or re.search(r"\d", ins)
-                       or any(w in ins for w in _GENERIC)) else ins
+        if ins in _NOT_BRAND_IN:
+            name = out
+        elif out in _NOT_BRAND:
+            name = _clean(mk, ins) or out
+        else:
+            name = out if (mk in ins or ins in mk or "など" in ins or re.search(r"\d", ins)
+                           or any(w in ins for w in _GENERIC)) else ins
+    elif name in _NOT_BRAND:
+        mc = re.fullmatch(r".+?（(.+)）", card)
+        first = re.split(r"[・、]", mc.group(1))[0] if mc else ""
+        name = _clean(mk, first) or name
     for p in (f"{mk}の", f"{mk} "):
         if name.startswith(p) and len(name) > len(p):
             name = name[len(p):]
@@ -174,7 +200,7 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
         # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
-        brands = list(dict.fromkeys(_brand(mk, c.get("hub_name") or "")
+        brands = list(dict.fromkeys(_brand(mk, c.get("hub_name") or "", c.get("card_title") or "")
                                     for c in sorted(cs, key=lambda c: -len(caps_by_id[c["id"]]))))
         brands = [b for b in brands if b]
         tb = _fit(brands, TITLE_LEN - len(f"{mk}の最安値｜{n}シリーズ比較"))
