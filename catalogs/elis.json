@@ -1,0 +1,468 @@
+{
+  "id": "elis",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "elis",
+  "about_label": "生理用ナプキン（大王製紙 エリス コンパクトガード・朝まで超安心）",
+  "about_unit_note": "生理用ナプキンは1枚あたり",
+  "nav_label": "生理用ナプキン（エリス）",
+  "hub_name": "生理用ナプキン（エリス コンパクトガード・朝まで超安心）",
+  "card_title": "生理用ナプキン（エリス コンパクトガード・朝まで超安心）",
+  "unit": "枚",
+  "count_word": "枚",
+  "pack_word": "袋",
+  "require_all": [
+    "エリス"
+  ],
+  "qty_regex": "(\\d{1,3})(?:枚|個|コ)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:袋|個|セット|ケース|パック)?(?![\\d個コ])",
+    "(\\d{1,2})(?:袋|パック)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})袋(?!入)",
+    "(\\d{1,2})パック",
+    "(\\d{1,2})(?:個|コ)セット",
+    "(?<=[)）])\\s?(\\d{1,2})(?:個|コ)(?![\\d入パP])"
+  ],
+  "max_packs": 24,
+  "unit_price_range": [
+    5,
+    100
+  ],
+  "amazon_keyword": "エリス {name}",
+  "amazon_item_name": "エリス {name}",
+  "amazon_hub_keyword": "エリス ナプキン",
+  "amazon_hub_label": "Amazonでエリスのナプキンを見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "+",
+    "＋",
+    "&",
+    "各",
+    "おりもの",
+    "ライナー",
+    "ショーツ"
+  ],
+  "name_strip": [
+    "(?:4902011)?0?(?:890051|890075|890068|890082|890129|890099|890136|890105|890143|890112|117721|117752|117738|892093|117745|117769|881349|881356)",
+    "ホーム&パーソナルケア"
+  ],
+  "flavor_words": [],
+  "title_word": "エリス",
+  "text": {
+    "item_h1": "エリス {name} の最安値（1枚あたり）",
+    "item_intro": "大王製紙の生理用ナプキン「エリス {name}」を、<b>1枚あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "エリス {name} 最安値・1枚あたりの価格",
+    "item_desc": "大王製紙 エリス「{name}」の最安値を1枚あたりで比較。今日は{per}円/枚から。1袋とまとめ買いのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 種類・羽の有無・長さ・入り数とJANコードは、大王製紙（エリエール）公式サイトの商品情報で確認し、販売ページの表記の多数一致でも確かめています。公式サイトでは、サンリオキャラクターの数量限定パッケージも同じJANコードで載っているため、まとめて比べています。何袋かは商品名から自動で読み取っており、読み取れない出品や、ほかの商品とのセットは除外しています。",
+      "※ 吸収量や肌ざわりの比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "エリスの最安値比較（1枚あたり）コンパクトガード・朝まで超安心",
+    "hub_intro": "大王製紙の生理用ナプキン「エリス」のコンパクトガードと朝まで超安心を、種類・長さ・入り数ごとに<b>1枚あたりの価格</b>で比べています。",
+    "hub_points": [
+      "同じ種類でも、<b>ふつうの袋と大容量の袋では1枚あたりの価格が違う</b>ことがあります。袋の値段ではなく、入り数の合計で割って比べています。",
+      "長さ・羽の有無は使い方で選ぶものなので、別の行にしています。",
+      "このページの「1枚あたり」は、入り数の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。種類・長さ・入り数とJANコードは、大王製紙（エリエール）公式サイトの商品情報で確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "エリス 最安値比較（1枚あたり）コンパクトガード・朝まで超安心",
+    "hub_desc": "大王製紙 エリスの生理用ナプキン（コンパクトガード 軽い日用〜特に多い夜用、朝まで超安心 330・360・400・クリニクス）の最安値を1枚あたりで比較。"
+  },
+  "groups": [
+    {
+      "id": "compact",
+      "label": "コンパクトガード",
+      "note": "※ 種類・長さ・入り数とJANコードは、大王製紙（エリエール）公式サイトの商品情報で確認しています。",
+      "pack_word": "袋",
+      "require_any": [
+        "コンパクトガード"
+      ]
+    },
+    {
+      "id": "asamade",
+      "label": "朝まで超安心（夜用）",
+      "note": "※ 種類・長さ・入り数とJANコードは、大王製紙（エリエール）公式サイトの商品情報で確認しています。",
+      "pack_word": "袋",
+      "require_any": [
+        "朝まで超安心",
+        "クリニクス"
+      ]
+    }
+  ],
+  "items": [
+    {
+      "id": "cg-light-36",
+      "name": "コンパクトガード 軽い日用 羽なし 17cm 36枚",
+      "amazon_name": "エリス コンパクトガード 軽い日用 羽なし 17cm 36枚",
+      "group": "compact",
+      "note": "（1袋36枚）",
+      "must": [],
+      "not": [
+        "羽つき"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890051",
+          "count": 36,
+          "units": 36,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-normal-32",
+      "name": "コンパクトガード 多い昼〜ふつうの日用 羽なし 20.5cm 32枚",
+      "amazon_name": "エリス コンパクトガード 多い昼〜ふつうの日用 羽なし 20.5cm 32枚",
+      "group": "compact",
+      "note": "（1袋32枚）",
+      "must": [],
+      "not": [
+        "羽つき"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890075",
+          "count": 32,
+          "units": 32,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-normal-wing-28",
+      "name": "コンパクトガード 多い昼〜ふつうの日用 羽つき 20.5cm 28枚",
+      "amazon_name": "エリス コンパクトガード 多い昼〜ふつうの日用 羽つき 20.5cm 28枚",
+      "group": "compact",
+      "note": "（1袋28枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890068",
+          "count": 28,
+          "units": 28,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-large-wing-23",
+      "name": "コンパクトガード 多い昼用 羽つき 23cm 23枚",
+      "amazon_name": "エリス コンパクトガード 多い昼用 羽つき 23cm 23枚",
+      "group": "compact",
+      "note": "（1袋23枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890082",
+          "count": 23,
+          "units": 23,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-large-wing-46",
+      "name": "コンパクトガード 多い昼用 羽つき 23cm 46枚",
+      "amazon_name": "エリス コンパクトガード 多い昼用 羽つき 23cm 46枚",
+      "group": "compact",
+      "note": "（1袋46枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890129",
+          "count": 46,
+          "units": 46,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-super-wing-19",
+      "name": "コンパクトガード 特に多い昼用 羽つき 25cm 19枚",
+      "amazon_name": "エリス コンパクトガード 特に多い昼用 羽つき 25cm 19枚",
+      "group": "compact",
+      "note": "（1袋19枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890099",
+          "count": 19,
+          "units": 19,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-super-wing-38",
+      "name": "コンパクトガード 特に多い昼用 羽つき 25cm 38枚",
+      "amazon_name": "エリス コンパクトガード 特に多い昼用 羽つき 25cm 38枚",
+      "group": "compact",
+      "note": "（1袋38枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890136",
+          "count": 38,
+          "units": 38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-night-wing-15",
+      "name": "コンパクトガード 多い夜用 羽つき 29cm 15枚",
+      "amazon_name": "エリス コンパクトガード 多い夜用 羽つき 29cm 15枚",
+      "group": "compact",
+      "note": "（1袋15枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890105",
+          "count": 15,
+          "units": 15,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-night-wing-30",
+      "name": "コンパクトガード 多い夜用 羽つき 29cm 30枚",
+      "amazon_name": "エリス コンパクトガード 多い夜用 羽つき 29cm 30枚",
+      "group": "compact",
+      "note": "（1袋30枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890143",
+          "count": 30,
+          "units": 30,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "cg-night360-wing-12",
+      "name": "コンパクトガード 特に多い夜用 羽つき 36cm 12枚",
+      "amazon_name": "エリス コンパクトガード 特に多い夜用 羽つき 36cm 12枚",
+      "group": "compact",
+      "note": "（1袋12枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011890112",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "asa-330-14",
+      "name": "朝まで超安心 330 羽つき 33cm 14枚",
+      "amazon_name": "エリス 朝まで超安心 330 羽つき 33cm 14枚",
+      "group": "asamade",
+      "note": "（1袋14枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011117721",
+          "count": 14,
+          "units": 14,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "asa-330-20",
+      "name": "朝まで超安心 330 羽つき 33cm 20枚",
+      "amazon_name": "エリス 朝まで超安心 330 羽つき 33cm 20枚",
+      "group": "asamade",
+      "note": "（1袋20枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011117752",
+          "count": 20,
+          "units": 20,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "asa-360-12",
+      "name": "朝まで超安心 360 羽つき 36cm 12枚",
+      "amazon_name": "エリス 朝まで超安心 360 羽つき 36cm 12枚",
+      "group": "asamade",
+      "note": "（1袋12枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011117738",
+          "count": 12,
+          "units": 12,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "asa-360-18",
+      "name": "朝まで超安心 360 羽つき 36cm 18枚",
+      "amazon_name": "エリス 朝まで超安心 360 羽つき 36cm 18枚",
+      "group": "asamade",
+      "note": "（1袋18枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011892093",
+          "count": 18,
+          "units": 18,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "asa-400-10",
+      "name": "朝まで超安心 400 羽つき 40cm 10枚",
+      "amazon_name": "エリス 朝まで超安心 400 羽つき 40cm 10枚",
+      "group": "asamade",
+      "note": "（1袋10枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011117745",
+          "count": 10,
+          "units": 10,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "asa-400-16",
+      "name": "朝まで超安心 400 羽つき 40cm 16枚",
+      "amazon_name": "エリス 朝まで超安心 400 羽つき 40cm 16枚",
+      "group": "asamade",
+      "note": "（1袋16枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011117769",
+          "count": 16,
+          "units": 16,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "clinics-10",
+      "name": "朝まで超安心 クリニクス 羽つき 40cm 10枚",
+      "amazon_name": "エリス 朝まで超安心 クリニクス 羽つき 40cm 10枚",
+      "group": "asamade",
+      "note": "（1袋10枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011881349",
+          "count": 10,
+          "units": 10,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "clinics-6",
+      "name": "朝まで超安心 クリニクス 羽つき 40cm 6枚",
+      "amazon_name": "エリス 朝まで超安心 クリニクス 羽つき 40cm 6枚",
+      "group": "asamade",
+      "note": "（1袋6枚）",
+      "must": [],
+      "not": [
+        "羽なし"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011881356",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
