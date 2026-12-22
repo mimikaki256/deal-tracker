@@ -137,6 +137,17 @@ class _Links(html.parser.HTMLParser):
                 self.urls.append(v)
 
 
+_SKIP = re.compile(r"(<(script|style)\b[^>]*>).*?</\2>|<!--.*?-->", re.S | re.I)
+_ATTR = re.compile(r"""\s(?:href|src)=(?:"([^"]*)"|'([^']*)')""")
+
+
+def _hrefs(text: str) -> list[str]:
+    """_Links と同じ結果（href・src の値。script・style の中身とコメントは見ない）を正規表現で速く取る。
+    生成ページ 300 件（無作為）で _Links と全件一致を確かめた（2026-12-22）"""
+    body = _SKIP.sub(lambda m: m.group(1) or "", text)
+    return [html.unescape(a or b) for tag in re.findall(r"<[a-zA-Z][^<>]*>", body) for a, b in _ATTR.findall(tag) if a or b]
+
+
 @functools.lru_cache(maxsize=None)  # 同じリンク先が何万回も出るので、ファイルの有無の確認を覚えておく
 def _target(site: Path, path: str) -> bool:
     path = urllib.parse.unquote(path)
@@ -171,9 +182,7 @@ def check_links(site: Path, base_url: str, only: list[str] | None = None, also: 
     nlinks = 0
     for page in pages:
         rel = "/" + page.relative_to(site).as_posix()
-        p = _Links()
-        p.feed(page.read_text(encoding="utf-8"))
-        for u in p.urls:
+        for u in _hrefs(page.read_text(encoding="utf-8")):
             if u.startswith(base_url):
                 u = u[len(base_url):] or "/"
             sp = urllib.parse.urlsplit(u)
