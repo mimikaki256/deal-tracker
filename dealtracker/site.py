@@ -1608,6 +1608,15 @@ def _size(cat, it) -> float:
     return (it["mah"] if cat["metric"] == "mah" else it["capacity_gb"]) or 0
 
 
+def _peer_kind(x):
+    """容量の近い商品を選ぶときの種類。種類の比較から外した商品（kind_rules の kind: null。SSD の換装キットなど）は、
+    外すきまりを飛ばして当てはまる種類（換装キットなら 2.5インチ SATA）とし、同じ種類の商品と相互にリンクする
+    （換装キットどうしの 2 ページだけがリンクし合い、被リンクが 1 本だった）"""
+    if x["kind"] is not None:
+        return x["kind"]
+    return spec_kind({"kind_rules": [r for r in x["cat"].get("kind_rules", []) if r["kind"] is not None]}, x["it"]["name"])
+
+
 def _same_model_html(x, models: dict) -> str:
     """商品ページの下に出す、同じ型番・同じ容量の別の出品（ほかの店など）。安い順に 6 つまで（自分がその外なら、並びで次の出品も）。型番が読み取れない商品は空"""
     k = same_item_key(x["it"])
@@ -1629,7 +1638,8 @@ def _near_size_html(x, enriched) -> str:
     if not mine or not x["up"]:
         return ""
     far = lambda p: abs(math.log2(_size(cat, p["it"]) / mine))
-    pool = [p for p in enriched if p is not x and p["cat"] is cat and p["kind"] == x["kind"] and p["up"] and _size(cat, p["it"])]
+    pk = _peer_kind(x)
+    pool = [p for p in enriched if p is not x and p["cat"] is cat and p["kind"] in {x["kind"], pk} and p["up"] and _size(cat, p["it"])]
     xs, got = [], {same_item_key(x["it"])}
     for p in sorted(pool, key=lambda p: (round(far(p), 2), p["up"])):
         k = same_item_key(p["it"])
@@ -1638,7 +1648,7 @@ def _near_size_html(x, enriched) -> str:
             xs.append(p)
     if not xs:
         return ""
-    kind = next((c for c in cat.get("kinds", []) if c["id"] == x["kind"]), None)
+    kind = next((c for c in cat.get("kinds", []) if c["id"] == pk), None)
     name = kind["name"] if kind else cat["name"]
     up = f'{cat["id"]}/{kind["id"]}/' if kind else f'{cat["id"]}/'
     return (f'<h2>{e(_dim(cat))}が近い{e(name)}</h2><ul class="mxs sibs peers">'
@@ -1664,7 +1674,8 @@ def _few_linked(enriched) -> dict:
         if n.get(mine, 0) > 1 or not x["up"] or not _size(cat, x["it"]):
             continue
         far = lambda p: abs(math.log2(_size(cat, p["it"]) / _size(cat, x["it"])))
-        pool = [p for p in shown if p["cat"] is cat and p["kind"] == x["kind"] and p["up"] and _size(cat, p["it"]) and far(p) <= 2
+        kinds = {x["kind"], _peer_kind(x)}
+        pool = [p for p in shown if p["cat"] is cat and p["kind"] in kinds and p["up"] and _size(cat, p["it"]) and far(p) <= 2
                 and same_item_key(p["it"]) != key and mine not in to[p["it"]["item_code"]]]
         for p in sorted(pool, key=lambda p: (round(far(p), 2), abs(math.log2(p["up"] / x["up"])), p["it"]["item_code"]))[:2]:
             out.setdefault(p["it"]["item_code"], []).append(x)
@@ -1676,7 +1687,8 @@ def _close_html(x, xs: list) -> str:
     if not xs:
         return ""
     cat = x["cat"]
-    kind = next((c for c in cat.get("kinds", []) if c["id"] == x["kind"]), None)
+    # 種類の比較から外した商品（換装キットなど）が混じるときは、種類の名前ではなくカテゴリの名前で書く
+    kind = next((c for c in cat.get("kinds", []) if c["id"] == x["kind"] and all(p["kind"] == x["kind"] for p in xs)), None)
     return (f'<h2>{e(_dim(cat))}が近い、ほかの{e(kind["name"] if kind else cat["name"])}</h2><ul class="mxs sibs peers">'
             + "".join(f'<li><a href="../{slug(p["it"]["item_code"])}/index.html">{e(cut_name(p["it"]["name"], 44))}'
                       f'<span>{e(capacity_label(p["it"]["capacity_gb"], p["it"]["mah"], cat["metric"]))}・{yen(p["it"]["last_price"])}・{unit_fmt(p["up"])}{e(cat["unit_label"])}</span></a></li>'
