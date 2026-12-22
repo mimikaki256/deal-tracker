@@ -166,28 +166,39 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
                 + f'<p class="small"><a href="{r}{cg["dir"]}/{fl["id"]}/">{e(fl["name"])}のすべての出品と価格の推移を見る ›</a></p>'
                 + others_html(m, users[(cg["id"], fl["id"])], (cg["id"], fl["id"])))
 
-    def heads(lst):
-        """型番を、型番の頭（ES-G・VC-P など。英字のあと、区切りの次の 1 字まで）で区切る [(見出し, 型番の並び)]。
-        型番の文字だけで決めるので、シリーズの推測はしない（見出しも「〜で始まる型番」と書く）。区切りが 1 つなら見出しなし"""
+    def heads(lst, depth=1):
+        """型番を、型番の頭（ES-G・VC-P など。英字のあと、区切りの次の英字 depth 字まで）で区切る [(見出し, 型番の並び)]。
+        型番の文字だけで決めるので、シリーズの推測はしない（見出しも「〜で始まる型番」と書く）。
+        区切りが 1 つしかできないとき（EW-DA・EW-DE… がみな EW-D）は 1 字深く区切り、それでも 1 つなら見出しなし。
+        100 個以上ある区切り（ES-G の 144 個など）は、その中をさらに 1 字深く区切る（3 字まで）"""
         out: dict = {}
         for o in lst:
             b = unicodedata.normalize("NFKC", o["body"]).upper()
             w = re.match(r"[A-Z]*", b).group(0)
             rest = b[len(w):]
-            nxt = re.sub(r"^[\s\-\u2010-\u2015\u2212ー]+", "", rest)[:1]
-            g = out.setdefault((w, nxt if "A" <= nxt <= "Z" else ""), {"sep": [], "lst": []})
-            g["sep"].append(rest[:1] != nxt)
+            nxt = re.sub(r"^[\s\-\u2010-\u2015\u2212ー]+", "", rest)
+            g = out.setdefault((w, re.match(r"[A-Z]*", nxt).group(0)[:depth]), {"sep": [], "lst": []})
+            g["sep"].append(rest[:1] != nxt[:1])
             g["lst"].append(o)
         if len(out) < 2:
-            return [("", lst)]
-        res = []  # [(頭の並び, 型番の並び)]。3 個以下の区切りが続くときは 1 つの見出しにまとめる（ES-J・ES-K で始まる型番）
+            return heads(lst, depth + 1) if depth < 3 and any(len(c) == depth for _, c in out) else [("", lst)]
+        res = []  # [(頭の並び, 型番の並び, 区切りごとの並び, 区切りの記号まで, 英字, 深く区切れるか)]。3 個以下の区切りが続くときは 1 つの見出しにまとめる（ES-J・ES-K で始まる型番）
         for (w, c), g in out.items():
             h = w + ("-" if w and sum(g["sep"]) * 2 >= len(g["sep"]) else "")
-            if c and len(g["lst"]) <= 3 and res and res[-1][0] and all(len(x) <= 3 for x in res[-1][2]):
+            if len(c) == depth and len(g["lst"]) <= 3 and res and res[-1][0] and all(len(x) <= 3 for x in res[-1][2]):
                 res[-1][0].append(h + c); res[-1][1].extend(g["lst"]); res[-1][2].append(g["lst"])
+            elif c and len(c) < depth:  # EW-D のあとが数字（EW-DA などと分けた残り）
+                res.append(([], list(g["lst"]), [g["lst"]], h + c, w, False))
             else:
-                res.append(([h + c] if c else [], list(g["lst"]), [g["lst"]], h, w))
-        return [("・".join(r[0]) + " で始まる型番" if r[0] else (f'{r[3]} のあとが数字の型番' if r[4] else "数字などで始まる型番"), r[1]) for r in res]
+                res.append(([h + c] if c else [], list(g["lst"]), [g["lst"]], h, w, len(c) == depth))
+        got = []
+        for r_ in res:
+            sub = heads(r_[1], depth + 1) if r_[5] and len(r_[0]) == 1 and len(r_[1]) >= 100 and depth < 3 else []
+            if len(sub) > 1:
+                got += sub
+            else:
+                got.append(("・".join(r_[0]) + " で始まる型番" if r_[0] else (f'{r_[3]} のあとが数字の型番' if r_[4] else "数字などで始まる型番"), r_[1]))
+        return got
 
     def grouped(lst, ckey):
         """開閉の中の型番（30 個以上のとき）を見出しで区切って並べる。型番が対応表の 2 つ以上の見出しにまたがるときはその見出し（カタログに書いた見出しそのもの）で、
