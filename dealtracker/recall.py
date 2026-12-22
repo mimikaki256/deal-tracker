@@ -812,9 +812,12 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         body += f'<p class="kall"><a href="{rel}{TOP}/{sl}/index.html">{e(label[sl])}のリコールの一覧へ ›</a></p>' + src
         t = short(r)
         tt = f"{t}（リコール情報）"
-        if dup[t] == 1 and len(tt) < 34 and r.get("reason") and r.get("action") not in (None, "", "その他"):  # 短い題名は、ページに書いてある対応方法・理由（型番があれば型番）を足して 40 字前後に（48 字以内）
-            for x in (f"{t}のリコール情報（{r['action']}・理由と{'対象の型番' if r.get('models') else '対応開始日'}）",
-                      f"{t}のリコール情報（{r['action']}・理由）"):
+        if dup[t] == 1 and len(tt) < 34:  # 短い題名は、ページの表にある対応方法（「その他」は除く）・理由・型番（無ければ対応開始日）を足して 40 字前後に（48 字以内）
+            act = [r["action"]] if r.get("action") not in (None, "", "その他") else []
+            why = ["理由"] if r.get("reason") else []
+            last = "対象の型番" if r.get("models") else "対応開始日"
+            for x in ((f"{t}のリコール情報（{act[0]}・理由と{last}）", f"{t}のリコール情報（{act[0]}・理由）") if act and why
+                      else (f"{t}のリコール情報（{'・'.join(act + why + [last])}）",)):
                 if len(x) <= 48:
                     tt = x
                     break
