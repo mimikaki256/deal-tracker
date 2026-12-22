@@ -369,4 +369,6 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 /* 375px 幅で新しいページ（新カタログ 10・ガイド 4・/maker/ 34・/use/ 13）と無作為の 30 ページを測って直したもの（2026-12-23 朝）：
    メーカー別のページの「選び方ガイド」の並び（h2#guides の下の .sibs）のリンクが高さ 23px（14 ページ・40 か所）だったので 32px 以上に */
 @media(max-width:600px){#guides+.sibs a{display:inline-block;padding:5px 0}}
+/* 加湿空気清浄機などの仕様の表（.list.sptb）の「使える消耗品」のリンク（29px。/panasonic-kashitsu/・/sharp-kashitsu/ で 14 か所）を 32px 以上に */
+@media(max-width:600px){.list.sptb td a{padding:6px 0}}
 """
