@@ -118,12 +118,12 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         write(f"{DIR}/{slug}/index.html", page(conf, title, body, 2, desc, updated,
                                                [("メーカー別", f"{DIR}/"), (mk, f"{DIR}/{slug}/")]))
         rows.append((mk, slug, n, names))
-    lis = "".join(f'<li><a href="{slug}/index.html">{e(mk)}<span>{n}シリーズ・{e(_fit(names, 30))}</span></a></li>'
+    lis = "".join(f'<li><a href="{slug}/index.html">{e(mk)}<span style="white-space:normal">{n}シリーズ・{e(_fit(names, 30))}</span></a></li>'
                   for mk, slug, n, names in rows)
     body = (f'<h1>メーカー別の最安値</h1><p>{len(rows)}社のメーカーについて、そのメーカーの商品をまとめたページです。'
             f'各ページでは、シリーズごとの今日の最安値（1個で買うときの単位あたりの値段）を種類ごとに並べています。'
             f'比べているシリーズが{MIN_CATALOGS}つ以上あるメーカーを載せています。</p>'
-            f'<ul class="mxs sibs">{lis}</ul><p class="muted small">{e(NOTE.format(updated))}</p>')
+            f'<ul class="mxs sibs peers">{lis}</ul><p class="muted small">{e(NOTE.format(updated))}</p>')
     top = "・".join(mk for mk, *_ in rows[:5])
     write(f"{DIR}/index.html", page(conf, f"メーカー別の最安値｜{top}など{len(rows)}社", body, 1,
                                     f"{top}など{len(rows)}社の商品を、メーカーごとにまとめたページの一覧。各ページでシリーズごとの今日の最安値を種類別に並べています。",
