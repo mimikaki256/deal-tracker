@@ -149,10 +149,12 @@ _ZEN[0x2010] = _ZEN[0x2011] = _ZEN[0x2212] = ord("-")  # 横棒（‐ ‑ −）
 
 # ラベルの字の間の空白（「型　番：」。全角の空白は _ZEN で半角になっている）も許す
 _sp = lambda words: "(?:" + "|".join(r"\s*".join(w) for w in words.split("|")) + ")"
-_MODEL_WORDS = r"(?:対\s*象\s*)?" + _sp("型番|品番|型式|型名|機種名|製品番号|商品番号|モデル名|モデル番号|品名番号")
+_MODEL_WORDS = r"(?:対\s*象\s*)?" + _sp("製品型番|型番|品番|型式|型名|機種名|製品番号|商品番号|モデル名|モデル番号|品名番号")
 _PERIOD_WORDS = _sp("販売期間|販売時期|販売開始|販売日|出荷期間|製造期間")
 # 行の頭のラベル（「型番：」「■対象品番：」など）。文の途中の「型番」は拾わない。
-LABEL_MODEL = re.compile(r"^[■●◆・【\[(（]?\s*" + _MODEL_WORDS + r"[】\])）]?\s*[:：]\s*(.*)$")
+LABEL_MODEL = re.compile(r"^[■●◆・【\[(（]?\s*" + _MODEL_WORDS + r"(?:[】\]]\s*[:：]?|[)）]?\s*[:：])\s*(.*)$")  # 【対象製品型番】SDDR-… はコロンなし
+# 「機種：」は型番のほか「機種：インテリアスリッパ」のような種類名にも使われるので、値に数字がある（URL を除いて）ときだけ型番とみなす
+LABEL_KISHU = re.compile(r"^[■●◆・【\[(（]?\s*(?:対\s*象\s*)?" + _sp("機種") + r"(?:[】\]]\s*[:：]?|[)）]?\s*[:：])\s*(.*)$")
 LABEL_PERIOD = re.compile(r"^[■●◆・【\[(（]?\s*" + _PERIOD_WORDS + r"[】\])）]?\s*[:：]\s*(.*)$")
 ANY_LABEL = re.compile(r"^\S{1,12}?\s*[:：]")
 CODE = re.compile(r"[A-Za-z0-9][A-Za-z0-9\-()/.+]*[0-9][A-Za-z0-9\-()/.+]*|[0-9][A-Za-z0-9\-()/.+]*[A-Za-z][A-Za-z0-9\-()/.+]*")
@@ -229,6 +231,7 @@ def parse_target(text: str) -> dict:
     norm = text.translate(_ZEN)
     lines = [ln.rstrip() for ln in norm.splitlines() if ln.strip()]
     lab = _labelled(lines, LABEL_MODEL)
+    lab += [v for v in _labelled(lines, LABEL_KISHU) if re.search(r"\d", re.sub(r"https?://\S+", "", v))]
     # 値が次の行に字下げで続く形は _labelled が拾っているので、そこに無い行だけ足す
     models = (lab + [v for v in _block_after_label(lines) if not any(v in m for m in lab)]
               + _table_column(lines, "型番") + _table_column(lines, "品番"))
