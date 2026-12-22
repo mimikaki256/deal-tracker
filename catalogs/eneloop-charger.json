@@ -1,0 +1,285 @@
+{
+  "id": "eneloop-charger",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "eneloop-charger",
+  "about_label": "エネループ 充電器セット（パナソニック）",
+  "about_unit_note": "充電器セットは1セットの価格",
+  "nav_label": "エネループ充電器セット",
+  "hub_name": "エネループの充電器セット（パナソニック）",
+  "card_title": "パナソニック エネループ 充電器セット",
+  "unit": "セット",
+  "count_word": "セット",
+  "pack_word": "セット",
+  "answer": "item",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})組",
+  "qty_rewrite": [
+    [
+      "(KJ[0-9E][0-9]MCD(?:40L|40|04))",
+      "\\1_"
+    ]
+  ],
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:個|点|セット)",
+    "(?<!\\d)(\\d{1,2})(?:個|点)セット"
+  ],
+  "max_packs": 5,
+  "unit_price_range": [
+    1500,
+    12000
+  ],
+  "amazon_keyword": "パナソニック エネループ 充電器セット {name}",
+  "amazon_item_name": "パナソニック エネループ 充電器セット {name}",
+  "amazon_hub_keyword": "パナソニック エネループ 充電器セット",
+  "amazon_hub_label": "Amazonでエネループの充電器セットを見る",
+  "exclude": [
+    "中古",
+    "互換",
+    "並行輸入",
+    "選べる",
+    "よりどり",
+    "詰め合わせ",
+    "アソート",
+    "訳あり",
+    "ジャンク",
+    "アウトレット",
+    "展示品",
+    "開封",
+    "パッケージ無し",
+    "パッケージなし",
+    "箱なし",
+    "簡易包装",
+    "バラ",
+    "充電器のみ",
+    "充電器単品",
+    "本体のみ",
+    "長期保証",
+    "延長保証",
+    "保証付"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "パナソニック エネループ 充電器セット {name} の最安値",
+    "item_intro": "パナソニックの充電器とエネループ4本のセット「{name}」を、<b>1セットの価格</b>で比べています。",
+    "item_title": "エネループ 充電器セット {name} 最安値・価格比較",
+    "item_desc": "パナソニックのエネループ充電器セット「{name}」の最安値を比較。今日は1セット{per}円から。送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 品番・入っている充電器と電池（エネループ スタンダードモデル 4本）・JANコード（POSコード）は、パナソニックの製品ページ（panasonic.jp/battery/products/<品番>/spec.html）で2026年12月22日に確認しています。中古・パッケージ無し・ほかの商品との組み合わせ・有料の保証付きとわかる出品は除外しています。",
+      "※ 充電器の機能や充電時間の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "パナソニック エネループ 充電器セットの最安値比較",
+    "hub_intro": "パナソニックの充電器と、エネループ スタンダードモデル（単3形 BK-3MCD または単4形 BK-4MCD）4本のセット 7 品番を、<b>1セットの価格</b>で比べています。電池だけの1本あたりの最安は<a href=\"/eneloop/\">充電池エネループ</a>で見られます。",
+    "hub_points": [
+      "どのセットも電池は4本です。充電器（BQ-CC85・BQ-CC83・BQ-CCE5・BQ-CC87L）と、電池が単3形か単4形かで品番が分かれます。",
+      "このページの価格は1セットの価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。品番・同梱品・JANコードはパナソニックの製品ページで確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "エネループ 充電器セット 最安値比較（パナソニック 7品番）",
+    "hub_desc": "パナソニックのエネループ充電器セット（BQ-CC85・CC83・CCE5・CC87L と単3形・単4形4本）7品番の最安値を比較。今日いちばん安い店と送料無料の最安がわかります。"
+  },
+  "groups": [
+    {
+      "id": "cc85",
+      "label": "急速充電器 BQ-CC85 とのセット"
+    },
+    {
+      "id": "cc83",
+      "label": "充電器 BQ-CC83 とのセット"
+    },
+    {
+      "id": "cce5",
+      "label": "USB Type-C 急速充電器 BQ-CCE5 とのセット"
+    },
+    {
+      "id": "cc87",
+      "label": "USB入出力付急速充電器 BQ-CC87L とのセット"
+    }
+  ],
+  "items": [
+    {
+      "id": "k-kj85mcd40",
+      "name": "K-KJ85MCD40（BQ-CC85・単3形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJ85MCD40",
+      "group": "cc85",
+      "must": [
+        "KJ85MCD40"
+      ],
+      "not": [
+        "KJ85MCD04",
+        "KJ83MCD40",
+        "KJ83MCD04",
+        "KJE5MCD40",
+        "KJE5MCD04",
+        "KJ87MCD40L"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980725443",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "k-kj85mcd04",
+      "name": "K-KJ85MCD04（BQ-CC85・単4形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJ85MCD04",
+      "group": "cc85",
+      "must": [
+        "KJ85MCD04"
+      ],
+      "not": [
+        "KJ85MCD40",
+        "KJ83MCD40",
+        "KJ83MCD04",
+        "KJE5MCD40",
+        "KJE5MCD04",
+        "KJ87MCD40L"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980725450",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "k-kj83mcd40",
+      "name": "K-KJ83MCD40（BQ-CC83・単3形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJ83MCD40",
+      "group": "cc83",
+      "must": [
+        "KJ83MCD40"
+      ],
+      "not": [
+        "KJ85MCD40",
+        "KJ85MCD04",
+        "KJ83MCD04",
+        "KJE5MCD40",
+        "KJE5MCD04",
+        "KJ87MCD40L"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980725429",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "k-kj83mcd04",
+      "name": "K-KJ83MCD04（BQ-CC83・単4形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJ83MCD04",
+      "group": "cc83",
+      "must": [
+        "KJ83MCD04"
+      ],
+      "not": [
+        "KJ85MCD40",
+        "KJ85MCD04",
+        "KJ83MCD40",
+        "KJE5MCD40",
+        "KJE5MCD04",
+        "KJ87MCD40L"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980725436",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "k-kje5mcd40",
+      "name": "K-KJE5MCD40（BQ-CCE5・単3形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJE5MCD40",
+      "group": "cce5",
+      "must": [
+        "KJE5MCD40"
+      ],
+      "not": [
+        "KJ85MCD40",
+        "KJ85MCD04",
+        "KJ83MCD40",
+        "KJ83MCD04",
+        "KJE5MCD04",
+        "KJ87MCD40L"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4550719466599",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "k-kje5mcd04",
+      "name": "K-KJE5MCD04（BQ-CCE5・単4形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJE5MCD04",
+      "group": "cce5",
+      "must": [
+        "KJE5MCD04"
+      ],
+      "not": [
+        "KJ85MCD40",
+        "KJ85MCD04",
+        "KJ83MCD40",
+        "KJ83MCD04",
+        "KJE5MCD40",
+        "KJ87MCD40L"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4550719466605",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "k-kj87mcd40l",
+      "name": "K-KJ87MCD40L（BQ-CC87L・単3形4本）",
+      "amazon_name": "パナソニック エネループ 充電器セット K-KJ87MCD40L",
+      "group": "cc87",
+      "must": [
+        "KJ87MCD40L"
+      ],
+      "not": [
+        "KJ85MCD40",
+        "KJ85MCD04",
+        "KJ83MCD40",
+        "KJ83MCD04",
+        "KJE5MCD40",
+        "KJE5MCD04"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4549980725467",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
