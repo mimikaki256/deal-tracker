@@ -25,7 +25,7 @@
     "(?<!\\d)(\\d{1,2})(?:個|袋|本)(?!入)",
     "[×X✕*](\\d{1,2})(?![\\d.mｍLＬ])"
   ],
-  "max_packs": 12,
+  "max_packs": 24,
   "sets_query": true,
   "unit_price_range": [
     250,
