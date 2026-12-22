@@ -39,6 +39,7 @@
     "本入り?[×X✕*](\\d{1,2})(?=まとめ|[)）])"
   ],
   "max_packs": 10,
+  "loose_single": true,
   "unit_price_range": [
     40,
     400
