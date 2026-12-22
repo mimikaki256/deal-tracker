@@ -1781,10 +1781,17 @@ def _kind_pages(con, conf, cat, xs, today, updated, write, uses=()) -> None:
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
     by = {k["id"]: [x for x in xs if x["kind"] == k["id"]] for k in cat["kinds"]}
     unknown = sum(1 for x in xs if x["kind"] is None)
-    cards, secs = "", ""
+    cards, secs, ans = "", "", ""
     for k in cat["kinds"]:
         ks = by[k["id"]]
         ups = sorted([x for x in ks if x["up"]], key=lambda x: x["up"])
+        if ups:  # 見出しのすぐ下に、種類ごとのきょうの単価の最安を 1 行ずつ（/use/ と同じ design.cheapest_line。種類をまたいだ順位は付けない）
+            it = ups[0]["it"]
+            ans += design.cheapest_line(
+                {"href": f'../item/{slug(it["item_code"])}/index.html', "name": shorten_name(it["name"], 48), "per": unit_fmt(ups[0]["up"]),
+                 "unit": cat["unit_label"].removeprefix("円/"), "total": yen(it["last_price"]), "shop": it["shop"],
+                 "free": bool(it["postage_included"]), "tori": bool(TORI_RE.search(it["name"]))},
+                f'{k["name"]}のきょうの{_per1(cat)}あたりの最安', design.when([it["last_seen"]]))
         best = (f'<div class="cprice"><span class="muted small">最安単価</span><b>{unit_fmt(ups[0]["up"])}{e(cat["unit_label"])}</b>'
                 f'<span class="small">{"・".join(t for t in (_offer_text(ups[0]["it"], cat), shop_html(ups[0]["it"]["shop"])) if t)}</span>'  # 容量・値段・送料・店
                 f'<span class="small">{e(shorten_name(ups[0]["it"]["name"], 40))} {_tori(ups[0]["it"]["name"])}</span>{_asof([ups[0]["it"]["last_seen"]])}</div>') if ups else ""
@@ -1817,7 +1824,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write, uses=()) -> None:
     note = (f'<p class="muted small">商品名から種類を判定できなかった{unknown}商品（換装キットなど）は、どの種類にも載せていません。</p>'
             if unknown else "")
     names = "・".join(k["short"] for k in cat["kinds"])
-    body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>'
+    body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>{ans}{design.LEAD if ans else ""}'
             f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1本あたり" if cat["metric"] == "cell" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
             f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
             f'<div class="clist">{cards}</div>{note}{_price_guide(cat, [(k["short"], by[k["id"]]) for k in cat["kinds"]], today)}{secs}{_use_links(cat, uses)}')
