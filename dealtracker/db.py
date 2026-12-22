@@ -53,6 +53,10 @@ def connect(path: Path) -> sqlite3.Connection:
     con = sqlite3.connect(path)
     con.row_factory = sqlite3.Row
     con.executescript(SCHEMA)
+    # cap_offers（20 万行以上）を catalog で引くたびに表を全部読んでいた（生成の約 7 割）。表があるときだけ索引を足す。
+    # 索引の並びは (catalog, rowid) なので、カタログごとの行の順は表を全部読んだときと同じ（出力は変わらない）
+    if con.execute("SELECT 1 FROM sqlite_master WHERE type='table' AND name='cap_offers'").fetchone():
+        con.execute("CREATE INDEX IF NOT EXISTS idx_cap_offers_catalog ON cap_offers(catalog)")
     return con
 
 
