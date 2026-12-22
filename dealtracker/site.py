@@ -409,11 +409,12 @@ def build(con, conf, today: str, updated: str) -> int:
         x["changed"] = changed_on([(h["date"], h["min_price"]) for h in rows])
         count += 1
 
-    # カテゴリページ
+    # カテゴリページ（用途別のページを先に作り、カテゴリページの「用途で選ぶ」から出したページだけへリンクする）
+    uses = _uses(conf, cats, enriched, write, updated)
     for cat in conf["categories"]:
         xs = [x for x in enriched if x["cat"]["id"] == cat["id"]]
         if cat.get("kinds"):
-            _kind_pages(con, conf, cat, xs, today, updated, write)
+            _kind_pages(con, conf, cat, xs, today, updated, write, uses)
             continue
         sections = _grouped_tables(xs, cat, 1, conf=conf)
         if not sections:
@@ -422,7 +423,7 @@ def build(con, conf, today: str, updated: str) -> int:
         body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>{_answer(con, cat, xs, today, 1)}{design.LEAD}{_price_guide(cat, [("", xs)], today)}'
                 f'<p>{e(cat["name"])}を{_dim(cat)}ごとに、'
                 f'<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各区分の中での順位です）。価格は自動で毎日更新されます。</p>{_picks_html(conf, cat, "all", xs, 1)}{sections}'
-                f'{trend}')
+                f'{trend}{_use_links(cat, uses)}')
         write(f"{cat['id']}/index.html",
               page(conf, f"{cat['name']} 最安値{'と価格推移' if trend else 'ランキング'}｜{_per1(cat)}あたりの価格を毎日比較", body, 1,
                    f"{cat['name']}の価格を{_dim(cat)}別に比較。{_price_desc(cat, xs, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
@@ -438,7 +439,6 @@ def build(con, conf, today: str, updated: str) -> int:
                                    [("値下がり履歴", "deals/")]))
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated, {x["it"]["item_code"] for x in enriched})
-    uses = _uses(conf, cats, enriched, write, updated)
     from . import capsules, makers, models, netsuper
     _cross_units(conf, capsules.load_catalogs(conf))
     # 今日のデータがあるカタログが 2 つ未満の比較ページは作られない（_cross）ので、カタログのページからリンクしない
@@ -1758,7 +1758,15 @@ def _price_guide(cat, cols: list, today: str, name: str = "") -> str:
             f'<div class="tablewrap"><table class="list nedan"><thead><tr><th>{_dim(cat)}</th>{head}</tr></thead><tbody>{rows}</tbody></table></div>')
 
 
-def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
+def _use_links(cat, uses) -> str:
+    """カテゴリページ（/microsd/ など）の「用途で選ぶ」：そのカテゴリで出した用途別のページ（depth 1 から）"""
+    us = [u for u in uses if u["category"] == cat["id"]]
+    return (f'<h2 id="use">用途で選ぶ</h2><ul class="guidelist">'
+            + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["title"])}</b></a>（{u["n"]}商品）</li>' for u in us)
+            + '</ul>' if us else "")
+
+
+def _kind_pages(con, conf, cat, xs, today, updated, write, uses=()) -> None:
     """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
     by = {k["id"]: [x for x in xs if x["kind"] == k["id"]] for k in cat["kinds"]}
@@ -1788,7 +1796,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
                 f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
                 f'{trend}'
                 + "".join(f'<p>用途で選ぶ：<a href="../../use/{u["id"]}/index.html">{e(u["title"])}</a></p>'
-                          for u in USES if u["category"] == cat["id"] and u.get("kind") == k["id"]))
+                          for u in uses if u["category"] == cat["id"] and u.get("kind") == k["id"]))
         write(f"{cat['id']}/{k['id']}/index.html",
               page(conf, f"{k['name']} 最安値{'と価格推移' if trend else 'ランキング'}｜{_per1(cat)}あたりの価格を毎日比較", body, 2,
                    f"{k['name']}の価格を容量別に比較。{_price_desc(cat, ks, today)}{cat['unit_label']}で本当に安い商品がわかります。{TREND_DESC if trend else ''}", updated,
@@ -1800,7 +1808,7 @@ def _kind_pages(con, conf, cat, xs, today, updated, write) -> None:
     body = (f'{design.tag(design.genre(cat), "../")}<h1>{e(cat["name"])} 価格比較・最安値</h1>'
             f'<p>{e(cat["name"])}は種類（{e(names)}）によって使い道も{"1枚あたり" if cat["metric"] == "disc" else "1本あたり" if cat["metric"] == "cell" else "1GBあたり"}の相場も違うため、<b>種類ごとに分けて</b>、'
             f'{_dim(cat)}ごとに<b>{e(cat["unit_label"])}</b>が安い順に並べています（種類をまたいだ順位は付けていません）。価格は自動で毎日更新されます。</p>'
-            f'<div class="clist">{cards}</div>{note}{_price_guide(cat, [(k["short"], by[k["id"]]) for k in cat["kinds"]], today)}{secs}')
+            f'<div class="clist">{cards}</div>{note}{_price_guide(cat, [(k["short"], by[k["id"]]) for k in cat["kinds"]], today)}{secs}{_use_links(cat, uses)}')
     write(f"{cat['id']}/index.html",
           page(conf, f"{cat['name']} 最安値ランキング｜種類別・{_per1(cat)}あたりの価格を毎日比較", body, 1,
                f"{cat['name']}の価格を種類（{names}）・容量別に比較。{cat['unit_label']}で本当に安い商品がわかります。", updated,
@@ -2070,7 +2078,7 @@ def _amazon_item(conf, it) -> str:
 
 def _uses(conf, cats, enriched, write, updated) -> list:
     """用途別ページ（uses.py の条件に合う商品を、単価が安い順に並べる）"""
-    out = []
+    ready = []  # (用途, カテゴリ, 該当の商品)。同じカテゴリのほかの用途へのリンクに使うので、先に全部を決める
     for u in USES:
         cat = cats.get(u["category"])
         if not cat:
@@ -2078,8 +2086,12 @@ def _uses(conf, cats, enriched, write, updated) -> list:
         xs = [x for x in enriched if x["cat"]["id"] == cat["id"] and use_match(u, x["it"])]
         if len(xs) < u.get("min_items", 3):
             continue  # 該当が少なすぎる用途は、ページを出さない
+        ready.append((u, cat, xs))
+    out = []
+    for u, cat, xs in ready:
         tables = _grouped_tables(xs, cat, 2, limit=10, conf=conf)
         points = "".join(f"<li>{p}</li>" for p in u["points"])
+        sibs = [(v, ys) for v, c, ys in ready if c["id"] == cat["id"] and v["id"] != u["id"]]
         body = (f'<article class="guide"><h1>{e(u["title"])}</h1><p>{u["lead"]}</p>'
                 f'<div class="summary"><b>選ぶときのポイント</b><ul>{points}</ul></div>'
                 f'<p class="note">このページは、商品名から条件に合うものを自動で選び、<b>{e(cat["unit_label"])}</b>が安い順に並べたものです。'
@@ -2090,9 +2102,14 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                 + f'</article>{tables}'
                 + "".join(f'<p>種類で分けた一覧：<a href="../../{cat["id"]}/{k["id"]}/index.html">{e(k["name"])}の全商品と{e(cat["unit_label"])}の推移</a></p>'
                           for k in cat.get("kinds", []) if k["id"] == u.get("kind"))
+                + (f'<h2>{e(cat["name"])}のほかの用途</h2><ul class="guidelist">'
+                   + "".join(f'<li><a href="../{v["id"]}/index.html"><b>{e(v["title"])}</b></a>（{len(ys)}商品）</li>' for v, ys in sibs)
+                   + f'<li><a href="../../{cat["id"]}/index.html">{e(cat["name"])}の全商品（{e(cat["unit_label"])}の安い順）</a></li></ul>' if sibs else "")
                 + (f'<p>あわせて読みたい：<a href="../../guide/{u["guide"]}/index.html">{e(u["guide_title"])}</a></p>' if u.get("guide") else ""))
+        # パンくずの最後は短い名前（題名は「…の最安値｜1GBあたりで比較」まで入り、パンくずでは長すぎる）
         write(f"use/{u['id']}/index.html", page(conf, u["title"], body, 2, u["desc"], updated,
-                                                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (u["title"], f"use/{u['id']}/")]))
+                                                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"), (u["short"], f"use/{u['id']}/")],
+                                                    ld=item_list(conf, f"{u['short']}（単価の安い順）", xs)))
         pic_x = min((x for x in xs if x["up"] and x["it"]["image_url"]), key=lambda x: x["up"], default=None)
         out.append({**u, "n": len(xs), "img": pic_x["it"]["image_url"] if pic_x else ""})
     by_cat = ""
