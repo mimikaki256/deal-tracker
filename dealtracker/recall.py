@@ -850,7 +850,8 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             no = f'・No.{int(r["rcl"])}' if full_day[(title, r.get("start_date"))] > 1 or not r.get("start_date") else ""
             h1 += f'<span class="muted small">（対応開始日 {e(r.get("start_date") or "不明")}{no}）</span>'
         body = ((f'<div class="caphead">{pic}<h1>{h1}</h1></div>' if pic else f'<h1>{h1}</h1>') +
-                f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、型番・ロット・期間などを「公式の案内」で確かめてください。</p>'
+                f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、下の表の型番・ロット・期間などと'
+                f'<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内 ›</a>で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
         if pp_offers and is_portable(r):
             body += portable_html(r, pp_offers, pp_day, pp_marks, len(pps), rel, updated)
