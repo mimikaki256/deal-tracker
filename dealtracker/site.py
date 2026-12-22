@@ -1766,6 +1766,15 @@ def _use_links(cat, uses) -> str:
             + '</ul>' if us else "")
 
 
+# 種類ごとのページから、同じ使い方の別のカテゴリの種類へ（録画用ブルーレイ ↔ 録画用DVD。1回録画用どうし・くり返し録画用どうし）
+_KIND_ALT = {
+    ("bd", "bd-r"): 'DVDに録画する機器なら<a href="../../dvd/dvd-r/index.html">録画用DVD-R（1回録画用）</a>。',
+    ("bd", "bd-re"): 'DVDに録画する機器なら<a href="../../dvd/dvd-rw/index.html">録画用DVD-RW（くり返し録画用）</a>。',
+    ("dvd", "dvd-r"): 'ブルーレイに録画する機器なら<a href="../../bd/bd-r/index.html">録画用BD-R（1回録画用）</a>。',
+    ("dvd", "dvd-rw"): 'ブルーレイに録画する機器なら<a href="../../bd/bd-re/index.html">録画用BD-RE（くり返し録画用）</a>。',
+}
+
+
 def _kind_pages(con, conf, cat, xs, today, updated, write, uses=()) -> None:
     """種類（外付け・内蔵 M.2 など）があるカテゴリ：買う人が違うので、種類の中だけで比べる。
     一覧（/ssd/ など）は種類ごとの見出しに分けて各容量の上位だけを出し、種類ごとのページ（/ssd/m2/ など）にすべてを出す"""
@@ -1787,10 +1796,12 @@ def _kind_pages(con, conf, cat, xs, today, updated, write, uses=()) -> None:
                  f'{tables or "<p class=muted>まだデータがありません。</p>"}'
                  f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
         trend = _cat_trend(con, cat, today, kind=k["id"])
+        # 種類ごとのページは一覧からしかリンクされていなかった（被リンク 1 本）ので、同じカテゴリのほかの種類へ互いにリンクする
+        sibs = "・".join(f'<a href="../{o["id"]}/index.html">{e(o["short"])}</a>' for o in cat["kinds"] if o["id"] != k["id"])
         body = (f'{design.tag(design.genre(cat), "../../")}<h1>{e(k["name"])} 価格比較・最安値</h1>{_answer(con, cat, ks, today, 2, k["id"])}{design.LEAD}'
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
-                f'ほかの種類は<a href="../index.html">{e(cat["name"])}の一覧</a>から。価格は自動で毎日更新されます。</p>'
+                f'ほかの種類（{sibs}）は、それぞれのページか<a href="../index.html">{e(cat["name"])}の一覧</a>から。{_KIND_ALT.get((cat["id"], k["id"]), "")}価格は自動で毎日更新されます。</p>'
                 f'{_price_guide(cat, [("", ks)], today, k["name"])}'
                 f'{_picks_html(conf, cat, k["id"], ks, 2)}'
                 f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
