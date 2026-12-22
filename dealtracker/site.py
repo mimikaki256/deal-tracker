@@ -317,7 +317,7 @@ def build(con, conf, today: str, updated: str) -> int:
 
     # 商品ページ
     names = [item_title(x["it"]["name"]) for x in enriched]
-    same = {n for n in names if names.count(n) > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
+    same = {n for n, c in Counter(names).items() if c > 1}  # 同じ商品を別の店が売っているもの。title に店の名前を足して区別する
     titles = _item_titles(enriched, same)
     twins: dict = {}  # 同じ店が同じ商品名で出している出品（商品コードだけ違う）。1 つだけ検索に出し、残りは noindex にする
     for x in enriched:
