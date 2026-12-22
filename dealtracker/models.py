@@ -220,10 +220,24 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         write(f"{u}index.html",
               page(conf, model_title(m["body"], klist), body, 3,
                    model_desc(series.split("、")[0], m["body"], names, ps), updated,
-                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=hidden))
+                   [group_crumb(conf, GROUP), ("本体の型番で探す", "taiou/"), (m["body"], u)], noindex=hidden,
+                   ld=None if hidden else model_ld(conf, m["body"], ps)))
         if not hidden:
             urls.append(u)
     return urls
+
+
+def model_ld(conf, body: str, ps: list[tuple]):
+    """型番ページの ItemList（JSON-LD）：検索に出す消耗品のページ（出品が THIN_OFFERS 件より多いもの）を、ページに出す順で（URL と名前だけ。価格・評価は付けない）。2 つ未満なら付けない"""
+    from .capsules import THIN_OFFERS
+    base = conf["site"].get("base_url", "").rstrip("/")
+    seen = dict.fromkeys(f'{base}/{x["cat"]["dir"]}/{fl["id"]}/' for x, fl, sm in ps if sm and sm.get("n", 0) > THIN_OFFERS)
+    names = {f'{base}/{x["cat"]["dir"]}/{fl["id"]}/': fl["name"] for x, fl, sm in reversed(ps) if sm}
+    if not base or len(seen) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": f"{body} に使える純正の消耗品",
+            "numberOfItems": len(seen),
+            "itemListElement": [{"@type": "ListItem", "position": i, "url": u, "name": names[u]} for i, u in enumerate(seen, 1)]}
 
 
 def with_toc(blocks: str) -> str:
