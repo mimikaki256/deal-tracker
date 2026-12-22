@@ -825,16 +825,17 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         sl, path = slug_of(r), detail_path(r)
         depth, rel = path.count("/"), "../" * path.count("/")
         title = scrub_contacts(_main_title(r))
-        # 読者が先に知りたい順：対応 → 対象（型番・JAN・期間・ロット）→ 理由 → 事業者 → 日付・区分
+        # 読者が先に知りたい順：対応 → 対象（型番・ロット・JAN・期間）→ 理由 → 事業者 → 日付・区分。型番とロットは並べて、375px の最初の画面に入りやすく
         rows = [("対応方法", _text(r["action"]))] if r.get("action") else []
         if r.get("product") and str(r["product"]).strip() not in title:
             rows.append(("商品名", _text(r["product"])))
         if r.get("models"):
             rows.append(("型番など", e("、".join(str(x) for x in r["models"]))))
+        fs = facts(r)
+        rows += [(k, _text(v)) for k, v in fs if k == "ロット・製造番号"]
         if r.get("jan"):
             rows.append(("JAN", e("、".join(str(x) for x in r["jan"]))))
-        fs = facts(r)
-        rows += [(k, _text(v)) for k, v in fs if k not in ("リコール事業者名", "製造販売業者の名称")]
+        rows += [(k, _text(v)) for k, v in fs if k not in ("リコール事業者名", "製造販売業者の名称", "ロット・製造番号")]
         if r.get("reason"):
             rows.append(("理由", _text(r["reason"])))
         rows += [("事業者", _text(v)) for k, v in fs if k in ("リコール事業者名", "製造販売業者の名称")]
@@ -850,7 +851,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
             no = f'・No.{int(r["rcl"])}' if full_day[(title, r.get("start_date"))] > 1 or not r.get("start_date") else ""
             h1 += f'<span class="muted small">（対応開始日 {e(r.get("start_date") or "不明")}{no}）</span>'
         body = ((f'<div class="caphead">{pic}<h1>{h1}</h1></div>' if pic else f'<h1>{h1}</h1>') +
-                f'<p>消費者庁リコール情報サイトに載っているリコールです。お手元の品が対象かどうかは、下の表の型番・ロット・期間などと'
+                f'<p>お手元の品が対象かは、下の表の型番・ロット・期間などと、消費者庁リコール情報サイトの'
                 f'<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内 ›</a>で確かめてください。</p>'
                 + table + (f'<h2>対象の特定情報・対応方法の詳細</h2>{more}' if more else ""))
         if pp_offers and is_portable(r):
