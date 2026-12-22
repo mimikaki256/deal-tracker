@@ -2490,16 +2490,17 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
                 img = s.get("img")
                 pic = (f'<img src="{e(img)}" alt="" width="48" height="48" loading="lazy" decoding="async">' if img
                        else '<div class="noimg" style="width:48px;height:48px"></div>')
-                trs += (f'<tr><td class="num">{i}</td><td class="thumb">{pic}</td><td><a href="{href}"><b>{e(head)}</b></a>'
+                # 狭い画面では 1 行を 1 枚のカードにする（table.list.hubt。値段の欄は data-l を見出しにして 2 つずつ並べる）
+                trs += (f'<tr><td class="rank">{i}</td><td class="thumb">{pic}</td><td class="nm"><a href="{href}"><b>{e(head)}</b></a>'
                         f'<div class="muted small">{e(sub)}</div>{_amz_mini(conf, cg, s)}</td>'
-                        + (f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{_loose_n(s)}{e(cg.get("count_word", "本"))}（{float(box["cups"]):g}{e(u)}分） {yen(box["price"])}</div></td>'
-                           f'<td class="num">{s["n"]}</td></tr>' if loose else
-                        (f'<td class="num"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>' if box else '<td class="num">―</td>')
-                        + '<td class="num">' + (f'{per(bulk["per_cup"] * pp)}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
-                        + f'</td><td class="num">{s["n"]}</td></tr>'))
+                        + (f'<td class="num" data-l="いちばん安い出品（{pl}あたり）"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{_loose_n(s)}{e(cg.get("count_word", "本"))}（{float(box["cups"]):g}{e(u)}分） {yen(box["price"])}</div></td>'
+                           f'<td class="num" data-l="出品数">{s["n"]}</td></tr>' if loose else
+                        (f'<td class="num" data-l="1{pw}で買う最安（{pl}あたり）"><b>{per(box["per_cup"] * pp)}円</b><div class="muted small">{box["cups"]}{e(u)}分 {yen(box["price"])}</div></td>' if box else f'<td class="num" data-l="1{pw}で買う最安（{pl}あたり）">―</td>')
+                        + f'<td class="num" data-l="まとめ買いの最安（{pl}あたり）">' + (f'{per(bulk["per_cup"] * pp)}円<div class="muted small">{bulk["cups"]}{e(u)}分 {yen(bulk["price"])}</div>' if bulk else "―")
+                        + f'</td><td class="num" data-l="出品数">{s["n"]}</td></tr>'))
             cols = (f'<th>いちばん安い出品<br>（{pl}あたり）</th>' if loose else
                     f'<th>1{pw}で買う最安<br>（{pl}あたり）</th><th>まとめ買いの最安<br>（{pl}あたり）</th>')
-            sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list"><thead><tr><th>順位</th><th></th><th>{"商品" if x.get("row_label") == "item" else "シリーズ"}</th>'
+            sections += (f'<h2 id="{e(fid)}">{e(fname)}</h2><div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順位</th><th></th><th>{"商品" if x.get("row_label") == "item" else "シリーズ"}</th>'
                          f'{cols}<th>出品数</th></tr></thead>'
                          f'<tbody>{trs}</tbody></table></div>')
         if not n_rows:
@@ -2641,10 +2642,10 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 seen[k] = d
     drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
     drop_html = "".join(
-        f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
+        f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td class="nm"><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
         f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"], cats.get(d["category"], {}).get("metric", "")))}・{e(d["date"])}</div>{_amz_kw(conf, amazon_kw(d["name"]))}</td>'
-        f'<td class="num"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
-        f'<td class="num">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
+        f'<td class="num" data-l="値下げ額"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
+        f'<td class="num" data-l="検知時の価格">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
     sections = ""
     caps_by_id = {cg["id"]: caps for cg, caps in catalogs}
     toc = [("drops", "今週の値下げ額ランキング", [])]
@@ -2669,14 +2670,14 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
                 continue
             kl = _dim(cat)
             rows = "".join(
-                f'<tr><td>{e(str(capacity_label(k, None) if cap else k))}</td>'
-                f'<td class="thumb">{thumb(x["it"], 1, 48)}</td><td><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
+                f'<tr><td class="num" data-l="{kl}">{e(str(capacity_label(k, None) if cap else k))}</td>'
+                f'<td class="thumb">{thumb(x["it"], 1, 48)}</td><td class="nm"><a href="../item/{slug(x["it"]["item_code"])}/index.html">{e(shorten_name(x["it"]["name"], 60))}</a>'
                 f'<div class="muted small">{shop_html(x["it"]["shop"])}{"" if x["it"]["postage_included"] else " ・送料別"} {_tori(x["it"]["name"])}</div></td>'
-                f'<td class="num">{yen(x["it"]["last_price"])}</td><td class="num"><b>{unit_fmt(x["up"])}</b></td></tr>'
+                f'<td class="num" data-l="価格">{yen(x["it"]["last_price"])}</td><td class="num" data-l="{e(cat["unit_label"])}"><b>{unit_fmt(x["up"])}</b></td></tr>'
                 for k, x in sorted(top.items(), key=lambda kv: (kv[0] is None, kv[0] if cap else (kv[1]["it"]["mah"] or kv[1]["it"]["capacity_gb"] or 9e9))))
             rid = "r-" + cdir.replace("/", "-")
             blocks.append((cat, rid, cname, f'<HH id="{rid}">{e(cname)}（{kl}ごとの1位）</HH>{_guide_bar([h for h in heads if h["main"] and h["cat"] == cat["id"]], "../")}'
-                     f'<div class="tablewrap"><table class="list"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
+                     f'<div class="tablewrap"><table class="list hubt"><thead><tr><th>{kl}</th><th></th><th>商品</th><th>価格</th>'
                      f'<th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>'
                      f'<p class="kall"><a href="../{cdir}/index.html">{e(cname)}のランキングをすべて見る ›</a></p>', cname))
         for cg in g["catalogs"]:
@@ -2687,12 +2688,12 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             # 上位 3 つまで。Google が読むのは HTML の先頭 2MB までで、10 個ずつ出すと 2.8MB になっていた（BACKLOG 0seo。全部の順位は各カタログのページにある）
             xs = sorted(caps, key=lambda s: s["best"]["per_cup"])[:3]
             rows = "".join(
-                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></td>'
-                f'<td class="num"><b>{_pc(s["best"]["per_unit"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
-                f'<td class="num">{_pc(s["box"]["per_unit"])}円</td></tr>' for i, s in enumerate(xs, 1))
+                f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{_pic(s.get("img"), 48)}</td><td class="nm"><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></td>'
+                f'<td class="num" data-l="最安の買い方（{pl}あたり）"><b>{_pc(s["best"]["per_unit"])}円</b><div class="muted small">{s["best"]["boxes"]}{e(s["pk"])}・{s["best"]["cups"]}{u}分 {yen(s["best"]["price"])}</div></td>'
+                f'<td class="num" data-l="1つで買う場合（{pl}あたり）">{_pc(s["box"]["per_unit"])}円</td></tr>' for i, s in enumerate(xs, 1))
             rid = f'r-{cg["id"]}'
             blocks.append((cg, rid, cg["hub_name"], f'<HH id="{rid}">{e(cg["hub_name"])}（{pl}あたりが安い順）</HH>'
-                     f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
+                     f'<div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>最安の買い方<br>（{pl}あたり）</th>'
                      f'<th>1つで買う場合<br>（{pl}あたり）</th></tr></thead><tbody>{rows}</tbody></table></div>'
                      f'<p class="kall"><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}の比較をすべて見る ›</a></p>',
                      (cg.get("amazon_hub_keyword") or cg["hub_name"]) if cg.get("amazon_keyword") else None))
@@ -2718,7 +2719,7 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             f'<p>毎日の価格データから自動で作っています。「今週の値下げ額」は、値下がり検知（30日最安値・急な値下がり）で見つかった出品を、'
             f'普段の価格（中央値）からの値下げ額が大きい順に並べたものです。そのあとは、1GB・1杯・1本・100mLあたりなどが安い順です。</p>'
             f'{fold_toc(toc)}<h2 id="drops">今週の値下げ額ランキング</h2>'
-            + (f'<div class="tablewrap"><table class="list"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
+            + (f'<div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順位</th><th></th><th>商品</th><th>値下げ額</th><th>検知時の価格</th></tr></thead>'
                f'<tbody>{drop_html}</tbody></table></div>' if drops else '<p class="muted">この7日間の値下がり検知はありません。</p>')
             + sections
             + f'<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（商品ごとに順に取得。このページの更新：{e(updated)}）。送料・ポイントは含みません。'
