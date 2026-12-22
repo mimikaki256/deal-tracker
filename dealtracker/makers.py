@@ -26,7 +26,7 @@ SLUG = {"小林製薬": "kobayashi", "花王": "kao", "ライオン": "lion", "P
         "大塚製薬": "otsuka", "白鶴": "hakutsuru", "大関": "ozeki", "月桂冠": "gekkeikan", "本坊酒造": "hombo",
         "東芝": "toshiba", "ニベア花王": "nivea-kao",
         "日清オイリオ": "nisshin-oillio", "日清製粉ウェルナ": "nisshin-welna", "KINCHO": "kincho", "象印": "zojirushi",
-        "タイガー": "tiger", "山善": "yamazen", "ティファール": "tfal", "マクセル": "maxell", "バスクリン": "bathclin",
+        "タイガー": "tiger", "山善": "yamazen", "ティファール": "tfal", "マクセル": "maxell",
         "三菱電機": "mitsubishi", "エプソン": "epson", "キヤノン": "canon", "ブラザー": "brother", "ダイニチ": "dainichi",
         "白十字": "hakujuji", "レック": "lec", "ロッテ": "lotte", "王子ネピア": "nepia", "クレハ": "kureha",
         "オカモト": "okamoto", "東洋アルミ": "toyo-aluminium", "マルサンアイ": "marusanai", "アイロボット": "irobot",
