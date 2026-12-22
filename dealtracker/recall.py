@@ -954,8 +954,11 @@ def list_box(items, rel: str) -> str:
                          f' <a href="{rel}{detail_path(r)}index.html">リコールの内容を見る ›</a></li>')
     if not lines:
         return ""
-    return ('<div class="recall" role="note"><h3>この一覧の商品にリコール情報があります</h3><ul>' + "".join(lines) + '</ul>'
-            f'<p class="src">出典：消費者庁リコール情報サイト（{SOURCE_URL}）の情報をもとにプライスログが加工して作成。取得日 {e(_BY_JAN["updated"])}。</p></div>')
+    # スマホの最初の画面に値段が出るように、赤い枠は残したまま 1 行（開くと商品ごとの行と出典）にする
+    n = len(lines)
+    return ('<details class="recall rclist" role="note"><summary>この一覧の'
+            f'{f"{n}件の" if n > 1 else ""}商品にリコール情報があります<span class="rcopen">（タップで表示）</span></summary><ul>' + "".join(lines) + '</ul>'
+            f'<p class="src">出典：消費者庁リコール情報サイト（{SOURCE_URL}）の情報をもとにプライスログが加工して作成。取得日 {e(_BY_JAN["updated"])}。</p></details>')
 
 
 def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict | None:
