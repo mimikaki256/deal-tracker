@@ -30,6 +30,7 @@
   ],
   "max_packs": 10,
   "loose_single": true,
+  "loose_max": 240,
   "unit_price_range": [
     40,
     400

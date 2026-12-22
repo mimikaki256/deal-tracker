@@ -387,16 +387,21 @@ def _loose_single(n: str) -> bool:
     return not LOOSE_MANY_RE.search(LOOSE_ONE_RE.sub(" ", UNIT_NOTE_RE.sub(" ", n)))
 
 
-def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | None = None) -> int:
+# 「24本×10(240本)」：1ケースの本数 × ケース数（単位なし）のすぐ後ろの括弧に、その積の合計が書かれている表記（loose の品だけ）
+TIMES_TOTAL_RE = re.compile(r"(?<!\d)(\d{1,2})本(?:入り?)?[×X✕*](\d{1,2})\((\d{1,3})本(?:入り?)?\)")
+
+
+def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | None = None, cap_base: int = 150) -> int:
     """1本ごとの JAN の出品で、合計の本数を商品名から読む（読めなければ 0）
 
     「6本×2ケース(12本)」「24本×2箱」「2ケース(12本)」「1セット(48本)」「2L×6個」「185G×30缶」など。
     出てくる本数が「1ケースの本数」と「その×ケース数」で説明できるものだけ使う。
     数える単位は 本・個・缶 と、units（カタログの loose_units。例 ["袋", "パック"]）
+    cap_base は合計の上限（カタログの loose_max。無ければ 150 本）
     """
-    # 合計の上限は 150 本。ケース数を読めたときは「1ケースの本数×ケース数」まで（「350ml×12ケース/288本」の 288 本を読む）。
+    # 合計の上限は cap_base（ふつう 150 本）。ケース数を読めたときは「1ケースの本数×ケース数」まで（「350ml×12ケース/288本」の 288 本を読む）。
     # 1 本あたりの値段は、このあと unit_price_range で確かめる
-    cap = max(150, max(case_sizes, default=0) * cases)
+    cap = max(cap_base, max(case_sizes, default=0) * cases)
     # 「(24本入×2セット(1本525ML))」「1缶185G」の「1本525ML」は1本の容量の説明なので、本数として数えない
     # （「×12本1000ML」の 12 は本数なので、外すのは「1本」のときだけ）
     # 「200ml×2ケース/24本」「×2ケース/48本」の「Nケース/M本」は、M を合計の本数として読む（BACKLOG 7z。
@@ -406,6 +411,12 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
         total = int(m.group(2))
         return total if 2 <= total <= cap else 0
     n = UNIT_NOTE_RE.sub(" ", n)
+    # 「24本×10(240本)」は、1ケースの本数がこの品のケースの本数で、積が括弧の合計と合い、ほかの個数の表記が無いときだけ
+    if (m := TIMES_TOTAL_RE.search(n)) and cases <= 1:
+        per, sets, total = (int(x) for x in m.groups())
+        others = {int(x) for x in re.findall(r"(?<!\d)(\d{1,3})(?:本|個|缶|入|袋|パック|P(?!%)|セット|ケース|CS|箱)", n)}
+        if per in case_sizes and per * sets == total and others <= {1, per, total}:
+            return total if 2 <= total <= cap else 0
     if m := VOL_SET_RE.search(n):
         per, sets = int(m.group(1)), int(m.group(2))
         others = {int(x) for x in re.findall(r"(?<!\d)(\d{1,3})(?:本|個|缶|入|袋|パック|P(?!%)|セット|ケース|CS|箱)", n)}
@@ -549,7 +560,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     for rule in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
         n = _rewrite(n, rule)
     if sku.get("loose"):
-        bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []), cat.get("loose_units"))
+        bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []), cat.get("loose_units"),
+                             cat.get("loose_max", 150))
         if not bottles and cat.get("case_only"):
             bottles = _case_only(n, cat["case_only"])
         if not bottles and cat.get("loose_single") and _loose_single(n):
