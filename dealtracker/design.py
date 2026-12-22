@@ -362,4 +362,8 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 .ftoc .tl,.ftoc summary{white-space:normal;overflow-wrap:anywhere}.diagram .chart-pc .ax{font-size:12px}
 @media(max-width:760px){.diagram .chart-pc .ax{font-size:15px}}
 @media(max-width:600px){th>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
+/* 型番ごとのページの「同じ消耗品を使う、ほかの型番」の開閉の中の見出し（models.grouped）。
+   スマホでは上の「.tablewrap.ans1~.small a{min-height:32px}」が開閉の中の丸いボタン（.subtoc a の 40px）を 32px に縮めていたので、ほかのページの目次と同じ 40px に戻す（.subtoc そのものは変えない） */
+.ohd,.ohd2{margin:14px 0 0;font-weight:700;color:var(--ink)}.ohd{font-size:.95rem;padding-top:10px;border-top:1px solid var(--line)}.ohd+.ohd2,.ohd+.subtoc,.ohd2+.subtoc{margin-top:6px}
+@media(max-width:600px){.tablewrap.ans1~details.small .subtoc a{min-height:40px}}
 """
