@@ -17,6 +17,10 @@
   "max_packs": 12,
   "qty_rewrite": [
     [
+      "除去物質\\d{1,2}\\+\\d",
+      "除去物質"
+    ],
+    [
       "MKC[.\\-]?(?:SMX2|SLX|SMX|MX2J|MXJ|T2J|TJ)",
       "/"
     ]
@@ -176,6 +180,7 @@
   "items": [
     {
       "id": "mdc01s",
+      "sets_are_packs": true,
       "name": "クリンスイ MDC01S（MONOシリーズ用）",
       "group": "mono",
       "note": "（1個で約3か月・900L）",
