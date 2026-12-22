@@ -162,11 +162,14 @@ USES = [
             "テレビの機種ごとに、<b>使えるHDDの容量や台数</b>が決まっています。テレビのメーカーの<b>動作確認済み機器</b>の案内を確認してください",
             "録画した番組は、原則として<b>録画したテレビ（登録した機器）でしか再生できません</b>。テレビを買い替えると、古い録画は新しいテレビで見られないことがあります",
             "<b>SeeQVault（シーキューボルト）</b>対応のHDDなら、SeeQVault対応の別のテレビ・レコーダーでも再生できます（両方の機器の対応が必要です）",
+            # ディスクに残す方法として、録画用ブルーレイの種類別ページへ（/bd/bd-r/・/bd/bd-re/。被リンクが一覧からの 1 本だけだった）
+            '録画をディスクに残したいときは、ブルーレイレコーダーなどで<a href="../../bd/bd-r/index.html">BD-R（1回録画用）</a>や<a href="../../bd/bd-re/index.html">BD-RE（くり返し録画用）</a>にダビングする方法もあります。ダビングできるかは、機器と番組（コピー制限）によります',
         ],
         # 「TV録画」をうたう商品だけを選ぶ。ネットワーク型（RECBOX・NAS）と内蔵HDDは除く
         "criteria": "商品名に「TV録画」「TV向け」「TV対応」「テレビ」「録画」「SeeQVault」のいずれかを含み、「内蔵」「ネットワーク」「RECBOX」「NAS」を含まない外付けHDD",
         "name_any": ["TV録画", "TV向け", "TV対応", "テレビ", "録画", "SEEQVAULT"],
         "name_none": ["内蔵", "ネットワーク", "RECBOX", "NAS", "リンクステーション"],
+        "guide": "hdd-guide", "guide_title": "外付けHDDの選び方｜テレビ録画・バックアップ、用途別に必要な容量と接続",
     },
     {
         "id": "hdd-portable",
@@ -185,6 +188,7 @@ USES = [
         "criteria": "商品名に「ポータブル」を含み、「据え置き」「内蔵」を含まないHDD",
         "name_any": ["ポータブル"],
         "name_none": ["据え置き", "内蔵"],
+        "guide": "hdd-guide", "guide_title": "外付けHDDの選び方｜テレビ録画・バックアップ、用途別に必要な容量と接続",
     },
     {
         "id": "hdd-internal",
@@ -204,6 +208,7 @@ USES = [
         "criteria": "商品名に「内蔵HDD」「3.5インチ内蔵」「内蔵ハードディスク」「3.5インチSATA」「SATA600」のいずれかを含み、「外付」を含まないHDD",
         "name_regex": r"内蔵 ?HDD|3\.5インチ ?内蔵|内蔵ハードディスク|3\.5インチ ?SATA|SATA ?600",
         "name_none": ["外付"],
+        "guide": "hdd-guide", "guide_title": "外付けHDDの選び方｜テレビ録画・バックアップ、用途別に必要な容量と接続",
     },
     {
         "id": "usb-typec",
@@ -220,6 +225,7 @@ USES = [
         ],
         "criteria": "商品名に「Type-C」「TypeC」「Type C」「USB-C」「USB C」「タイプC」のいずれかを含むUSBメモリ",
         "name_any": ["TYPE-C", "TYPEC", "TYPE C", "USB-C", "USB C", "タイプC"],
+        "guide": "usb-guide", "guide_title": "USBメモリの選び方｜USB規格と速度の表記、Type-A・Type-C、容量と円/GBの比べ方",
     },
 ]
 
