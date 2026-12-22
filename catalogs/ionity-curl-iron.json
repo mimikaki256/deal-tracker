@@ -1,0 +1,149 @@
+{
+ "id": "ionity-curl-iron",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "ionity-curl-iron",
+ "about_label": "カールアイロン（パナソニック イオニティ）",
+ "about_unit_note": "カールアイロンは1台あたり",
+ "nav_label": "イオニティのカールアイロン",
+ "hub_name": "イオニティのカールアイロン",
+ "card_title": "カールアイロン（パナソニック イオニティ）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  1300,
+  15000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "パナソニック イオニティ カールアイロン",
+ "amazon_hub_label": "Amazonでイオニティのカールアイロンを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "本体なし",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ドライヤーセット",
+  "ドライヤーとの",
+  "部品",
+  "交換用",
+  "修理"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "パナソニック {name}（カールアイロン）の最安値",
+  "item_intro": "パナソニックのカールアイロン「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "パナソニック {name} 最安値・価格比較（カールアイロン）",
+  "item_desc": "パナソニックのカールアイロン「{name}」の最安値を比較。今日は1台{per}円から。送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番と仕様は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月23日に確認しています。JANコードは、公式の仕様に記載がないため、Yahoo!ショッピングの販売ページの JAN（型番が一致する出品すべてで同じ。EH-HT12 は32件、EH-HT13 は31件）で確認しています。ほかの商品との組み合わせ、中古、交換部品、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 色は販売ページで確認してください。当サイトは、商品を実際に購入・使用していません。",
+   "※ パナソニックのほかのヘアアイロンは、<a href=\"../../nanocare-iron/index.html\">ナノケアのストレートアイロンの最安値比較</a>と<a href=\"../../ionity-brush-iron/index.html\">イオニティのブラシストレートアイロン</a>の最安値比較にあります。"
+  ],
+  "hub_h1": "カールアイロン「イオニティ」の最安値比較（1台の価格）",
+  "hub_intro": "パナソニックのカールアイロン「イオニティ」の2型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月23日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>太さ</th><th>温度</th><th>仕上がり</th><th>高さ×幅×奥行</th><th>質量</th><th>電圧</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HT12/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HT12</a></td><td>26mm</td><td>約130/120℃（2段階）</td><td>くっきりカール</td><td>32×5×7cm</td><td>約310g</td><td>×（AC100V）</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HT13/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HT13</a></td><td>32mm</td><td>約130/120℃（2段階）</td><td>ゆるカール</td><td>32×5×7cm</td><td>約330g</td><td>×（AC100V）</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "違いはパイプの太さです。EH-HT12 は26mm（公式の仕上がりは「くっきりカール」）、EH-HT13 は32mm（「ゆるカール」）です。",
+   "温度（約130/120℃の2段階）と大きさは同じで、質量は EH-HT13 が20g重い約330gです。",
+   "2台とも電圧は AC100V で、公式の仕様に海外での使用の記載はありません。",
+   "パナソニックのほかのヘアアイロンは、<a href=\"/nanocare-iron/\">ナノケアのストレートアイロンの最安値比較</a>と<a href=\"/ionity-brush-iron/\">イオニティのブラシストレートアイロン</a>の最安値比較にあります。",
+   "値段は送料・ポイントを含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番と仕様は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月23日に確認しています。JANコードは、公式の仕様に記載がないため、Yahoo!ショッピングの販売ページの JAN（型番が一致する出品すべてで同じ。EH-HT12 は32件、EH-HT13 は31件）で確認しています。ほかの商品との組み合わせ、中古、交換部品、有料の保証付きとわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "パナソニック イオニティのカールアイロン最安値比較｜型番ごとに",
+  "hub_desc": "パナソニックのカールアイロン イオニティ（EH-HT12・EH-HT13）の最安値を比較。温度・大きさ・質量・海外対応も表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "ionity",
+   "label": "カールアイロン イオニティ",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "eh-ht12",
+   "name": "イオニティ EH-HT12",
+   "amazon_name": "パナソニック イオニティ EH-HT12",
+   "group": "ionity",
+   "must": [
+    "HT12"
+   ],
+   "not": [
+    "HT13"
+   ],
+   "skus": [
+    {
+     "jan": "4549980435397",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    1300,
+    15000
+   ]
+  },
+  {
+   "id": "eh-ht13",
+   "name": "イオニティ EH-HT13",
+   "amazon_name": "パナソニック イオニティ EH-HT13",
+   "group": "ionity",
+   "must": [
+    "HT13"
+   ],
+   "not": [
+    "HT12"
+   ],
+   "skus": [
+    {
+     "jan": "4549980435403",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    1300,
+    15000
+   ]
+  }
+ ]
+}
