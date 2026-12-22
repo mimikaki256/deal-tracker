@@ -1,0 +1,274 @@
+{
+ "id": "nanocare-iron",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "nanocare-iron",
+ "about_label": "ストレートアイロン（パナソニック ナノケア）",
+ "about_unit_note": "ストレートアイロンは1台あたり",
+ "nav_label": "ナノケアのストレートアイロン",
+ "hub_name": "ナノケアのストレートアイロン",
+ "card_title": "ストレートアイロン（パナソニック ナノケア）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  6000,
+  80000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "パナソニック ナノケア ストレートアイロン",
+ "amazon_hub_label": "Amazonでナノケアのアイロンを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "本体なし",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ドライヤーセット",
+  "ドライヤーとの"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "パナソニック {name}（ストレートアイロン）の最安値",
+  "item_intro": "パナソニックのストレートアイロン「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "パナソニック {name} 最安値・価格比較（ストレートアイロン）",
+  "item_desc": "パナソニックのストレートアイロン「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月23日に確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型番の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。Panasonic Store Plus 限定色（ウォームホワイト）は公式の仕様に JAN の記載がないため含めていません。当サイトは、商品を実際に購入・使用していません。",
+   "※ パナソニックのドライヤーは<a href=\"../../nanocare-dryer/index.html\">ナノケアのドライヤーの最安値比較</a>にあります。"
+  ],
+  "hub_h1": "ストレートアイロン「ナノケア」の最安値比較（1台の価格）",
+  "hub_intro": "パナソニックのストレートアイロン「ナノケア」の5型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月23日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>温度（5段階）</th><th>約100℃までの時間</th><th>高さ×幅×奥行</th><th>質量</th><th>海外での使用</th><th>イオン</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HN51/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HN51</a></td><td>約130〜200℃</td><td>約20秒</td><td>28.71×6.01×3.6cm</td><td>約430g</td><td>×</td><td>高浸透ナノイー＆ミネラル</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HN50/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HN50</a></td><td>約130〜200℃</td><td>約20秒</td><td>28.7×6.0×3.6cm</td><td>約430g</td><td>×</td><td>高浸透ナノイー＆ミネラル</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HN30/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HN30</a></td><td>約120〜200℃</td><td>約25秒</td><td>27.5×4.8×3.5cm</td><td>約415g</td><td>○</td><td>ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HS0J/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HS0J</a></td><td>約130〜200℃</td><td>約20秒</td><td>26.7×3.15×4.2cm</td><td>約380g</td><td>○</td><td>ナノイー</td></tr><tr><td><a href=\"https://panasonic.jp/hair/products/EH-HS9J/spec.html\" target=\"_blank\" rel=\"noopener\">EH-HS9J</a></td><td>約130〜200℃</td><td>約30秒</td><td>28.7×3.3×4.5cm</td><td>約360g</td><td>○</td><td>ナノイー</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "EH-HN51（2026年11月1日発売）は、公式に「EH-HN50と同一性能で、色のみを変更した製品」とあります。色は EH-HN51 がシアーベージュとミスティミント、EH-HN50 がディープネイビーとミストグレーです。",
+   "EH-HN30（2026年11月1日発売）は、公式の製品ページで EH-HS0J を「従来品」としています。いちばん低い温度は EH-HN30 が約120℃、EH-HS0J が約130℃です。",
+   "EH-HN51・EH-HN50 は電圧が AC100V だけで、海外では使えません。EH-HN30・EH-HS0J・EH-HS9J は海外で使えます（プラグのアダプターは別売り）。",
+   "表の寸法は閉じた状態、質量は公式の数字のままです（EH-HN51 はコード込み）。",
+   "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色・JANコード（POSコード）は、パナソニック公式サイトの各型番の「仕様・スペック」（panasonic.jp/hair/products/）で2026年12月23日に確認しています。ほかの商品との組み合わせ、中古、有料の保証付きとわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "パナソニック ナノケアのストレートアイロン最安値比較｜型番ごとに",
+  "hub_desc": "パナソニックのストレートアイロン ナノケア（EH-HN51・EH-HN50・EH-HN30・EH-HS0J・EH-HS9J）の最安値を比較。新型と旧型の今日の差、温度・大きさ・海外対応も表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "nano",
+   "label": "ストレートアイロン ナノケア",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "eh-hn51",
+   "name": "ナノケア EH-HN51",
+   "amazon_name": "パナソニック ナノケア EH-HN51",
+   "group": "nano",
+   "old_model": {
+    "id": "eh-hn50",
+    "source": "https://panasonic.jp/hair/products/EH-HN51.html",
+    "note": "パナソニックの製品ページに「EH-HN51は、EH-HN50と同一性能で、色のみを変更した製品です」とあります。EH-HN51 は2026年11月1日発売です。"
+   },
+   "must": [
+    "HN51"
+   ],
+   "not": [
+    "HN50",
+    "HN30",
+    "HS0J",
+    "HS9J"
+   ],
+   "skus": [
+    {
+     "jan": "4550719433294",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719433300",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    20000,
+    80000
+   ]
+  },
+  {
+   "id": "eh-hn50",
+   "name": "ナノケア EH-HN50",
+   "amazon_name": "パナソニック ナノケア EH-HN50",
+   "group": "nano",
+   "must": [
+    "HN50"
+   ],
+   "not": [
+    "HN51",
+    "HN30",
+    "HS0J",
+    "HS9J"
+   ],
+   "skus": [
+    {
+     "jan": "4549980763667",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980972755",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    15000,
+    70000
+   ]
+  },
+  {
+   "id": "eh-hn30",
+   "name": "ナノケア EH-HN30",
+   "amazon_name": "パナソニック ナノケア EH-HN30",
+   "group": "nano",
+   "old_model": {
+    "id": "eh-hs0j",
+    "source": "https://panasonic.jp/hair/products/EH-HN30.html",
+    "note": "パナソニックの EH-HN30 の製品ページで、EH-HS0J を「従来品」としています。EH-HN30 は2026年11月1日発売です。"
+   },
+   "must": [
+    "HN30"
+   ],
+   "not": [
+    "HN51",
+    "HN50",
+    "HS0J",
+    "HS9J"
+   ],
+   "skus": [
+    {
+     "jan": "4550719159392",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4550719159408",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    12000,
+    60000
+   ]
+  },
+  {
+   "id": "eh-hs0j",
+   "name": "ナノケア EH-HS0J",
+   "amazon_name": "パナソニック ナノケア EH-HS0J",
+   "group": "nano",
+   "must": [
+    "HS0J"
+   ],
+   "not": [
+    "HN51",
+    "HN50",
+    "HN30",
+    "HS9J",
+    "HS0EK"
+   ],
+   "skus": [
+    {
+     "jan": "4549980548004",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980548011",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    7000,
+    40000
+   ]
+  },
+  {
+   "id": "eh-hs9j",
+   "name": "ナノケア EH-HS9J",
+   "amazon_name": "パナソニック ナノケア EH-HS9J",
+   "group": "nano",
+   "must": [
+    "HS9J"
+   ],
+   "not": [
+    "HN51",
+    "HN50",
+    "HN30",
+    "HS0J"
+   ],
+   "skus": [
+    {
+     "jan": "4549980548028",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4549980548035",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    35000
+   ]
+  }
+ ]
+}
