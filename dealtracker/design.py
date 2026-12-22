@@ -356,4 +356,10 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(max-width:600px){.list td a.amzmini,a.amzmini{display:inline-flex;align-items:center;min-height:32px;padding-top:0;padding-bottom:0}.list td>a:not(.amzmini),.ans .nm a{display:inline-block;padding:4px 0}.guide .toc li a{display:inline-block;padding:3px 0}.guidelist a{display:inline-block;padding:4px 0}.deal details>summary.small{padding:5px 0}.mfind .small a{display:inline-block;padding:5px 0}h2>a,h3.subh>a{display:inline-block;padding:4px 0;min-height:32px}.deal>a{display:inline-block;padding:5px 0}.wrap>a.tag{padding-top:5px;padding-bottom:5px}.fnav a{min-width:32px;justify-content:center}.crumb a{padding:6px 0}.summary p select,.summary p input{min-height:36px}}
 /* 375px 幅で 98 ページを測って直したもの（2026-12-22 23 時）：ネットスーパーの一覧のカードの商品名 24px・シリーズへのリンク 19px、トップの「ランキングを見る」26px・「選び方ガイドをすべて見る」19px、カタログの説明の下の 1 行だけの太字リンク（「品番から探す（対応表）」など）24px を 32px 以上に。型番ごとのページの「ほかの型番」の短い型番（幅 31px）は幅も 32px 以上に */
 @media(max-width:600px){.cmain>h3>a,.cmain>p.muted>a:only-child{display:inline-block;padding:4px 0;min-height:32px;box-sizing:border-box}.cmain>p.muted>a:only-child{padding:7px 0}.sech>a{display:inline-flex;align-items:center;min-height:32px}.zone>p.small>a:only-child{display:inline-block;padding:7px 0}p>b:only-child>a:only-child{display:inline-block;padding:4px 0}.tablewrap.ans1~details.small p a{min-width:32px;justify-content:center}}
+/* まだ測っていなかった 89 ページ（リコール詳細・メーカー別・ガイド記事・型番ごと・週次まとめ・/about/ など）を 375px と PC 幅で測って直したもの（2026-12-23）：
+   メーカー別のページの目次（.ftoc）の長い項目が「nav a{white-space:nowrap}」で折り返さず、横に最大 166px はみ出していた（5 ページ）。/about/ の表の見出しのリンク（高さ 21px・2 字の幅 29px）を 32px 以上に。
+   週次まとめなどの PC 用の推移の図（幅 680 の図）の軸の数字 11px を 12px に（601〜760px では図が縮むので 15px） */
+.ftoc .tl,.ftoc summary{white-space:normal;overflow-wrap:anywhere}.diagram .chart-pc .ax{font-size:12px}
+@media(max-width:760px){.diagram .chart-pc .ax{font-size:15px}}
+@media(max-width:600px){th>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
 """
