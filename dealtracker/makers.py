@@ -12,6 +12,7 @@ from . import capsules
 
 DIR = "maker"
 MIN_CATALOGS = 3
+TOP_N = 3  # 見出しのすぐ下に出す、出品の多いシリーズの数
 TITLE_LEN = 32  # メーカーのページの title の字数の目安（末尾の「 | プライスログ」を足して 40 字前後）
 
 # メーカー名 → URL のフォルダ名（capsules.MAKERS と BRAND_MAKER の社名すべて）。表に無いメーカーはページを作らない
@@ -197,7 +198,12 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         gds = _guides(cs)
         guides = ('<h2 id="guides">選び方ガイド</h2><ul class="sibs">'
                   + "".join(f'<li><a href="{pre}guide/{e(g)}/index.html">{e(t)}</a></li>' for g, t in gds) + '</ul>') if gds else ""
-        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>{toc}{parts}{cross}{guides}'
+        # スマホの最初の画面に値段が入るよう、見出しのすぐ下に出品の多いシリーズ TOP_N のきょうの最安（下と同じカード。価格を取った日時つき）。
+        # 単位（1杯・1枚・1g など）がシリーズごとに違い、値段どうしは比べられないので「安い順」ではなく出品の多い順に選ぶ
+        top = sorted(cs, key=lambda c: (-sum(s["n"] for s in caps_by_id[c["id"]]), c["id"]))[:TOP_N] if n > TOP_N else []
+        tops = (f'<p class="runh"><b>出品の多い{len(top)}シリーズのきょうの最安</b><span class="muted small">単位はシリーズごとに違います</span></p>'
+                '<div class="clist">' + "".join(_catalog_card(c, caps_by_id[c["id"]], pre) for c in top) + '</div>') if top else ""
+        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{tops}<p>{e(lead)}</p>{toc}{parts}{cross}{guides}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
         # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
