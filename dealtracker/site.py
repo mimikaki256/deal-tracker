@@ -2090,8 +2090,14 @@ def _uses(conf, cats, enriched, write, updated) -> list:
     for u, cat, xs in ready:
         tables = _grouped_tables(xs, cat, 2, limit=10, conf=conf)
         points = "".join(f"<li>{p}</li>" for p in u["points"])
+        best = min((x for x in xs if x["up"]), key=lambda x: x["up"], default=None)  # 見出しのすぐ下に、条件に合う中での単価の最安を 1 行で（下の表は容量ごと）
+        ans = design.cheapest_line(
+            {"href": f'../../item/{slug(best["it"]["item_code"])}/index.html', "name": shorten_name(best["it"]["name"], 48), "per": unit_fmt(best["up"]),
+             "unit": cat["unit_label"].removeprefix("円/"), "total": yen(best["it"]["last_price"]), "shop": best["it"]["shop"],
+             "free": bool(best["it"]["postage_included"]), "tori": bool(TORI_RE.search(best["it"]["name"]))},
+            "条件に合う中でのきょうの最安", design.when([best["it"]["last_seen"]])) if best else ""
         sibs = [(v, ys) for v, c, ys in ready if c["id"] == cat["id"] and v["id"] != u["id"]]
-        body = (f'<article class="guide"><h1>{e(u["title"])}</h1><p>{u["lead"]}</p>'
+        body = (f'<article class="guide"><h1>{e(u["title"])}</h1>{ans}<p>{u["lead"]}</p>'
                 f'<div class="summary"><b>選ぶときのポイント</b><ul>{points}</ul></div>'
                 f'<p class="note">このページは、商品名から条件に合うものを自動で選び、<b>{e(cat["unit_label"])}</b>が安い順に並べたものです。'
                 f'運営者が実際に使用して選んだものではありません。商品名からの自動判定のため、条件に合わない商品が含まれる場合があります。'
