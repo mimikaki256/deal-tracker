@@ -103,20 +103,23 @@ def _guides(cs: list) -> list:
 
 
 _GENERIC = ("ワイン", "焼酎", "ジュース", "袋麺", "缶", "パウチ", "カップ", "パック")
+# 括弧の外にあっても銘柄ではない、種類の語（「スプレー（8x4）」は括弧の中の「8x4」を使う）
+_NOT_BRAND = ("スプレー",)
 
 
 def _brand(mk: str, name: str) -> str:
     """カタログの hub_name から、title・description に出す銘柄の名前。「シャンプー（エッセンシャル）」→「エッセンシャル」、
-    「アルパカ（チリワイン）」→「アルパカ」、「キリン 氷結」→「氷結」。括弧の中が社名や種類の語なら外の名前を使う"""
+    「アルパカ（チリワイン）」→「アルパカ」、「キリン 氷結」→「氷結」、「スプレー（8x4）」→「8x4」。括弧の中が社名や種類の語なら外の名前を使う（外が「スプレー」なら中）"""
     m = re.fullmatch(r"(.+?)（(.+)）", name)
     if m:
         out, ins = m.groups()
-        name = out if (mk in ins or ins in mk or "など" in ins or re.search(r"\d", ins)
+        name = ins if out in _NOT_BRAND else out if (mk in ins or ins in mk or "など" in ins or re.search(r"\d", ins)
                        or any(w in ins for w in _GENERIC)) else ins
     for p in (f"{mk}の", f"{mk} "):
         if name.startswith(p) and len(name) > len(p):
             name = name[len(p):]
-    return name.strip()
+    name = name.strip()
+    return "" if name in _NOT_BRAND else name
 
 
 def build(conf, catalogs: list, write, updated: str) -> list[str]:
