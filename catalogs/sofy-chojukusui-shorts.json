@@ -1,0 +1,500 @@
+{
+  "id": "sofy-chojukusui-shorts",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "sofy-chojukusui-shorts",
+  "unit": "枚",
+  "count_word": "枚",
+  "pack_word": "袋",
+  "require_all": [
+    "ショーツ"
+  ],
+  "qty_regex": "(\\d{1,2})(?:枚|個|コ|ｺ)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:袋|個|コ|セット|ｾｯﾄ|ケース|パック|P)?(?![\\d枚個コ])",
+    "(\\d{1,2})(?:袋|パック)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})袋(?!入)",
+    "(\\d{1,2})パック(?!入)",
+    "(\\d{1,2})(?:個|コ)セット",
+    "(?<=[)）])\\s?(\\d{1,2})(?:個|コ)(?![\\d入パP])"
+  ],
+  "max_packs": 24,
+  "unit_price_range": [
+    30,
+    400
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "+",
+    "＋",
+    "&",
+    "各",
+    "タンポン",
+    "涼肌",
+    "はだおもい",
+    "アウトレット",
+    "袋にしわ"
+  ],
+  "name_strip": [
+    "(?:4903111)?(?:334612|379552|370641|351763|381173|303304|355464|381852|021512|366910|384594|285785|025657|053247|863327|987948|034550)"
+  ],
+  "flavor_words": [],
+  "qty_rewrite": [],
+  "about_label": "ショーツ型ナプキン（ユニ・チャーム ソフィ 超熟睡ショーツ）",
+  "about_unit_note": "ショーツ型ナプキンは1枚あたり",
+  "nav_label": "ショーツ型ナプキン（ソフィ 超熟睡ショーツ）",
+  "hub_name": "ショーツ型ナプキン（ソフィ 超熟睡ショーツ）",
+  "card_title": "ショーツ型ナプキン（ソフィ 超熟睡ショーツ S〜M・M〜L・XL）",
+  "amazon_hub_keyword": "ソフィ 超熟睡ショーツ",
+  "amazon_hub_label": "Amazonでソフィ 超熟睡ショーツを見る",
+  "text": {
+    "item_h1": "ソフィ 超熟睡ショーツ {name} の最安値（1枚あたり）",
+    "item_intro": "ユニ・チャームのショーツ型ナプキン「ソフィ 超熟睡ショーツ」の「{name}」を、<b>1枚あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "ソフィ 超熟睡ショーツ {name} 最安値・1枚あたり",
+    "item_desc": "ユニ・チャーム ソフィ 超熟睡ショーツ「{name}」の最安値を1枚あたりで比較。今日は{per}円/枚から。1袋とまとめ買いのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 種類・サイズ・枚数とJANコードは、ユニ・チャーム ダイレクトショップ（公式通販）の商品ページで確認し、販売ページの表記の多数一致でも確かめています。何袋かは商品名から自動で読み取っており、読み取れない出品や、ほかのサイズとの組み合わせ・選べるセットは除外しています。",
+      "※ 吸収力やはき心地の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "ソフィ 超熟睡ショーツの最安値比較（1枚あたり）",
+    "hub_intro": "ユニ・チャームのショーツ型ナプキン「ソフィ 超熟睡ショーツ」（S〜M・M〜L・XL）と、オーガニックコットン、テープで着脱できる「おでかけ交換ショーツ」を、<b>1枚あたりの価格</b>で比べています。同じサイズでも枚数の違う袋は別の行です。",
+    "hub_points": [
+      "同じサイズでも、<b>枚数の少ない袋と多い袋では1枚あたりの価格が違う</b>ことがあります。袋の値段ではなく、枚数で割って比べています。",
+      "サイズ（ヒップの目安）は公式の表記です：S〜M 82〜95cm、M〜L 87〜100cm、XL 97〜105cm。サイズは体に合わせて選ぶものなので、別の行にしています。",
+      "ショーツにつける羽つきの夜用ナプキンは<a href=\"/sofy-chojukusui/\">ソフィ 超熟睡ガード</a>のページで比べています。",
+      "このページの「1枚あたり」は、枚数の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。種類・サイズ・枚数とJANコードは、ユニ・チャーム ダイレクトショップ（公式通販）の商品ページで確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "ソフィ 超熟睡ショーツ 最安値比較（1枚あたり）S〜M・M〜L・XL",
+    "hub_desc": "ユニ・チャーム ソフィ 超熟睡ショーツ（S〜M・M〜L・XL）、オーガニックコットン、おでかけ交換ショーツの最安値を1枚あたりで比較。"
+  },
+  "groups": [
+    {
+      "id": "shorts",
+      "label": "超熟睡ショーツ",
+      "note": "※ サイズ・枚数とJANコードはユニ・チャーム ダイレクトショップ（公式通販）の商品ページで確認しています。",
+      "pack_word": "袋"
+    },
+    {
+      "id": "organic",
+      "label": "超熟睡ショーツ オーガニックコットン",
+      "note": "※ サイズ・枚数とJANコードはユニ・チャーム ダイレクトショップ（公式通販）の商品ページで確認しています。",
+      "pack_word": "袋"
+    },
+    {
+      "id": "odekake",
+      "label": "超熟睡 おでかけ交換ショーツ（テープ式）",
+      "note": "※ サイズ・枚数とJANコードはユニ・チャーム ダイレクトショップ（公式通販）の商品ページで確認しています。",
+      "pack_word": "袋"
+    },
+    {
+      "id": "hana",
+      "label": "超熟睡ショーツ HANA26（限定デザイン）",
+      "note": "※ サイズ・枚数とJANコードはユニ・チャーム ダイレクトショップ（公式通販）の商品ページで確認しています。",
+      "pack_word": "袋"
+    }
+  ],
+  "items": [
+    {
+      "id": "shorts-sm-5",
+      "name": "S〜Mサイズ 5枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ SM 5枚",
+      "group": "shorts",
+      "note": "（1袋5枚・ヒップ82〜95cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111334612",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-sm-8",
+      "name": "S〜Mサイズ 8枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ SM 8枚",
+      "group": "shorts",
+      "note": "（1袋8枚・ヒップ82〜95cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111379552",
+          "count": 8,
+          "units": 8,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-ml-2",
+      "name": "M〜Lサイズ 2枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ ML 2枚",
+      "group": "shorts",
+      "note": "（1袋2枚・ヒップ87〜100cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111370641",
+          "count": 2,
+          "units": 2,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-ml-5",
+      "name": "M〜Lサイズ 5枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ ML 5枚",
+      "group": "shorts",
+      "note": "（1袋5枚・ヒップ87〜100cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111351763",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-ml-8",
+      "name": "M〜Lサイズ 8枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ ML 8枚",
+      "group": "shorts",
+      "note": "（1袋8枚・ヒップ87〜100cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111381173",
+          "count": 8,
+          "units": 8,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-ml-16",
+      "name": "M〜Lサイズ 16枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ ML 16枚",
+      "group": "shorts",
+      "note": "（1袋16枚・ヒップ87〜100cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111303304",
+          "count": 16,
+          "units": 16,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-xl-4",
+      "name": "XLサイズ 4枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ XL 4枚",
+      "group": "shorts",
+      "note": "（1袋4枚・ヒップ97〜105cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111355464",
+          "count": 4,
+          "units": 4,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-xl-7",
+      "name": "XLサイズ 7枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ XL 7枚",
+      "group": "shorts",
+      "note": "（1袋7枚・ヒップ97〜105cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111381852",
+          "count": 7,
+          "units": 7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "shorts-xl-14",
+      "name": "XLサイズ 14枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ XL 14枚",
+      "group": "shorts",
+      "note": "（1袋14枚・ヒップ97〜105cm）",
+      "must": [],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111021512",
+          "count": 14,
+          "units": 14,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "organic-ml-4",
+      "name": "オーガニックコットン M〜Lサイズ 4枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ オーガニックコットン ML 4枚",
+      "group": "organic",
+      "note": "（1袋4枚・ヒップ87〜100cm）",
+      "must": [
+        "オーガニック"
+      ],
+      "not": [
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111366910",
+          "count": 4,
+          "units": 4,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "organic-ml-7",
+      "name": "オーガニックコットン M〜Lサイズ 7枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ オーガニックコットン ML 7枚",
+      "group": "organic",
+      "note": "（1袋7枚・ヒップ87〜100cm）",
+      "must": [
+        "オーガニック"
+      ],
+      "not": [
+        "おでかけ",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111384594",
+          "count": 7,
+          "units": 7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "odekake-sm-7",
+      "name": "おでかけ交換ショーツ S〜Mサイズ 7枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ おでかけ交換ショーツ SM 7枚",
+      "group": "odekake",
+      "note": "（1袋7枚・ヒップ82〜95cm）",
+      "must": [
+        "おでかけ"
+      ],
+      "not": [
+        "オーガニック",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111285785",
+          "count": 7,
+          "units": 7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "odekake-ml-7",
+      "name": "おでかけ交換ショーツ M〜Lサイズ 7枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ おでかけ交換ショーツ ML 7枚",
+      "group": "odekake",
+      "note": "（1袋7枚・ヒップ87〜100cm）",
+      "must": [
+        "おでかけ"
+      ],
+      "not": [
+        "オーガニック",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111025657",
+          "count": 7,
+          "units": 7,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "odekake-xl-6",
+      "name": "おでかけ交換ショーツ XLサイズ 6枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ おでかけ交換ショーツ XL 6枚",
+      "group": "odekake",
+      "note": "（1袋6枚・ヒップ97〜105cm）",
+      "must": [
+        "おでかけ"
+      ],
+      "not": [
+        "オーガニック",
+        "HANA"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111053247",
+          "count": 6,
+          "units": 6,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "hana-sm-5",
+      "name": "HANA26 S〜Mサイズ 5枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ HANA26 SM 5枚",
+      "group": "hana",
+      "note": "（1袋5枚・ヒップ82〜95cm）",
+      "must": [
+        "HANA"
+      ],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "交換"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111863327",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "hana-ml-5",
+      "name": "HANA26 M〜Lサイズ 5枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ HANA26 ML 5枚",
+      "group": "hana",
+      "note": "（1袋5枚・ヒップ87〜100cm）",
+      "must": [
+        "HANA"
+      ],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "交換"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111987948",
+          "count": 5,
+          "units": 5,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "hana-xl-4",
+      "name": "HANA26 XLサイズ 4枚",
+      "amazon_name": "ソフィ 超熟睡ショーツ HANA26 XL 4枚",
+      "group": "hana",
+      "note": "（1袋4枚・ヒップ97〜105cm）",
+      "must": [
+        "HANA"
+      ],
+      "not": [
+        "オーガニック",
+        "おでかけ",
+        "交換"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4903111034550",
+          "count": 4,
+          "units": 4,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
