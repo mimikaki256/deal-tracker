@@ -39,6 +39,7 @@
 終了コード：リンク切れ・お酒のカタログの誤り・検索向けの誤りがあれば 1、無ければ 0。
 """
 import argparse
+import concurrent.futures
 import difflib
 import functools
 import html
@@ -89,6 +90,50 @@ def _build(tree: Path, db: Path, work: Path, today: str, updated: str, label: st
     shutil.copytree(tree / "site", out)
     print(f"{label}: 商品ページ {r.stdout.strip().splitlines()[-1]} 件 → {out}")
     return out
+
+
+# Windows ではファイルを開くたびに 0.1 秒ほどかかる（ウイルス対策の検査など）ことがあり、全ページ（約 1 万）を
+# 1 つずつ開くと titles・inlinks が 20 分を超えた。開くのは 1 ページ 1 回にし、スレッドで並べて開く
+_POOL = 16
+_NOINDEX: dict = {}  # ページのファイル → noindex か（check_links で本文を読んだときに覚えておき、読み直さない）
+
+
+def _pmap(fn, items):
+    """fn を items に並べて実行し、items の順に結果を返す（ファイルを開く待ち時間を重ねる）"""
+    with concurrent.futures.ThreadPoolExecutor(_POOL) as ex:
+        return list(ex.map(fn, items))
+
+
+def _read_ahead(pages: list[Path], ahead: int = 64):
+    """(ページ, 中身のバイト列) をページの順に返す。先の ahead 件をスレッドで読んでおく（全部は持たない）"""
+    with concurrent.futures.ThreadPoolExecutor(_POOL) as ex:
+        futs = [ex.submit(p.read_bytes) for p in pages[:ahead]]
+        for i, p in enumerate(pages):
+            if i + ahead < len(pages):
+                futs.append(ex.submit(pages[i + ahead].read_bytes))
+            yield p, futs[i].result()
+            futs[i] = None
+
+
+@functools.lru_cache(maxsize=None)
+def _all_files(site: Path) -> frozenset:
+    """サイトのフォルダの全ファイル（相対・/ 区切り）。リンク先の有無を 1 件ずつ stat せずに確かめるため"""
+    out = []
+    stack = [(str(site), "")]
+    while stack:
+        d, pre = stack.pop()
+        with os.scandir(d) as it:
+            for x in it:
+                if x.is_dir():
+                    stack.append((x.path, pre + x.name + "/"))
+                elif x.is_file():
+                    out.append(pre + x.name)
+    return frozenset(out)
+
+
+def _html_pages(site: Path) -> list[Path]:
+    """sorted(site.rglob("*.html")) と同じ並び（Path の比較で並べる）"""
+    return sorted(site / r for r in _all_files(site) if r.lower().endswith(".html"))
 
 
 def _files(d: Path) -> dict[str, Path]:
@@ -151,6 +196,9 @@ def _hrefs(text: str) -> list[str]:
 @functools.lru_cache(maxsize=None)  # 同じリンク先が何万回も出るので、ファイルの有無の確認を覚えておく
 def _target(site: Path, path: str) -> bool:
     path = urllib.parse.unquote(path)
+    files, rel = _all_files(site), path.lstrip("/")
+    if (rel + "index.html" if not rel or rel.endswith("/") else rel) in files or rel + "/index.html" in files:
+        return True  # 一覧にあれば実在する。無いとき（大文字小文字・"./" など）だけ下で確かめる
     p = site / path.lstrip("/")
     if path.endswith("/"):
         return (p / "index.html").is_file()
@@ -161,11 +209,14 @@ def _target(site: Path, path: str) -> bool:
 def _page_file(site: Path, path: str) -> str:
     """内部リンクの行き先（/ から始まるパス）を、実在するページのファイル（サイトのフォルダからの相対）にする。無ければ """""
     path = urllib.parse.unquote(path).lstrip("/")
+    files = _all_files(site)
     if not path or path.endswith("/"):
         path += "index.html"
+    elif path in files:
+        return path if path.endswith(".html") else ""
     elif not (site / path).is_file():
         path += "/index.html"
-    return path if path.endswith(".html") and (site / path).is_file() else ""
+    return path if path.endswith(".html") and (path in files or (site / path).is_file()) else ""
 
 
 def check_links(site: Path, base_url: str, only: list[str] | None = None, also: Path | None = None,
@@ -178,11 +229,17 @@ def check_links(site: Path, base_url: str, only: list[str] | None = None, also: 
             print(f"--pages に当たる HTML がありません: {', '.join(only)}")
             return 1
     else:
-        pages = sorted(site.rglob("*.html"))
+        pages = _html_pages(site)
+
+    def read(page: Path) -> list[str]:
+        text = page.read_text(encoding="utf-8")
+        _NOINDEX[page] = 'name="robots" content="noindex' in text.split("</head>", 1)[0]
+        return _hrefs(text)
+
     nlinks = 0
-    for page in pages:
+    for page, hrefs in zip(pages, _pmap(read, pages)):
         rel = "/" + page.relative_to(site).as_posix()
-        for u in _hrefs(page.read_text(encoding="utf-8")):
+        for u in hrefs:
             if u.startswith(base_url):
                 u = u[len(base_url):] or "/"
             sp = urllib.parse.urlsplit(u)
@@ -226,9 +283,10 @@ def check_inlinks(site: Path, inbound: dict, show: int = 40, tsv: str | None = N
     """検索に出すページの被リンク数（リンク元のページの数）を数え、0 本・1 本のページを種類・フォルダごとに出す"""
     cats = _catalog_tops()
     rows = []
-    for p in sorted(site.rglob("*.html")):
+    pages = _html_pages(site)
+    for p, ni in zip(pages, _pmap(_is_noindex, pages)):
         rel = p.relative_to(site).as_posix()
-        if p.name == "404.html" or p.name.startswith("google") or 'name="robots" content="noindex' in _read_head(p):
+        if p.name == "404.html" or p.name.startswith("google") or ni:
             continue
         rows.append((_kind(rel, cats), rel, sorted(inbound.get(rel, ()))))
     stats: dict = {}
@@ -285,7 +343,8 @@ def _ld_errors(site: Path, base_url: str, rel: str, text: str, noindex: set) -> 
         path = u[len(base_url) + 1:]
         if "#" in path or "?" in path or path.endswith("index.html"):
             return "正規の形でない"
-        return "" if (site / path / "index.html" if not path or path.endswith("/") else site / path).is_file() else "ページが無い"
+        key = path + "index.html" if not path or path.endswith("/") else path
+        return "" if key in _all_files(site) or (site / path / "index.html" if not path or path.endswith("/") else site / path).is_file() else "ページが無い"
 
     nav = re.search(r'<nav class="crumb"[^>]*>(.*?)</nav>', text, flags=re.S)
     crumbs = []
@@ -327,11 +386,11 @@ def _ld_errors(site: Path, base_url: str, rel: str, text: str, noindex: set) -> 
 def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
     """検索向けの確認（BACKLOG 0seo）：ページの重さ・canonical・title の重なり・構造化データの書式"""
     errors, titles, heavy, kinds = [], {}, [], {}
-    pages = [p for p in sorted(site.rglob("*.html")) if p.name != "404.html" and not p.name.startswith("google")]
-    noindex = {f"{base_url}/" + re.sub(r"index\.html$", "", p.relative_to(site).as_posix()) for p in pages
-               if 'name="robots" content="noindex' in _read_head(p)}
-    for p in pages:
-        raw, rel = p.read_bytes(), p.relative_to(site).as_posix()
+    pages = [p for p in _html_pages(site) if p.name != "404.html" and not p.name.startswith("google")]
+    noindex = {f"{base_url}/" + re.sub(r"index\.html$", "", p.relative_to(site).as_posix()) for p, ni in zip(pages, _pmap(_is_noindex, pages))
+               if ni}
+    for p, raw in _read_ahead(pages):
+        rel = p.relative_to(site).as_posix()
         heavy.append((len(raw), rel))
         if len(raw) > MAX_HTML:
             errors.append(f"/{rel}：{len(raw):,} バイトで重すぎる（上限 {MAX_HTML:,}）")
@@ -376,6 +435,12 @@ def _read_head(p: Path) -> str:
     return buf.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n")
 
 
+def _is_noindex(p: Path) -> bool:
+    if p not in _NOINDEX:
+        _NOINDEX[p] = 'name="robots" content="noindex' in _read_head(p)
+    return _NOINDEX[p]
+
+
 def _head_texts(p: Path) -> tuple[str, str, bool]:
     head = _read_head(p)
     t = html.unescape("".join(re.findall(r"<title>(.*?)</title>", head, flags=re.S)))
@@ -396,11 +461,9 @@ def check_titles(site: Path, before: Path | None, tsv: str | None, show: int) ->
     """title・description の長さの一覧と、--before との差分（BACKLOG 0aim の SEO）"""
     cats = _catalog_tops()
     rows = []
-    for p in sorted(site.rglob("*.html")):
+    pages = [p for p in _html_pages(site) if not (p.name == "404.html" or p.name.startswith("google"))]
+    for p, (t, d, ni) in zip(pages, _pmap(_head_texts, pages)):
         rel = p.relative_to(site).as_posix()
-        if p.name == "404.html" or p.name.startswith("google"):
-            continue
-        t, d, ni = _head_texts(p)
         if not ni:
             rows.append((_kind(rel, cats), rel, t, d))
     stats: dict = {}
