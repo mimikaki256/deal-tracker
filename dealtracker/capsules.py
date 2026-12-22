@@ -25,7 +25,7 @@ catalogs/<id>.json の主な項目
   one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
   loose_single（カタログ）＝loose で、本数・ケース・セットの表記がどこにも無い出品を 1 本売りと読む（_loose_single）,
   case_only（カタログ）＝loose で、本数を書かない「350ml×2ケース」を N × この数の本数と読む（350・500ml 缶のお酒だけ。24）,
-  case_total（カタログ）＝「【ケース販売】…25m×72ロール」のように合計の数だけの出品を、合計 ÷ 入り数のパック数と読む（トイレットペーパー）,
+  case_total（カタログ）＝「【ケース販売】…25m×72ロール」「8ロール入 1セット(16ロール入り)」のように合計の数だけの出品を、合計 ÷ 入り数のパック数と読む（トイレットペーパー）,
   unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
   ml（カタログか item）＝unit 1つ（1本）の中身の量。書くと「1本あたり」の単価の下に「100mLあたり」を小さく並べる（表示だけ。並び順・判定には使わない）,
   months＝1単位（カートリッジ1個など）を使える月数の目安（months_text があれば表示はそれ。例：「4週間」）。カタログに month_label があると「1か月あたり」も出す,
@@ -366,8 +366,18 @@ def _case_only(n: str, per: int) -> int:
 
 def _case_total(n: str, sku: dict, cat: dict) -> int:
     """「【ケース販売】…25m×72ロール」：パック数を書かず、合計の数だけを書いた出品のパック数（読めなければ 0）。
-    合計が 1 通りだけで入り数の倍数、1 個の長さの表記（25m）が品番と同じときだけ"""
+    合計が 1 通りだけで入り数の倍数、1 個の長さの表記（25m）が品番と同じときだけ。
+    「8ロール入 1セット(16ロール入り)」も、括弧の合計 ÷ 入り数と読む（数の表記が入り数と合計だけ、ほかの個数の表記が
+    「1セット」のほかに無く、長さの表記があれば品番と同じときだけ）"""
     total = {int(x) for x in re.findall(_lb(cat["qty_regex"]), n)}
+    size = {float(x) for x in re.findall(r"(?<![\d.])(\d{2,3}(?:\.\d)?)M(?!M|L)", n)}
+    m = re.search(r"(?<!\d)1セット\((\d{1,3})", n)
+    if m and re.match(_lb(cat["qty_regex"]), n[m.start(1):]):
+        boxes, rest = divmod(int(m.group(1)), sku["count"])
+        others = {int(x) for x in re.findall(r"(?<!\d)(\d{1,3})(?:個|コ|袋|パック|PK|P|点|セット|箱|ケース|束)", n)}
+        if not rest and boxes > 1 and total <= {sku["count"], int(m.group(1))} and others <= {1} \
+                and size <= {sku["units"] / sku["count"]}:
+            return boxes
     if "ケース" not in n or len(total) != 1:
         return 0
     boxes, rest = divmod(total.pop(), sku["count"])
