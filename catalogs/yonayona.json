@@ -37,6 +37,8 @@
     "(?:本|缶)(?:入り?)?(?:パック)?[×X✕*](\\d{1,2})(?=[^\\d.MLG本缶%]|$)"
   ],
   "max_packs": 6,
+  "loose_single": true,
+  "case_only": 24,
   "unit_price_range": [
     190,
     480
