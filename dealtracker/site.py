@@ -1380,12 +1380,12 @@ def _picks_html(conf, cat, kind, xs, depth, h=2) -> str:
         for i, x in enumerate(ps, 1):
             it = x["it"]
             rows += (f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(it, depth, 48)}</td>'
-                     f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
+                     f'<td class="nm"><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
                      f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div></td>'
-                     f'<td class="num">{yen(it["last_price"])}</td><td class="num">{unit_fmt(x["up"])}</td></tr>')
+                     f'<td class="num" data-l="価格">{yen(it["last_price"])}</td><td class="num" data-l="{e(cat["unit_label"])}">{unit_fmt(x["up"])}</td></tr>')
         out += (f'<h{h + 1} id="{st["id"]}">{e(st["title"])}</h{h + 1}>'
                 f'<p class="small">{e(st["why"])}（<a href="{r}guide/{st["guide"]}/index.html">選び方ガイド：{e(st["sec"])}</a>）</p>'
-                f'<div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順</th><th class="thumb"></th><th>商品</th>'
+                f'<div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順</th><th class="thumb"></th><th>商品</th>'
                 f'<th>価格</th><th>{e(cat["unit_label"])}</th></tr></thead><tbody>{rows}</tbody></table></div>')
     return (f'<section class="picks"><h{h} id="picks-{kind}">選び方ガイドの基準で選んだ候補</h{h}>'
             f'<p class="muted small">選び方ガイドに書いた基準（{e(picksm.BASIS.get(cat["id"], "容量・規格"))}）だけで条件を決め、条件に合う出品を{e(cat["unit_label"])}が安い順に、'
@@ -1857,17 +1857,17 @@ def _cat_trend(con, cat, today: str, days=90, charts=3, kind=None) -> str:
     for k in order:
         s = groups[k]
         a, b = s[0]["min_price"], s[-1]["min_price"]
-        rows += (f'<tr><td>{e(str(label(k)))}<div class="allo-sp muted small">記録した出品 {len(count[k])}</div></td><td class="num">{unit_fmt(a)}<div class="muted small">{md(s[0]["date"])}</div></td>'
-                 f'<td class="num"><b>{unit_fmt(b)}</b><div class="muted small">{md(s[-1]["date"])}</div></td>'
-                 f'<td class="num">{(b - a) / a * 100:+.1f}%</td><td class="num pc">{len(count[k])}</td></tr>')  # 狭い画面だけ：出品数の列を隠して区分名の下に
+        rows += (f'<tr><td class="nm"><b>{e(str(label(k)))}</b></td><td class="num" data-l="最初の日（{e(cat["unit_label"])}）">{unit_fmt(a)}<div class="muted small">{md(s[0]["date"])}</div></td>'
+                 f'<td class="num" data-l="最新の日（{e(cat["unit_label"])}）"><b>{unit_fmt(b)}</b><div class="muted small">{md(s[-1]["date"])}</div></td>'
+                 f'<td class="num" data-l="変化">{(b - a) / a * 100:+.1f}%</td><td class="num" data-l="記録した出品">{len(count[k])}</td></tr>')  # 狭い画面では 1 区分を 1 枚のカードに（table.list.hubt）
     figs = ""
     for k in sorted(groups, key=lambda k: -len(count[k]))[:charts]:
         figs += (f'<h3>{e(str(label(k)))}</h3>{chart_figure(groups[k], 160, 2 if cat["metric"] == "capacity" else 0, f"図：{e(str(label(k)))}の記録した出品の中での最安（{e(cat['unit_label'])}・日ごと）")}')
     return (f'<h2 id="trend">価格推移（{e(cat["unit_label"])}の最安）</h2>'
             f'<p class="muted small">毎日の取得で記録した出品（品質の確認を通ったもの）の中での、{_dim(cat)}ごとの最安です。'
             f'記録開始（{md(first)}）から{ndays}日分（取得件数がまだ少なかった最初の日は除く）。日によって取得できた出品が違うため、細かな上下は出品の入れ替わりによることがあります。</p>'
-            f'<div class="tablewrap"><table class="list allo"><thead><tr><th>{_dim(cat)}</th>'
-            f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th class="pc">記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
+            f'<div class="tablewrap"><table class="list hubt"><thead><tr><th>{_dim(cat)}</th>'
+            f'<th>最初の日<br>（{e(cat["unit_label"])}）</th><th>最新の日<br>（{e(cat["unit_label"])}）</th><th>変化</th><th>記録した出品</th></tr></thead><tbody>{rows}</tbody></table></div>{figs}')
 
 
 def _wh_bucket(wh):
@@ -1985,16 +1985,15 @@ def _grouped_tables(xs, cat, depth, limit=20, h="h2", conf=None) -> str:
             else:
                 rank_html = '<td class="rank">-</td>'
             rows_html += (f'<tr>{rank_html}<td class="thumb">{thumb(it, depth, 48)}</td>'
-                          f'<td><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
+                          f'<td class="nm"><a href="{r}item/{slug(it["item_code"])}/index.html">{e(keep_tori(it["name"], 60, shorten_name))}</a>'
                           f'<div class="muted small">{shop_html(it["shop"])}{"" if it["postage_included"] else " ・送料別"} {_tori(it["name"])}</div>'
-                          f'<div class="allo-sp small">30日最安 {yen(x["low30"])} <span class="badge {vcls}">{e(vlabel)}</span></div>'  # 狭い画面だけ：右の 2 列を名前の下に
-                          f'{_amz_kw(conf, amazon_kw(it["name"])) if conf else ""}</td>'
-                          f'<td class="num">{yen(it["last_price"])}</td>'
-                          f'<td class="num">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
-                          f'<td class="num pc">{yen(x["low30"])}</td>'
-                          f'<td class="pc"><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
-        sections += (f'<{h}>{e(str(label))}</{h}><div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th>'
-                     f'<th>価格</th><th>{e(cat["unit_label"])}</th><th class="pc">30日最安</th><th class="pc">判定</th></tr></thead>'
+                          f'{_amz_kw(conf, amazon_kw(it["name"])) if conf else ""}</td>'  # 狭い画面では 1 商品を 1 枚のカードにし、右の 4 列を 2 つずつ並べる（table.list.hubt）
+                          f'<td class="num" data-l="価格">{yen(it["last_price"])}</td>'
+                          f'<td class="num" data-l="{e(cat["unit_label"])}">{unit_fmt(x["up"]) if x["up"] else "-"}</td>'
+                          f'<td class="num" data-l="30日最安">{yen(x["low30"])}</td>'
+                          f'<td class="num" data-l="判定"><span class="badge {vcls}">{e(vlabel)}</span></td></tr>')
+        sections += (f'<{h}>{e(str(label))}</{h}><div class="tablewrap"><table class="list hubt"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th>'
+                     f'<th>価格</th><th>{e(cat["unit_label"])}</th><th>30日最安</th><th>判定</th></tr></thead>'
                      f'<tbody>{rows_html}</tbody></table></div>')
     return sections
 
@@ -2187,11 +2186,11 @@ def _weekly(con, conf, cats, deal_rows, write, updated, paged: set) -> list:
         drops.sort(key=lambda t: t[0])
         if drops:
             trs = "".join(
-                f'<tr><td>{_wname(it)}'
+                f'<tr><td class="nm">{_wname(it)}'
                 f'<div class="muted small">{e(kind_name(cats[it["category"]], it["name"]) or cats[it["category"]]["name"])}</div></td>'
-                f'<td class="num">{yen(p0)}</td><td class="num">{yen(p1)}</td><td class="num"><b class="down">{ch:.1f}%</b></td></tr>'
+                f'<td class="num" data-l="{d0[5:]}">{yen(p0)}</td><td class="num" data-l="{d1[5:]}">{yen(p1)}</td><td class="num" data-l="変化"><b class="down">{ch:.1f}%</b></td></tr>'
                 for ch, it, p0, p1 in drops[:8])
-            sections += (f'<h2>週内の値下がり幅が大きかった商品</h2><div class="tablewrap"><table class="list"><thead><tr>'
+            sections += (f'<h2>週内の値下がり幅が大きかった商品</h2><div class="tablewrap"><table class="list hubt"><thead><tr>'
                          f'<th>商品</th><th>{d0[5:]}</th><th>{d1[5:]}</th><th>変化</th></tr></thead><tbody>{trs}</tbody></table></div>'
                          f'<p class="muted small">各商品の最安価格を、週の最初と最後の観測日で比べています。</p>')
             summary += f"<li>5%以上値下がりした商品：<b>{len(drops)}件</b></li>"
