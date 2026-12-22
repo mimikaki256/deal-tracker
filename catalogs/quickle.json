@@ -22,6 +22,7 @@
     "(\\d{1,2})(?:個|袋|箱)(?!入)"
   ],
   "max_packs": 24,
+  "case_total": true,
   "sets_query": true,
   "qty_rewrite": [
     [
