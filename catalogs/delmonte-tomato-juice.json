@@ -23,6 +23,7 @@
     "本入り?[×X✕*](\\d{1,2})(?=まとめ|[)）])"
   ],
   "max_packs": 8,
+  "loose_single": true,
   "unit_price_range": [
     150,
     1000
