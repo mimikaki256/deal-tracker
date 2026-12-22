@@ -1279,8 +1279,8 @@ def _sub_kin(conf) -> dict:
 def _with_guides(heads, rel, html_, kin=None, skin=None) -> str:
     """一覧ページなら、見出し（h1）と最初の説明文のすぐ下に、該当する選び方ガイドへのリンクを入れる"""
     parts = rel.split("/")
-    if parts[0] in ("item", "guide", "index.html") or parts[-1] != "index.html":
-        return html_
+    if parts[0] in ("item", "guide", "index.html") or parts[-1] != "index.html" or rel.startswith("kaden/model/"):
+        return html_  # 型番ページ（/kaden/model/）は、その型番の消耗品に関係するガイドを models.py が自分で出す
     if '<div class="forms">' in html_:  # 種類ごとのページは、その種類のガイドを自分で出す
         return html_
     top = parts[0]
