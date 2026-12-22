@@ -207,10 +207,9 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         names = "、".join(dict.fromkeys(fl["name"] for _, fl, _ in ps))
         tables = "".join(f'<li><a href="{r}{c["dir"]}/{c["compat"]["dir"]}/#{body_anchor(x["body"])}">{e(c["compat"]["h1"])}</a></li>'
                          for x, c in {x["cat"]["id"]: (x, x["cat"]) for x in m["rows"]}.values())
-        # 最初の説明文は <div> で包む（h1 のすぐ後が <p> だと、site._with_guides が大分類「家電」のガイド（ドライヤー・電気ケトルなど）を差し込むため。
-        # この型番に関係するガイドは、下の design.LEAD の代わりに自分で出す）
+        # この型番に関係するガイドは、下の _guide_bar で自分で出す（site._with_guides は kaden/model/ を対象にしない）
         body = f"""<h1>{e(m["body"])} に使える純正の消耗品と最安値</h1>
-<div><p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です（{e(updated)} 時点）。対応する型番は、メーカー公式の情報で確認したものです。</p></div>
+<p>{e(series)}の <b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です（{e(updated)} 時点）。対応する型番は、メーカー公式の情報で確認したものです。</p>
 {blocks}{_guide_bar(gpick(m), r)}
 <h2>対応表</h2><ul class="guidelist">{tables}</ul>
 {finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
