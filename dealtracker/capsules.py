@@ -23,6 +23,7 @@ catalogs/<id>.json の主な項目
   値は、その入り数の品だとわかる語のリスト（例：40枚入りなら ["徳用", "20組"]）。どれかが商品名にあり、個数の表記が 1 通りのときだけ読む（_jan_packs）,
   name_strip（カタログ）＝正規化済みの商品名から判定の前に取り除く正規表現のリスト（店が後ろに並べる検索用の語。数量の表記を含まないものだけ）,
   one_size（カタログ）＝全品が同じ入り数（ドリップポッドは全品 12杯）のとき true。1箱の数量を書かない「3箱」も 3 箱と読む,
+  loose_single（カタログ）＝loose で、本数・ケース・セットの表記がどこにも無い出品を 1 本売りと読む（_loose_single）,
   case_only（カタログ）＝loose で、本数を書かない「350ml×2ケース」を N × この数の本数と読む（350・500ml 缶のお酒だけ。24）,
   case_total（カタログ）＝「【ケース販売】…25m×72ロール」のように合計の数だけの出品を、合計 ÷ 入り数のパック数と読む（トイレットペーパー）,
   unit_price_range＝その品番だけカタログの unit_price_range の代わりに使う範囲,
@@ -374,6 +375,18 @@ def _case_total(n: str, sku: dict, cat: dict) -> int:
     return boxes if not rest and boxes > 1 and size == {sku["units"] / sku["count"]} else 0
 
 
+# 1本ごとの JAN で、本数・ケース・セットの表記がどこにも無い出品（「お～いお茶 緑茶 600ml」「有機豆乳 無調整 1L」）を 1 本売りと読む
+# （カタログの loose_single があるときだけ）。「1本」「×1本」「単品」「バラ1本」は書いてあってよい。ケース売りを 1 本と読み違えても
+# 単価が実際より高く出るだけで、最安を安く見せる誤りにはならない（さらに unit_price_range で 4 倍以上の値段の出品は外れる）
+LOOSE_ONE_RE = re.compile(r"[×X✕*]?(?<!\d)1(?:本|缶|個)(?:入り?)?(?![個本缶])")
+LOOSE_MANY_RE = re.compile(r"\d(?:本|缶|個|入|袋|パック|P(?!%)|セット|ケース|CS|箱|ダース|コ|ロ|点|ホン)|[×X✕*]\d|ケース|まとめ|セット|箱|ダンボール|段ボール|業務用")
+
+
+def _loose_single(n: str) -> bool:
+    """本数の表記が無い（または「1本」だけの）出品か"""
+    return not LOOSE_MANY_RE.search(LOOSE_ONE_RE.sub(" ", UNIT_NOTE_RE.sub(" ", n)))
+
+
 def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | None = None) -> int:
     """1本ごとの JAN の出品で、合計の本数を商品名から読む（読めなければ 0）
 
@@ -536,6 +549,8 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []), cat.get("loose_units"))
         if not bottles and cat.get("case_only"):
             bottles = _case_only(n, cat["case_only"])
+        if not bottles and cat.get("loose_single") and _loose_single(n):
+            bottles = 1
         if not bottles:
             return no("本数を読めない")
         boxes, cups = 1, cups * bottles  # 出品1件＝1セット（本数は出品ごと）
