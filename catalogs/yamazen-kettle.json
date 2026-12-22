@@ -1,0 +1,230 @@
+{
+ "id": "yamazen-kettle",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "yamazen-kettle",
+ "about_label": "電気ケトルの本体（山善）",
+ "about_unit_note": "電気ケトルの本体は1台あたり",
+ "nav_label": "電気ケトル（山善）",
+ "hub_name": "電気ケトル（山善）",
+ "card_title": "電気ケトルの本体（山善）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  2000,
+  25000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "山善 電気ケトル",
+ "amazon_hub_label": "Amazonで山善の電気ケトルを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "ふたのみ",
+  "フタのみ",
+  "電源プレートのみ",
+  "部品",
+  "2台",
+  "選べる2",
+  "洗浄剤セット",
+  "2個セット",
+  "家電セット",
+  "点セット"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "山善 {name} の最安値",
+  "item_intro": "山善（YAMAZEN）の「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "山善 {name} 最安値・価格比較",
+  "item_desc": "山善の「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・容量は山善公式サイトの各製品ページで2026年12月22日に確認し、JANコードは販売ページの型番・色とJANの表記の多数一致で確認しています。ほかの商品との組み合わせ（家電セットなど）、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+   "※ 同じ型の色違いは、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。大きさや温度調節の違いは<a href=\"../index.html\">型ごとの比較表</a>にあります。洗浄剤の値段は<a href=\"../../kettle-senjochu/index.html\">電気ケトル用洗浄剤の最安値</a>にあります。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "山善の電気ケトルの最安値比較（1台の価格）",
+  "hub_intro": "山善（YAMAZEN）の電気ケトル4種類を、型ごとに<b>1台の価格</b>で比べています。仕様は公式の数字です（2026年12月22日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型（公式の製品名）</th><th>容量</th><th>消費電力</th><th>幅×奥行×高さ</th><th>質量</th><th>温度調節</th><th>保温</th></tr></thead><tbody><tr><td><a href=\"https://book.yamazen.co.jp/product/detail/I00004062\" target=\"_blank\" rel=\"noopener\">EKG-C801</a><br>温度調節機能付き電気ケトル</td><td>0.8L</td><td>1000W</td><td>28.5×19×24cm</td><td>0.98kg</td><td>50〜100℃・1℃単位</td><td>あり</td></tr><tr><td><a href=\"https://book.yamazen.co.jp/product/detail/I00003952\" target=\"_blank\" rel=\"noopener\">EGL-C1281</a><br>温度調節機能付き電気ケトル</td><td>0.8L</td><td>1200W</td><td>28.5×18×22.5cm</td><td>0.9kg</td><td>50〜100℃・1℃単位</td><td>あり</td></tr><tr><td><a href=\"https://book.yamazen.co.jp/product/detail/I00009101\" target=\"_blank\" rel=\"noopener\">YKU-SC1210J</a><br>湯こぼれ防止温調電気ケトル</td><td>1.0L</td><td>1200W</td><td>23×20×19.5cm</td><td>1.1kg</td><td>50〜100℃・5℃単位</td><td>あり（1時間）</td></tr><tr><td><a href=\"https://book.yamazen.co.jp/product/detail/I00004061\" target=\"_blank\" rel=\"noopener\">DKE-100</a><br>電気ケトル</td><td>1.0L</td><td>1200W</td><td>21.5×15×18.5cm</td><td>0.83kg</td><td>―</td><td>―</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "温度調節と保温がないのは DKE-100 だけです。EKG-C801 と EGL-C1281 は1℃単位、YKU-SC1210J は5℃単位で温度を選べます。",
+   "YKU-SC1210J は、ふたの内側のシリコンパッキンで注ぎ口までの流路をふさぐ構造です（公式の説明）。",
+   "EGL-C1281 は、2023年1月に旧型番 EGL-C1280 から型番が変わりました。公式の色はグレージュ・ホワイトシルバー・ブラックブロンズと、WEB限定のセラドン・ペールグレーです。WEB限定の2色は出品が少ないため、このページには入れていません。",
+   "値段は送料・ポイントを含みません。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・容量・大きさは山善公式サイトの各製品ページで2026年12月22日に確認し、JANコードは販売ページの型番・色とJANの表記の多数一致で確認しています。公式の製品一覧にある型のうち、Yahoo!ショッピングの出品が3件に満たない型は載せていません。ほかの商品との組み合わせ（家電セットなど）、中古、有料の保証付き、箱に傷みのある品とわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_desc": "山善（YAMAZEN）の電気ケトル4種類（EKG-C801・EGL-C1281・YKU-SC1210J・DKE-100）の最安値を比較。容量・温度調節・大きさの違いも表でわかります。",
+  "hub_title": "山善 電気ケトルの最安値比較｜容量・温度調節・大きさの違いも"
+ },
+ "groups": [
+  {
+   "id": "small",
+   "label": "電気ケトル 0.8L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "large",
+   "label": "電気ケトル 1.0L",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "ekg-c801",
+   "name": "EKG-C801 温度調節 0.8L",
+   "amazon_name": "山善 電気ケトル EKG-C801 温度調節 0.8L",
+   "group": "small",
+   "must": [
+    "EKG",
+    "C801"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "4983771259685",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    20000
+   ]
+  },
+  {
+   "id": "egl-c1281",
+   "name": "EGL-C1281 温度調節 0.8L",
+   "amazon_name": "山善 電気ケトル EGL-C1281 温度調節 0.8L",
+   "group": "small",
+   "must": [
+    "C1281"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "4983771259746",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4983771259739",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4983771259722",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    20000
+   ]
+  },
+  {
+   "id": "yku-sc1210j",
+   "name": "YKU-SC1210J 湯こぼれ防止・温度調節 1.0L",
+   "amazon_name": "山善 電気ケトル YKU-SC1210J 湯こぼれ防止・温度調節 1.0L",
+   "group": "large",
+   "must": [
+    "SC1210"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "4550533137682",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4550533147971",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    4000,
+    15000
+   ]
+  },
+  {
+   "id": "dke-100",
+   "name": "DKE-100 1.0L",
+   "amazon_name": "山善 電気ケトル DKE-100 1.0L",
+   "group": "large",
+   "must": [
+    "DKE",
+    "100"
+   ],
+   "not": [],
+   "skus": [
+    {
+     "jan": "4983771093678",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4983771983627",
+     "count": 1,
+     "units": 1,
+     "official": false
+    },
+    {
+     "jan": "4550533104769",
+     "count": 1,
+     "units": 1,
+     "official": false
+    }
+   ],
+   "unit_price_range": [
+    2000,
+    8000
+   ]
+  }
+ ]
+}
