@@ -113,9 +113,16 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         lead = (f"{mk}の商品{n}シリーズを、種類ごとに並べています。カードの値段は、シリーズの中で1個（1箱・1袋など）で買うときに"
                 f"単位あたりがいちばん安い商品の、今日の最安値です。")
         # まとまりが 2 つ以上ある中分類は、目次の行をたたんで中にまとまりへのリンクを並べる（花王のようにシリーズが多いメーカー向け）
-        toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"],
-                         [(sid, name) for sid, name, _ in subs] if len(subs) > 1 else [])
-                        for g, s, subs in secs]) if len(secs) >= 3 else ""
+        # 中分類が 3 つ未満でも、まとまりが 3 つ以上あれば（花王は 63 シリーズが日用品の 1 つに入る）、まとまりを目次にする
+        flat = [x for g, s, subs in secs
+                for x in ([(sid, name, []) for sid, name, _ in subs] if len(subs) > 1
+                          else [(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"], [])])]
+        if len(secs) >= 3:
+            toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"],
+                             [(sid, name) for sid, name, _ in subs] if len(subs) > 1 else [])
+                            for g, s, subs in secs])
+        else:
+            toc = fold_toc(flat) if len(flat) >= 3 else ""
         body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}<p>{e(lead)}</p>{toc}{parts}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
