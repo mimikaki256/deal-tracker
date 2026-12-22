@@ -373,4 +373,10 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(max-width:600px){.list.sptb td a{padding:6px 0}}
 /* 一覧ページのリコールの枠の出典（.recall .src、site.py で 11px）を 12px に */
 .recall .src{font-size:12px}
+/* 新しいページ（/whisper/・/sharp-kashitsu/・/ginspoon-mitsuboshi/・ガイド 3 本・/maker/・/tiger-kettle/）と無作為 20 ページを 375px と PC 幅で測って直したもの（2026-12-23 08 時）：
+   一覧のリコールの枠を開いたときの商品名のリンク（inline のまま 20px）と、ガイド記事の表の 1 語だけのリンク（/guide/bath-guide/ の「バブ」高さ 21px・幅 29px）を 32px 以上に。ガイド記事の表の商品名は語の途中で折り返さない（「バス／クリ／ン」と 3 行になっていた。表は 375px に収まる）。
+   リコールの商品名は inline のまま上下の余白で広げる（inline-block にすると長い名前が次の行へ送られる）。行の間も広げて、隣の行の押す所と重ならないようにする */
+@media(max-width:600px){.rclist li{line-height:1.9}.rclist li>a{padding:6px 0}.guide td>a{word-break:keep-all;overflow-wrap:break-word}.guide td>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
+/* PC 幅でも指で操作する画面（タブレットなど。pointer:coarse）では、スマホと同じく表の小さなボタン・商品名を押しやすい高さにする（マウスの PC は今の見た目のまま） */
+@media(min-width:601px) and (pointer:coarse){a.buy.sm,.list td a.buy.sm{min-height:36px;box-sizing:border-box;padding:8px 10px}.list td a.amzmini,a.amzmini{display:inline-flex;align-items:center;min-height:32px;padding-top:0;padding-bottom:0}.list td>a:not(.amzmini),.cmain>h3>a{display:inline-block;padding:4px 0;min-height:32px;box-sizing:border-box}.rclist li{line-height:1.9}.rclist li>a{padding:6px 0}.guide td>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
 """
