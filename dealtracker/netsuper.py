@@ -6,7 +6,6 @@ config の bundle_shops の店の今日の出品を、カタログの見出し�
 import html
 import re
 
-from .common import BUNDLE_TITLE
 
 e = html.escape
 PATH = "netsuper/"
@@ -122,12 +121,12 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
     opts = "".join(f'<option value="{i}">{e(sh)}（{sum(r["shop"] == sh for r in rows)}件）</option>' for i, sh in enumerate(shops))
     names = "・".join(shops)
     body = f"""<h1>まとめて届く店で買えるものと、1個・1本・100mLあたりなどの最安</h1>
-<p>{e(BUNDLE_TITLE.split("。")[0])}（{e(names)}）の今日の出品（{e(updated)} 時点）を、商品の種類ごとに並べました。その店での最安の単価と、同じ商品のサイト全体の最安の単価を見比べられます。</p>
+<p>日用品や食品をまとめて注文できる店（{e(names)}）の出品を種類ごとに並べ、その店の最安の単価と、同じ商品のサイト全体の最安の単価を比べます（価格は<a href="../about/data/index.html">{e(updated)} 時点</a>）。</p>
 {lead}{sumtab}
 <div class="summary"><b>見かた</b><ul>
 <li>「この店の最安」は、その店の出品のうち、単価（1本・1L・100gあたりなど）がいちばん安いものです。まとめ買いの出品も含みます。</li>
 <li>「サイト全体の最安」は、Yahoo!ショッピングの中で当サイトが見つけた、同じ商品の最安の単価です。ほかの通販サイトや実店舗の価格は含みません。</li>
-<li>単価は商品の価格だけで計算し、送料・ポイントは含みません（「送料別」の出品は送料が別にかかります）。別々の店で買うと、店ごとに送料がかかることがあります。送料の条件は、店ごとに販売ページでご確認ください。</li></ul></div>
+<li>単価は商品の価格だけで計算し、送料・ポイントを含みません。「送料別」の出品は送料が別にかかり、別々の店で買うと店ごとに送料がかかることがあります。送料の条件は販売ページでご確認ください。</li></ul></div>
 <div class="fbox" id="nsbox" hidden><label for="nss">店で絞り込む</label><select id="nss" style="max-width:100%;min-height:44px;padding:8px;font:inherit"><option value="">すべての店（{len(rows)}件）</option>{opts}</select></div>
 {fold_toc(toc)}
 {out}
