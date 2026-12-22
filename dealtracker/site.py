@@ -185,10 +185,10 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </main>
 {band}<footer><div class="wrap">
 <p class="fnav">{cats}<a href="{r}deals/index.html">値下がり履歴</a><a href="{r}ranking/index.html">ランキング</a><a href="{r}use/index.html">用途別の最安値</a><a href="{r}weekly/index.html">週次まとめ</a><a href="{r}guide/index.html">選び方ガイド</a>{f'<a href="{r}recall/index.html">リコール情報</a>' if _SITE.get("recall_on") else ""}<a href="{r}search/index.html">検索</a><a href="{r}menu/index.html">種類からさがす</a></p>
-<p>価格・在庫は取得時点のものです（このページの更新：{e(updated)}）。購入前に必ず販売ページで最新の価格・送料をご確認ください。</p>
+<p>価格・在庫は取得時点のものです（このページの更新：{e(updated)}）。購入前に必ず販売ページで最新の価格・送料をご確認ください。<a href="{r}about/data/index.html">価格の取り方とデータの決まり</a></p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
-<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
+<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}about/data/index.html">価格の取り方</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}{rakuten_impression(conf, body)}
 {SWIPE_JS}{TOC_JS}<script src="{r}assets/menu.js?v={design.MENU_VER}" defer></script>
@@ -976,7 +976,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>判定の仕組み</h2><ul>
 <li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合。記録が30日分たまるまでは「記録した○日の最安値」と、実際の日数で書きます。値段が一度も動いていない出品は「値動きなし」とします</li>
 <li><b>平均より安い / 高い</b>: 過去30日の中央値との比較</li></ul>
-<h2>ご注意</h2><p>スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
+<h2>ご注意</h2><p>取得の間隔・送料の扱い・セット品の読み方・比較から外す出品は、<a href="data/index.html">価格の取り方とデータの決まり</a>にまとめています。スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
     write("about/index.html", page(conf, "このサイトについて", about, 1, "プライスログが価格を集める方法、単位あたりの価格への直し方、「30日最安値」などの判定の仕組み、扱っている商品の種類、広告についての説明です。", updated=updated, crumbs=[("このサイトについて", "about/")]))
 
     # 運営者情報・プライバシーポリシー
@@ -990,8 +990,50 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>広告・アフィリエイトについて</h2>
 <p>当サイトは、バリューコマース{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <h2>免責事項</h2>
-<p>掲載情報は自動取得したもので、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
+<p>掲載情報は自動取得したもので（取り方は<a href="../about/data/index.html">価格の取り方とデータの決まり</a>）、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
     write("operator/index.html", page(conf, "運営者情報", operator, 1, "プライスログの運営者、お問い合わせ先、サイトの目的、広告・アフィリエイトの利用、免責事項を載せています。", updated=updated, crumbs=[("運営者情報", "operator/")]))
+    # 価格の取り方とデータの決まり（BACKLOG 0next (6)）。数値・語はコードと config から引く（capsules.py の除外の規則・catalog_fetch・quality）。
+    # 「このサイトについて」（判定の仕組み・広告）と「運営者情報」（連絡先・免責）に書いてあることは、ここでは繰り返さずリンクする
+    fc, qc = conf.get("catalog_fetch", {}), conf.get("quality", {})
+    data = f"""<h1>価格の取り方とデータの決まり</h1>
+<p>{e(s.get("name", s["title"]))}の価格が、どこから・いつ・どう取ったもので、どの出品を比較から外しているかの説明です。判定（30日最安値など）と広告の説明は<a href="../index.html">このサイトについて</a>にあります。</p>
+<h2>どこの価格か</h2><ul>
+<li>価格は<b>Yahoo!ショッピング</b>の公開 API から自動で取得しています。いま記録している出品は、すべて Yahoo!ショッピングのものです。検索の条件で「在庫あり」「新品」の出品だけを取っているので、在庫切れの出品は載りません。</li>
+<li><b>Amazon</b>の価格は、規約に沿って取得・記録・比較していません。Amazonへのボタンは、商品名で検索するリンクです。</li>
+<li><b>楽天市場</b>は、価格を取得する API がいまは使えないため、検索リンクだけにしています（価格は比べていません）。</li></ul>
+<h2>いつ取っているか</h2><ul>
+<li>取得は自動で、1 時間に 1 回ほど動きます（混雑で抜けることがあります）。</li>
+<li>JAN コードで決めた商品（{len(catalogs)} シリーズ・{n_jan:,} 品番）は、JAN コードで検索し（安い順に最大 50 件）、1 回に最大 {fc.get("max_per_run", 0)} 件ずつ、取得が古い順に問い合わせます。前回の取得から {fc.get("min_interval_hours", 0)} 時間以内のものは取り直しません。そのため、品番ごとに取得した時刻が違います。</li>
+<li>ガジェット（容量で比べる種類）は、種類ごとにレビュー件数の多い順の検索結果 {conf.get("yahoo", {}).get("hits", 30)} 件を、取得のたびに取り直しています。</li></ul>
+<h2>日時の見方</h2><ul>
+<li><b>取得時点</b>：表の価格を取得した日時です。「12/22 20:44 時点」は 1 回の取得、「12/22 9:05〜12/22 20:44 に取得」は、取得の時刻が違う出品が並んでいることを表します。</li>
+<li><b>このページの更新</b>：ページを作り直した日時です。価格の取得より数時間あとのことがあります。</li>
+<li>JAN コードで決めた商品のページには、品番ごとに最後に取得できた出品だけを出し、2 日より前の取得しかない出品は出しません。</li></ul>
+<h2>送料の扱い</h2><ul>
+<li>単位あたりの価格と順位は、<b>商品の価格だけ</b>で計算しています。送料・ポイント・クーポンは含みません。</li>
+<li>各出品には、Yahoo!ショッピングの表示に合わせて「送料無料」「条件付き送料無料」「送料別」を付けています。送料別の店は、送料を足すと順位が変わることがあります。</li>
+<li>一番安い出品が送料無料でないときは、商品ページに「送料無料の中で一番安い」出品も並べています。</li></ul>
+<h2>セット品・まとめ売りの読み方</h2><ul>
+<li>JAN コードで決めた商品は、1 パックの入り数（本数・枚数・容量など）を、メーカーの製品情報で確かめた値で持っています。公式の一覧に無いものは、多くの店で一致する商品名の表記で確かめています。</li>
+<li>出品ごとに、商品名の「6個セット」「×2ケース」「48本」などから何パック・何本かを読み取り、価格を合計の数で割って「1本あたり」「1個あたり」などに直します。</li>
+<li>商品名の数字が、その JAN の入り数と合わない出品は使いません。まとめ売りは、1 パックの入り数（または合計）が商品名に書かれているものだけ使います。</li>
+<li>単位あたりの価格がありえない範囲の出品と、同じ商品のほかの出品の中央値から大きく外れる出品（セット数の読み違いの疑い）は外します。</li>
+<li>ガジェットは商品名から容量（GB・mAh など）を読み取っています。単位あたりの価格が種類の中央値の {round(qc.get("min_unit_price_ratio", 0.5) * 100)}% 未満の出品、{qc.get("max_mah", 30000):,}mAh を超えるモバイルバッテリーは、表示の誤りの疑いがあるため外します。</li></ul>
+<h2>比較から外す出品</h2>
+<p>JAN コードで決めた商品では、商品名に次の表記がある出品を外しています（すべてのシリーズ共通）。</p>
+<div class="tablewrap"><table class="spec">
+<tr><th>個人が買えない</th><td>「法人限定」「法人様専用」など（「法人様向け」「法人宛のみ送料無料」は残します）</td></tr>
+<tr><th>届く地域・受け取りが限られる</th><td>「○○県内配送限定」「店頭受取のみ」など</td></tr>
+<tr><th>新品と条件が違う</th><td>「アウトレット」「訳あり」「中古」「展示品」「開封品」、外箱を開けて送る「【開封】」など</td></tr>
+<tr><th>すぐには買えない</th><td>「[予約]」「予約受付中」「【欠品】」「メーカー欠品中」「(販売終了)」「【売り切れ】」「(品切れ)」など</td></tr>
+<tr><th>期限が近い</th><td>賞味期限などの日付が {capsules.EXPIRY_SOON_DAYS} 日以内か、過ぎていると読める出品</td></tr>
+<tr><th>別の商品</th><td>JAN コードが違う出品、ほかの味の名前がある出品、シリーズごとに決めた除外語（詰め合わせなど）がある出品</td></tr></table></div>
+<p><b>取り寄せ</b>（「お取り寄せ」「[取寄]」「納期目安1-2週間」など）は買える出品なので外さず、店名の横に「取り寄せ」の印を付けています。届くまで日数がかかることがあります。</p>
+<h2>誤りを見つけたら</h2>
+<p>入り数・価格・対応機種などの誤りは、{s.get("contact_html", "")}どの商品ページかを書いていただけると確かめやすくなります。掲載情報は自動で取得したもので、購入前に販売ページで最新の価格・送料・在庫をご確認ください（<a href="../../operator/index.html">運営者情報・免責事項</a>）。</p>"""
+    write("about/data/index.html", page(conf, "価格の取り方とデータの決まり｜送料・セット品・比較から外す出品", data, 2,
+                                        "価格はYahoo!ショッピングから自動で取得。取得の間隔、送料の扱い、セット品の1個あたりへの直し方、比較から外す出品（法人限定・訳あり・予約など）、日時の見方の説明です。",
+                                        updated=updated, crumbs=[("このサイトについて", "about/"), ("価格の取り方とデータの決まり", "about/data/")]))
     # Google が AdSense の利用サイトに求めている記載（https://support.google.com/adsense/answer/1348695）
     ads_note = "" if not s.get("adsense_client") else """
 <p>当サイトは、Google LLC の広告サービス「Google AdSense」により、第三者が配信する広告を掲載することがあります。</p><ul>
@@ -1015,7 +1057,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if s.get("adsense_client"):  # 広告枠の販売者の宣言。番号は公開情報
         _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")] + (recall_made["urls"] if recall_made else [])
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
