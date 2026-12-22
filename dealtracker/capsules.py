@@ -1755,7 +1755,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <div class="tablewrap"><table class="list allo"><thead><tr><th class="rank">順位</th><th class="thumb"></th><th>商品</th>{"<th>価格</th>" if flat else f'<th class="pc">{u}数</th><th>価格</th><th>{pl}あたり</th>'}<th class="pc">送料</th><th class="pc"></th></tr></thead><tbody>{rows_all}</tbody></table></div>
 {_amazon_cta(conf, cat, fl, e, explain=False)}
 {sib_html(fid)}
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(_got(offers, updated))}）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得したものです（取得時点：{e(_got(offers, updated))}。取り方は<a href="../../about/data/index.html">価格の取り方とデータの決まり</a>）。「送料別」の店舗は、送料を足すと順位が変わることがあります。送料・ポイント・クーポンは、販売ページでご確認ください。</p>
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
               page(conf, _item_title(cat, fl), body, 2,
@@ -1910,7 +1910,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {trend}
 {_amazon_hub(conf, cat, e, explain=False)}
 {_related(conf, cat, e, con, today)}
-<p class="muted small">{hub_note}</p>
+<p class="muted small">{hub_note} <a href="../about/data/index.html">価格の取り方とデータの決まり</a></p>
 {"".join(f'<p class="muted small">{n}</p>' for n in shared_notes if n.removeprefix("※").strip() not in hub_note)}
 {alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
@@ -1961,7 +1961,7 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
 {sections}
 <p><a href="../index.html">{e(cat["hub_name"])}の最安値比較（一覧）へ ›</a></p>
 <p><a href="../../taiou/index.html">ほかの消耗品も、本体の型番から探す ›</a></p>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(_got([o for s in summary for o in s["offers"]], updated))}）。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{e(_got([o for s in summary for o in s["offers"]], updated))}。取り方は<a href="../../about/data/index.html">価格の取り方とデータの決まり</a>）。</p>
 {notes}"""
     write(f"{d}/{cp['dir']}/index.html",
           page(conf, cp["title"], body, 2, cp["desc"], updated,
