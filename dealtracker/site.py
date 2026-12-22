@@ -101,7 +101,7 @@ def groups(conf) -> list[dict]:
     tops = ([c["id"] for c in conf["categories"]] + [cg["dir"] for cg in load_catalogs(conf)]
             + [g["id"] for g in conf.get("groups", [])]
             + [x["id"] for x in conf.get("cross_pages", [])]
-            + ["about", "assets", "deals", "guide", "item", "menu", "netsuper", "operator", "privacy", "ranking", "recall", "search", "taiou", "use", "weekly"])
+            + ["about", "assets", "deals", "guide", "item", "maker", "menu", "netsuper", "operator", "privacy", "ranking", "recall", "search", "taiou", "use", "weekly"])
     dup = sorted({t for t in tops if tops.count(t) > 1})
     if dup:
         raise ValueError(f"URL（最上位のフォルダ）が重なるカテゴリ／カタログ: {dup}")
@@ -438,7 +438,7 @@ def build(con, conf, today: str, updated: str) -> int:
 
     weekly = _weekly(con, conf, cats, deal_rows, write, updated, {x["it"]["item_code"] for x in enriched})
     uses = _uses(conf, cats, enriched, write, updated)
-    from . import capsules, models, netsuper
+    from . import capsules, makers, models, netsuper
     _cross_units(conf, capsules.load_catalogs(conf))
     # 今日のデータがあるカタログが 2 つ未満の比較ページは作られない（_cross）ので、カタログのページからリンクしない
     live = {cg["id"] for cg in capsules.load_catalogs(conf) if capsules._current(con, cg["id"], today)}
@@ -454,6 +454,7 @@ def build(con, conf, today: str, updated: str) -> int:
     model_urls = models.build_model_pages(conf, catalogs, write, updated)
     cross = _cross(conf, catalogs, write, updated)
     bundle = netsuper.build(conf, catalogs, write, updated)  # まとめて届く店で買えるもの（載せる出品が無ければ作らない）
+    maker_urls = makers.build(conf, catalogs, write, updated)  # メーカー別のページ（makers.py）
 
     # 選び方ガイド（articles/*.html。先頭に <!-- title: ... --> と <!-- desc: ... --> を書く）
     guides = []
@@ -1057,7 +1058,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if s.get("adsense_client"):  # 広告枠の販売者の宣言。番号は公開情報
         _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + maker_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")] + (recall_made["urls"] if recall_made else [])
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、

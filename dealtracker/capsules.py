@@ -1429,11 +1429,14 @@ def _maker_links(conf, cat: dict, e, skip: set, con=None, today: str = "") -> st
     xs.sort(key=lambda c: c.get("section") != cat.get("section"))
     if not xs:
         return ""
+    from .makers import path_of  # makers が capsules を読み込むので、ここで読み込む
+    mp = path_of(conf, mk)
     def low(c):
         v = _cat_low(con, c, today) if con is not None else ""
         return f'<span>{e(v)}</span>' if v else ""
     return (f'<h2>{e(mk)}のほかの商品の最安値</h2><ul class="mxs sibs">'
-            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}{low(c)}</a></li>' for c in xs[:6]) + '</ul>')
+            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}{low(c)}</a></li>' for c in xs[:6]) + '</ul>'
+            + (f'<p class="kall"><a href="../{mp}index.html">{e(mk)}の商品をすべて見る ›</a></p>' if mp else ""))
 
 
 def _related(conf, cat: dict, e, con=None, today: str = "") -> str:
