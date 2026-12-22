@@ -115,13 +115,13 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
     same = {sh: sum(r["shop"] == sh and r["s"]["best"]["per_cup"] >= r["o"]["per_cup"] for r in rows) for sh in shops}
     many = {sh: sum(r["shop"] == sh for r in rows) for sh in shops}
     # 載せた種類の数が店ごとに大きく違うので、件数だけで「いちばん」とは書かず、割合も並べる
-    lead = '<p class="small">店ごとの、載せた種類の数と、そのうち単価がサイト全体の最安と同じ種類の数：</p>'
+    lead = '<p class="small">店ごとの載せた種類の数と、そのうち単価がサイト全体の最安と同じ数：</p>'
     sumtab = ('<div class="tablewrap"><table class="list compat"><thead><tr><th>店</th><th>種類</th><th>うち最安と同じ</th></tr></thead><tbody>'
               + "".join(f'<tr><td>{e(sh)}</td><td>{many[sh]}</td><td>{same[sh]}（{same[sh] * 100 // many[sh]}%）</td></tr>' for sh in shops) + '</tbody></table></div>')
     opts = "".join(f'<option value="{i}">{e(sh)}（{sum(r["shop"] == sh for r in rows)}件）</option>' for i, sh in enumerate(shops))
     names = "・".join(shops)
     body = f"""<h1>まとめて届く店で買えるものと、1個・1本・100mLあたりなどの最安</h1>
-<p>日用品や食品をまとめて注文できる店（{e(names)}）の出品を種類ごとに並べ、その店の最安の単価と、同じ商品のサイト全体の最安の単価を比べます（価格は<a href="../about/data/index.html">{e(updated)} 時点</a>）。</p>
+<p>日用品や食品をまとめて注文できる店（{e(names)}）の出品を種類ごとに並べ、その店の最安の単価をサイト全体の最安と比べます（価格は<a href="../about/data/index.html">{e(updated)} 時点</a>）。</p>
 {lead}{sumtab}
 <div class="summary"><b>見かた</b><ul>
 <li>「この店の最安」は、その店の出品のうち、単価（1本・1L・100gあたりなど）がいちばん安いものです。まとめ買いの出品も含みます。</li>
@@ -131,7 +131,7 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
 {fold_toc(toc)}
 {out}
 <h2>関連ページ</h2><ul class="guidelist"><li><a href="../{GROUP}/index.html">{e(g["name"])}の価格比較</a></li></ul>
-<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a href="../about/data/index.html">価格の取り方とデータの決まり</a>）。今日の出品が少ない店・種類は載せていません。当サイトは、商品を実際に購入・使用していません。</p>
+<p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a style="display:inline-block;padding:3px 0" href="../about/data/index.html">価格の取り方とデータの決まり</a>）。今日の出品が少ない店・種類は載せていません。当サイトは、商品を実際に購入・使用していません。</p>
 {FILTER_JS}"""
     write(f"{PATH}index.html",
           page(conf, "まとめて届く店で買える日用品・食品・ペット用品の単価比較", body, 1,
