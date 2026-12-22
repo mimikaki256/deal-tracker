@@ -160,14 +160,28 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         table = ('<div class="tablewrap ans1"><table class="list compat"><thead><tr><th>買い方</th><th>価格・単価</th><th>ショップ</th></tr></thead><tbody>'
                  + offer_row(f'{box["boxes"]}{e(sm["pk"])}で買う最安', cg, sm, box)
                  + (offer_row("まとめ買いの最安", cg, sm, bulk) if bulk else "") + '</tbody></table></div>')
-        others = [o for o in users[(cg["id"], fl["id"])] if o is not m]
-        olist = "・".join(f'<a href="{r}{model_path(o["body"])}">{e(o["body"])}</a>' for o in others)
-        osum = f'同じ消耗品を使う、ほかの型番（{len(others)}）'
-        oth = "" if not others else (f'<p class="small">{osum}：{olist}</p>' if len(others) <= 12
-                                     else f'<details class="small"><summary>{osum}</summary><p>{olist}</p></details>')
         return (head + table + months
                 + f'<p class="small"><a href="{r}{cg["dir"]}/{fl["id"]}/">{e(fl["name"])}のすべての出品と価格の推移を見る ›</a></p>'
-                + oth)
+                + others_html(m, users[(cg["id"], fl["id"])]))
+
+    def others_html(m, users_):
+        """同じ消耗品を使う、ほかの型番へのリンク。押しやすいよう目次と同じ丸いボタン（.subtoc）で並べる。
+        13 個以上のときは、同じシリーズ（型番の最初の数字より前が同じ）の型番を 12 個まで出し、残りは開閉の中に全部入れる（リンクは減らさない）"""
+        others = [o for o in users_ if o is not m]
+        if not others:
+            return ""
+
+        def pills(lst):
+            return '<nav class="subtoc">' + "".join(f'<a href="{r}{model_path(o["body"])}">{e(o["body"])}</a>' for o in lst) + '</nav>'
+        osum = f'同じ消耗品を使う、ほかの型番（{len(others)}）'
+        if len(others) <= 12:
+            return f'<p class="small">{osum}</p>{pills(others)}'
+        pre = re.match(r"[^0-9]*", m["key"]).group(0)
+        same = [o for o in others if pre and re.match(r"[^0-9]*", o["key"]).group(0) == pre][:12]
+        rest = [o for o in others if o not in same]
+        top = f'<p class="small">同じシリーズ（{e(re.match(r'[^0-9]*', m['body']).group(0).rstrip('-‐ ') or pre)}）で同じ消耗品を使う型番</p>{pills(same)}' if same else ""
+        more = f'同じ消耗品を使う、ほかの型番（あと {len(rest)}）' if same else osum
+        return top + f'<details class="small"><summary>{more}</summary>{pills(rest)}</details>'
 
     def row_foot(x):
         """対応表の行の注記・出典（同じ行の消耗品をまとめて 1 回だけ出す）"""
