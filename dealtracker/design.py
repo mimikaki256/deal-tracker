@@ -351,4 +351,7 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(max-width:600px){.crumb{margin:3px 0;line-height:29px}.crumb a{padding:5px 0}.sibs+.small{margin:2px 0}.sibs+.small a{display:inline-flex;align-items:center;min-height:44px}}
 /* スマホでは、フッターのリンクと、型番ごとのページ（/kaden/model/）の表の下のリンク・ほかの型番を指で押しやすい高さにする（19px → 32px） */
 @media(max-width:600px){footer a,.tablewrap.ans1~.small a,.tablewrap.ans1~.guidelist a{display:inline-flex;align-items:center;min-height:32px}.tablewrap.ans1~details.small summary{padding:6px 0}}
+/* 375px 幅で 64 ページを測って直したもの（2026-12-22）：指で押す所を 32px 以上に（Amazon の小ボタン 29px・表の商品名 25px・ガイドの目次 21px・関連ガイド 24px・リコールの「詳細」23px・ジャンル札 26px・フッターの 2 字のリンクの幅 26px・中分類見出しのリンク 25px・リコールの「このリコールのページ」19px・パンくず 31px など。文中のリンクは除く）、12px 未満の文字（まとめ買いの札 11.5px など）を 12px に */
+.bundle{font-size:.75rem}.guide .bar em small{font-size:12px}
+@media(max-width:600px){.list td a.amzmini,a.amzmini{display:inline-flex;align-items:center;min-height:32px;padding-top:0;padding-bottom:0}.list td>a:not(.amzmini),.ans .nm a{display:inline-block;padding:4px 0}.guide .toc li a{display:inline-block;padding:3px 0}.guidelist a{display:inline-block;padding:4px 0}.deal details>summary.small{padding:5px 0}.mfind .small a{display:inline-block;padding:5px 0}h2>a,h3.subh>a{display:inline-block;padding:4px 0;min-height:32px}.deal>a{display:inline-block;padding:5px 0}.wrap>a.tag{padding-top:5px;padding-bottom:5px}.fnav a{min-width:32px;justify-content:center}.crumb a{padding:6px 0}.summary p select,.summary p input{min-height:36px}}
 """
