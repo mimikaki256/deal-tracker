@@ -1404,6 +1404,9 @@
       "name": "使い捨てプレフィルター FZ-PF10K1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF10K1",
       "group": "pre",
+      "jan_packs": [
+        "PF10K1"
+      ],
       "note": "",
       "must": [
         "PF10K1"
@@ -1459,6 +1462,9 @@
       "name": "使い捨てプレフィルター FZ-PF51F1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF51F1",
       "group": "pre",
+      "jan_packs": [
+        "PF51F1"
+      ],
       "note": "",
       "must": [
         "PF51F1"
@@ -1514,6 +1520,9 @@
       "name": "使い捨てプレフィルター FZ-PF70K1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF70K1",
       "group": "pre",
+      "jan_packs": [
+        "PF70K1"
+      ],
       "note": "",
       "must": [
         "PF70K1"
@@ -1569,6 +1578,9 @@
       "name": "使い捨てプレフィルター FZ-PF80K1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF80K1",
       "group": "pre",
+      "jan_packs": [
+        "PF80K1"
+      ],
       "note": "",
       "must": [
         "PF80K1"
@@ -1624,6 +1636,9 @@
       "name": "使い捨てプレフィルター FZ-PF80F1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF80F1",
       "group": "pre",
+      "jan_packs": [
+        "PF80F1"
+      ],
       "note": "",
       "must": [
         "PF80F1"
@@ -1678,6 +1693,9 @@
       "name": "使い捨てプレフィルター FZ-PF30F1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF30F1",
       "group": "pre",
+      "jan_packs": [
+        "PF30F1"
+      ],
       "note": "",
       "must": [
         "PF30F1"
@@ -1732,6 +1750,9 @@
       "name": "使い捨てプレフィルター FZ-PF28F1",
       "amazon_name": "シャープ 使い捨てプレフィルター FZ-PF28F1",
       "group": "pre",
+      "jan_packs": [
+        "PF28F1"
+      ],
       "note": "",
       "must": [
         "PF28F1"
@@ -1786,6 +1807,9 @@
       "name": "使い捨て加湿プレフィルター FZ-PF10MF",
       "amazon_name": "シャープ 使い捨て加湿プレフィルター FZ-PF10MF",
       "group": "humidpre",
+      "jan_packs": [
+        "PF10MF"
+      ],
       "note": "",
       "must": [
         "PF10MF"
@@ -1841,6 +1865,9 @@
       "name": "使い捨て加湿プレフィルター FZ-PF50MF",
       "amazon_name": "シャープ 使い捨て加湿プレフィルター FZ-PF50MF",
       "group": "humidpre",
+      "jan_packs": [
+        "PF50MF"
+      ],
       "note": "",
       "must": [
         "PF50MF"
