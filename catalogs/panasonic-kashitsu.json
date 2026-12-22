@@ -1,0 +1,237 @@
+{
+  "id": "panasonic-kashitsu",
+  "enabled": true,
+  "group": "kaden",
+  "section": "kogata",
+  "dir": "panasonic-kashitsu",
+  "about_label": "加湿空気清浄機の本体（パナソニック）",
+  "about_unit_note": "加湿空気清浄機の本体は1台あたり",
+  "nav_label": "加湿空気清浄機（パナソニック）",
+  "hub_name": "加湿空気清浄機（パナソニック）",
+  "card_title": "加湿空気清浄機の本体（パナソニック）",
+  "unit": "台",
+  "count_word": "台",
+  "pack_word": "台",
+  "answer": "item",
+  "require_all": [],
+  "qty_regex": "(?<!\\d)(\\d{1,2})台",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+    "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+  ],
+  "max_packs": 1,
+  "unit_price_range": [
+    15000,
+    220000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "パナソニック 加湿空気清浄機",
+  "amazon_hub_label": "Amazonでパナソニックの加湿空気清浄機を見る",
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "展示品",
+    "開封済",
+    "未使用品",
+    "箱不良",
+    "箱破損",
+    "箱汚れ",
+    "箱傷",
+    "破れ",
+    "箱潰れ",
+    "箱つぶれ",
+    "アウトレット",
+    "再生品",
+    "選べる",
+    "よりどり",
+    "互換",
+    "長期保証付",
+    "延長保証付",
+    "保証セット",
+    "保証付き",
+    "とセット",
+    "セット品",
+    "レンタル",
+    "長期5年保証付",
+    "部品",
+    "2台",
+    "フィルターのみ"
+  ],
+  "name_strip": [],
+  "flavor_words": [],
+  "text": {
+    "item_h1": "パナソニック {name} の最安値",
+    "item_intro": "パナソニックの「{name}」を、<b>1台の価格</b>で比べています。",
+    "item_title": "パナソニック {name} 最安値・価格比較",
+    "item_desc": "パナソニックの「{name}」の最安値を比較。今日は1台{per}円から。色違いもまとめて比べ、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ 型番・色は、パナソニック公式サイト（panasonic.jp）の各型番の商品ページと仕様のページで2026年12月23日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は除外しています。",
+      "※ 同じ型番の色違い（-W ホワイト・-TM 木目調・-K ブラック・-H ダークグレーなど、型番によって違います）は、このページにまとめています。値段は色で違うことがあるので、色は販売ページで確認してください。適用床面積や加湿量の違いは<a href=\"../index.html\">型番ごとの比較表</a>にあります。加湿フィルターの値段は<a href=\"../../panasonic-kashitsu-filter/taiou/index.html\">パナソニックの加湿フィルターの対応表</a>から探せます。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "パナソニックの加湿空気清浄機の最安値比較（1台の価格）",
+    "hub_intro": "パナソニックの加湿空気清浄機4型番を、型番ごとに<b>1台の価格</b>で比べています。仕様はパナソニック公式の数字です（2026年12月23日確認）。</p><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>空気清浄の適用床面積</th><th>加湿の適用床面積（プレハブ洋室／木造和室）</th><th>最大加湿量</th><th>幅×奥行×高さ</th><th>質量</th><th>ナノイーX</th><th>フィルターなど</th></tr></thead><tbody><tr><td><a href=\"https://panasonic.jp/airrich/products/F-VXW90/spec.html\" target=\"_blank\" rel=\"noopener\">F-VXW90</a></td><td>～40畳（新基準 ～23畳）</td><td>～24畳／～15畳</td><td>930mL/h</td><td>398×287×640mm</td><td>11.4kg</td><td>48兆</td><td><a href=\"../kaden/model/fvxw90/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://panasonic.jp/airrich/products/F-VX70D/spec.html\" target=\"_blank\" rel=\"noopener\">F-VX70D</a></td><td>～31畳（新基準 ～19畳）</td><td>～18畳／～11畳</td><td>650mL/h</td><td>235×380×557mm</td><td>7.6kg</td><td>9.6兆</td><td>―</td></tr><tr><td><a href=\"https://panasonic.jp/airrich/products/F-VXW70/spec.html\" target=\"_blank\" rel=\"noopener\">F-VXW70</a></td><td>～31畳</td><td>～19畳／～12畳</td><td>740mL/h</td><td>398×257×640mm</td><td>10.0kg</td><td>9.6兆</td><td><a href=\"../kaden/model/fvxw70/index.html\">使える消耗品</a></td></tr><tr><td><a href=\"https://panasonic.jp/airrich/products/F-VXW55/spec.html\" target=\"_blank\" rel=\"noopener\">F-VXW55</a></td><td>～25畳（新基準 ～14畳）</td><td>～14畳／～8.5畳</td><td>500mL/h</td><td>360×238×562mm</td><td>8.0kg</td><td>4.8兆</td><td><a href=\"../kaden/model/fvxw55/index.html\">使える消耗品</a></td></tr></tbody></table></div><p>",
+    "hub_points": [
+      "空気清浄の適用床面積は、30分で部屋の空気をきれいにできる広さの目安（JEM1467:2015 による数字）です。F-VXW90・F-VX70D・F-VXW55 の公式の仕様には新しい基準（JEM1467:2026）の数字も載っていて、表の「新基準」はその数字です。",
+      "F-VX70D は2026年発売で、パナソニックは2023年発売の F-VXW70 と比べて設置に必要なスペースが約1/2（当社比）としています。最大加湿量は F-VXW70 の 740mL/h に対し 650mL/h です。",
+      "最大加湿量は、F-VXW90・F-VXW70 は「お急ぎ加湿」、F-VX70D・F-VXW55 は「強」のときの公式の数字です。",
+      "加湿フィルター・集じんフィルターなど、型番ごとに使える純正の消耗品と今日の最安は、表の「使える消耗品」から見られます。",
+      "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・色はパナソニック公式サイト（panasonic.jp）の各型番の商品ページと仕様のページで2026年12月23日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています。F-VXW90 の商品ページにある旧モデル F-VXV90 は、新品の販売ページが見つからなかったため載せていません。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品とわかる出品は含めていません。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "パナソニック 加湿空気清浄機の最安値比較｜適用床面積・加湿量も型番ごとに",
+    "hub_desc": "パナソニックの加湿空気清浄機（F-VXW90・F-VX70D・F-VXW70・F-VXW55）の最安値を比較。適用床面積・加湿量・大きさの違いも表でわかります。"
+  },
+  "groups": [
+    {
+      "id": "large",
+      "label": "加湿空気清浄機 空気清浄 ～31畳以上",
+      "pack_word": "台",
+      "require_any": [],
+      "forbid": []
+    },
+    {
+      "id": "small",
+      "label": "加湿空気清浄機 空気清浄 ～25畳",
+      "pack_word": "台",
+      "require_any": [],
+      "forbid": []
+    }
+  ],
+  "items": [
+    {
+      "id": "f-vxw90",
+      "name": "加湿空気清浄機 F-VXW90",
+      "amazon_name": "パナソニック 加湿空気清浄機 F-VXW90",
+      "group": "large",
+      "must": [
+        "VXW90"
+      ],
+      "not": [
+        "VX70D",
+        "VXW70",
+        "VXW55"
+      ],
+      "skus": [
+        {
+          "jan": "4549980751800",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4549980751817",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        55000,
+        200000
+      ]
+    },
+    {
+      "id": "f-vx70d",
+      "name": "加湿空気清浄機 F-VX70D",
+      "amazon_name": "パナソニック 加湿空気清浄機 F-VX70D",
+      "group": "large",
+      "must": [
+        "VX70D"
+      ],
+      "not": [
+        "VXW90",
+        "VXW70",
+        "VXW55"
+      ],
+      "skus": [
+        {
+          "jan": "4550719416655",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4550719416662",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        40000,
+        150000
+      ],
+      "old_model": {
+        "id": "f-vxw70",
+        "source": "https://panasonic.jp/airrich/products/F-VX70D.html",
+        "note": "パナソニックの F-VX70D の商品ページに「従来機種よりも省スペース設計」とあり、比べる機種として2023年発売の F-VXW70 を挙げています。F-VX70D は2026年発売です。"
+      }
+    },
+    {
+      "id": "f-vxw70",
+      "name": "加湿空気清浄機 F-VXW70",
+      "amazon_name": "パナソニック 加湿空気清浄機 F-VXW70",
+      "group": "large",
+      "must": [
+        "VXW70"
+      ],
+      "not": [
+        "VXW90",
+        "VX70D",
+        "VXW55"
+      ],
+      "skus": [
+        {
+          "jan": "4549980751824",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4549980751831",
+          "count": 1,
+          "units": 1,
+          "official": true
+        },
+        {
+          "jan": "4549980751848",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        30000,
+        130000
+      ]
+    },
+    {
+      "id": "f-vxw55",
+      "name": "加湿空気清浄機 F-VXW55",
+      "amazon_name": "パナソニック 加湿空気清浄機 F-VXW55",
+      "group": "small",
+      "must": [
+        "VXW55"
+      ],
+      "not": [
+        "VXW90",
+        "VX70D",
+        "VXW70"
+      ],
+      "skus": [
+        {
+          "jan": "4549980751855",
+          "count": 1,
+          "units": 1,
+          "official": true
+        }
+      ],
+      "unit_price_range": [
+        28000,
+        110000
+      ]
+    }
+  ]
+}
