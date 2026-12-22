@@ -1,0 +1,637 @@
+{
+  "id": "goon-diaper",
+  "enabled": true,
+  "group": "daily",
+  "section": "home",
+  "dir": "goon-diaper",
+  "about_label": "紙おむつ（大王製紙 グーン パンツ・テープ）",
+  "about_unit_note": "紙おむつは1枚あたり",
+  "nav_label": "紙おむつ（グーン）",
+  "hub_name": "紙おむつ（グーン）",
+  "card_title": "紙おむつ（グーン パンツ・テープ）",
+  "unit": "枚",
+  "count_word": "袋",
+  "pack_word": "袋",
+  "require_all": [],
+  "qty_regex": "(\\d{2,3})枚",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:袋|個|セット|ケース|パック)?(?![\\d枚])",
+    "(\\d{1,2})(?:袋|個|パック)セット",
+    "(\\d{1,2})セット",
+    "(\\d{1,2})袋(?!入)",
+    "(\\d{1,2})個(?!入)",
+    "(\\d{1,2})パック"
+  ],
+  "max_packs": 8,
+  "unit_price_range": [
+    12,
+    100
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "グーン おむつ",
+  "amazon_hub_label": "Amazonでグーンを見る",
+  "text": {
+    "item_h1": "グーン {name} の最安値（1枚あたり）",
+    "item_intro": "大王製紙の紙おむつ「グーン」の「{name}」を、<b>1枚あたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "グーン {name} 最安値・1枚あたりの価格",
+    "item_desc": "大王製紙 グーン「{name}」の最安値を1枚あたりで比較。今日は{per}円/枚から。1袋とまとめ買いのどれが安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ サイズ・枚数とJANコードは、大王製紙（エリエール）公式サイトの商品ページで確認し、販売ページの表記の多数一致でも確かめています。何袋かは商品名から自動で読み取っており、読み取れない出品や、ほかの商品とのセット・出産祝いのギフトは除外しています。",
+      "※ 同じサイズでも、シリーズ（ぐんぐん吸収・モレ0へ・超うす通気など）や1袋の枚数で別の商品です。はき心地や吸収力の比較はしていません（このページは価格の比較です）。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "グーン（パンツ・テープ）の最安値比較（1枚あたり）",
+    "hub_intro": "大王製紙の紙おむつ「グーン」を、パンツタイプ（M・L・BIG・BIGより大きいサイズ）とテープタイプ（新生児用〜BIG）に分けて、<b>1枚あたりの価格</b>で比べています。シリーズ（ぐんぐん吸収パンツ・12時間・モレ0へ・超うす通気）と1袋の枚数ごとに別の行です。まとめ売りの出品も、枚数の合計で割った価格で並べています。",
+    "hub_points": [
+      "同じサイズでもシリーズで1袋の枚数が違う（例：Lサイズのパンツは34〜56枚）ので、<b>袋の値段ではなく1枚あたりで</b>比べるとわかりやすくなります。",
+      "モレ0へは同じサイズに枚数の多い袋（新生児用 82枚・Mパンツ 66枚など）もあり、JANコードが別なので別の行にしています。",
+      "このページの「1枚あたり」は、枚数の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。サイズ・枚数とJANコードは、大王製紙（エリエール）公式サイトの商品ページで確認しています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "グーン 紙おむつ 最安値比較（1枚あたり）パンツ・テープ",
+    "hub_desc": "大王製紙 グーン（ぐんぐん吸収パンツ・モレ0へ・超うす通気など、パンツ M〜BIGより大きい・テープ 新生児用〜BIG）の最安値を1枚あたりで比較。"
+  },
+  "groups": [
+    {
+      "id": "pants",
+      "label": "パンツタイプ",
+      "note": "※ サイズ・枚数は大王製紙（エリエール）公式サイトの商品ページで確認しています。",
+      "pack_word": "袋"
+    },
+    {
+      "id": "tape",
+      "label": "テープタイプ",
+      "note": "※ サイズ・枚数は大王製紙（エリエール）公式サイトの商品ページで確認しています。",
+      "pack_word": "袋"
+    }
+  ],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お試し",
+    "サンプル",
+    "業務用",
+    "+",
+    "＋",
+    "&",
+    "各",
+    "おむつケーキ",
+    "出産祝い",
+    "コストコ",
+    "おしりふき"
+  ],
+  "name_strip": [
+    "(?:4902011)?0?(?:10426|10926|11462|11463|12429|12430|12431|12432|12433|12434|12435|12436|12437|12439|12440|12441|12442|12795|12796|12797|12798|12799|12851|12853|84290|84291|84292)\\d"
+  ],
+  "flavor_words": [],
+  "items": [
+    {
+      "id": "gungun-pants-m",
+      "name": "ぐんぐん吸収パンツ Mサイズ 66枚",
+      "amazon_name": "グーン ぐんぐん吸収パンツ Mサイズ 66枚",
+      "group": "pants",
+      "note": "（1袋66枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011109269",
+          "count": 1,
+          "units": 66,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gungun-pants-l",
+      "name": "ぐんぐん吸収パンツ Lサイズ 56枚",
+      "amazon_name": "グーン ぐんぐん吸収パンツ Lサイズ 56枚",
+      "group": "pants",
+      "note": "（1袋56枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011842920",
+          "count": 1,
+          "units": 56,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gungun-pants-big",
+      "name": "ぐんぐん吸収パンツ BIGサイズ 50枚",
+      "amazon_name": "グーン ぐんぐん吸収パンツ BIGサイズ 50枚",
+      "group": "pants",
+      "note": "（1袋50枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011842906",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "gungun-pants-xl",
+      "name": "ぐんぐん吸収パンツ BIGより大きいサイズ 34枚",
+      "amazon_name": "グーン ぐんぐん吸収パンツ BIGより大きいサイズ 34枚",
+      "group": "pants",
+      "note": "（1袋34枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011842913",
+          "count": 1,
+          "units": 34,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "princess-pants-l",
+      "name": "ぐんぐん吸収パンツ プリンセス Lサイズ 44枚",
+      "amazon_name": "グーン ぐんぐん吸収パンツ プリンセス Lサイズ 44枚",
+      "group": "pants",
+      "note": "（1袋44枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011114621",
+          "count": 1,
+          "units": 44,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "princess-pants-big",
+      "name": "ぐんぐん吸収パンツ プリンセス BIGサイズ 38枚",
+      "amazon_name": "グーン ぐんぐん吸収パンツ プリンセス BIGサイズ 38枚",
+      "group": "pants",
+      "note": "（1袋38枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011114638",
+          "count": 1,
+          "units": 38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "12h-pants-l",
+      "name": "12時間ぐんぐん吸収パンツ Lサイズ 42枚",
+      "amazon_name": "グーン 12時間ぐんぐん吸収パンツ Lサイズ 42枚",
+      "group": "pants",
+      "note": "（1袋42枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011128512",
+          "count": 1,
+          "units": 42,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "12h-pants-big",
+      "name": "12時間ぐんぐん吸収パンツ BIGサイズ 38枚",
+      "amazon_name": "グーン 12時間ぐんぐん吸収パンツ BIGサイズ 38枚",
+      "group": "pants",
+      "note": "（1袋38枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011128536",
+          "count": 1,
+          "units": 38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "12h-pants-xl",
+      "name": "12時間ぐんぐん吸収パンツ BIGより大きいサイズ 30枚",
+      "amazon_name": "グーン 12時間ぐんぐん吸収パンツ BIGより大きいサイズ 30枚",
+      "group": "pants",
+      "note": "（1袋30枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011104264",
+          "count": 1,
+          "units": 30,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-pants-m-52",
+      "name": "モレ0へ パンツ Mサイズ 52枚",
+      "amazon_name": "グーン モレ0へ パンツ Mサイズ 52枚",
+      "group": "pants",
+      "note": "（1袋52枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124347",
+          "count": 1,
+          "units": 52,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-pants-m-66",
+      "name": "モレ0へ パンツ Mサイズ 66枚",
+      "amazon_name": "グーン モレ0へ パンツ Mサイズ 66枚",
+      "group": "pants",
+      "note": "（1袋66枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124408",
+          "count": 1,
+          "units": 66,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-pants-l-44",
+      "name": "モレ0へ パンツ Lサイズ 44枚",
+      "amazon_name": "グーン モレ0へ パンツ Lサイズ 44枚",
+      "group": "pants",
+      "note": "（1袋44枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124354",
+          "count": 1,
+          "units": 44,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-pants-l-56",
+      "name": "モレ0へ パンツ Lサイズ 56枚",
+      "amazon_name": "グーン モレ0へ パンツ Lサイズ 56枚",
+      "group": "pants",
+      "note": "（1袋56枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124415",
+          "count": 1,
+          "units": 56,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-pants-big-38",
+      "name": "モレ0へ パンツ BIGサイズ 38枚",
+      "amazon_name": "グーン モレ0へ パンツ BIGサイズ 38枚",
+      "group": "pants",
+      "note": "（1袋38枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124361",
+          "count": 1,
+          "units": 38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-pants-big-50",
+      "name": "モレ0へ パンツ BIGサイズ 50枚",
+      "amazon_name": "グーン モレ0へ パンツ BIGサイズ 50枚",
+      "group": "pants",
+      "note": "（1袋50枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124422",
+          "count": 1,
+          "units": 50,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "tsuuki-pants-l",
+      "name": "超うす通気 パンツ Lサイズ 34枚",
+      "amazon_name": "グーン 超うす通気 パンツ Lサイズ 34枚",
+      "group": "pants",
+      "note": "（1袋34枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011127980",
+          "count": 1,
+          "units": 34,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "tsuuki-pants-big",
+      "name": "超うす通気 パンツ BIGサイズ 30枚",
+      "amazon_name": "グーン 超うす通気 パンツ BIGサイズ 30枚",
+      "group": "pants",
+      "note": "（1袋30枚）",
+      "must": [],
+      "not": [
+        "テープ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011127997",
+          "count": 1,
+          "units": 30,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-nb-68",
+      "name": "モレ0へ テープ 新生児用 68枚",
+      "amazon_name": "グーン モレ0へ テープ 新生児用 68枚",
+      "group": "tape",
+      "note": "（1袋68枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124293",
+          "count": 1,
+          "units": 68,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-nb-82",
+      "name": "モレ0へ テープ 新生児用 82枚",
+      "amazon_name": "グーン モレ0へ テープ 新生児用 82枚",
+      "group": "tape",
+      "note": "（1袋82枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124378",
+          "count": 1,
+          "units": 82,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-s-62",
+      "name": "モレ0へ テープ Sサイズ 62枚",
+      "amazon_name": "グーン モレ0へ テープ Sサイズ 62枚",
+      "group": "tape",
+      "note": "（1袋62枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124309",
+          "count": 1,
+          "units": 62,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-m-52",
+      "name": "モレ0へ テープ Mサイズ 52枚",
+      "amazon_name": "グーン モレ0へ テープ Mサイズ 52枚",
+      "group": "tape",
+      "note": "（1袋52枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124316",
+          "count": 1,
+          "units": 52,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-m-64",
+      "name": "モレ0へ テープ Mサイズ 64枚",
+      "amazon_name": "グーン モレ0へ テープ Mサイズ 64枚",
+      "group": "tape",
+      "note": "（1袋64枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124392",
+          "count": 1,
+          "units": 64,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-l",
+      "name": "モレ0へ テープ Lサイズ 44枚",
+      "amazon_name": "グーン モレ0へ テープ Lサイズ 44枚",
+      "group": "tape",
+      "note": "（1袋44枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124323",
+          "count": 1,
+          "units": 44,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "more0-tape-big",
+      "name": "モレ0へ テープ BIGサイズ 38枚",
+      "amazon_name": "グーン モレ0へ テープ BIGサイズ 38枚",
+      "group": "tape",
+      "note": "（1袋38枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011124330",
+          "count": 1,
+          "units": 38,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "tsuuki-tape-nb",
+      "name": "超うす通気 テープ 新生児用 60枚",
+      "amazon_name": "グーン 超うす通気 テープ 新生児用 60枚",
+      "group": "tape",
+      "note": "（1袋60枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011127959",
+          "count": 1,
+          "units": 60,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "tsuuki-tape-s",
+      "name": "超うす通気 テープ Sサイズ 56枚",
+      "amazon_name": "グーン 超うす通気 テープ Sサイズ 56枚",
+      "group": "tape",
+      "note": "（1袋56枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011127966",
+          "count": 1,
+          "units": 56,
+          "official": true
+        }
+      ]
+    },
+    {
+      "id": "tsuuki-tape-m",
+      "name": "超うす通気 テープ Mサイズ 44枚",
+      "amazon_name": "グーン 超うす通気 テープ Mサイズ 44枚",
+      "group": "tape",
+      "note": "（1袋44枚）",
+      "must": [],
+      "not": [
+        "パンツ"
+      ],
+      "sets_are_packs": true,
+      "skus": [
+        {
+          "jan": "4902011127973",
+          "count": 1,
+          "units": 44,
+          "official": true
+        }
+      ]
+    }
+  ]
+}
