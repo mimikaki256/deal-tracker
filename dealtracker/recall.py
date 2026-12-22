@@ -1018,8 +1018,8 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
         search.append({"t": f"{name}のリコール情報", "u": f"{TOP}/{sl}/", "c": "リコール", "s": f"{len(xs)}件", "o": 1})
 
     # /recall/
-    # モバイルバッテリーは家電製品の中から探しにくいので先頭に出す
-    cards = "".join(f'<a class="card subtile" href="{sl}/index.html"><h3>{e(label[sl])}</h3><p class="muted small">{len(groups[sl])}件</p></a>'
+    # モバイルバッテリーは家電製品の中から探しにくいので先頭に出す（2 列のとき「モバイルバッテ／リー」と切れないよう、語の切れ目でだけ折り返す）
+    cards = "".join(f'<a class="card subtile" href="{sl}/index.html"><h3 style="word-break:keep-all">{e(label[sl]).replace("モバイル", "モバイル<wbr>")}</h3><p class="muted small">{len(groups[sl])}件</p></a>'
                     for sl in ([BATTERY[0]] if bat else []) + order)
     dates = [str(r.get("start_date", "")) for r in rs if r.get("start_date")]
     span = f"（対応開始日 {e(min(dates))}〜{e(max(dates))}）" if dates else ""
@@ -1027,7 +1027,8 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
             f'<p>消費者庁リコール情報サイトから毎日集めたリコール情報を、区分ごとと新着順に並べています。{e(check)}</p>'
             f'<p class="muted small">いまは{len(rs)}件{span}を載せています。</p>'
             + search_box("../", chips(rs), n_bat=len(bat)) +
-            f'<h2>区分から探す</h2><div class="cards">{cards}</div>'
+            # 狭い画面では区分のカードを 2 列に（1 列だと 9 枚で約 950px あり、新着が 3 画面目まで下がる）。広い画面は .cards の既定（240px 以上）のまま
+            f'<h2>区分から探す</h2><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,calc(50% - 6px)),1fr))">{cards}</div>'
             f'<h2>新着（対応開始日の新しい順）</h2>'
             + "".join(row(r, f'<a href="{slug_of(r)}/index.html">{e(label[slug_of(r)])}</a>', dl(r, "../"), "../") for r in rs[:NEW_ROWS])
             + (f'<p class="small">それより前のものは、上の区分のページに載せています。</p>' if len(rs) > NEW_ROWS else "")
