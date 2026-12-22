@@ -2143,7 +2143,7 @@ def _uses(conf, cats, enriched, write, updated) -> list:
                       for x in out if x["category"] == cat["id"])
         if lis:
             by_cat += f'<h2 id="{e(cat["id"])}">{e(cat["name"])}</h2><div class="clist">{lis}</div>'
-    write("use/index.html", page(conf, "用途別の最安値（条件で絞り込み、単価が安い順）",
+    write("use/index.html", page(conf, "用途別の最安値｜microSD・SSD・HDD・モバイルバッテリーを単価で比較",
                                  f'<h1>用途別の最安値</h1><p>使い方に合う条件で絞り込み、単価が安い順に並べています。</p>'
                                  f'{by_cat or "<p class=muted>準備中です。</p>"}',
                                  1, "ドラレコ用microSD、ノートPC対応モバイルバッテリー、PC増設用のM.2 SSD、持ち運び用のポータブルHDDなど、用途に合う条件で絞り込んで単価の安い順に比較できます。", updated,
