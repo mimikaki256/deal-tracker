@@ -64,7 +64,7 @@ def rows_of(conf, catalogs) -> tuple[list[dict], list[str]]:
 def build(conf, catalogs, write, updated: str) -> list[str]:
     """/netsuper/ を書き、載せた店の名前を返す。載せる行が無いとき（bundle_shops が無い・出品が少ない）は書かずに空を返す"""
     from .capsules import SHIP, _pc
-    from .site import _pic, group_crumb, page, yen
+    from .site import _pic, fold_toc, group_crumb, page, yen
     rows, shops = rows_of(conf, catalogs)
     if not rows:
         return []
@@ -83,7 +83,7 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
         more = f'（この店の{r["n"]}商品の中で最安）' if r["n"] > 1 else ""
         return (f'<div class="card crow" data-shop="{shops.index(r["shop"])}">{_pic(s["img"], 80)}'
                 f'<div class="cmain"><h3><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></h3>'
-                f'<p class="muted small"><a href="../{cg["dir"]}/index.html#s-{e(r["gid"])}">{e(cg["hub_name"])}：{e(short(r["label"]))}</a>{more}</p>'
+                f'<p class="muted small"><a style="display:inline-block;padding:5px 0" href="../{cg["dir"]}/index.html#s-{e(r["gid"])}">{e(cg["hub_name"])}：{e(short(r["label"]))}</a>{more}</p>'
                 f'<p class="small">{e(r["shop"])} <span class="badge {cls}">{lab}</span></p>'
                 # 商品ページの表は安い順に 25 件までで、この店の出品が載らないことがあるため、販売ページへのリンクをここに置く
                 f'<a class="buy sm" href="{e(o["url"])}" target="_blank" rel="sponsored noopener">この店の販売ページへ ›</a></div>'
@@ -99,28 +99,29 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
         listed = {c for sub in sec.get("subs", []) for c in sub["ids"]} | heavy
         rest = [cg["id"] for cg, _ in catalogs if cg["group"] == GROUP and cg.get("section") == sec["id"] and cg["id"] not in listed]
         parts.append((sec["id"], sec["name"], subs + [("other", "その他", rest)]))
-    toc, out = "", ""
+    toc, out = [], ""
     for pid, pname, subs in parts:
-        inner = ""
+        inner, chips = "", []
         for sid, sname, ids in subs:
             xs = sorted((r for r in rows if r["cat"]["id"] in ids), key=lambda r: ids.index(r["cat"]["id"]))
             if not xs:
                 continue
-            toc += f'<a href="#{pid}-{sid}">{e(sname)}</a>'
+            chips.append((f"{pid}-{sid}", sname))
             inner += (f'<section class="ser" id="{pid}-{sid}"><h3 class="subh">{e(sname)} <span class="muted small">{len(xs)}件</span></h3>'
                       f'<div class="clist">{"".join(map(card, xs))}</div></section>')
         if inner:
             out += f'<section class="ser" id="{pid}"><h2>{e(pname)}</h2>{inner}</section>'
+            toc.append((pid, pname, chips))
     opts = "".join(f'<option value="{i}">{e(sh)}（{sum(r["shop"] == sh for r in rows)}件）</option>' for i, sh in enumerate(shops))
     names = "・".join(shops)
     body = f"""<h1>まとめて届く店で買えるものと、1個・1本・100mLあたりなどの最安</h1>
-<p>{e(BUNDLE_TITLE.split("。")[0])}（{e(names)}）の今日の出品を、商品の種類ごとに並べました。その店での最安の単価と、同じ商品のサイト全体の最安の単価を見比べられます。</p>
+<p>{e(BUNDLE_TITLE.split("。")[0])}（{e(names)}）の今日の出品（{e(updated)} 時点）を、商品の種類ごとに並べました。その店での最安の単価と、同じ商品のサイト全体の最安の単価を見比べられます。</p>
 <div class="summary"><b>見かた</b><ul>
 <li>「この店の最安」は、その店の出品のうち、単価（1本・1L・100gあたりなど）がいちばん安いものです。まとめ買いの出品も含みます。</li>
 <li>「サイト全体の最安」は、Yahoo!ショッピングの中で当サイトが見つけた、同じ商品の最安の単価です。ほかの通販サイトや実店舗の価格は含みません。</li>
 <li>単価は送料・ポイントを含みません。別々の店で買うと、店ごとに送料がかかることがあります。送料の条件は、店ごとに販売ページでご確認ください。</li></ul></div>
 <div class="fbox" id="nsbox" hidden><label for="nss">店で絞り込む</label><select id="nss" style="max-width:100%;min-height:44px;padding:8px;font:inherit"><option value="">すべての店（{len(rows)}件）</option>{opts}</select></div>
-<nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
+{fold_toc(toc)}
 {out}
 <h2>関連ページ</h2><ul class="guidelist"><li><a href="../{GROUP}/index.html">{e(g["name"])}の価格比較</a></li></ul>
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a href="../about/data/index.html">価格の取り方とデータの決まり</a>）。今日の出品が少ない店・種類は載せていません。当サイトは、商品を実際に購入・使用していません。</p>
