@@ -222,7 +222,7 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
             f'比べているシリーズが{MIN_CATALOGS}つ以上あるメーカーを載せています。</p>'
             f'<ul class="mxs sibs peers">{lis}</ul><p class="muted small">{e(NOTE.format(updated))}</p>')
     top = "・".join(mk for mk, *_ in rows[:5])
-    write(f"{DIR}/index.html", page(conf, f"メーカー別の最安値｜{top}など{len(rows)}社", body, 1,
+    write(f"{DIR}/index.html", page(conf, f"メーカー別の最安値｜{'・'.join(mk for mk, *_ in rows[:3])}など{len(rows)}社", body, 1,
                                     f"{top}など{len(rows)}社の商品を、メーカーごとにまとめたページの一覧。各ページでシリーズごとの今日の最安値を種類別に並べています。",
                                     updated, [("メーカー別", f"{DIR}/")]))
     return [f"{DIR}/"] + [f"{DIR}/{slug}/" for _, slug, _, _ in rows]
