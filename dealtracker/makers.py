@@ -14,14 +14,19 @@ MIN_CATALOGS = 3
 # メーカー名 → URL のフォルダ名（capsules.MAKERS と BRAND_MAKER の社名すべて）。表に無いメーカーはページを作らない
 SLUG = {"小林製薬": "kobayashi", "花王": "kao", "ライオン": "lion", "P&G": "pg", "ユニ・チャーム": "unicharm",
         "エステー": "st", "アース製薬": "earth", "大王製紙": "daio", "日本製紙クレシア": "crecia", "サントリー": "suntory",
-        "アサヒ": "asahi", "キリン": "kirin", "サッポロ": "sapporo", "日清": "nissin", "サンスター": "sunstar",
+        "アサヒ": "asahi", "キリン": "kirin", "サッポロ": "sapporo", "日清食品": "nissin", "サンスター": "sunstar",
         "パナソニック": "panasonic", "いなば": "inaba", "味の素": "ajinomoto", "キッコーマン": "kikkoman", "伊藤園": "itoen",
         "ペットライン": "petline", "ミツカン": "mizkan", "はごろもフーズ": "hagoromo", "UCC": "ucc", "キユーピー": "kewpie",
         "カゴメ": "kagome", "マルコメ": "marukome", "永谷園": "nagatanien", "明星": "myojo", "東洋水産": "toyosuisan",
         "興和": "kowa", "シャープ": "sharp", "旭化成": "asahi-kasei", "アイシア": "aixia", "ネスレ": "nestle",
         "宝酒造": "takara", "ニッカ": "nikka", "デルモンテ": "delmonte", "大塚食品": "otsuka-foods",
         "大塚製薬": "otsuka", "白鶴": "hakutsuru", "大関": "ozeki", "月桂冠": "gekkeikan", "本坊酒造": "hombo",
-        "東芝": "toshiba", "ニベア花王": "nivea-kao"}
+        "東芝": "toshiba", "ニベア花王": "nivea-kao",
+        "日清オイリオ": "nisshin-oillio", "日清製粉ウェルナ": "nisshin-welna", "KINCHO": "kincho", "象印": "zojirushi",
+        "タイガー": "tiger", "山善": "yamazen", "ティファール": "tfal", "マクセル": "maxell", "バスクリン": "bathclin",
+        "三菱電機": "mitsubishi", "エプソン": "epson", "キヤノン": "canon", "ブラザー": "brother", "ダイニチ": "dainichi",
+        "白十字": "hakujuji", "レック": "lec", "ロッテ": "lotte", "王子ネピア": "nepia", "クレハ": "kureha",
+        "オカモト": "okamoto", "東洋アルミ": "toyo-aluminium", "マルサンアイ": "marusanai", "アイロボット": "irobot"}
 
 NOTE = "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{}）。単位あたりの値段に、送料・ポイントは含みません。"
 
