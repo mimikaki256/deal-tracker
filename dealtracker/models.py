@@ -135,9 +135,11 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     from .site import _guide_bar, group_crumb, page, yen
     ents = [m for m in entries(catalogs) if any(has_page(x) for x in m["rows"])]
     users: dict = {}  # 消耗品 → それを使う型番
+    sect: dict = {}  # (消耗品, 型番) → その型番が載っている対応表の見出し（カタログの compat の見出し）
     for m in ents:
         for x, fl, _ in pairs(m):
             users.setdefault((x["cat"]["id"], fl["id"]), []).append(m)
+            sect[(x["cat"]["id"], fl["id"], m["key"])] = x["series"]
     reps = representatives(ents)
     gpick = guide_picker(conf)
     r = "../../../"
@@ -162,17 +164,54 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
                  + (offer_row("まとめ買いの最安", cg, sm, bulk) if bulk else "") + '</tbody></table></div>')
         return (head + table + months
                 + f'<p class="small"><a href="{r}{cg["dir"]}/{fl["id"]}/">{e(fl["name"])}のすべての出品と価格の推移を見る ›</a></p>'
-                + others_html(m, users[(cg["id"], fl["id"])]))
+                + others_html(m, users[(cg["id"], fl["id"])], (cg["id"], fl["id"])))
 
-    def others_html(m, users_):
+    def heads(lst):
+        """型番を、型番の頭（ES-G・VC-P など。英字のあと、区切りの次の 1 字まで）で区切る [(見出し, 型番の並び)]。
+        型番の文字だけで決めるので、シリーズの推測はしない（見出しも「〜で始まる型番」と書く）。区切りが 1 つなら見出しなし"""
+        out: dict = {}
+        for o in lst:
+            b = unicodedata.normalize("NFKC", o["body"]).upper()
+            w = re.match(r"[A-Z]*", b).group(0)
+            rest = b[len(w):]
+            nxt = re.sub(r"^[\s\-\u2010-\u2015\u2212ー]+", "", rest)[:1]
+            g = out.setdefault((w, nxt if "A" <= nxt <= "Z" else ""), {"sep": [], "lst": []})
+            g["sep"].append(rest[:1] != nxt)
+            g["lst"].append(o)
+        if len(out) < 2:
+            return [("", lst)]
+        res = []
+        for (w, c), g in out.items():
+            h = w + ("-" if w and sum(g["sep"]) * 2 >= len(g["sep"]) else "")
+            res.append((f'{h}{c} で始まる型番' if c else (f'{h} のあとが数字の型番' if w else "数字などで始まる型番"), g["lst"]))
+        return res
+
+    def grouped(lst, ckey):
+        """開閉の中の型番（30 個以上のとき）を見出しで区切って並べる。型番が対応表の 2 つ以上の見出しにまたがるときはその見出し（カタログに書いた見出しそのもの）で、
+        1 つの見出しの中が 30 個以上なら、さらに型番の頭で区切る（heads）。リンクの数・順は変えない（見出しの中は型番の自然な順）"""
+        if len(lst) < 30:
+            return pills(lst)
+        bysec: dict = {}
+        for o in lst:
+            bysec.setdefault(sect[ckey + (o["key"],)], []).append(o)
+        out = ""
+        for s_, l in bysec.items():
+            if len(bysec) > 1:
+                out += f'<p class="ohd">{e(s_)}（{len(l)}）</p>'
+            for h, hl in (heads(l) if len(l) >= 30 else [("", l)]):
+                out += (f'<p class="ohd2">{e(h)}（{len(hl)}）</p>' if h else "") + pills(hl)
+        return out
+
+    def pills(lst):
+        return '<nav class="subtoc">' + "".join(f'<a href="{r}{model_path(o["body"])}">{e(o["body"])}</a>' for o in lst) + '</nav>'
+
+    def others_html(m, users_, ckey):
         """同じ消耗品を使う、ほかの型番へのリンク。押しやすいよう目次と同じ丸いボタン（.subtoc）で並べる。
-        13 個以上のときは、同じシリーズ（型番の最初の数字より前が同じ）の型番を 12 個まで出し、残りは開閉の中に全部入れる（リンクは減らさない）"""
+        13 個以上のときは、同じシリーズ（型番の最初の数字より前が同じ）の型番を 12 個まで出し、残りは開閉の中に全部入れる（リンクは減らさない）。
+        開閉の中が 30 個以上なら、見出しで区切って探しやすくする（grouped）"""
         others = [o for o in users_ if o is not m]
         if not others:
             return ""
-
-        def pills(lst):
-            return '<nav class="subtoc">' + "".join(f'<a href="{r}{model_path(o["body"])}">{e(o["body"])}</a>' for o in lst) + '</nav>'
         osum = f'同じ消耗品を使う、ほかの型番（{len(others)}）'
         if len(others) <= 12:
             return f'<p class="small">{osum}</p>{pills(others)}'
@@ -181,7 +220,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         rest = [o for o in others if o not in same]
         top = f'<p class="small">同じシリーズ（{e(re.match(r'[^0-9]*', m['body']).group(0).rstrip('-‐ ') or pre)}）で同じ消耗品を使う型番</p>{pills(same)}' if same else ""
         more = f'同じ消耗品を使う、ほかの型番（あと {len(rest)}）' if same else osum
-        return top + f'<details class="small"><summary>{more}</summary>{pills(rest)}</details>'
+        return top + f'<details class="small"><summary>{more}</summary>{grouped(rest, ckey)}</details>'
 
     def row_foot(x):
         """対応表の行の注記・出典（同じ行の消耗品をまとめて 1 回だけ出す）"""
