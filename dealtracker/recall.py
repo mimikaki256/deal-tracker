@@ -122,6 +122,14 @@ _FACT_KEYS = (
 _FACT_LINE = re.compile(r"^\s*[（(]?([^：:\n（）()]{1,12}?)[）)]?[\s\u3000]*[：:）)][\s\u3000]*(.*)$")
 
 
+_CORP = re.compile(r"株式会社|有限会社|合同会社|合資会社|合名会社|(?:一般|公益)?(?:社団|財団)法人|協同組合|Co\.,? ?Ltd|Inc\.|LLC|GmbH|Limited", re.I)
+
+
+def _company_line(x: str) -> bool:
+    """続きの行が、別の 1 社の名前か（「デンヨー株式会社」は別の会社、「（現エレコム株式会社）」は前の会社の言い添え）"""
+    return bool(_CORP.search(x)) and not re.match(r"[（(【\[]", x)
+
+
 def facts(r: dict) -> list[tuple[str, str]]:
     """対象の特定情報から、期間・期限・ロット・事業者の行を取り出す（[(見出し, 本文)]。本文は公式の書き方のまま、法人番号は省く。
     次の行が「項目：」で始まらず空行でもなければ続きとして足す。長いものは 160 字で切る（全部は詳細に）"""
@@ -141,7 +149,12 @@ def facts(r: dict) -> list[tuple[str, str]]:
             if not nx.strip() or _FACT_LINE.match(nx):
                 break
             v.append(nx.strip())
-        t = re.sub(r"[（(]法人番号[^）)]*[）)]", "", " ".join(x for x in v if x)).strip(" \u3000\xa0")
+        v = [re.sub(r"[（(]法人番号[^）)]*[）)]", "", x).strip(" \u3000\xa0") for x in v]
+        t = v[0]
+        for x in v[1:]:
+            if x:   # 事業者が 1 行に 1 社ずつ並んでいるもの（行の頭が括弧でない会社名）は、行を分けたまま出す。それ以外は続きの文としてつなぐ
+                t += ("\n" if head == "事業者" and t and _company_line(x) else " ") + x
+        t = t.strip(" \u3000\xa0")
         if t:
             got[head] = (key, t if len(t) <= 160 else close_cut(t[:158], 162) + "…（全部は下の詳細に）")
     return [(f"{k}" if h in ("期間", "期限", "事業者") else h, t) for h, (k, t) in ((h, got[h]) for h, _ in _FACT_KEYS if h in got)]
@@ -633,6 +646,13 @@ def _maker_of(r: dict) -> str:
     return re.sub(r"^(?:株式会社|有限会社)|(?:株式会社|有限会社)$", "", m.group(1).strip()).strip() if m else ""
 
 
+def _makers_of(r: dict) -> list[str]:
+    """題名の事業者を 1 社ずつに分けたもの（「本田技研工業、デンヨー、小松製作所、スーパー工業「…」」は 4 社。読点だけで分ける）"""
+    mk = _maker_of(r)
+    ps = [re.sub(r"^(?:株式会社|有限会社)|(?:株式会社|有限会社)$", "", x.strip()).strip() for x in mk.split("、")]
+    return ps if len(ps) > 1 and all(len(x) >= 2 for x in ps) else ([mk] if mk else [])
+
+
 def _kind_of(r: dict) -> str:
     """製品の種類（見出しに出す名前）。商品名と、題名の「」より後ろだけを見る（「〇〇醤油店「漬物」」の事業者名で決めない）"""
     if is_portable(r):
@@ -663,21 +683,22 @@ def kin_of(rs: list[dict]):
     by, own, keys = {}, {}, {}   # own は、その見出しが 1 番目に使われるリコールだけ（互いにリンクが付くように、2 件以上あればこちらから選ぶ）
     for r in rs:
         sl, why = slug_of(r), str(r.get("reason") or "")
-        mk, kd = _maker_of(r), _kind_of(r)
-        keys[r["rcl"]] = [("m", mk) if mk else None, ("k", sl, kd) if kd else None,
+        mks, kd = _makers_of(r), _kind_of(r)
+        keys[r["rcl"]] = [[("m", mk) for mk in mks], ("k", sl, kd) if kd else None,
                           ("w", sl, next((n for n, p in _WHY if p.search(why)), "")) if sl == "food" else None, ("c", sl)]
-        for k in keys[r["rcl"]]:
+        for k in keys[r["rcl"]][0] + keys[r["rcl"]][1:]:
             if k and k[-1]:
                 by.setdefault(k, []).append(r)
         own.setdefault(next(k for k in keys[r["rcl"]][1:] if k and k[-1]), []).append(r)
 
     def f(r: dict) -> list[tuple[str, list[dict]]]:
         out, seen = [], {r["rcl"]}
-        mk, *rest = keys[r["rcl"]]
-        if mk and len(by[mk]) > 1:
-            xs = _near(by[mk], r, KIN)
-            out.append((f"{mk[1]}のほかのリコール", xs))
-            seen |= {x["rcl"] for x in xs}
+        mks, *rest = keys[r["rcl"]]
+        for mk in mks:   # 事業者が何社か並ぶリコールは、1 社ずつ見出しを立てる（ほかのリコールがある会社だけ）
+            if len(by[mk]) > 1:
+                xs = _near(by[mk], r, KIN)
+                out.append((f"{mk[1]}のほかのリコール", xs))
+                seen |= {x["rcl"] for x in xs}
         for k in rest:
             if not k or not k[-1]:
                 continue
