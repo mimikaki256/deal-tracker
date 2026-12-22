@@ -345,6 +345,9 @@ LOOSE_COUNT_RE = re.compile(r"(?<!\d)入数[:：](\d{1,3})(?![\d本個缶])")
 VOL_TIMES_RE = re.compile(r"(?<=\d)(ML|L)[×X✕*](\d{1,2})(?![\d.×X✕*]|ML|L|G|本|個|缶|入|P|袋|パック|セット|ケ|CS|箱|ロ)")
 # 「3個パック×10(30本入り)」：パックの本数 × パック数と、括弧の合計が合うときだけ、合計の本数と読む（loose の品だけ）
 PACK_TOTAL_RE = re.compile(r"(?<!\d)(\d{1,2})(?:個|本)(?:パック|P)[×X✕*](\d{1,2})\((\d{1,3})本入?り?\)")
+# 「500ml×6本【4個セット】」「200ml×24本×2個セット」：容量 × 1パックの本数のすぐ後ろのセット数は、本数 × セット数と読む
+# （loose の品だけ。名前に出てくる個数がこの 2 つと積だけのとき。「350ml×6×4」のように単位の無い × の続きは読まない）
+VOL_SET_RE = re.compile(r"(?<=\d)(?:ML|L)[×X✕*](\d{1,2})(?:本|缶)(?:[×X✕*]|【)([2-9])個セット")
 
 
 def _case_only(n: str, per: int) -> int:
@@ -383,11 +386,16 @@ def loose_count(n: str, cases: int, case_sizes: list[int], units: list[str] | No
         total = int(m.group(2))
         return total if 2 <= total <= 150 else 0
     n = UNIT_NOTE_RE.sub(" ", n)
+    if m := VOL_SET_RE.search(n):
+        per, sets = int(m.group(1)), int(m.group(2))
+        others = {int(x) for x in re.findall(r"(?<!\d)(\d{1,3})(?:本|個|缶|入|袋|パック|P(?!%)|セット|ケース|CS|箱)", n)}
+        return per * sets if others <= {1, per, sets, per * sets} and 2 <= per * sets <= 150 else 0
     n = LOOSE_COUNT_RE.sub(r"\1本", n)
     n = VOL_TIMES_RE.sub(r"\1×\2本", n)
     n = PACK_TOTAL_RE.sub(lambda m: f"{m.group(3)}本" if int(m.group(1)) * int(m.group(2)) == int(m.group(3)) else m.group(0), n)
     unit_re = "|".join(["本", "個", "缶", *(re.escape(u) for u in units or [])])
-    nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(\d{1,3})(?:" + unit_re + ")", n)
+    # 「賞味2027/4/1缶コーヒー」「果実1/2個分」の、日付・分数の「/」の後ろの数は本数と読まない
+    nums = {int(m.group(1)) for m in re.finditer(r"(?<!\d)(?<!\d/)(\d{1,3})(?:" + unit_re + ")", n)
             if not (m.group(1) == "1" and re.match(r"\d+(?:\.\d+)?(?:ML|L|G)", n[m.end():]))} - {0}
     if not nums:
         return 0
