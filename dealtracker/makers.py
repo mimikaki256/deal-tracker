@@ -108,12 +108,13 @@ def _guides(cs: list) -> list:
     return out
 
 
-_GENERIC = ("ワイン", "焼酎", "ジュース", "袋麺", "缶", "パウチ", "カップ", "パック")
+_GENERIC = ("ワイン", "焼酎", "ジュース", "袋麺", "缶", "パウチ", "カップ", "パック", "ペットボトル")
 # 括弧の外にあっても銘柄ではない、種類の語。外がこれなら括弧の中（「スプレー（8x4）」→「8x4」、「ドッグフード（愛犬元気 パックン）」→
 # 「愛犬元気 パックン」）、括弧が無ければカタログの card_title の括弧の中の最初の名前（「炭酸水」→「ウィルキンソン」）を使う
 _NOT_BRAND = ("スプレー", "ロールオン", "ドッグフード", "キャットフード", "歯ブラシ", "衣類の防虫剤", "ツナ缶", "歯みがき粉",
               "使いすてカイロ", "炭酸水", "サイダー", "猫砂", "脱臭剤", "トイレ用洗剤", "電動歯ブラシの本体",
-              "電動歯ブラシの替えブラシ", "口腔洗浄器の本体", "口腔洗浄器の替えノズル", "メンズシェーバーの本体", "部分洗い剤", "吸水パッド")
+              "電動歯ブラシの替えブラシ", "口腔洗浄器の本体", "口腔洗浄器の替えノズル", "メンズシェーバーの本体", "部分洗い剤", "吸水パッド",
+              "ペットの布製品用 洗剤・柔軟剤")
 # 括弧の中にあっても銘柄ではない、種類・用途の語（「ルックプラス くん煙剤（おふろの防カビ・トイレ）」は外の名前）
 _NOT_BRAND_IN = ("固形", "おふろの防カビ・トイレ", "エリそで用")
 
@@ -121,6 +122,11 @@ _NOT_BRAND_IN = ("固形", "おふろの防カビ・トイレ", "エリそで用
 _QTY = re.compile(r"\d+(?:\.\d+)?(?:g|kg|ml|mL|L|枚|個|本|種|年|入|コ|袋|回|日|包)")
 _SIZE = re.compile(r"(?:つめかえ)?\d+(?:\.\d+)?(?:g|kg|ml|mL|L|食パック)|分包")  # 銘柄の後ろに付いた容量・食数・包装の語（空白で区切られたもの）
 _SIZE_TAIL = re.compile(r"(?<=）)\d+(?:\.\d+)?(?:g|kg|ml|mL|L)$")  # 括弧の後ろにくっついた容量（「Sawaday+（サワデープラス）70mL」）
+# 銘柄の後ろに空白で続く、形・詰め替え・置き場所・容器の語（「キュキュット CLEAR泡スプレー」「キュキュット ジェル・粉末」→「キュキュット」、
+# 「消臭力 玄関・リビング用」「消臭力 トイレ用スプレー」→「消臭力」、「マルちゃん正麺 カップ」→「マルちゃん正麺」）。同じ銘柄の形違いのシリーズが
+# title・description に何度も並ばず、「玄関・リビング用」が銘柄の区切りの「・」と見分けられなくなることもないように。後ろから外し、最初の語は残す
+_FORM = re.compile(r"(?:.*(?:用|用以外|タイプ|スプレー|ボトル|缶|缶コーヒー|カップ|つめかえ|スティック|インスタントコーヒー)"
+                   r"|(?:泡|ジェル|粉末|ミスト|ローション|ゲル)(?:・(?:泡|ジェル|粉末|ミスト|ローション|ゲル))*)")
 
 
 def _clean(mk: str, s: str) -> str:
@@ -157,7 +163,21 @@ def _brand(mk: str, name: str, card: str = "") -> str:
     # 「きき湯 30g 分包」→「きき湯」）。同じ銘柄の容量違いのシリーズが title に 2 回並ばないように
     items = [" ".join(w for w in it.split() if not _SIZE.fullmatch(w)) for it in name.split("・")]
     name = "・".join(it for it in items if it) or name
+    ws = name.split()
+    while len(ws) > 1 and _FORM.fullmatch(ws[-1]):
+        ws.pop()
+    name = " ".join(ws)
+    # 「液体ブルーレットおくだけ・同 アロマ」の「同 …」（前と同じ銘柄の別の種類）は銘柄に数えない
+    name = re.sub(r"・同(?: .*)?$", "", name)
     return "" if name in _NOT_BRAND else name
+
+
+def _dedup(brands: list) -> list:
+    """前に出た銘柄の下位の名前（「ガム」がある時の「ガム・プラス」「ガム・ソフトピック」、「チャルメラ」がある時の「チャルメラカップ」。前後は問わない）を外す。
+    「ビオレ」と「ビオレu」のように、続きが形の語でないものは別の銘柄として残す"""
+    def sub(b, a):
+        return len(b) > len(a) and b.startswith(a) and (b[len(a)] in " ・" or bool(_FORM.fullmatch(b[len(a):])))
+    return list(dict.fromkeys(b for b in brands if not any(sub(b, a) for a in brands)))
 
 
 PEERS = 5  # 「同じ種類の商品があるメーカー」に、重なりの大きい順に選ぶメーカーの数（選ばれた側にも選んだ側を載せるので、これより多くなることがある）
@@ -268,7 +288,7 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
         brands = list(dict.fromkeys(_brand(mk, c.get("hub_name") or "", c.get("card_title") or "")
                                     for c in sorted(cs, key=lambda c: -len(caps_by_id[c["id"]]))))
-        brands = [b for b in brands if b]
+        brands = _dedup([b for b in brands if b])
         tb = _fit(brands, TITLE_LEN - len(f"{mk}の最安値｜{n}シリーズ比較"))
         title = (f"{mk}の最安値｜{tb}{'' if tb.endswith('など') else 'の'}{n}シリーズ比較" if tb
                  else f"{mk}の商品の最安値一覧｜{n}シリーズを単位あたりで比較")
