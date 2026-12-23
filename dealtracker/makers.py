@@ -241,12 +241,15 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
                 + "".join(f'<li><a href="../{SLUG[b]}/index.html">{e(b)}<span style="white-space:normal">'
                           f'{e("、".join(ks[:2]) + ("など" if len(ks) > 2 else ""))}</span></a></li>' for b, ks in pr)
                 + '</ul>') if pr else ""
+        # ページの下のほうの節も目次の最後に並べる（シリーズが多いメーカーは、カードの下まで送らないと見えないため）
+        ends = [(a, name, []) for a, name, html_ in (("cross", "ほかのメーカーと比べる", cross), ("guides", "選び方ガイド", guides),
+                                                    ("peers", "同じ種類の商品があるメーカー", peer)) if html_]
         if len(secs) >= 3:
             toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"],
                              [(sid, name) for sid, name, _ in subs] if len(subs) > 1 else [])
-                            for g, s, subs in secs])
+                            for g, s, subs in secs] + ends)
         else:
-            toc = fold_toc(flat) if len(flat) >= 3 else ""
+            toc = fold_toc(flat + ends) if len(flat) >= 3 else ""
         # スマホの最初の画面に値段が入るよう、見出しのすぐ下に出品の多いシリーズ TOP_N のきょうの最安（下と同じカード。価格を取った日時つき）。
         # 単位（1杯・1枚・1g など）がシリーズごとに違い、値段どうしは比べられないので「安い順」ではなく出品の多い順に選ぶ
         top = sorted(cs, key=lambda c: (-sum(s["n"] for s in caps_by_id[c["id"]]), c["id"]))[:TOP_N] if n > TOP_N else []
