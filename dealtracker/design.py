@@ -379,4 +379,6 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(max-width:600px){.rclist li{line-height:1.9}.rclist li>a{padding:6px 0}.guide td>a{word-break:keep-all;overflow-wrap:break-word}.guide td>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
 /* PC 幅でも指で操作する画面（タブレットなど。pointer:coarse）では、スマホと同じく表の小さなボタン・商品名を押しやすい高さにする（マウスの PC は今の見た目のまま） */
 @media(min-width:601px) and (pointer:coarse){a.buy.sm,.list td a.buy.sm{min-height:36px;box-sizing:border-box;padding:8px 10px}.list td a.amzmini,a.amzmini{display:inline-flex;align-items:center;min-height:32px;padding-top:0;padding-bottom:0}.list td>a:not(.amzmini),.cmain>h3>a{display:inline-block;padding:4px 0;min-height:32px;box-sizing:border-box}.rclist li{line-height:1.9}.rclist li>a{padding:6px 0}.guide td>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
+/* 375px 幅で 41 ページを測って直したもの（2026-12-23 09 時）：小さな灰色の注記のリンク（「価格の取り方」・リコールの出典 URL など）19px と、/recall/ の「ほかの種類（あと N）」23px を 32px 以上に */
+@media(max-width:600px){p.muted.small a{display:inline-block;padding:6px 0;max-width:100%;overflow-wrap:anywhere}main>details.small>summary{padding:5px 0}}
 """
