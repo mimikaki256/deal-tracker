@@ -510,7 +510,10 @@
           "official": true
         }
       ],
-      "months": 3
+      "months": 3,
+      "jan_packs": [
+        "EW0840"
+      ]
     },
     {
       "id": "ew0961",
