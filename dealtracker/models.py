@@ -147,6 +147,12 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
             users.setdefault((x["cat"]["id"], fl["id"]), []).append(m)
             sect[(x["cat"]["id"], fl["id"], m["key"])] = x["series"]
     reps = representatives(ents)
+    fam: dict = {}  # (カタログ, 型番の最初の数字より前) → その型番の並び（型番の自然な順）。同じシリーズで消耗品が違う型番へのリンク（kin_html）に使う
+    for m in ents:
+        pre = re.match(r"[^0-9]*", m["key"]).group(0)
+        if pre and pre != m["key"]:
+            for cid in dict.fromkeys(x["cat"]["id"] for x in m["rows"]):
+                fam.setdefault((cid, pre), []).append(m)
     gpick = guide_picker(conf)
     r = "../../../"
 
@@ -242,6 +248,27 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         more = f'同じ消耗品を使う、ほかの型番（あと {len(rest)}）' if same else osum
         return top + f'<details class="small"><summary>{more}</summary>{grouped(rest, ckey)}</details>'
 
+    def kin_html(m, ps, n=12):
+        """同じシリーズ（同じカタログで、型番の最初の数字より前が同じ）なのに、使える消耗品が 1 つも重ならない型番へのリンク。
+        消耗品が重なる型番は others_html で出しているので、ここには出さない。型番の自然な順で前後の近いものを n 個まで
+        （どの型番もシリーズの前後の型番からリンクされるようにする。被リンクの少ない型番ページを減らす）"""
+        pre = re.match(r"[^0-9]*", m["key"]).group(0)
+        if not pre or pre == m["key"]:
+            return ""
+        linked = {o["key"] for x, fl, _ in ps for o in users[(x["cat"]["id"], fl["id"])]}
+        lst = {o["key"]: o for cid in dict.fromkeys(x["cat"]["id"] for x in m["rows"]) for o in fam.get((cid, pre), [])
+               if o["key"] not in linked or o is m}
+        if len(lst) < 2:
+            return ""
+        lst = sorted(lst.values(), key=lambda o: natural(o["body"]))
+        i = lst.index(m)
+        lo = max(0, min(i - n // 2, len(lst) - 1 - n))
+        near = [o for o in lst[lo:lo + n + 1] if o is not m][:n]
+        name = re.match(r"[^0-9]*", m["body"]).group(0).rstrip("-‐ ") or pre
+        more = f'（全 {len(lst) - 1} 型番のうち、型番の近い {len(near)} 型番）' if len(lst) - 1 > len(near) else ""
+        return (f'<h2>同じシリーズ（{e(name)}）で、使える消耗品が違う型番</h2>'
+                f'<p class="small">{e(m["body"])} の消耗品とは別の品番を使う型番です{more}。</p>{pills(near)}')
+
     def row_foot(x):
         """対応表の行の注記・出典（同じ行の消耗品をまとめて 1 回だけ出す）"""
         return (f'<p class="muted small">{e(x["row"]["note"])}</p>' if x["row"].get("note") else "") + source_html(x["row"])
@@ -271,7 +298,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
 <p><b>{e(m["body"])}</b>{f"（{e(status)}）" if status else ""} に使える、メーカー純正の消耗品（{e(kinds)}）の今日の最安です（{e(updated)} 時点）。</p>
 {blocks}{_guide_bar(gpick(m), r)}
 <h2>対応表</h2><p>{e(m["body"])} は、{e(series)}の型番です。対応する型番は、メーカー公式の情報で確認したものです。</p><ul class="guidelist">{tables}</ul>
-{finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
+{kin_html(m, ps)}{finder_html(r, updated, m["body"], "ほかの本体の型番で、使える消耗品を探す")}
 <p class="muted small">※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{e(updated)}。取り方は<a href="{r}about/data/index.html">価格の取り方とデータの決まり</a>）。送料・ポイントは含みません。ご購入の前に、本体の型番と消耗品の品番をメーカーの公式情報でご確認ください。互換品は含めていません。当サイトは、商品を実際に購入・使用していません。</p>"""
         u = model_path(m["body"])
         hidden = sum(1 for _, _, sm in ps if sm) < 2 or m["key"] not in reps
