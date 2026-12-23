@@ -156,6 +156,42 @@ def _brand(mk: str, name: str, card: str = "") -> str:
     return "" if name in _NOT_BRAND else name
 
 
+PEERS = 5  # 「同じ種類の商品があるメーカー」に、重なりの大きい順に選ぶメーカーの数（選ばれた側にも選んだ側を載せるので、これより多くなることがある）
+
+
+def _peers(conf, makers: dict) -> dict:
+    """{メーカー: [(ほかのメーカー, 重なる種類の名前のリスト)]}。種類は config のまとまり（subs。入らないものは中分類か大分類）。
+    重なりは、両方にシリーズがある種類ごとの少ないほうのシリーズ数の合計。各メーカーが重なりの大きい PEERS 社を選び、
+    選ばれた側にも選んだ側を載せる（小さいメーカーのページにも、ほかのメーカーのページからのリンクが入るように）"""
+    names, cnt = {}, {}
+    for mk, cs in makers.items():
+        cnt[mk] = {}
+        for g, s, subs in _sections(conf, cs):
+            for sid, name, got in subs:
+                k = sid if not sid.endswith("-rest") else sid[:-5]  # まとまりに入らないものは中分類で数える
+                names[k] = name if not sid.endswith("-rest") else (s or g)["name"]
+                cnt[mk][k] = cnt[mk].get(k, 0) + len(got)
+    order = list(names)  # config の順ではなく最初に出た順。表示は重なりの大きい種類から
+    score = {}
+    for a in makers:
+        for b in makers:
+            if a < b:
+                sh = {k: min(cnt[a][k], cnt[b][k]) for k in cnt[a].keys() & cnt[b].keys()}
+                if sh:
+                    score[(a, b)] = score[(b, a)] = sh
+    pick: dict = {mk: set() for mk in makers}
+    for a in makers:
+        cand = sorted((b for b in makers if (a, b) in score), key=lambda b: (-sum(score[(a, b)].values()), -len(makers[b]), b))
+        for b in cand[:PEERS]:
+            pick[a].add(b)
+            pick[b].add(a)
+    out = {}
+    for a, bs in pick.items():
+        rows = sorted(bs, key=lambda b: (-sum(score[(a, b)].values()), -len(makers[b]), b))
+        out[a] = [(b, [names[k] for k in sorted(score[(a, b)], key=lambda k: (-score[(a, b)][k], order.index(k)))]) for b in rows]
+    return out
+
+
 def build(conf, catalogs: list, write, updated: str) -> list[str]:
     """メーカーごとのページと一覧ページを書き出し、サイトマップ用の URL（"maker/", "maker/kao/" ...）を返す。
     catalogs は site.build の [(カタログ, 商品ごとのまとめ)]（データがあるものだけ）"""
@@ -167,6 +203,7 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         return []
     pre = "../../"
     rows = []
+    peers = _peers(conf, makers)
     for mk, cs in sorted(makers.items(), key=lambda x: -len(x[1])):
         slug = SLUG[mk]
         secs = _sections(conf, cs)
@@ -189,12 +226,6 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         flat = [x for g, s, subs in secs
                 for x in ([(sid, name, []) for sid, name, _ in subs] if len(subs) > 1
                           else [(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"], [])])]
-        if len(secs) >= 3:
-            toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"],
-                             [(sid, name) for sid, name, _ in subs] if len(subs) > 1 else [])
-                            for g, s, subs in secs])
-        else:
-            toc = fold_toc(flat) if len(flat) >= 3 else ""
         # このメーカーのシリーズが入っているメーカー横断の比較ページ（config の cross_pages。作られたものだけ）
         mine = {c["id"] for c in cs}
         crs = [x for x in conf.get("cross_pages", []) if not x.get("_off") and mine & set(x["catalogs"])]
@@ -204,12 +235,24 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         gds = _guides(cs)
         guides = ('<h2 id="guides">選び方ガイド</h2><ul class="sibs">'
                   + "".join(f'<li><a href="{pre}guide/{e(g)}/index.html">{e(t)}</a></li>' for g, t in gds) + '</ul>') if gds else ""
+        # 同じ種類（まとまり）のシリーズがあるほかのメーカーのページ（一覧と同じ並べ方。重なる種類を 2 つまで添える）
+        pr = peers.get(mk, [])
+        peer = ('<h2 id="peers">同じ種類の商品があるメーカー</h2><ul class="mxs sibs peers">'
+                + "".join(f'<li><a href="../{SLUG[b]}/index.html">{e(b)}<span style="white-space:normal">'
+                          f'{e("、".join(ks[:2]) + ("など" if len(ks) > 2 else ""))}</span></a></li>' for b, ks in pr)
+                + '</ul>') if pr else ""
+        if len(secs) >= 3:
+            toc = fold_toc([(f'{g["id"]}-{s["id"]}' if s else g["id"], (s or g)["name"],
+                             [(sid, name) for sid, name, _ in subs] if len(subs) > 1 else [])
+                            for g, s, subs in secs])
+        else:
+            toc = fold_toc(flat) if len(flat) >= 3 else ""
         # スマホの最初の画面に値段が入るよう、見出しのすぐ下に出品の多いシリーズ TOP_N のきょうの最安（下と同じカード。価格を取った日時つき）。
         # 単位（1杯・1枚・1g など）がシリーズごとに違い、値段どうしは比べられないので「安い順」ではなく出品の多い順に選ぶ
         top = sorted(cs, key=lambda c: (-sum(s["n"] for s in caps_by_id[c["id"]]), c["id"]))[:TOP_N] if n > TOP_N else []
         tops = (f'<p class="runh"><b>出品の多い{len(top)}シリーズのきょうの最安</b><span class="muted small">単位はシリーズごとに違います</span></p>'
                 '<div class="clist">' + "".join(_catalog_card(c, caps_by_id[c["id"]], pre) for c in top) + '</div>') if top else ""
-        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{tops}<p>{e(lead)}</p>{toc}{parts}{cross}{guides}'
+        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{tops}<p>{e(lead)}</p>{toc}{parts}{cross}{guides}{peer}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
         # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
