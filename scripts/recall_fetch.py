@@ -250,6 +250,9 @@ def parse_target(text: str) -> dict:
         v = re.sub(r"https?://\S+|[\w.-]+\.(?:com|jp|net)\S*", " ", v)
         # 英大文字の記号と数字のあいだの空白（「TS 440」）は 1 つの型番。分けると数字だけ（440）が型番になり誤一致のもと
         v = re.sub(r"(?<![A-Za-z0-9\-])([A-Z]{1,4}) (\d{2,6})(?![A-Za-z0-9\-.])", r"\1\2", v)
+        # ロット番号（「ロットNo.170621」）は型番ではない。「JAN4901810476916」の JAN は型番の一部ではない（JAN は jan に入る）
+        v = re.sub(r"ロット\s*(?:No\.?|番号)?\s*[:：]?\s*[A-Za-z0-9\-]+", " ", v, flags=re.I)
+        v = re.sub(r"JAN\s*[:：]?\s*(?=\d)", " ", v, flags=re.I)
         for c in CODE.findall(v):
             for c in _balanced(c):
                 c = c.strip("-./")
