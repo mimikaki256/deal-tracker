@@ -3,6 +3,7 @@ import hashlib
 import html
 import json
 import math
+import os
 import re
 import shutil
 import statistics
@@ -177,7 +178,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 </head><body>
 <header><div class="wrap">
 <a class="logo" href="{r}index.html">{design.LOGO}{e(site.get('name', site['title']))}</a>
-<a class="mbtn" href="{r}menu/index.html" data-src="{r}assets/menu.json?v={re.sub(r"[^0-9]", "", updated)}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>種類からさがす</a>
+<a class="mbtn" href="{r}menu/index.html" data-src="{r}assets/menu.json?v={MENU_V}"><svg viewBox="0 0 18 18" aria-hidden="true"><path d="M2 4h14M2 9h14M2 14h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>種類からさがす</a>
 <form class="hs" action="{r}search/index.html" method="get" role="search"><input name="q" type="search" placeholder="商品名・味・型番で探す" aria-label="サイト内検索"><button type="submit">検索</button></form>
 </div></header>
 <div class="pr wrap">PR：当サイトはアフィリエイト広告（バリューコマース{"・Amazonアソシエイト" if site.get("amazon_tag") else ""}{"・もしもアフィリエイト" if site.get("moshimo_rakuten_id") else ""}等）を利用しています。</div>
@@ -264,6 +265,10 @@ def thumb(item, depth, size=72, main=False):
 
 # ---------------------------------------------------------------- build
 def build(con, conf, today: str, updated: str) -> int:
+    from . import models
+    _LATE.clear()
+    _LATE.update({MENU_V: None, models.DATA_V: None})
+    _PENDING.clear()
     if SITE_DIR.exists():
         shutil.rmtree(SITE_DIR)
     (SITE_DIR / "assets").mkdir(parents=True)
@@ -851,9 +856,11 @@ def build(con, conf, today: str, updated: str) -> int:
               + ([("本体の型番から消耗品を探す", "taiou/")] if taiou else []) + ([("用途別の最安値", "use/")] if uses else [])
               + ([("週次まとめ", "weekly/")] if weekly else []) + ([("リコール情報", "recall/")] if _SITE.get("recall_on") else [])
               + [(g["name"], f'{g["id"]}/') for g in glist])
-    _write("assets/menu.json", json.dumps(
+    menu_json = json.dumps(
         {"genres": [{**m, "icon": design.icon(m["id"]), **({"note": design.SAKE_NOTE} if m["id"] == "sake" else {})} for m in menu], "links": mlinks},
-        ensure_ascii=False, separators=(",", ":")))
+        ensure_ascii=False, separators=(",", ":"))
+    set_late(MENU_V, menu_json)
+    _write("assets/menu.json", menu_json)
     write("menu/index.html", page(conf, f'種類から最安値をさがす｜{"・".join(m["name"] for m in menu)}の一覧', "<h1>種類からさがす</h1><p>さがしている物の種類を選ぶと、単位あたりの値段の比較へ移ります。</p>"
                                   + "".join(f'<h2 id="{m["id"]}">{design.badge(m["id"])}{e(m["name"])}</h2>{design.tiles(m, "../")}' for m in menu)
                                   + '<h2>ほかの入口</h2><ul class="mxs">' + "".join(f'<li><a href="../{u}">{e(n)}</a></li>' for n, u in mlinks) + '</ul>', 1,
@@ -1073,6 +1080,7 @@ def build(con, conf, today: str, updated: str) -> int:
         mod.update({u: today for u in ["", "ranking/", "deals/"] + [f"{g['id']}/" for g in glist] + sec_urls + [f"{c['id']}/" for c in conf["categories"]]})
         sm = "".join(f"<url><loc>{e(base)}/{u}</loc>{f'<lastmod>{mod[u]}</lastmod>' if u in mod else ''}</url>" for u in urls)
         _write("sitemap.xml", f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
+    _patch_late()
     return count
 
 
@@ -2810,6 +2818,36 @@ def _head_meta(rel: str, text: str) -> str:
     return text[:md.end()] + meta + text[md.end():]
 
 
+# 読み込むデータ（menu.json・models.json）の URL の版（?v=）は、データの中身の短いハッシュ。生成時刻にすると、中身が同じでも毎回全ページが変わる。
+# 中身はそのデータを書くまで決まらないので、それより前のページには同じ長さの仮の文字を書いておき、生成の最後（_patch_late）に差し替える
+MENU_V = "zzMENUVzzz"  # 「種類からさがす」の menu.json
+_LATE: dict = {}  # 仮の文字 → 中身のハッシュ（まだ決まっていなければ None）。build() が入れる
+_PENDING: list = []  # 仮の文字のまま書いたファイル：(パス, [(バイト位置, 仮の文字)])
+
+
+def content_ver(text: str) -> str:
+    """データの中身から作る版（仮の文字と同じ 10 文字）"""
+    return hashlib.sha1(text.encode("utf-8")).hexdigest()[:len(MENU_V)]
+
+
+def set_late(token: str, text: str) -> None:
+    """仮の文字 token の版を、データの中身 text から決める（これより後に書くページは、書くときに差し替える）"""
+    _LATE[token] = content_ver(text)
+
+
+def _patch_late() -> None:
+    """仮の文字のまま書いたファイルの、その場所だけを版に書き換える（データが書かれなかった仮の文字は、空の中身の版にする）"""
+    for t in {t for _, offs in _PENDING for _, t in offs if not _LATE.get(t)}:
+        print(f"注意: {t} のデータが書かれていないので、版を仮の値にします")
+        _LATE[t] = content_ver("")
+    for p, offs in _PENDING:
+        with open(p, "r+b") as f:
+            for o, t in offs:
+                f.seek(o)
+                f.write(_LATE[t].encode("ascii"))
+    _PENDING.clear()
+
+
 def _write(rel: str, text: str) -> None:
     p = SITE_DIR / rel
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -2817,7 +2855,17 @@ def _write(rel: str, text: str) -> None:
         # 内部リンクの「index.html」を省いて、URLをきれいにする（ssd/index.html → ssd/）
         text = re.sub(r'href="((?:\.\./)*(?:[\w-]+/)*)index\.html"', lambda m: f'href="{m.group(1) or "./"}"', text)
         text = _head_meta(rel, text)
-    p.write_text(text, encoding="utf-8")
+    late = [t for t in _LATE if t in text]
+    for t in late:
+        if _LATE[t]:
+            text = text.replace(t, _LATE[t])
+    if not any(not _LATE[t] for t in late):
+        p.write_text(text, encoding="utf-8")
+        return
+    data = text.encode("utf-8").replace(b"\n", os.linesep.encode())  # write_text と同じ改行（Windows では CRLF）
+    offs = [(m.start(), m.group().decode()) for m in re.finditer("|".join(re.escape(t) for t in late if not _LATE[t]).encode(), data)]
+    p.write_bytes(data)
+    _PENDING.append((p, offs))
 
 
 CSS = """

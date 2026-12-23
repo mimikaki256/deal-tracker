@@ -12,6 +12,7 @@ import re
 import unicodedata
 
 e = html.escape
+DATA_V = "zzMODELVzz"  # models.json の版の仮の文字（site._write・site._patch_late が中身のハッシュに差し替える）
 GROUP = "kaden"  # 入力欄を上部に出し、型番ごとのページを作る大分類（config の groups の id）
 
 # 見つからない型番のときに案内する、メーカー公式の消耗品のページ（2026-12-15 にページを開いて確認したものだけ）
@@ -120,7 +121,10 @@ def write_data(conf, ents: list[dict], write) -> None:
         out.append({**page, "b": m["body"], "k": m["key"], "s": "、".join(dict.fromkeys(r["series"] for r in m["rows"])),
                     "a": "、".join(dict.fromkeys(r["status"] for r in m["rows"] if r["status"])),
                     "u": f'{x["cat"]["dir"]}/{x["cat"]["compat"]["dir"]}/#{body_anchor(x["body"])}', "i": [item(*p) for p in pairs(m)]})
-    write("taiou/models.json", json.dumps(out, ensure_ascii=False, separators=(",", ":")))
+    data = json.dumps(out, ensure_ascii=False, separators=(",", ":"))
+    from .site import set_late
+    set_late(DATA_V, data)  # 入力欄の data-v（models.json?v=）は、この中身のハッシュ
+    write("taiou/models.json", data)
     write("assets/models.js", FINDER_JS)
 
 
@@ -378,11 +382,11 @@ def finder_html(r: str, updated: str, example: str, heading: str = "", table: bo
     何を入れて何が出る欄なのかが一目でわかるように、見出し・入力欄の名前・ボタンの文字で書く（小さい注記だけに頼らない）。
     what は見出しの下に出す、探せる消耗品の例（kinds_text）。level は見出しの段（h2／h3）
     example は入力例の型番（そのページに合う本物の型番）。table=True は /taiou/ の表（#tb）も同じ語で絞り込む
+    updated は今は使わない（models.json の版は中身のハッシュ。DATA_V）。呼び出し側に合わせて残している
     """
     ver = hashlib.sha1(FINDER_JS.encode()).hexdigest()[:8]
-    stamp = re.sub(r"[^0-9]", "", updated)[:12]
     links = "".join(f'<li><a href="{e(u)}" target="_blank" rel="noopener">{e(n)}</a></li>' for n, u in OFFICIAL)
-    return (f'<section class="mfind" id="mfind" data-r="{r}" data-v="{stamp}"{" data-table" if table else ""}>'
+    return (f'<section class="mfind" id="mfind" data-r="{r}" data-v="{DATA_V}"{" data-table" if table else ""}>'
             + (f'<h{level} class="mhead"><span aria-hidden="true">🔍</span> {e(heading)}</h{level}>' if heading else "")
             + (f'<p class="mwhat">{e(what)}</p>' if what else "")
             + f'<form class="sbox" role="search" hidden><label for="mfq">本体の型番を入力</label><input id="mfq" type="search" placeholder="例：{e(example)}" autocomplete="off" maxlength="60">'
