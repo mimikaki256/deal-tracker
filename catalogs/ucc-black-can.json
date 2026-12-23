@@ -1,0 +1,209 @@
+{
+  "id": "ucc-black-can",
+  "enabled": true,
+  "group": "daily",
+  "section": "food",
+  "dir": "ucc-black-can",
+  "about_label": "缶コーヒーのケース（UCC BLACK無糖 185g・275g・375g）",
+  "about_unit_note": "UCC BLACK無糖の缶は100gあたり",
+  "nav_label": "UCC BLACK無糖 缶",
+  "hub_name": "UCC BLACK無糖 缶コーヒー",
+  "card_title": "缶コーヒー（UCC BLACK無糖 185g・275g・375g）",
+  "unit": "kg",
+  "price_unit": "100g",
+  "price_per": 0.1,
+  "count_word": "本",
+  "pack_word": "セット",
+  "require_all": [
+    "UCC"
+  ],
+  "qty_regex": "(\\d{1,3})(?:本|缶)",
+  "pack_regex": [
+    "[×X✕*](\\d{1,2})(?:ケース|箱|セット|CS)",
+    "(\\d{1,2})(?:ケース|箱|CS)(?:セット)?(?!入|以上)",
+    "(\\d{1,2})セット",
+    "本入り?[×X✕*](\\d{1,2})(?=まとめ|[)）])"
+  ],
+  "loose_single": true,
+  "max_packs": 6,
+  "unit_price_range": [
+    250,
+    2000
+  ],
+  "amazon_keyword": "{name}",
+  "amazon_item_name": "{name}",
+  "amazon_hub_keyword": "UCC BLACK無糖 缶 ケース",
+  "amazon_hub_label": "AmazonでUCC BLACK無糖の缶を見る",
+  "text": {
+    "item_h1": "{name} の最安値（100gあたり）",
+    "item_intro": "UCC上島珈琲の缶コーヒー「{name}」を、<b>100gあたりの価格</b>で比べています。1{pack}の中身：<b>{packs}</b>。",
+    "item_title": "{name} 最安値・100gあたりの価格",
+    "item_desc": "UCC「{name}」の最安値を100gあたりで比較。1{pack}なら今日は{per}円/100gから。何本・何ケースで買うと安いか、送料無料の最安もわかります。",
+    "item_notes": [
+      "※ ケースが重く、送料で総額が大きく変わります。送料は販売ページでご確認ください。当サイトは、商品を実際に購入・使用していません。"
+    ],
+    "hub_h1": "UCC BLACK無糖 缶コーヒーの最安値比較（100gあたり）",
+    "hub_intro": "UCC上島珈琲の無糖ブラック缶「BLACK無糖」の185g缶・黒の余韻 275g/375g リキャップ缶を、商品ごとに<b>100gあたりの価格</b>で比べています。30本・24本・2ケースなど、出品ごとに違う本数を合計の内容量で割って並べています。キリンの缶は<a href=\"/fire-can/\">ファイア 缶コーヒーの比較</a>、ペットボトルは<a href=\"/black-coffee/\">ブラックコーヒーの比較</a>へ。",
+    "hub_points": [
+      "1ケースの本数は大きさで違い、185g缶は<b>30本</b>、275g・375gのリキャップ缶は<b>24本</b>の出品が多いです。ケースの値段ではなく、内容量の合計（185g×30本＝5.55kg、275g×24本＝6.6kg、375g×24本＝9kg）で割って比べています。",
+      "ケースが重いため、<b>送料で総額が大きく変わります</b>。「送料無料」の印と、販売ページの送料を確かめてください。",
+      "このページの「100gあたり」は、内容量の合計で割った価格です。送料・ポイントは含みません。"
+    ],
+    "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。1本の JAN コードと内容量は、UCC上島珈琲の商品情報ページで確認しています。合計の本数は商品名の表記から読み取っています。当サイトは、商品を実際に購入・使用していません。",
+    "hub_title": "UCC BLACK無糖 缶コーヒー最安値比較（185g・275g・375g）",
+    "hub_desc": "UCC BLACK無糖 185g缶と黒の余韻 275g・375gリキャップ缶の最安値を100gあたりで比較。1ケース・まとめ買いのどれが安いか、送料無料の最安がわかります。"
+  },
+  "groups": [
+    {
+      "id": "ucc-black-can",
+      "label": "UCC BLACK無糖 缶（本数は出品ごと）",
+      "pack_word": "セット",
+      "note": "※ 1本の JAN コードと内容量は、UCC上島珈琲の商品情報ページで確認しています。合計の本数は商品名の表記から読み取っています。",
+      "require_any": [
+        "BLACK",
+        "ブラック"
+      ]
+    }
+  ],
+  "exclude": [
+    "訳あり",
+    "ふるさと納税",
+    "中古",
+    "選べる",
+    "よりどり",
+    "選り取り",
+    "詰め合わせ",
+    "詰合せ",
+    "アソート",
+    "ギフト",
+    "お歳暮",
+    "お年賀",
+    "ペットボトル",
+    "PET",
+    "詰合",
+    "飲み比べ",
+    "ジョージア",
+    "BOSS",
+    "ボス",
+    "ワンダ",
+    "紙パック",
+    "200ml",
+    "微糖",
+    "ミルク",
+    "カフェインレス",
+    "職人の珈琲",
+    "ファイア",
+    "FIRE",
+    "ダイドー",
+    "B'z"
+  ],
+  "name_strip": [
+    "(?:のし[・･/]?)?ギフト(?:包装)?(?:対応)?不可",
+    "のし各種対応不可(?:商品です)?",
+    "\\d{1,2}箱まで\\d{1,2}箱分の送料で同梱可",
+    "\\d{1,2}(?:ケース|箱)まで同梱可(?:能)?",
+    "1本\\d{2,3}円(?:[（(]税[別込抜]き?[)）])?"
+  ],
+  "flavor_words": [],
+  "items": [
+    {
+      "id": "ucc-black-185g",
+      "name": "UCC BLACK無糖 缶 185g",
+      "amazon_name": "UCC BLACK無糖 缶 185g",
+      "group": "ucc-black-can",
+      "unit_price_range": [
+        250,
+        2000
+      ],
+      "note": "（185g・本数は出品ごと）",
+      "must": [
+        "185"
+      ],
+      "not": [
+        "275",
+        "375",
+        "500ML",
+        "200ML",
+        "900ML"
+      ],
+      "skus": [
+        {
+          "jan": "4901201208096",
+          "count": 1,
+          "units": 0.185,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            30
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ucc-black-275g",
+      "name": "UCC BLACK無糖 黒の余韻 リキャップ缶 275g",
+      "amazon_name": "UCC BLACK無糖 黒の余韻 リキャップ缶 275g",
+      "group": "ucc-black-can",
+      "unit_price_range": [
+        250,
+        2000
+      ],
+      "note": "（275g・本数は出品ごと）",
+      "must": [
+        "275"
+      ],
+      "not": [
+        "185",
+        "375",
+        "500ML",
+        "200ML",
+        "900ML"
+      ],
+      "skus": [
+        {
+          "jan": "4901201160394",
+          "count": 1,
+          "units": 0.275,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ucc-black-375g",
+      "name": "UCC BLACK無糖 黒の余韻 リキャップ缶 375g",
+      "amazon_name": "UCC BLACK無糖 黒の余韻 リキャップ缶 375g",
+      "group": "ucc-black-can",
+      "unit_price_range": [
+        250,
+        2000
+      ],
+      "note": "（375g・本数は出品ごと）",
+      "must": [
+        "375"
+      ],
+      "not": [
+        "185",
+        "275",
+        "500ML",
+        "200ML",
+        "900ML"
+      ],
+      "skus": [
+        {
+          "jan": "4901201160431",
+          "count": 1,
+          "units": 0.375,
+          "official": true,
+          "loose": true,
+          "case_sizes": [
+            24
+          ]
+        }
+      ]
+    }
+  ]
+}
