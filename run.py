@@ -62,6 +62,7 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
         import time
         from dealtracker import capsules, yahoo
         yahoo.STATS["before_catalogs"] = yahoo.STATS["limited"]  # ガジェットの取得で出た 429 では、カタログの間隔を広げない
+        capsules.pace_reset()
         cats = capsules.load_catalogs(conf)
         fc = conf.get("catalog_fetch", {})
         only = capsules.plan(con, cats, ts, fc.get("max_per_run", 200), fc.get("min_interval_hours", 0))
@@ -76,8 +77,23 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
                 print(f"[catalog:{cg['id']}] 取得: {n}出品")
             except Exception as ex:  # カタログの失敗で、既存カテゴリや他のカタログの更新を止めない
                 print(f"[catalog:{cg['id']}] エラー: {ex}")
+        # 429 のやり直しでも取れなかった JAN を、時間が残っていればその回の最後に 1 回だけ取り直す（残らなければ次の回の plan が先に拾う）
+        failed = set(capsules.FETCH_STATS["limited_jans"])
+        again = 0
+        if failed and time.monotonic() < deadline:
+            print(f"[catalog] 429 で取れなかった {len(failed)} JAN を取り直す")
+            for cg in [c for c in cats if any(k[0] == c["id"] for k in failed)]:
+                try:
+                    capsules.fetch(con, ts, today, catalogs=[cg], only=failed, deadline=deadline)
+                except Exception as ex:
+                    print(f"[catalog:{cg['id']}] エラー: {ex}")
+            again = sum(1 for c, j in failed if con.execute("SELECT 1 FROM cap_fetch WHERE catalog=? AND jan=? AND last_ok=?",
+                                                            (c, j, ts)).fetchone())
         done = con.execute("SELECT COUNT(*) FROM cap_fetch WHERE last_ok=?", (ts,)).fetchone()[0]
         print(f"[catalog] Yahoo への問い合わせ: {yahoo.stats_text()}")
+        fs = capsules.FETCH_STATS
+        print(f"[catalog] まとめ売りの 2 回目: {fs['sets']} 回・省いた {fs['sets_skipped']} 回、"
+              f"429 で取れなかった JAN: {len(failed)}（最後に取り直して取れた {again}）、間隔を戻した回数: {fs['slow_off']}")
         print(f"[catalog] 取得できた数: {done}/{len(only)} JAN、取得後の遅れ: {capsules.freshness(con, cats, ts)}")
     return {i["item_code"] for i in observed}
 

@@ -145,6 +145,13 @@ def _schema(con) -> None:
         con.executescript(COMPACT_SCHEMA)
     if "sets" not in {r[1] for r in con.execute("PRAGMA table_info(cap_fetch)")}:  # まとめ売りの探し直しまで済んだか
         con.execute("ALTER TABLE cap_fetch ADD COLUMN sets INTEGER NOT NULL DEFAULT 0")
+    # sets_at＝まとめ売りの 2 回目の問い合わせを最後にした時刻、sets_new＝そのとき 2 回目だけで見つかって判定に通った出品の数
+    # （0 なら、2 回目を省いても採用の結果は同じ。_skip_sets を参照）
+    cols = {r[1] for r in con.execute("PRAGMA table_info(cap_fetch)")}
+    if "sets_at" not in cols:
+        con.execute("ALTER TABLE cap_fetch ADD COLUMN sets_at TEXT")
+    if "sets_new" not in cols:
+        con.execute("ALTER TABLE cap_fetch ADD COLUMN sets_new INTEGER")
     con.commit()
 
 
@@ -658,7 +665,51 @@ def _sane(offers: list[dict], per_box_cups: int) -> list[dict]:
 
 QUIET_DAYS = 3     # この日数分の記録で最安の単価が同じなら「値動きなし」
 URGENT_HOURS = 36  # これより古いものは値動きに関係なく先に取る（_current は 2 日以上前の出品を出さないため）
-SLOW_INTERVAL = 4.5  # カタログの取得中に 429 が出たあとの問い合わせの間隔（秒）。その回の残りはこの間隔にする
+SLOW_INTERVAL = 4.5  # カタログの取得中に 429 が出たあとの問い合わせの間隔（秒）
+# 429 のあと、続けて SLOW_RECOVER 回 429 が出なければ元の間隔に戻す。戻したあとにまた 429 が出たら、戻すまでの回数を倍にする（続けて出る回は広げたまま）。
+# 以前はその回の残りをずっと 4.5 秒にしていて、429 が 1 回だけの回（2026-12-22 21:05 など）でも、残り 20 分の取得数が半分近くに
+# 減っていた（391 回・462 JAN 中 270）。Yahoo の 429 は AppID の合計回数の制限で、手元の作業と重なったときなど、1 回だけで止むことが多い
+SLOW_RECOVER = 60
+# まとめ売りの 2 回目の問い合わせで、2 回目だけで見つかって判定に通る出品が無かった JAN は、この時間のあいだ 2 回目を省く。
+# 省いても採用の結果（_sane に渡す出品）は 1 回目だけのときと同じ。時間が過ぎたら、新しいまとめ売りが出ていないかを確かめ直す
+SETS_RECHECK_HOURS = 24
+# この実行での取得の集計（Actions のログで効果を見る。run.py が出す）
+FETCH_STATS = {"sets": 0, "sets_skipped": 0, "limited_jans": [], "slow_off": 0}
+_PACE: dict = {"limited": None, "slow": False, "streak": 0, "need": SLOW_RECOVER, "slows": 0}
+
+
+def pace_reset() -> None:
+    """取得の集計と、429 のあとの間隔の状態を初めに戻す（run.py が、カタログの取得の前に呼ぶ）"""
+    from . import yahoo
+    FETCH_STATS.update(sets=0, sets_skipped=0, limited_jans=[], slow_off=0)
+    _PACE.update(limited=yahoo.STATS["before_catalogs"], slow=False, streak=0, need=SLOW_RECOVER, slows=0)
+
+
+def _gap(interval: float) -> float:
+    """次の問い合わせまでの間隔。カタログの取得中に 429 が出たら SLOW_INTERVAL にし、続けて need 回出なければ戻す"""
+    from . import yahoo
+    lim = yahoo.STATS["limited"]
+    if _PACE["limited"] is None:
+        _PACE["limited"] = yahoo.STATS["before_catalogs"]
+    if lim > _PACE["limited"]:
+        if _PACE["slow"]:  # 広げている間の 429（やり直しの 429 も）は、数え直すだけ
+            _PACE.update(limited=lim, streak=0)
+        else:  # 元の間隔に戻したあとにまた出たら、戻すまでの回数を倍に
+            _PACE.update(limited=lim, slow=True, streak=0, slows=_PACE["slows"] + 1,
+                         need=SLOW_RECOVER * 2 ** min(_PACE["slows"], 4))
+    elif _PACE["slow"]:
+        _PACE["streak"] += 1
+        if _PACE["streak"] >= _PACE["need"]:
+            _PACE["slow"] = False
+            FETCH_STATS["slow_off"] += 1
+    return max(interval, SLOW_INTERVAL) if _PACE["slow"] else interval
+
+
+def _skip_sets(r, ts: str) -> bool:
+    """前回のまとめ売りの 2 回目で、2 回目だけの出品が判定に 1 件も通らず、それから SETS_RECHECK_HOURS 経っていないか"""
+    if r is None or r["sets_new"] != 0 or not r["sets_at"]:
+        return False
+    return datetime.fromisoformat(ts) - datetime.fromisoformat(r["sets_at"]) < timedelta(hours=SETS_RECHECK_HOURS)
 
 
 def _quiet(con, today: str) -> set:
@@ -710,12 +761,13 @@ def plan(con, catalogs: list[dict], ts: str, max_per_run: int = 200, min_interva
                 cand.append((rank, (r["last_try"] or "") if r else "", key))
     cand.sort(key=lambda c: (c[0], c[1]))
     # max_per_run は問い合わせの回数の上限。まとめ売りを探し直すカタログ（sets_query）は 1 JAN で 2 回と数える。
-    # ただし前回の結果が 50 件に届かなかった JAN は、探し直しが起きない（fetch を参照）ので 1 回
+    # ただし前回の結果が 50 件に届かなかった JAN と、2 回目を省く JAN（_skip_sets）は、探し直しが起きない（fetch を参照）ので 1 回
     cost = {cat["id"]: 2 if cat.get("sets_query") else 1 for cat in catalogs}
     out, used = set(), 0
     for _, _, key in cand:
-        hits = rec[key]["hits"] if key in rec else None
-        used += 1 if hits is not None and hits < 50 else cost[key[0]]
+        r = rec.get(key)
+        hits = r["hits"] if r else None
+        used += 1 if (hits is not None and hits < 50) or _skip_sets(r, ts) else cost[key[0]]
         if used > max_per_run:
             break
         out.add(key)
@@ -828,13 +880,19 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     params["affiliate_id"] = env("YAHOO_VC_AFFILIATE_ID")
                 # 安い順に 50 件。カタログに "sets_query": true があり、1 回目が 50 件ちょうどでまとめ売りが 1 種類以下なら、
                 # 1 箱の最安の SETS_FROM 倍以上の値段でもう 1 回取る（出品の多い商品は「5本セット」などが先頭の 50 件に入らないため）
-                hits, sets_done = None, 1 if cat.get("sets_query") else 0
+                # 前回の 2 回目で、2 回目だけの出品が判定に 1 件も通らなかった JAN は、SETS_RECHECK_HOURS のあいだ 2 回目を省く（_skip_sets）
+                hits, sets_done, first_n, sets_ran = None, 1 if cat.get("sets_query") else 0, 0, False
                 for query in ("first", "sets"):
                     if query == "sets":
                         low = _sets_from(cat, fl, sku, hits, today)
                         if not low:
                             break
+                        if _skip_sets(con.execute("SELECT sets_new, sets_at FROM cap_fetch WHERE catalog=? AND jan=?",
+                                                  (cat["id"], sku["jan"])).fetchone(), ts):
+                            FETCH_STATS["sets_skipped"] += 1
+                            break
                         params = {**params, "price_from": low}
+                        first_n = len(hits)
                     part = None
                     started = time.monotonic()
                     try:
@@ -843,12 +901,16 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                         part = yahoo._request(params).get("hits", [])
                     except yahoo.YahooError as ex:
                         log(f"  [{cat['id']}:{fl['id']}] {sku['jan']}: エラー {ex}")
+                        if str(ex).startswith("HTTP 429") and query == "first":  # run.py が、時間が残っていればその回の最後に取り直す
+                            FETCH_STATS["limited_jans"].append((cat["id"], sku["jan"]))
                     # 間隔は問い合わせの開始から開始まで（応答待ちの時間を足さない）。応答が遅くても 0.5 秒は空ける
-                    # カタログの取得中に 429 が出た回は、残りの間隔を広げる（同じ間隔で続けると 7〜17 商品ごとに 429 が出て、65 秒ずつ待つことになる）
-                    gap = max(interval, SLOW_INTERVAL) if yahoo.STATS["limited"] > yahoo.STATS["before_catalogs"] else interval
-                    time.sleep(max(gap - (time.monotonic() - started), 0.5))
+                    # カタログの取得中に 429 が出たら、しばらく間隔を広げる（同じ間隔で続けると 7〜17 商品ごとに 429 が出て、65 秒ずつ待つことになる。_gap）
+                    time.sleep(max(_gap(interval) - (time.monotonic() - started), 0.5))
                     if part is not None:
                         hits = (hits or []) + part
+                        if query == "sets":
+                            sets_ran = True
+                            FETCH_STATS["sets"] += 1
                     elif query == "sets":
                         sets_done = 0
                     if hits is None or len(hits) < 50 or not cat.get("sets_query"):
@@ -863,7 +925,7 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                     continue
                 if raw_out is not None:
                     raw_out.setdefault(cat["id"], {})[sku["jan"]] = hits
-                found, missed = {}, []
+                found, missed, first_codes = {}, [], set()
                 for i, raw in enumerate(hits):
                     why: list = []
                     o = match_offer(cat, fl, sku, raw, today, why)
@@ -873,6 +935,11 @@ def fetch(con, ts: str, today: str, log=print, catalogs: list[dict] | None = Non
                         continue
                     if o and o["offer_code"] != "yahoo::":
                         found[o["offer_code"]] = o
+                        if i < first_n:
+                            first_codes.add(o["offer_code"])
+                if sets_ran:  # 2 回目だけで見つかって判定に通った出品の数（0 なら、次の SETS_RECHECK_HOURS は 2 回目を省く）
+                    con.execute("UPDATE cap_fetch SET sets_at=?, sets_new=? WHERE catalog=? AND jan=?",
+                                (ts, len(set(found) - first_codes), cat["id"], sku["jan"]))
                 _save_misses(con, cat["id"], sku["jan"], ts, missed, log)
                 offers = _sane(list(found.values()), sku["units"])
                 for o in offers:
