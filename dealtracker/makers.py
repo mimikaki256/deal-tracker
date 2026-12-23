@@ -83,13 +83,17 @@ def _sections(conf, cs: list) -> list:
 
 
 def _fit(names: list, room: int) -> str:
-    """名前を「・」でつなぎ、room 字に収まるところまで（収まらない分は「など」）"""
-    out = []
+    """名前を「・」でつなぎ、room 字に収まるものだけ（収まらない名前は飛ばして次を試し、飛ばしたら「など」）。
+    長い名前（「充実野菜・理想のトマト」など）が 2 番目にあっても、後ろの短い名前で title が短くなりすぎないように"""
+    out, cut = [], False
     for n in names:
+        if any(n in x or x in n for x in out):   # 「ガム」と「ガム・ソフトピック」のように重なる名前は並べない
+            continue
         if len("・".join(out + [n])) + 2 > room:
-            return "・".join(out) + "など" if out else ""
+            cut = True
+            continue
         out.append(n)
-    return "・".join(out)
+    return ("・".join(out) + ("など" if cut else "")) if out else ""
 
 
 def _guides(cs: list) -> list:
