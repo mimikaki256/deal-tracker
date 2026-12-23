@@ -1263,7 +1263,7 @@ def _pack_label(cat: dict, fl: dict, sku: dict) -> str:
     if sku.get("loose"):  # 1本ごとの JAN（本数は出品ごと）
         return f"1{cat['count_word']}{_qty(sku['units'], cat['unit'])}、本数は出品ごと" + sku.get("note", "")
     if sku["count"] == sku["units"] and cat["count_word"] == cat["unit"]:  # 1本＝1本分など
-        return f"{sku['count']}{cat['count_word']}{'' if cat['unit'] == '台' else '入り'}" + sku.get("note", "") + fl.get("note", "")
+        return f"{_qty(sku['count'], cat['count_word'])}{'' if cat['unit'] == '台' else '入り'}" + sku.get("note", "") + fl.get("note", "")
     note = sku.get("note", "") + fl.get("note", "")
     # 2本パックの品（注記に「（1000mL×2本＝2L）」と中身が書いてある）は、「2個入り＝2.0L分（…）」と重ねず注記の中身だけにする
     if sku["count"] > 1 and (m := re.fullmatch(r"（([^（）]*[×X]%d本＝[^（）]*)）" % sku["count"], note)):
@@ -1336,7 +1336,7 @@ def _amazon_cta(conf, cat: dict, fl: dict, e, explain: bool = True) -> str:
     cw = cat["count_word"]
     sizes = sorted({s["count"] for s in fl["skus"]})
     size_links = " ".join(
-        f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{c}{cw}入り</a>' for c in sizes)
+        f'<a href="{e(_amazon_url(conf, f"{base} {c}{cw}"))}" target="_blank" rel="sponsored noopener">{_qty(c, cw)}入り</a>' for c in sizes)
     return (f'<div class="amzcta"><a class="amzbtn" href="{e(_amazon_url(conf, base))}" target="_blank" rel="sponsored noopener">'
             f'Amazonの価格と比べる（{e(cat.get("amazon_item_name", "{name}").format(name=nm))}） ›</a>'
             + _rakuten(conf, base, "rktbtn")
@@ -1691,7 +1691,7 @@ def _size_lines(cat: dict, fl: dict, offers: list[dict], box: dict, pk: str) -> 
     for units, count in sorted(sizes.items()):
         o = next((o for o in offers if o["boxes"] == 1 and abs(float(o["cups"]) - units) < 1e-6), None)
         if o and o is not box:
-            out.append((f'{count}{cat["count_word"]}入りを1{pk}で買うなら', o))
+            out.append((f'{_qty(count, cat["count_word"])}入りを1{pk}で買うなら', o))
     return out
 
 
@@ -1931,7 +1931,10 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                 return f"{u}数は出品ごと"
             if all(s.get("loose") for s in fl["skus"]):
                 return f"1{cw}{_qty(fl['skus'][0]['units'], u)}・本数は出品ごと"
-            return "・".join(dict.fromkeys(str(s["count"]) for s in fl["skus"])) + f"{cw}{'' if cat['unit'] == '台' else '入り'}" + fl.get("note", "")
+            counts = list(dict.fromkeys(s["count"] for s in fl["skus"]))
+            if cw in ("kg", "L"):  # 「0.6・0.9kg入り」「1.0・2.0kg入り」でなく「600g・900g入り」「1kg・2kg入り」
+                return "・".join(_qty(c, cw) for c in counts) + "入り" + fl.get("note", "")
+            return "・".join(str(c) for c in counts) + f"{cw}{'' if cat['unit'] == '台' else '入り'}" + fl.get("note", "")
 
         def price_tds(s):
             """「1個で買う最安」と「まとめ買いの最安」の 2 列。1個だけの出品が無い商品は、左を「―」にして、まとめ売りを右に出す"""
