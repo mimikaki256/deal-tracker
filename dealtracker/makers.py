@@ -13,6 +13,7 @@ from . import capsules
 DIR = "maker"
 MIN_CATALOGS = 3
 TOP_N = 3  # 見出しのすぐ下に出す、出品の多いシリーズの数
+TITLE_MIN = 25  # これより短い title には「を単位あたりで比較」を足す（site_check の TITLE_MIN と同じ）
 TITLE_LEN = 32  # メーカーのページの title の字数の目安（末尾の「 | プライスログ」を足して 40 字前後）
 
 # メーカー名 → URL のフォルダ名（capsules.MAKERS と BRAND_MAKER の社名すべて）。表に無いメーカーはページを作らない
@@ -216,6 +217,16 @@ def _peers(conf, makers: dict) -> dict:
     return out
 
 
+def _item_list(conf, name: str, rows: list):
+    """ページに並べた順の ItemList（JSON-LD）。rows は [(ルートからのパス "kao/" など, 名前)]。URL と名前だけ（価格・評価は付けない）。2 つ未満なら付けない"""
+    base = conf["site"].get("base_url", "").rstrip("/")
+    rows = list(dict(rows).items())
+    if not base or len(rows) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": name, "numberOfItems": len(rows),
+            "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{base}/{u}", "name": n} for i, (u, n) in enumerate(rows, 1)]}
+
+
 def build(conf, catalogs: list, write, updated: str) -> list[str]:
     """メーカーごとのページと一覧ページを書き出し、サイトマップ用の URL（"maker/", "maker/kao/" ...）を返す。
     catalogs は site.build の [(カタログ, 商品ごとのまとめ)]（データがあるものだけ）"""
@@ -292,13 +303,18 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         tb = _fit(brands, TITLE_LEN - len(f"{mk}の最安値｜{n}シリーズ比較"))
         title = (f"{mk}の最安値｜{tb}{'' if tb.endswith('など') else 'の'}{n}シリーズ比較" if tb
                  else f"{mk}の商品の最安値一覧｜{n}シリーズを単位あたりで比較")
+        if len(title) < TITLE_MIN and tb:  # 社名も銘柄も短いと 20 字ほどになる（「サンスターの最安値｜ガムの6シリーズ比較」）ので、比べ方を足す
+            title = title[:-2] + "を単位あたりで比較"
         tail = "シリーズごとに、1個で買うときに単位あたりがいちばん安い商品と今日の最安値を載せています。"
         kinds = _fit(names, 26) if len(names) > 1 else ""
         mid = f"{n}シリーズを{kinds + 'の種類ごとに' if kinds else ''}比較。"
         db = _fit(brands, 120 - len(f"{mk}の{mid}{tail}"))
         desc = f"{mk}の{db}{'' if not db or db.endswith('など') else 'の'}{mid}{tail}"
+        # 構造化データ：ページに並べた順のシリーズの一覧（カードと同じリンク先・名前）
+        ld = _item_list(conf, f"{mk}の商品のシリーズ", [(f'{c["dir"]}/', c["card_title"])
+                                                    for g, s, subs in secs for *_, got in subs for c in got])
         write(f"{DIR}/{slug}/index.html", page(conf, title, body, 2, desc, updated,
-                                               [("メーカー別", f"{DIR}/"), (mk, f"{DIR}/{slug}/")]))
+                                               [("メーカー別", f"{DIR}/"), (mk, f"{DIR}/{slug}/")], ld=ld))
         rows.append((mk, slug, n, names))
     lis = "".join(f'<li><a href="{slug}/index.html">{e(mk)}<span style="white-space:normal">{n}シリーズ・{e(_fit(names, 30))}</span></a></li>'
                   for mk, slug, n, names in rows)
@@ -309,5 +325,6 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
     top = "・".join(mk for mk, *_ in rows[:5])
     write(f"{DIR}/index.html", page(conf, f"メーカー別の最安値｜{'・'.join(mk for mk, *_ in rows[:3])}など{len(rows)}社", body, 1,
                                     f"{top}など{len(rows)}社の商品を、メーカーごとにまとめたページの一覧。各ページでシリーズごとの今日の最安値を種類別に並べています。",
-                                    updated, [("メーカー別", f"{DIR}/")]))
+                                    updated, [("メーカー別", f"{DIR}/")],
+                                    ld=_item_list(conf, "メーカー別の最安値", [(f"{DIR}/{slug}/", f"{mk}の商品の最安値") for mk, slug, *_ in rows])))
     return [f"{DIR}/"] + [f"{DIR}/{slug}/" for _, slug, _, _ in rows]
