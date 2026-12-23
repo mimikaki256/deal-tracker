@@ -1,0 +1,736 @@
+{
+ "id": "zojirushi-pot",
+ "enabled": true,
+ "group": "kaden",
+ "section": "kogata",
+ "dir": "zojirushi-pot",
+ "about_label": "電動ポット・VE電気まほうびんの本体（象印）",
+ "about_unit_note": "電気ポットの本体は1台あたり",
+ "nav_label": "電気ポット（象印）",
+ "hub_name": "電気ポット（象印）",
+ "card_title": "電動ポット・VE電気まほうびんの本体（象印）",
+ "unit": "台",
+ "count_word": "台",
+ "pack_word": "台",
+ "answer": "item",
+ "require_all": [],
+ "qty_regex": "(?<!\\d)(\\d{1,2})台",
+ "pack_regex": [
+  "[×X✕*](\\d{1,2})(?:台|個|点|セット)",
+  "(?<!\\d)(\\d{1,2})(?:台|個|点)?セット"
+ ],
+ "max_packs": 1,
+ "unit_price_range": [
+  4500,
+  48000
+ ],
+ "amazon_keyword": "{name}",
+ "amazon_item_name": "{name}",
+ "amazon_hub_keyword": "象印 電気ポット",
+ "amazon_hub_label": "Amazonで象印の電気ポットを見る",
+ "exclude": [
+  "訳あり",
+  "ふるさと納税",
+  "中古",
+  "展示品",
+  "開封済",
+  "未使用品",
+  "箱不良",
+  "箱破損",
+  "箱汚れ",
+  "箱傷",
+  "破れ",
+  "箱潰れ",
+  "箱つぶれ",
+  "箱難",
+  "外装不良",
+  "外装難",
+  "パッケージ不良",
+  "アウトレット",
+  "再生品",
+  "選べる",
+  "よりどり",
+  "互換",
+  "長期保証付",
+  "延長保証付",
+  "保証セット",
+  "保証付き",
+  "とセット",
+  "セット品",
+  "レンタル",
+  "長期5年保証付",
+  "部品",
+  "2台",
+  "ふたのみ",
+  "フタのみ",
+  "中せん",
+  "中栓",
+  "パッキン",
+  "電源コード",
+  "コードのみ",
+  "ふたユニット",
+  "交換用"
+ ],
+ "name_strip": [],
+ "flavor_words": [],
+ "text": {
+  "item_h1": "象印 {name} の最安値",
+  "item_intro": "象印の「{name}」を、<b>1台の価格</b>で比べています。",
+  "item_title": "象印 {name} 最安値・価格比較",
+  "item_desc": "象印の「{name}」の最安値を比較。今日は1台{per}円から。送料無料の最安もわかります。",
+  "item_notes": [
+   "※ 型番・容量・色・消費電力などの仕様は象印の公式サイトの各型番のページで2026年12月23日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています（象印の公式ページにJANの記載はありません）。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品、部品だけの出品とわかるものは除外しています。",
+   "※ 容量・電気代の違いは<a href=\"../index.html\">型番ごとの比較表</a>にあります。ポットの洗浄用クエン酸の値段は<a href=\"../../pot-citric/index.html\">象印 ピカポットの最安値</a>にあります。当サイトは、商品を実際に購入・使用していません。"
+  ],
+  "hub_h1": "象印の電気ポットの最安値比較（1台の価格）",
+  "hub_intro": "象印の電動ポット6型番とVE電気まほうびん10型番を、型番ごとに<b>1台の価格</b>で比べています。仕様は象印公式の数字です（2026年12月23日確認）。年間消費電力量と年間電気代は、日本電機工業会の自主基準による公式の目安（室温23℃・湯沸かし1日2回・再沸とう1日1回・90℃で23時間保温・31円/kWh）で、使い方で変わります。</p><h2>電動ポット（電気で保温）</h2><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>容量</th><th>湯沸かし時の消費電力</th><th>年間消費電力量</th><th>年間電気代（目安）</th><th>幅×奥行×高さ</th><th>質量</th><th>色</th></tr></thead><tbody><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/stan/product/pot/cp-ca.html\" target=\"_blank\" rel=\"noopener\">CP-CA12</a></td><td>1.2L</td><td>1300W</td><td>293kWh</td><td>約9,100円</td><td>約17.5×27×25cm</td><td>約2.0kg</td><td>ホワイト・ブラック</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/electric_dispensing_pot/cp-eb/\" target=\"_blank\" rel=\"noopener\">CP-EB20</a></td><td>2.0L</td><td>700W</td><td>357kWh</td><td>約11,000円</td><td>約19×27×25.5cm</td><td>約2.0kg</td><td>スレートブラック・ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/electric_dispensing_pot/cd-wz/\" target=\"_blank\" rel=\"noopener\">CD-WZ22</a></td><td>2.2L</td><td>700W</td><td>362kWh</td><td>約11,200円</td><td>約21×28.5×25cm</td><td>約2.2kg</td><td>メタリックブラウン</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/electric_dispensing_pot/cd-wz/\" target=\"_blank\" rel=\"noopener\">CD-WZ30</a></td><td>3.0L</td><td>700W</td><td>432kWh</td><td>約13,400円</td><td>約21×28.5×29cm</td><td>約2.3kg</td><td>メタリックブラウン</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/electric_dispensing_pot/cd-wz/\" target=\"_blank\" rel=\"noopener\">CD-WZ40</a></td><td>4.0L</td><td>700W</td><td>504kWh</td><td>約15,600円</td><td>約21×28.5×34cm</td><td>約2.5kg</td><td>メタリックブラウン</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/electric_dispensing_pot/cd-se/\" target=\"_blank\" rel=\"noopener\">CD-SE50</a></td><td>5.0L</td><td>985W</td><td>516kWh</td><td>約16,000円</td><td>約23×31.5×34cm</td><td>約3.4kg</td><td>ホワイトグレー</td></tr></tbody></table></div><h2>VE電気まほうびん（電気＋まほうびん構造で保温）</h2><div class=\"tablewrap\"><table class=\"list\"><thead><tr><th>型番（公式の仕様）</th><th>容量</th><th>湯沸かし時の消費電力</th><th>年間消費電力量</th><th>年間電気代（目安）</th><th>幅×奥行×高さ</th><th>質量</th><th>色</th></tr></thead><tbody><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-tf/\" target=\"_blank\" rel=\"noopener\">CV-TF22</a></td><td>2.2L</td><td>905W</td><td>283kWh</td><td>約8,800円</td><td>約21×28.5×26cm</td><td>約2.5kg</td><td>ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-tf/\" target=\"_blank\" rel=\"noopener\">CV-TF30</a></td><td>3.0L</td><td>905W</td><td>329kWh</td><td>約10,200円</td><td>約21×28.5×30cm</td><td>約2.7kg</td><td>ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-gv/\" target=\"_blank\" rel=\"noopener\">CV-GV22</a></td><td>2.2L</td><td>905W</td><td>236kWh</td><td>約7,300円</td><td>約22×29.5×26cm</td><td>約2.8kg</td><td>ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-gv/\" target=\"_blank\" rel=\"noopener\">CV-GV30</a></td><td>3.0L</td><td>905W</td><td>273kWh</td><td>約8,500円</td><td>約22×29.5×30cm</td><td>約3.0kg</td><td>ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-gd/\" target=\"_blank\" rel=\"noopener\">CV-GD22</a></td><td>2.2L</td><td>905W</td><td>236kWh</td><td>約7,300円</td><td>約22×29.5×26cm</td><td>約2.7kg</td><td>ソフトブラック</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-gd/\" target=\"_blank\" rel=\"noopener\">CV-GD30</a></td><td>3.0L</td><td>905W</td><td>273kWh</td><td>約8,500円</td><td>約22×29.5×30cm</td><td>約3.0kg</td><td>ソフトブラック</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-gd/\" target=\"_blank\" rel=\"noopener\">CV-GD40</a></td><td>4.0L</td><td>905W</td><td>317kWh</td><td>約9,800円</td><td>約22×29.5×35cm</td><td>約3.2kg</td><td>ソフトブラック</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-wb/\" target=\"_blank\" rel=\"noopener\">CV-WB22</a></td><td>2.2L</td><td>1300W</td><td>168kWh</td><td>約5,200円</td><td>約22.5×31.5×29.5cm</td><td>約3.4kg</td><td>ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-wb/\" target=\"_blank\" rel=\"noopener\">CV-WB30</a></td><td>3.0L</td><td>1300W</td><td>205kWh</td><td>約6,400円</td><td>約22.5×31.5×33.5cm</td><td>約3.6kg</td><td>ホワイト</td></tr><tr><td><a href=\"https://www.zojirushi.co.jp/syohin/pot_kettle/ve_electric_thermos/cv-ra/\" target=\"_blank\" rel=\"noopener\">CV-RA50</a></td><td>5.0L</td><td>1300W</td><td>423kWh</td><td>約13,100円</td><td>約23×31.5×34cm</td><td>約3.6kg</td><td>ステンレス</td></tr></tbody></table></div><p>",
+  "hub_points": [
+   "電動ポット（CP・CDで始まる型番）は保温を電気だけで行い、VE電気まほうびん（CVで始まる型番）は、公式の説明では電気とまほうびん構造を組み合わせて保温し、消費電力量を抑えます。同じ2.2Lで比べると、公式の年間電気代の目安は CD-WZ22 が約11,200円、CV-GD22・CV-GV22 が約7,300円、CV-WB22 が約5,200円です。",
+   "型番の数字は容量です（22＝2.2L、50＝5.0L）。CD-WZ・CV-GD は2.2L・3.0L・4.0L、CV-TF・CV-GV・CV-WB は2.2L・3.0L、CD-SE50・CV-RA50 は5.0L、CP-CA12 は1.2L、CP-EB20 は2.0Lの1サイズです。",
+   "湯沸かし時の消費電力は、CV-WB・CV-RA50・CP-CA12 が1300W、CV-TF・CV-GV・CV-GD が905W、CD-SE50 が985W、CD-WZ・CP-EB20 が700Wです。",
+   "CV-GV と CV-GD は容量ごとの年間電気代の目安が同じで、色（CV-GV はホワイト、CV-GD はソフトブラック）と質量などが違います。",
+   "値段は送料・ポイントを含みません。色で値段が違うことがあるので、色は販売ページで確かめてください。"
+  ],
+  "hub_note": "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（取得時点：{updated}）。型番・容量・色・仕様は象印の公式サイトの各型番のページで2026年12月23日に確認しています。JANコードは、販売ページの型番・色とJANの表記の多数一致で確認しています。ほかの商品との組み合わせ、中古、有料の保証付き、箱に傷みのある品、部品だけの出品とわかるものは含めていません。当サイトは、商品を実際に購入・使用していません。",
+  "hub_title": "象印 電気ポットの最安値比較｜容量・年間電気代の違いも型番ごとに",
+  "hub_desc": "象印の電動ポット・VE電気まほうびん（CD-WZ・CV-GD・CV-WB・CV-TF・CP-EB20 など16型番）の最安値を比較。容量・消費電力・年間電気代の目安も表でわかります。"
+ },
+ "groups": [
+  {
+   "id": "dentou",
+   "label": "電動ポット",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  },
+  {
+   "id": "ve",
+   "label": "VE電気まほうびん",
+   "pack_word": "台",
+   "require_any": [],
+   "forbid": []
+  }
+ ],
+ "items": [
+  {
+   "id": "cp-ca12",
+   "name": "電動ポット CP-CA12（1.2L）",
+   "amazon_name": "象印 CP-CA12",
+   "group": "dentou",
+   "must": [
+    "CA12"
+   ],
+   "not": [
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305218230",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305217158",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    7000,
+    35000
+   ]
+  },
+  {
+   "id": "cp-eb20",
+   "name": "電動ポット CP-EB20（2.0L）",
+   "amazon_name": "象印 CP-EB20",
+   "group": "dentou",
+   "must": [
+    "EB20"
+   ],
+   "not": [
+    "CA12",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305231215",
+     "count": 1,
+     "units": 1,
+     "official": true
+    },
+    {
+     "jan": "4974305231222",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    28000
+   ]
+  },
+  {
+   "id": "cd-wz22",
+   "name": "電動ポット CD-WZ22（2.2L）",
+   "amazon_name": "象印 CD-WZ22",
+   "group": "dentou",
+   "must": [
+    "WZ22"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305223951",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    4500,
+    25000
+   ]
+  },
+  {
+   "id": "cd-wz30",
+   "name": "電動ポット CD-WZ30（3.0L）",
+   "amazon_name": "象印 CD-WZ30",
+   "group": "dentou",
+   "must": [
+    "WZ30"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305223968",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5000,
+    27000
+   ]
+  },
+  {
+   "id": "cd-wz40",
+   "name": "電動ポット CD-WZ40（4.0L）",
+   "amazon_name": "象印 CD-WZ40",
+   "group": "dentou",
+   "must": [
+    "WZ40"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305223975",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5500,
+    28000
+   ]
+  },
+  {
+   "id": "cd-se50",
+   "name": "電動ポット CD-SE50（5.0L）",
+   "amazon_name": "象印 CD-SE50",
+   "group": "dentou",
+   "must": [
+    "SE50"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305219626",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    30000
+   ]
+  },
+  {
+   "id": "cv-tf22",
+   "name": "VE電気まほうびん CV-TF22（2.2L）",
+   "amazon_name": "象印 CV-TF22",
+   "group": "ve",
+   "must": [
+    "TF22"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305231192",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5500,
+    28000
+   ]
+  },
+  {
+   "id": "cv-tf30",
+   "name": "VE電気まほうびん CV-TF30（3.0L）",
+   "amazon_name": "象印 CV-TF30",
+   "group": "ve",
+   "must": [
+    "TF30"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305231208",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    30000
+   ]
+  },
+  {
+   "id": "cv-gv22",
+   "name": "VE電気まほうびん CV-GV22（2.2L）",
+   "amazon_name": "象印 CV-GV22",
+   "group": "ve",
+   "must": [
+    "GV22"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305223937",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    30000
+   ]
+  },
+  {
+   "id": "cv-gv30",
+   "name": "VE電気まほうびん CV-GV30（3.0L）",
+   "amazon_name": "象印 CV-GV30",
+   "group": "ve",
+   "must": [
+    "GV30"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305223944",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6500,
+    32000
+   ]
+  },
+  {
+   "id": "cv-gd22",
+   "name": "VE電気まほうびん CV-GD22（2.2L）",
+   "amazon_name": "象印 CV-GD22",
+   "group": "ve",
+   "must": [
+    "GD22"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305231161",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    5500,
+    30000
+   ]
+  },
+  {
+   "id": "cv-gd30",
+   "name": "VE電気まほうびん CV-GD30（3.0L）",
+   "amazon_name": "象印 CV-GD30",
+   "group": "ve",
+   "must": [
+    "GD30"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD40",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305231178",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6000,
+    32000
+   ]
+  },
+  {
+   "id": "cv-gd40",
+   "name": "VE電気まほうびん CV-GD40（4.0L）",
+   "amazon_name": "象印 CV-GD40",
+   "group": "ve",
+   "must": [
+    "GD40"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "WB22",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305231185",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    6500,
+    34000
+   ]
+  },
+  {
+   "id": "cv-wb22",
+   "name": "VE電気まほうびん CV-WB22（2.2L）",
+   "amazon_name": "象印 CV-WB22",
+   "group": "ve",
+   "must": [
+    "WB22"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB30",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305216366",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    9000,
+    45000
+   ]
+  },
+  {
+   "id": "cv-wb30",
+   "name": "VE電気まほうびん CV-WB30（3.0L）",
+   "amazon_name": "象印 CV-WB30",
+   "group": "ve",
+   "must": [
+    "WB30"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "RA50"
+   ],
+   "skus": [
+    {
+     "jan": "4974305216373",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    9500,
+    48000
+   ]
+  },
+  {
+   "id": "cv-ra50",
+   "name": "VE電気まほうびん CV-RA50（5.0L）",
+   "amazon_name": "象印 CV-RA50",
+   "group": "ve",
+   "must": [
+    "RA50"
+   ],
+   "not": [
+    "CA12",
+    "EB20",
+    "WZ22",
+    "WZ30",
+    "WZ40",
+    "SE50",
+    "TF22",
+    "TF30",
+    "GV22",
+    "GV30",
+    "GD22",
+    "GD30",
+    "GD40",
+    "WB22",
+    "WB30"
+   ],
+   "skus": [
+    {
+     "jan": "4974305215970",
+     "count": 1,
+     "units": 1,
+     "official": true
+    }
+   ],
+   "unit_price_range": [
+    8000,
+    42000
+   ]
+  }
+ ]
+}
