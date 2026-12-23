@@ -2564,9 +2564,11 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
             continue
         toc = "".join(f'<a href="#{e(it[0])}">{e(it[1])}</a>' for it in x["items"] if f'id="{it[0]}"' in sections)
         lists = "".join(f'<li><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
+        # 結論（表ごとの 1 位）を説明文より先に出す。375px では説明文（120〜330 字）が先だと、結論が最初の画面に入らなかった。
+        # LEAD は、選び方ガイドのリンク（_with_guides）を結論と説明文のあいだに入れる目印（種類ごとのページと同じ）
         body = f"""{design.tag(design.genre(x), "../")}<h1>{e(x["h1"])}</h1>
-<p>{x["intro"]}</p>
-{tops}<nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
+{tops}{design.LEAD if tops else ""}<p>{x["intro"]}</p>
+<nav class="subtoc" aria-label="このページの見出し">{toc}</nav>
 {sections}
 <div class="summary"><b>見かた</b><ul>
 {f"<li>「いちばん安い出品」は、その商品の出品（24本のケースや12本のセットなど、本数は出品ごと）のうち、{pl}あたりがいちばん安いものです。下の小さな字は、その出品の本数・合計の容量・値段です。</li>" if loose else
