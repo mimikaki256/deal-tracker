@@ -2821,6 +2821,7 @@ def _write(rel: str, text: str) -> None:
 
 
 CSS = """
+p.small a[style*="inline-block;padding:3px 0"]{padding:5px 0!important}
 a.pklink{font-weight:700}@media(max-width:600px){a.pklink{display:inline-block;padding:7px 0;min-height:32px;box-sizing:border-box}}
 .mlst{list-style:none;margin:0 0 1em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 14px}.mlst a{display:flex;align-items:center;min-height:40px;font-size:.92rem;text-decoration:none;overflow-wrap:anywhere}.sibs{margin-top:.6em}.sibs a{justify-content:space-between;gap:12px}.sibs span{white-space:nowrap;font-weight:400;font-size:.9rem;color:var(--sub)}
 .amz{border:1px dashed #d9d2c5;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
