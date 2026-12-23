@@ -134,15 +134,15 @@ def summarize(stat: dict) -> dict:
             "p_weekday": p_wd, "p_50": p_50, "finding": finding, "reasons": reasons}
 
 
-def category_note(con, category: str) -> str | None:
-    """カテゴリのページ・商品ページの「買い時」の横に出せる一文。傾向を言える条件を満たすときだけ返す"""
-    stat = collect(con).get(category)
-    if not stat:
-        return None
-    s = summarize(stat)
-    if not s["finding"]:
-        return None
-    return f"{s['first']}〜{s['last']}の{s['days']}日の記録では、{s['finding']}。"
+def category_notes(con) -> dict[str, str]:
+    """カテゴリ → カテゴリのページ・商品ページの「買い時」の横に出せる一文。傾向を言える条件を満たすカテゴリだけ入る
+    （集計は DB 全体を 1 回読むので、生成のはじめに 1 回だけ呼ぶ）"""
+    out = {}
+    for cat, stat in collect(con).items():
+        s = summarize(stat)
+        if s["finding"]:
+            out[cat] = f"{s['first']}〜{s['last']}の{s['days']}日の記録では、{s['finding']}。"
+    return out
 
 
 def main(argv: list[str]) -> None:
