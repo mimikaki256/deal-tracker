@@ -207,6 +207,9 @@
           "units": 108,
           "official": true
         }
+      ],
+      "jan_packs": [
+        "レギュラー"
       ]
     },
     {
@@ -325,6 +328,9 @@
           "units": 52,
           "official": true
         }
+      ],
+      "jan_packs": [
+        "ワイド"
       ]
     },
     {
