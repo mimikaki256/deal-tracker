@@ -531,6 +531,63 @@ def check_alcohol(site: Path, catalogs: Path = ROOT / "catalogs") -> int:
     return 1 if errors else 0
 
 
+def check_maker(site: Path, base_url: str) -> int:
+    """/maker/ の確認：各ページの title・description の字数と重なり、h1 が 1 つ、構造化データ（BreadcrumbList・ItemList）の中身、
+    一覧から全社へのリンク、各社から一覧へのリンク、「同じ種類の商品があるメーカー」のリンクが行き来しているか（片方だけでないか）"""
+    root = site / "maker"
+    pages = sorted(root.glob("*/index.html"))
+    if not (root / "index.html").is_file():
+        print("/maker/ がありません")
+        return 0
+    errs, kinds, titles, descs, peers = [], {}, {}, {}, {}
+    noindex = set()
+    slugs = {p.parent.name for p in pages}
+    for p in [root / "index.html"] + pages:
+        rel = p.relative_to(site).as_posix()
+        text = p.read_text(encoding="utf-8")
+        t, d, ni = _head_texts(p)
+        if ni:
+            errs.append(f"/{rel}：noindex")
+        if not TITLE_MIN <= len(t) <= TITLE_MAX:
+            errs.append(f"/{rel}：title が {len(t)} 字（{t}）")
+        if not DESC_MIN <= len(d) <= DESC_MAX:
+            errs.append(f"/{rel}：description が {len(d)} 字")
+        titles.setdefault(t, []).append(rel)
+        descs.setdefault(d, []).append(rel)
+        h1 = re.findall(r"<h1[^>]*>(.*?)</h1>", text, flags=re.S)
+        if len(h1) != 1:
+            errs.append(f"/{rel}：h1 が {len(h1)} 個")
+        e_, found = _ld_errors(site, base_url, rel, text, noindex)
+        errs += e_
+        for k in found:
+            kinds[k] = kinds.get(k, 0) + 1
+        for k in ("BreadcrumbList", "ItemList"):
+            if k not in found:
+                errs.append(f"/{rel}：{k} が無い")
+        if p != root / "index.html":
+            if not re.search(r'href="\.\./(?:index\.html)?"', text):
+                errs.append(f"/{rel}：一覧（/maker/）へのリンクが無い")
+            m = re.search(r'<h2 id="peers">.*?</ul>', text, flags=re.S)
+            peers[p.parent.name] = set(re.findall(r'href="\.\./([^/"]+)/(?:index\.html)?"', m.group(0))) if m else set()
+            errs += [f"/{rel}：同じ種類のメーカーのリンク先 {s} が無い" for s in peers[p.parent.name] - slugs]
+    top = set(re.findall(r'href="([^/".:]+)/(?:index\.html)?"', (root / "index.html").read_text(encoding="utf-8")))
+    errs += [f"/maker/：{s} へのリンクが無い" for s in sorted(slugs - top)]
+    one_way = sorted((a, b) for a, bs in peers.items() for b in bs if a not in peers.get(b, set()))
+    errs += [f"/maker/{a}/ → {b} のリンクはあるが、逆が無い" for a, b in one_way]
+    errs += [f"/maker/{a}/：同じ種類の商品があるメーカーが無い" for a, bs in sorted(peers.items()) if not bs]
+    dup = [v for v in list(titles.values()) + list(descs.values()) if len(v) > 1]
+    errs += [f"title か description が同じ：{', '.join(v)}" for v in dup]
+    tl = sorted(len(t) for t in titles)
+    dl = sorted(len(d) for d in descs)
+    print(f"\n== /maker/ の確認：{len(pages)} 社＋一覧。title {tl[0]}〜{tl[-1]} 字、description {dl[0]}〜{dl[-1]} 字。"
+          f"構造化データ（ページ数）：" + "、".join(f"{k} {n}" for k, n in sorted(kinds.items()))
+          + f"。同じ種類のメーカーへのリンク 計 {sum(len(v) for v in peers.values())} 本（1 社 {min(len(v) for v in peers.values())}〜{max(len(v) for v in peers.values())} 本）")
+    print(f"/maker/ の誤り {len(errs)} 件" if errs else "/maker/ の誤り 0")
+    for x in errs[:40]:
+        print("  ", x)
+    return 1 if errs else 0
+
+
 def _base_url() -> str:
     return json.loads((ROOT / "config.json").read_text(encoding="utf-8"))["site"]["base_url"].rstrip("/")
 
@@ -558,6 +615,8 @@ def main():
     il.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     il.add_argument("--show", type=int, default=40, help="被リンク 0〜1 本のページを、種類・フォルダの組で何組まで出すか")
     il.add_argument("--tsv")
+    mk = sub.add_parser("maker", help="/maker/ のページの title・description・h1・構造化データ・相互リンクを確かめる")
+    mk.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     al = sub.add_parser("alcohol")
     al.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     a = ap.parse_args()
@@ -567,6 +626,8 @@ def main():
     if a.cmd == "alcohol":
         raise SystemExit(check_alcohol(Path(a.dir)))
     base_url = _base_url()
+    if a.cmd == "maker":
+        raise SystemExit(check_maker(Path(a.dir), base_url))
     if a.cmd == "inlinks":
         inbound: dict = {}
         check_links(Path(a.dir), base_url, inbound=inbound)
