@@ -180,7 +180,10 @@ def _labelled(lines: list[str], pat: re.Pattern) -> list[str]:
 
 
 # 値が空のラベルだけの行（「型番」「色、型番：」）。値は次の行から、型番らしい語を含む短い行が続くあいだ
-LABEL_MODEL_ALONE = re.compile(r"^[■●◆・【\[(（]?\s*(?:[^\s:：、]{1,4}、)?" + _MODEL_WORDS + r"[】\])）]?\s*[:：]?\s*$")
+# 「品番、製造期間、対象台数：」「品番　製造期間：」「型番（部品番号）・対象台数：」のように、型番のあとに続けて別の項目の名前が並ぶ見出しも同じに扱う
+LABEL_MODEL_ALONE = re.compile(r"^[■●◆・【\[(（]?\s*(?:[^\s:：、]{1,4}、)?" + _MODEL_WORDS
+                               + r"(?:[(（][^)）:：]{1,8}[)）])?(?:\s*[、・\s]\s*" + _sp("製造期間|製造年月|製造時期|対象台数|対象数|販売期間|JANコード|色") + r")*"
+                               + r"[】\])）]?\s*[:：]?\s*$")
 
 
 def _block_after_label(lines: list[str]) -> list[str]:
@@ -190,8 +193,14 @@ def _block_after_label(lines: list[str]) -> list[str]:
         if LABEL_MODEL_ALONE.match(st):
             on = True
             continue
+        if on and not ANY_LABEL.match(st) and re.search(r"\d{4}年|台", st):
+            # 「MX-X38 2009年1月～2012年12月 133,720台」「G71C0009S114\t\t19,343台」：期間・台数の手前の型番の部分だけ
+            head = re.sub(r"\s+\d{13}$", "", re.split(r"\s+(?=(?:平成|令和)?\d[\d,]*\s*(?:年|台|個))", st, maxsplit=1)[0].strip())
+            if head != st and 3 <= len(head) <= 40 and CODE.search(head) and not re.search(r"年|台", head):
+                out.append(head)
+                continue
         if on and len(st) <= 40 and not ANY_LABEL.match(st) and CODE.search(st) and not re.search(r"\d{4}年|台", st):
-            out.append(st)
+            out.append(re.sub(r"\s+\d{13}$", "", st))  # 「DS-603(LH)\t\t4983771592577」の JAN は jan に入るので型番の欄からは外す
             continue
         on = False
     return out
@@ -242,7 +251,7 @@ def parse_target(text: str) -> dict:
             for c in _balanced(c):
                 c = c.strip("-./")
                 if (len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes
-                        and not re.fullmatch(r"[\d.]+(?:mAh|Wh|V|W|A)", c, re.I)):  # 容量・電圧（「10000mAh」）は型番ではない
+                        and not re.fullmatch(r"[\d.]+(?:mAh|Wh|V|W|A|L|mL|GB|TB|MB|mm|cm|kg|g)", c, re.I)):  # 容量・電圧（「10000mAh」「0.8L」）は型番ではない
                     codes.append(c)
     jan, jan_ng = [], []
     has_jan_word = re.search(r"JAN|バーコード|EAN", norm, re.I) is not None
