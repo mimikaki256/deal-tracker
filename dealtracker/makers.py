@@ -259,7 +259,10 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         top = sorted(cs, key=lambda c: (-sum(s["n"] for s in caps_by_id[c["id"]]), c["id"]))[:TOP_N] if n > TOP_N else []
         tops = (f'<p class="runh"><b>出品の多い{len(top)}シリーズのきょうの最安</b><span class="muted small">単位はシリーズごとに違います</span></p>'
                 '<div class="clist">' + "".join(_catalog_card(c, caps_by_id[c["id"]], pre) for c in top) + '</div>') if top else ""
-        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{tops}<p>{e(lead)}</p>{toc}{parts}{cross}{guides}{peer}'
+        # シリーズが TOP_N 以下のメーカー（マルコメ・P&G など）は上のカードを出さないので、説明と目次をカードの後ろに回して、
+        # スマホの最初の画面に 1 枚目のカード（最安の値段と日時）が入るようにする。ページが短いので目次は出さない
+        head = f'{tops}<p>{e(lead)}</p>{toc}{parts}' if top else f'{parts}<p>{e(lead)}</p>'
+        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{head}{cross}{guides}{peer}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
         # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
