@@ -247,7 +247,10 @@ def parse_target(text: str) -> dict:
     periods = _labelled(lines, LABEL_PERIOD) + _table_column(lines, "販売期間")
     codes: list[str] = []
     for v in models:
-        for c in CODE.findall(re.sub(r"https?://\S+|[\w.-]+\.(?:com|jp|net)\S*", " ", v)):
+        v = re.sub(r"https?://\S+|[\w.-]+\.(?:com|jp|net)\S*", " ", v)
+        # 英大文字の記号と数字のあいだの空白（「TS 440」）は 1 つの型番。分けると数字だけ（440）が型番になり誤一致のもと
+        v = re.sub(r"(?<![A-Za-z0-9\-])([A-Z]{1,4}) (\d{2,6})(?![A-Za-z0-9\-.])", r"\1\2", v)
+        for c in CODE.findall(v):
             for c in _balanced(c):
                 c = c.strip("-./")
                 if (len(c) >= 3 and not re.fullmatch(r"\d{8}|\d{13}|\d{4}", c) and c not in codes
