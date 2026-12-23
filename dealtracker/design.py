@@ -389,4 +389,6 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
    スマホでは、まとめの枠・冒頭の文の中のリンク（高さ 24px）、リコールの注記の「公式の案内」（19px）、Amazon をサイズで探すリンク（19px）を 32px 以上に（文の中のリンクは inline のまま上下の余白で広げ、見た目と折り返しは変えない） */
 .list.sptb td a{min-width:0}
 @media(max-width:600px){.summary li>a:not([class]),main.wrap>p:not([class])>a:not([class]){padding:4px 0}.recall .note>a:not([class]){padding:7px 0}.amzcta p.small a{display:inline-block;padding:6px 0}}
+/* 続けて新しいカタログ 50 ページを 375px で測ったもの：型番の新旧の比較の文（一覧の section.ser と商品ページの冒頭の段落、/nanocare-iron/・/panasonic-kashitsu/）の型番リンク（24px）と「出典（メーカー公式）」（19px）も同じく上下の余白で 32px 以上に */
+@media(max-width:600px){section.ser>p>a:not([class]){padding:4px 0}section.ser>p>span.small>a:not([class]),main.wrap>p:not([class])>span.small>a:not([class]){padding:7px 0}}
 """
