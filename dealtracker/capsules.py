@@ -537,7 +537,8 @@ def _jan_packs(n: str, cat: dict, flavor: dict, boxes: int) -> bool:
     if not any(_norm(w) in n for w in flavor.get("jan_packs", [])):
         return False
     n = LIMIT_RE.sub(" ", n)
-    if re.search(r"\d\s*" + re.escape(cat["count_word"]), n):
+    # 「3個セット」「2個パック」の「個」は JAN の品の個数で、入り数ではない（count_word が「個」のカタログ）
+    if re.search(r"\d\s*" + re.escape(cat["count_word"]) + r"(?!セット|パック|まとめ)", n):
         return False
     return {int(x) for x in re.findall(r"(\d+)(?:入り?)?(?:個|コ|箱|袋|パック|点|セット|ケース)", n)} == {boxes}
 
