@@ -384,4 +384,9 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(min-width:601px) and (pointer:coarse){a.buy.sm,.list td a.buy.sm{min-height:36px;box-sizing:border-box;padding:8px 10px}.list td a.amzmini,a.amzmini{display:inline-flex;align-items:center;min-height:32px;padding-top:0;padding-bottom:0}.list td>a:not(.amzmini),.cmain>h3>a{display:inline-block;padding:4px 0;min-height:32px;box-sizing:border-box}.rclist li{line-height:1.9}.rclist li>a{padding:6px 0}.guide td>a:only-child{display:inline-block;padding:6px 0;min-width:32px}}
 /* 375px 幅で 41 ページを測って直したもの（2026-12-23 09 時）：小さな灰色の注記のリンク（「価格の取り方」・リコールの出典 URL など）19px と、/recall/ の「ほかの種類（あと N）」23px を 32px 以上に */
 @media(max-width:600px){p.muted.small a{display:inline-block;padding:6px 0;max-width:100%;overflow-wrap:anywhere}main>details.small>summary{padding:5px 0}}
+/* 最近足したカタログ（/whisper/・/rikenwrap/・/pigeon-wipe/・/nepia-toilet/・/mondahmin-*/・/dainichi-kashitsu/・/silcot-*/・/eneloop/ など）の一覧と商品ページ 32 ページを 375px と PC 幅で測って直したもの（2026-12-23 夜）：
+   仕様の表（.list.sptb）の型番・「使える消耗品」のリンクが、商品名用の「.list td a{min-width:240px}」で 1 列 252px に広がり、PC 幅でも表が横スクロールになっていた（/dainichi-kashitsu/ 19px・/sharp-kashitsu/ 275px）ので、この表だけ最小幅を外す。
+   スマホでは、まとめの枠・冒頭の文の中のリンク（高さ 24px）、リコールの注記の「公式の案内」（19px）、Amazon をサイズで探すリンク（19px）を 32px 以上に（文の中のリンクは inline のまま上下の余白で広げ、見た目と折り返しは変えない） */
+.list.sptb td a{min-width:0}
+@media(max-width:600px){.summary li>a:not([class]),main.wrap>p:not([class])>a:not([class]){padding:4px 0}.recall .note>a:not([class]){padding:7px 0}.amzcta p.small a{display:inline-block;padding:6px 0}}
 """
