@@ -1802,10 +1802,10 @@ def _use_links(cat, uses) -> str:
 
 # 種類ごとのページから、同じ使い方の別のカテゴリの種類へ（録画用ブルーレイ ↔ 録画用DVD。1回録画用どうし・くり返し録画用どうし）
 _KIND_ALT = {
-    ("bd", "bd-r"): 'DVDに録画する機器なら<a href="../../dvd/dvd-r/index.html">録画用DVD-R（1回録画用）</a>。',
-    ("bd", "bd-re"): 'DVDに録画する機器なら<a href="../../dvd/dvd-rw/index.html">録画用DVD-RW（くり返し録画用）</a>。',
-    ("dvd", "dvd-r"): 'ブルーレイに録画する機器なら<a href="../../bd/bd-r/index.html">録画用BD-R（1回録画用）</a>。',
-    ("dvd", "dvd-rw"): 'ブルーレイに録画する機器なら<a href="../../bd/bd-re/index.html">録画用BD-RE（くり返し録画用）</a>。',
+    ("bd", "bd-r"): 'DVDに録画する機器なら<a class="tap" href="../../dvd/dvd-r/index.html">録画用DVD-R（1回録画用）</a>。',
+    ("bd", "bd-re"): 'DVDに録画する機器なら<a class="tap" href="../../dvd/dvd-rw/index.html">録画用DVD-RW（くり返し録画用）</a>。',
+    ("dvd", "dvd-r"): 'ブルーレイに録画する機器なら<a class="tap" href="../../bd/bd-r/index.html">録画用BD-R（1回録画用）</a>。',
+    ("dvd", "dvd-rw"): 'ブルーレイに録画する機器なら<a class="tap" href="../../bd/bd-re/index.html">録画用BD-RE（くり返し録画用）</a>。',
 }
 
 
@@ -1838,11 +1838,11 @@ def _kind_pages(con, conf, cat, xs, today, updated, write, uses=()) -> None:
                  f'<p><a href="{k["id"]}/index.html">{e(k["name"])}をすべて見る（{len(ks)}商品・{e(cat["unit_label"])}の推移）</a></p>')
         trend = _cat_trend(con, cat, today, kind=k["id"])
         # 種類ごとのページは一覧からしかリンクされていなかった（被リンク 1 本）ので、同じカテゴリのほかの種類へ互いにリンクする
-        sibs = "・".join(f'<a href="../{o["id"]}/index.html">{e(o["short"])}</a>' for o in cat["kinds"] if o["id"] != k["id"])
+        sibs = "・".join(f'<a class="tap" href="../{o["id"]}/index.html">{e(o["short"])}</a>' for o in cat["kinds"] if o["id"] != k["id"])
         body = (f'{design.tag(design.genre(cat), "../../")}<h1>{e(k["name"])} 価格比較・最安値</h1>{_answer(con, cat, ks, today, 2, k["id"])}{design.LEAD}'
                 f'<p>{e(k["desc"])}</p>'
                 f'<p>{e(k["name"])}だけを容量ごとに、<b>{e(cat["unit_label"])}</b>が安い順に並べています（順位は各容量の中での順位です）。'
-                f'ほかの種類（{sibs}）は、それぞれのページか<a href="../index.html">{e(cat["name"])}の一覧</a>から。{_KIND_ALT.get((cat["id"], k["id"]), "")}価格は自動で毎日更新されます。</p>'
+                f'ほかの種類（{sibs}）は、それぞれのページか<a class="tap" href="../index.html">{e(cat["name"])}の一覧</a>から。{_KIND_ALT.get((cat["id"], k["id"]), "")}価格は自動で毎日更新されます。</p>'
                 f'{_price_guide(cat, [("", ks)], today, k["name"])}'
                 f'{_picks_html(conf, cat, k["id"], ks, 2)}'
                 f'{_grouped_tables(ks, cat, 2, conf=conf) or "<p class=muted>まだデータがありません。</p>"}'
@@ -2563,7 +2563,7 @@ def _cross(conf, catalogs, write, updated) -> list[dict]:
         if not n_rows:
             continue
         toc = "".join(f'<a href="#{e(it[0])}">{e(it[1])}</a>' for it in x["items"] if f'id="{it[0]}"' in sections)
-        lists = "".join(f'<li><a href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
+        lists = "".join(f'<li><a class="tap" href="../{cg["dir"]}/index.html">{e(cg["hub_name"])}</a></li>' for cg, _ in have)
         # 結論（表ごとの 1 位）を説明文より先に出す。375px では説明文（120〜330 字）が先だと、結論が最初の画面に入らなかった。
         # LEAD は、選び方ガイドのリンク（_with_guides）を結論と説明文のあいだに入れる目印（種類ごとのページと同じ）
         body = f"""{design.tag(design.genre(x), "../")}<h1>{e(x["h1"])}</h1>
@@ -2891,6 +2891,7 @@ def _write(rel: str, text: str) -> None:
 CSS = """
 p.small a[style*="inline-block;padding:3px 0"]{padding:5px 0!important}
 a.pklink{font-weight:700}@media(max-width:600px){a.pklink{display:inline-block;padding:7px 0;min-height:32px;box-sizing:border-box}}
+@media(max-width:600px){a.tap,p.ans1>a{display:inline-block;padding:4px 0;min-height:32px;box-sizing:border-box}}
 .mlst{list-style:none;margin:0 0 1em;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:0 14px}.mlst a{display:flex;align-items:center;min-height:40px;font-size:.92rem;text-decoration:none;overflow-wrap:anywhere}.sibs{margin-top:.6em}.sibs a{justify-content:space-between;gap:12px}.sibs span{white-space:nowrap;font-weight:400;font-size:.9rem;color:var(--sub)}
 .amz{border:1px dashed #d9d2c5;border-radius:10px;padding:10px 14px;margin:1em 0}.amz p{margin:.5em 0 0}
 .buy.sm{padding:3px 10px;font-size:.8rem;margin-top:2px}.list td a.buy{display:inline-block;min-width:0;white-space:nowrap}.answer h2{margin:.2em 0 .3em;font-size:1.1rem}.answer li{margin-bottom:.45em}
