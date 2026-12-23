@@ -313,5 +313,6 @@
       ]
     }
   ],
-  "sets_query": true
+  "sets_query": true,
+  "case_total": true
 }
