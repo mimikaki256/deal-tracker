@@ -1507,16 +1507,16 @@ def _maker_links(conf, cat: dict, e, skip: set, con=None, today: str = "") -> st
     xs = [c for c in load_catalogs(conf) if c["id"] != cat["id"] and c["id"] in live and c["id"] not in skip
           and bool(c.get("alcohol")) == bool(cat.get("alcohol")) and _maker_of(c) == mk]
     xs.sort(key=lambda c: c.get("section") != cat.get("section"))
-    if not xs:
-        return ""
     from .makers import path_of  # makers が capsules を読み込むので、ここで読み込む
     mp = path_of(conf, mk)
+    kall = f'<p class="kall"><a href="../{mp}index.html">{e(mk)}の商品をすべて見る ›</a></p>' if mp else ""
+    if not xs:  # 同じメーカーの商品がみな同じ種類のリンク（skip）に入っていても、メーカーのページへのリンクは出す
+        return kall
     def low(c):
         v = _cat_low(con, c, today) if con is not None else ""
         return f'<span>{e(v)}</span>' if v else ""
     return (f'<h2>{e(mk)}のほかの商品の最安値</h2><ul class="mxs sibs">'
-            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}{low(c)}</a></li>' for c in xs[:6]) + '</ul>'
-            + (f'<p class="kall"><a href="../{mp}index.html">{e(mk)}の商品をすべて見る ›</a></p>' if mp else ""))
+            + "".join(f'<li><a href="../{c["dir"]}/index.html">{e(c["hub_name"])}{low(c)}</a></li>' for c in xs[:6]) + '</ul>' + kall)
 
 
 def _related(conf, cat: dict, e, con=None, today: str = "") -> str:
