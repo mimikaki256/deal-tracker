@@ -5,6 +5,7 @@
   - 型番ごとのページ /kaden/model/<型番>/（大分類が家電のカタログの型番だけ）
 を作る。対応表そのもの（どの型番にどれが使えるか）は、各カタログの compat だけに書く。
 """
+import functools
 import hashlib
 import html
 import json
@@ -30,6 +31,7 @@ OFFICIAL = [
 ]
 
 
+@functools.lru_cache(maxsize=None)  # 同じ型番を何度も照合するので覚えておく（引数の文字列だけで決まる）
 def model_key(body: str) -> str:
     """型番の照合キー。全角・半角、大文字・小文字、ハイフン、空白の違いだけをまとめる（models.js の key と同じ規則）"""
     return re.sub(r"[\s\-\u2010-\u2015\u2212ー]", "", unicodedata.normalize("NFKC", body)).upper()

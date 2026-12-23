@@ -112,6 +112,17 @@ def groups(conf) -> list[dict]:
             for g in conf.get("groups", [])]
 
 
+_NAV: dict = {}  # id(conf) → (conf, フッターの大分類 [(id, nav)])。全ページで groups() の確かめを繰り返さない
+
+
+def _nav_groups(conf) -> list[tuple]:
+    """フッターに並べる大分類（groups(conf) の id と nav）。同じ conf なら 1 回だけ計算する"""
+    hit = _NAV.get(id(conf))
+    if not hit or hit[0] is not conf:
+        hit = _NAV[id(conf)] = (conf, [(g["id"], g["nav"]) for g in groups(conf)])
+    return hit[1]
+
+
 def group_crumb(conf, gid) -> tuple:
     """パンくずの大分類の段（名前, ルートからのパス）"""
     g = next(g for g in conf["groups"] if g["id"] == gid)
@@ -162,7 +173,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
     r = "../" * depth
     site = conf["site"]
     crumb_html, crumb_ld = _crumbs(conf, crumbs, r)
-    cats = "".join(f'<a href="{r}{g["id"]}/index.html">{e(g["nav"])}</a>' for g in groups(conf))
+    cats = "".join(f'<a href="{r}{i}/index.html">{e(n)}</a>' for i, n in _nav_groups(conf))
     # 検索結果で商品名が切れないように、サイトの紹介文（site.title）はトップだけに出し、ほかはサイト名だけを付ける（BACKLOG 0seo）
     full_title = f"{title} | {site.get('name', site['title'])}" if title != site["title"] else title
     return f"""<!DOCTYPE html>
@@ -269,6 +280,8 @@ def build(con, conf, today: str, updated: str) -> int:
     _LATE.clear()
     _LATE.update({MENU_V: None, models.DATA_V: None})
     _PENDING.clear()
+    _DIRS.clear()
+    _NAV.clear()
     if SITE_DIR.exists():
         shutil.rmtree(SITE_DIR)
     (SITE_DIR / "assets").mkdir(parents=True)
@@ -2848,9 +2861,14 @@ def _patch_late() -> None:
     _PENDING.clear()
 
 
+_DIRS: set = set()  # 作ったフォルダ（ページごとに mkdir しない。build() が空にする）
+
+
 def _write(rel: str, text: str) -> None:
     p = SITE_DIR / rel
-    p.parent.mkdir(parents=True, exist_ok=True)
+    if p.parent not in _DIRS:
+        p.parent.mkdir(parents=True, exist_ok=True)
+        _DIRS.add(p.parent)
     if rel.endswith(".html"):
         # 内部リンクの「index.html」を省いて、URLをきれいにする（ssd/index.html → ssd/）
         text = re.sub(r'href="((?:\.\./)*(?:[\w-]+/)*)index\.html"', lambda m: f'href="{m.group(1) or "./"}"', text)
