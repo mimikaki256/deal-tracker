@@ -3,6 +3,7 @@
 <!-- date: 2026-12-07 -->
 <h1>SSDの選び方｜規格・容量・コスパの見方を解説</h1>
 <p class="note">当サイトの運営者は、紹介する商品を実際に購入・使用していません。ここで書くのは、一般に公開されている規格の解説です。</p>
+<p class="muted small">更新：2026-12-24（外付けSSDのUSB規格と端子の形、メモリの種類の確かめ方を追記）</p>
 
 <p class="pointshead">30秒でわかる結論</p>
 <div class="points">
@@ -11,7 +12,7 @@
 <div><span class="n">3</span><b>「円/GB」で比べる</b><p>容量の違う商品は 1GBあたりで比べます。極端に安い無名ブランドは避けます。</p></div>
 </div>
 
-<h2>選ぶ順番</h2>
+<h2><span id="order"></span>選ぶ順番</h2>
 <ol class="steps">
 <li><b>接続の種類</b>機器の仕様で確認</li>
 <li><b>容量</b>使う量よりひと回り大きく</li>
@@ -19,12 +20,12 @@
 <li><b>円/GB</b>同じ容量帯で比べる</li>
 </ol>
 
-<h2>接続の種類を確認する</h2>
+<h2><span id="interface"></span>接続の種類を確認する</h2>
 <div class="vs">
 <div><h3>2.5インチ SATA</h3><span class="tag">最大 約550MB/s</span><br>HDDの置き換えに向く。古いノートPCでも使いやすい</div>
 <div><h3>M.2 NVMe（PCIe 3.0）</h3><span class="tag">最大 約3,500MB/s</span><br>小型で高速。今の主流のひとつ</div>
 <div><h3>M.2 NVMe（PCIe 4.0）</h3><span class="tag">最大 約7,000MB/s</span><br>さらに高速。発熱が増えるので放熱を考える</div>
-<div><h3>外付けSSD（USB）</h3><span class="tag">USBの規格による</span><br>持ち運び・バックアップ向け。つなぐUSBの規格で速度が決まる</div>
+<div><h3>外付けSSD（USB）</h3><span class="tag">USB 5〜20Gbps</span><br>持ち運び・バックアップ向け。USBの規格で上限が決まる（下の表）</div>
 </div>
 <figure class="diagram"><div class="bars" role="img" aria-label="SSDの接続別の最大速度の目安">
 <div class="bar"><span>2.5インチ SATA</span><span class="tr"><span class="track"><i class="c3" style="width:7.9%"></i></span><em>約550MB/s</em></span></div>
@@ -33,8 +34,23 @@
 </div>
 <figcaption>図：接続別の最大速度の目安（棒の長さは速度に比例）。実際の速度は製品や使い方で変わります。</figcaption></figure>
 <p class="warnbox"><b>M.2 には SATA 接続と NVMe 接続があり、形が似ていても使える機器が違うことがあります。</b>マザーボードやノートPCの仕様で、対応する規格とサイズ（2280 など）を確かめてください。</p>
+<h3>外付けSSD：USBの規格と端子の形</h3>
+<table>
+<thead><tr><th>速さの表記</th><th>規格名</th><th>上限</th></tr></thead>
+<tbody>
+<tr><td>USB 5Gbps</td><td>USB 3.2 Gen 1</td><td>5Gbps</td></tr>
+<tr><td>USB 10Gbps</td><td>USB 3.2 Gen 2</td><td>10Gbps</td></tr>
+<tr><td>USB 20Gbps</td><td>USB 3.2 Gen 2x2</td><td>20Gbps</td></tr>
+</tbody></table>
+<p class="warnbox">速さは<b>SSD とパソコンの、遅いほうの規格</b>で決まります。USB 10Gbps の SSD でも、パソコンの端子が 5Gbps なら 5Gbps で動きます。パソコンの端子の規格も仕様表で確かめてください。</p>
+<div class="vs">
+<div><h3>Type-A</h3><span class="tag">長方形の端子</span><br>Type-A の端子があるパソコン向け。Type-C だけのパソコンには変換アダプターが要る</div>
+<div><h3>Type-C</h3><span class="tag">小さな楕円形の端子</span><br>Type-C 端子のパソコンに加え、<b>Type-C 端子のスマホ・タブレットに変換なしで挿せる</b>製品がある</div>
+<div><h3>両方付き・変換付き</h3><span class="tag">Type-A と Type-C</span><br>Type-A のパソコンと Type-C の機器の両方で使いたい人向け</div>
+</div>
+<p class="tip">端子の形（Type-A／Type-C）と速さ（5Gbps など）は<b>別の話</b>です。Type-C でも 5Gbps の製品があるので、両方を仕様表で確かめます。スマホ・タブレットで使えるかは機器によるため、SSD メーカーの対応機種の情報を確かめてください。</p>
 
-<h2>速度は「実用上の差」で考える</h2>
+<h2><span id="speed"></span>速度は「実用上の差」で考える</h2>
 <figure class="diagram"><div class="flow">
 <div class="fbox">機器の仕様で、対応する接続を確認</div>
 <div class="farrow">▼</div>
@@ -44,7 +60,7 @@
 <figcaption>図：NVMe と SATA、どちらを選ぶかの考え方。メモの保存・Webの閲覧・OSの起動など普段の用途では、差を体感しにくい場合があります。</figcaption></figure>
 <p class="warnbox">商品ページの速度は<b>理想的な条件での最大値</b>です。長時間書き込み続けると、速度が落ちることもあります。</p>
 
-<h2>容量は「少し余裕」を持つ</h2>
+<h2><span id="capacity"></span>容量は「少し余裕」を持つ</h2>
 <p class="tip">空き容量が少なくなると、読み書きの速度が落ちる場合があります。<b>使う量より、ひと回り大きい容量</b>を選ぶと安心です。</p>
 <figure class="diagram"><div class="bars" role="img" aria-label="1TBの表記は1,000GB、パソコンの表示は約931GB">
 <div class="bar"><span>商品の表記</span><span class="tr"><span class="track"><i style="width:100%"></i></span><em>1TB＝1,000GB</em></span></div>
@@ -52,7 +68,7 @@
 </div>
 <figcaption>図：1TB の SSD の容量表示の違い（棒の長さは数値に比例）。同じ容量を別の数え方で表示しているためで、故障ではありません。</figcaption></figure>
 
-<h2>耐久性：TBW とメモリの種類</h2>
+<h2><span id="endurance"></span>耐久性：TBW とメモリの種類</h2>
 <div class="vs">
 <div><h3>TBW（総書き込み容量）</h3>保証される書き込み量の目安。大きいほど長持ちしやすい</div>
 <div><h3>保証期間</h3>多くの製品は数年。長いほうが安心材料になる</div>
@@ -64,8 +80,9 @@
 </div>
 <figcaption>図：TLC と QLC の違い（四角は 1 つのセルに記録するビットの数を表した模式図）</figcaption></figure>
 <p class="tip">日常の用途なら、TLC・QLC のどちらでも問題が出にくいです。<b>頻繁に大量の書き込みをするなら TLC</b> を選ぶと安心です。</p>
+<p class="tip"><b>TLC か QLC かは、メーカー公式の仕様表で確かめられます。</b>「フラッシュメモリタイプ」などの欄に「TLC」「QLC」と書かれています（例：KIOXIA の仕様表の「BiCS FLASH™ QLC」）。「3D NAND」とだけ書かれ、どちらか分からない製品もあります。その場合はメーカーに確かめてください。</p>
 
-<h2>本当に安いかは「円/GB」で比べる</h2>
+<h2><span id="price"></span>本当に安いかは「円/GB」で比べる</h2>
 <p class="formula">価格 ÷ 容量（GB）＝ 円/GB（1GBあたりの価格）</p>
 <figure class="diagram"><div class="bars" role="img" aria-label="仮の例：1TB 10,000円は10円/GB、2TB 16,000円は8円/GB">
 <div class="bar"><span>A：1TB・10,000円</span><span class="tr"><span class="track"><i class="c3" style="width:100%"></i></span><em>10円/GB</em></span></div>
@@ -74,13 +91,13 @@
 <figcaption>図：価格だけでは A が安く見えても、1GBあたりでは B が割安になる例（棒の長さは円/GBに比例。短いほど割安）。説明用の仮定の価格で、特定商品の価格・実測ではありません。</figcaption></figure>
 <p>当サイトでは、各商品の「円/GB」を計算して、安い順に並べています。<b>同じ容量帯で見比べる</b>と、さらに正確です。</p>
 
-<h2>買う前の注意</h2>
+<h2><span id="caution"></span>買う前の注意</h2>
 <div class="warnbox"><ul>
 <li>極端に安い、聞いたことのないブランドの商品は、容量や品質を偽っている場合があります。販売元を確かめてください。</li>
 <li>「放熱シート付き」「ヒートシンク付き」は、取り付ける機器の空きスペースに入るか確かめてください。</li>
 <li>セール中の価格かどうかは、<a href="../../deals/index.html">値下がり履歴</a>や商品ページの価格推移で確かめられます。</li>
 </ul></div>
 
-<h2>当サイトで価格を比べる</h2>
+<h2><span id="compare"></span>当サイトで価格を比べる</h2>
 <p><a class="cta" href="../../ssd/index.html">SSDの最安値（円/GB）を見る ›</a><a class="cta sub" href="../../ssd/external/index.html">外付けSSD</a><a class="cta sub" href="../../ssd/m2/index.html">M.2 SSD</a></p>
-<!-- sources: https://sata-io.org/sites/default/files/documents/SATA-Revision-3.0-FAQ-FINAL.pdf , https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509.pdf , https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_970_EVO_Plus_Data_Sheet_Rev.3.0.pdf , https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0.pdf , https://www.kioxia.com/ja-jp/personal/ssd/exceria-sata-ssd.html , https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g2-nvme-ssd.html , https://www.iodata.jp/column/storage/009/index.htm , https://www.buffalo.jp/topics/knowledge/detail/m2ssd.html , https://www.iodata.jp/column/storage/023/index.htm , https://www.kioxia.com/ja-jp/personal/support/faq/ssd.html , https://www.iodata.jp/support/qanda/answer/s31617.htm , https://www.kioxia.com/ja-jp/rd/technology/multi-level-cell.html , https://www.usb.org/sites/default/files/usb_3_2_language_product_and_packaging_guidelines_final.pdf , https://www.kokusen.go.jp/news/data/n-20250702_3.html -->
+<!-- sources: https://sata-io.org/sites/default/files/documents/SATA-Revision-3.0-FAQ-FINAL.pdf , https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_SSD_870_EVO_Data_Sheet_Rev1.1_230509.pdf , https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_970_EVO_Plus_Data_Sheet_Rev.3.0.pdf , https://download.semiconductor.samsung.com/resources/data-sheet/Samsung_NVMe_SSD_990_PRO_Datasheet_Rev.1.0.pdf , https://www.kioxia.com/ja-jp/personal/ssd/exceria-sata-ssd.html , https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g2-nvme-ssd.html , https://www.iodata.jp/column/storage/009/index.htm , https://www.buffalo.jp/topics/knowledge/detail/m2ssd.html , https://www.iodata.jp/column/storage/023/index.htm , https://www.kioxia.com/ja-jp/personal/support/faq/ssd.html , https://www.iodata.jp/support/qanda/answer/s31617.htm , https://www.kioxia.com/ja-jp/rd/technology/multi-level-cell.html , https://www.usb.org/sites/default/files/usb_3_2_language_product_and_packaging_guidelines_final.pdf , https://www.kokusen.go.jp/news/data/n-20250702_3.html , https://www.buffalo.jp/product/detail/ssd-sdh500u3-ba.html , https://www.buffalo.jp/product/detail/ssd-sch500u3-ba.html , https://www.seagate.com/jp/ja/support/kb/lacie/external-storage-with-ipad-usb-c-and-iphone-usb-c/ , https://www.sanwa.co.jp/support/usb_standard/index.html , https://www.kioxia.com/ja-jp/personal/ssd/exceria-basic.html , https://www.kioxia.com/ja-jp/personal/ssd/exceria-plus-g3-nvme-ssd.html , https://jp.transcend-info.com/product/internal-ssd/mte220s , https://www.usb.org/sites/default/files/usb_3_2_language_product_and_packaging_guidelines_final.pdf -->
