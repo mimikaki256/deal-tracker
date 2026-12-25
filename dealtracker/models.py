@@ -248,16 +248,22 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
         more = f'同じ消耗品を使う、ほかの型番（あと {len(rest)}）' if same else osum
         return top + f'<details class="small"><summary>{more}</summary>{grouped(rest, ckey)}</details>'
 
+    def sers(o, cid):
+        return {x["series"] for x in o["rows"] if x["cat"]["id"] == cid}
+
     def kin_html(m, ps, n=12):
         """同じシリーズ（同じカタログで、型番の最初の数字より前が同じ）なのに、使える消耗品が 1 つも重ならない型番へのリンク。
         消耗品が重なる型番は others_html で出しているので、ここには出さない。型番の自然な順で前後の近いものを n 個まで
-        （どの型番もシリーズの前後の型番からリンクされるようにする。被リンクの少ない型番ページを減らす）"""
+        （どの型番もシリーズの前後の型番からリンクされるようにする。被リンクの少ない型番ページを減らす）。
+        数字より前が 2 字以下（ES・HD・EP など）だと別の製品まで同じ頭になる（ES は数字品番のシェーバーとスピンネット）ので、
+        対応表の見出し（compat の series）も 1 つ以上同じ型番だけにする"""
         pre = re.match(r"[^0-9]*", m["key"]).group(0)
         if not pre or pre == m["key"]:
             return ""
         linked = {o["key"] for x, fl, _ in ps for o in users[(x["cat"]["id"], fl["id"])]}
+        short = len(pre) <= 2
         lst = {o["key"]: o for cid in dict.fromkeys(x["cat"]["id"] for x in m["rows"]) for o in fam.get((cid, pre), [])
-               if o["key"] not in linked or o is m}
+               if (o["key"] not in linked or o is m) and (not short or o is m or sers(o, cid) & sers(m, cid))}
         if len(lst) < 2:
             return ""
         lst = sorted(lst.values(), key=lambda o: natural(o["body"]))
