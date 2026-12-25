@@ -452,11 +452,12 @@ def build(con, conf, today: str, updated: str) -> int:
     deal_rows = con.execute(
         """SELECT d.*, i.name, i.category, i.capacity_gb, i.mah, i.image_url, i.affiliate_url
            FROM deals d JOIN items i USING(item_code) ORDER BY d.ts DESC LIMIT 100""").fetchall()
-    write("deals/index.html", page(conf, "値下がり・最安値の履歴（SSD・microSDなどのガジェット）", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1), 1,
+    paged = {x["it"]["item_code"] for x in enriched}  # ページのある商品（今は追跡していない商品の値下がりは、名前だけ出す）
+    write("deals/index.html", page(conf, "値下がり・最安値の履歴（SSD・microSDなどのガジェット）", "<h1>値下がり・最安値の履歴</h1>" + _deal_list(dedup_cheapest(deal_rows), cats, 1, paged), 1,
                                    "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの値下がり検知履歴。", updated,
                                    [("値下がり履歴", "deals/")]))
 
-    weekly = _weekly(con, conf, cats, deal_rows, write, updated, {x["it"]["item_code"] for x in enriched})
+    weekly = _weekly(con, conf, cats, deal_rows, write, updated, paged)
     from . import capsules, makers, models, netsuper
     _cross_units(conf, capsules.load_catalogs(conf))
     # 今日のデータがあるカタログが 2 つ未満の比較ページは作られない（_cross）ので、カタログのページからリンクしない
@@ -803,7 +804,7 @@ def build(con, conf, today: str, updated: str) -> int:
                 + (models.finder_html("../", updated, mrows[0]["body"], "家電の型番で、使える消耗品を探す", what=models.kinds_text(mrows)) if mrows else "")
                 + (f'<p><b><a href="../{netsuper.PATH}index.html">{e(netsuper.LABEL)} ›</a></b></p>' if bundle and g["id"] == netsuper.GROUP else "")
                 + group_body_cards(g)
-                + zones((f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1)}' if gdeals else ""),
+                + zones((f'<h2>最近の値下がり</h2>{_deal_list(gdeals, cats, 1, paged)}' if gdeals else ""),
                 (f'<h2>用途別の最安値</h2><ul class="guidelist">'
                    + "".join(f'<li><a href="../use/{u["id"]}/index.html"><b>{e(u["title"])}</b></a>（{u["n"]}商品）</li>' for u in guse)
                    + '</ul>' if guse else ""),
@@ -957,7 +958,7 @@ def build(con, conf, today: str, updated: str) -> int:
     body = (f'<section class="hero2"><div class="in"><div><h1>{tagline}</h1><p>価格を毎日記録して、1本・1GBあたりで比べています。</p>'
             f'<p class="upd">最終更新: {e(updated)}</p></div>{design.ART}</div></section>{design.picker(menu, {g["id"]: top_finder(g) for g in glist})}'
             f'{today_html}<div class="sech"><h2>目的から選ぶ</h2></div>{entry}'
-            + zones((f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0)}'
+            + zones((f'<h2>最近の値下がり・最安値</h2>{_deal_list(recent[:8], cats, 0, paged)}'
             f'{"<p class=small><a href=deals/index.html><b>値下がり履歴をすべて見る ›</b></a></p>" if len(recent) > 8 else ""}' if recent else ""),
             # 0e (c)：用途別は個別ページを並べず、カテゴリごとのまとまり（件数と代表例）だけ。個別は /use/ と大分類ページからたどる
             (f'<h2>用途別の最安値</h2><div class="cards">'
@@ -2254,7 +2255,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated, paged: set) -> list:
             summary += f"<li>5%以上値下がりした商品：<b>{len(drops)}件</b></li>"
         wdeals = [d for d in deal_rows if mon.isoformat() <= d["date"] <= sun.isoformat()]
         if wdeals:
-            sections += f"<h2>検知した最安値・急な値下がり</h2>{_deal_list(wdeals[:12], cats, 2)}"
+            sections += f"<h2>検知した最安値・急な値下がり</h2>{_deal_list(wdeals[:12], cats, 2, paged)}"
             summary += f"<li>30日最安値などの検知：<b>{len(wdeals)}件</b></li>"
         if not summary:
             continue
@@ -2799,16 +2800,19 @@ def _cat_label(cats, d) -> str:
     return kind_name(cat, d["name"]) or cat["name"]
 
 
-def _deal_list(rows, cats, depth) -> str:
+def _deal_list(rows, cats, depth, paged: set | None = None) -> str:
+    """paged：ページのある商品。入っていない商品（今は追跡していない）はリンクにせず名前だけ出す（リンク切れになるため）"""
     r = "../" * depth
     out = ""
     for d in rows:
+        nm = e(shorten_name(d["name"], 70))
         cat = cats.get(d["category"], {"name": "", "unit_label": "", "metric": ""})
         kind = "30日最安値" if d["kind"] == "new_low" else "急な値下がり"
         out += (f'<div class="deal"><span class="badge good">{kind}</span> '
                 f'<span class="muted small">{e(d["ts"][:16].replace("T", " "))} ・ {e(_cat_label(cats, d))} '
                 f'{e(capacity_label(d["capacity_gb"], d["mah"], cat["metric"]))}</span><br>'
-                f'<a href="{r}item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 70))}</a><br>'
+                + (f'<a href="{r}item/{slug(d["item_code"])}/index.html">{nm}</a>' if paged is None or d["item_code"] in paged else nm)
+                + '<br>'
                 f'<b class="price">{yen(d["price"])}</b> <span class="muted">中央値 {yen(d["ref_price"])} から '
                 f'<b class="down">-{d["drop_pct"]}%</b></span></div>')
     return out or '<p class="muted">まだ検知はありません。</p>'
