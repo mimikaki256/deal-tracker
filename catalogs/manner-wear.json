@@ -731,7 +731,12 @@
       ]
     }
   ],
-  "qty_rewrite": [],
+  "qty_rewrite": [
+    [
+      "\\(([3-6]\\d)(?:個|コ)\\)$",
+      "(\\1枚)"
+    ]
+  ],
   "sets_query": true,
   "answer": "item"
 }
