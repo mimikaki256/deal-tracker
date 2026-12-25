@@ -1254,6 +1254,9 @@ def _item_title(cat: dict, fl: dict) -> str:
     if len(t) > ITEM_TITLE_MAX:
         # 9. 末尾の「・100mLあたり」などを外す（ユーザーの決定、2026-12-20。48 字以内のときは残す）
         t = re.sub(r"・[^・ ]+あたり(?:の価格)?$", "", t)
+    if len(t) > ITEM_TITLE_MAX:
+        # 10. 1kg 未満の「0.192kg」→「192g」（量は同じ。銀のスプーン 三ツ星グルメ しみ旨お魚仕立て の 51 字・49 字が 48 字以内に）
+        t = re.sub(r"(?<![\d.])0\.(\d{1,3})kg\b", lambda m: f"{int(m[1].ljust(3, '0'))}g", t)
     return t
 
 
