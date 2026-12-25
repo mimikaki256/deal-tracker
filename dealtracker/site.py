@@ -2273,7 +2273,7 @@ def _weekly(con, conf, cats, deal_rows, write, updated, paged: set) -> list:
     out.reverse()
     lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
     lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
-    write("weekly/index.html", page(conf, "週次まとめ（最安単価の推移と値下がりした商品）", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
+    write("weekly/index.html", page(conf, "週次まとめ｜SSD・HDD・microSDなどの最安単価の推移と値下がりした商品", f'<h1>週次まとめ</h1><p>毎週の最安単価の推移と、値下がりした商品をまとめています。</p><ul class="guidelist">{lis}</ul>',
                                     1, "SSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの週ごとの値下がりまとめ。", updated,
                                     [("週次まとめ", "weekly/")]))
     return out
