@@ -276,7 +276,7 @@
     },
     {
       "id": "fuwa-mocha",
-      "name": "エクセラ ふわラテ ほんわかカフェモカ",
+      "name": "ふわラテ ほんわかカフェモカ",
       "amazon_name": "ふわラテ ほんわかカフェモカ",
       "group": "fuwalatte",
       "must": [
@@ -301,7 +301,7 @@
     },
     {
       "id": "fuwa-caramel",
-      "name": "エクセラ ふわラテ ふんわりキャラメルラテ",
+      "name": "ふわラテ ふんわりキャラメルラテ",
       "amazon_name": "ふわラテ ふんわりキャラメルラテ",
       "group": "fuwalatte",
       "must": [
@@ -326,7 +326,7 @@
     },
     {
       "id": "fuwa-icelatte",
-      "name": "エクセラ ふわラテ アイスラテ",
+      "name": "ふわラテ アイスラテ",
       "amazon_name": "ふわラテ アイスラテ",
       "group": "fuwalatte",
       "must": [
@@ -351,7 +351,7 @@
     },
     {
       "id": "fuwa-caffeineless",
-      "name": "エクセラ ふわラテ ほっこりカフェインレス",
+      "name": "ふわラテ ほっこりカフェインレス",
       "amazon_name": "ふわラテ ほっこりカフェインレス",
       "group": "fuwalatte",
       "must": [
