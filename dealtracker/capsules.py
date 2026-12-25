@@ -296,6 +296,7 @@ _COUNT_RE = re.compile(r"(?<!\d)(\d{1,3})(?:個|コ|本|袋|パック|P|点|箱|
 # 1 個の中身（入り数）を書かずに「この JAN の品を N 個」とだけ書く店の決まった形。「単品2個セット …」と、名前の最後の「… × 4点」。
 # どちらも N は JAN の品の個数で、中身の数ではない（中身も書いてある出品 3,662 件・283 件で、入り数 × N と全件一致。2026-12-22）
 JAN_SET_RE = re.compile(r"(?<!\d)単品(\d{1,2})(?:個|コ)セット|[×X✕*](\d{1,2})点$")
+JAN_TAIL_RE = re.compile(r"[×X✕*]\d{1,2}点$")  # 上の後半だけ（qty_rewrite の前に外す）
 # 名前の頭の「3個セット」「【6個セット】」も同じ（中身も書いてある採用済みの出品 6,479 件で、1 本ずつ数えるカタログを除いて全件一致。2026-12-23）。
 # ただし入り数の違う品番が同じ商品にあるとき（1個入り・2個入りなど）は、どの入り数を N 個かが名前からわからず、
 # 1個入りの型番を書いて 2個入りの JAN を付けた出品もあったので、品番が 1 つの商品だけで読む
@@ -594,8 +595,13 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
     own = _norm(flavor["name"]) + "|" + "|".join(_norm(k) for k in flavor["must"])
     if any(_norm(w) in n and _norm(w) not in own for w in cat.get("flavor_words", [])):
         return no("ほかの味の名前")
+    # 名前の最後の「… × 20点」（JAN_SET_RE。JAN の品の個数）は、書き換えの前に外して後で戻す。「72枚入×20点」の「72枚入×20」が
+    # 書き換えで「1440枚」（中身の掛け算）になり、20 点のまとめ売りと読めなくなるのを防ぐ
+    tail = m.group(0) if (m := JAN_TAIL_RE.search(n)) and cat.get("qty_rewrite") else ""
+    n = n[:len(n) - len(tail)]
     for rule in cat.get("qty_rewrite", []):  # 「14G×20P」→「14G20本」など、1袋の中身の表記を数量表記にそろえる
         n = _rewrite(n, rule)
+    n += tail
     if sku.get("loose"):
         bottles = loose_count(n, parse_boxes(n, cat.get("pack_regex")), sku.get("case_sizes", []), cat.get("loose_units"),
                              cat.get("loose_max", 150))
