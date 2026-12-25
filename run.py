@@ -90,11 +90,15 @@ def do_fetch(con, conf, dummy: bool, ts: str, today: str, only_catalogs: list[st
             again = sum(1 for c, j in failed if con.execute("SELECT 1 FROM cap_fetch WHERE catalog=? AND jan=? AND last_ok=?",
                                                             (c, j, ts)).fetchone())
         done = con.execute("SELECT COUNT(*) FROM cap_fetch WHERE last_ok=?", (ts,)).fetchone()[0]
+        # 取れなかった数の内訳。429 は _request が 65 秒待ってやり直すので、ほとんどは取れて「429 で取れなかった」は 0 になる。
+        # 取れなかった分の多くは、その待ちで持ち時間を使い切って問い合わせなかった JAN（時間切れ）
+        tried = sum(1 for c, j in only if con.execute("SELECT 1 FROM cap_fetch WHERE catalog=? AND jan=? AND last_try=?",
+                                                      (c, j, ts)).fetchone())
         print(f"[catalog] Yahoo への問い合わせ: {yahoo.stats_text()}")
         fs = capsules.FETCH_STATS
         print(f"[catalog] まとめ売りの 2 回目: {fs['sets']} 回・省いた {fs['sets_skipped']} 回、"
-              f"429 で取れなかった JAN: {len(failed)}（最後に取り直して取れた {again}）、間隔を戻した回数: {fs['slow_off']}")
-        print(f"[catalog] 取得できた数: {done}/{len(only)} JAN、取得後の遅れ: {capsules.freshness(con, cats, ts)}")
+              f"429 のやり直しでも取れなかった JAN: {len(failed)}（最後に取り直して取れた {again}）、間隔を戻した回数: {fs['slow_off']}")
+        print(f"[catalog] 取得できた数: {done}/{len(only)} JAN（時間切れで問い合わせず次回に回した {len(only) - tried}）、取得後の遅れ: {capsules.freshness(con, cats, ts)}")
     return {i["item_code"] for i in observed}
 
 
