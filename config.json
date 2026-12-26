@@ -9,6 +9,7 @@
     "moshimo_rakuten_id": "5988322",
     "operator_name": "ストレージ調査員Y",
     "contact_html": "<a href=\"https://bsky.app/profile/mimikaki256.bsky.social\" target=\"_blank\" rel=\"noopener\">Bluesky（@mimikaki256.bsky.social）</a>へのメッセージ・メンションでご連絡ください。",
+    "contact_endpoint": "https://pricelog-contact.sunpo-lab.workers.dev",
     "show_days": 3,
     "head_html": "<meta name=\"google-site-verification\" content=\"nQXgsAbJThZyTV0m5xg-Yz9X996NXwNi68cEclN-zkk\" />",
     "footer_html": "",
