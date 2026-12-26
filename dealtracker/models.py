@@ -80,15 +80,14 @@ def pairs(m: dict) -> list[tuple]:
 
 
 def representatives(ents: list[dict]) -> set:
-    """検索に載せる型番（照合キーの集合）。シリーズごとに代表 1 つ（ユーザーの決定 2026-12-15）。
+    """検索に載せる型番（照合キーの集合）。使える消耗品の組がまったく同じ型番どうしで代表 1 つ（BACKLOG 0ads (2)。
+    以前はシリーズ（型番の最初の数字より前）も同じものに限っていたが、KISS50 と KIX75E7 のように頭の文字が違っても中身が同じになるので、組だけで分ける）。
 
-    シリーズ＝型番の最初の数字より前（ES-LV・KI-RX など）と、使える消耗品の組の両方が同じ型番。消耗品が違えば中身も違うので別に数える。
-    代表は型番の自然な順でいちばん前。対応表だけで決まるので、価格や出品の有無が変わっても代表は変わらない
+    代表は型番の自然な順でいちばん前。対応表だけで決まるので、価格や出品の有無が変わっても代表は変わらない。組が違う型番はそれぞれ代表になる
     """
     best: dict = {}
     for m in ents:
-        items = frozenset((x["cat"]["id"], fl["id"]) for x, fl, _ in pairs(m))
-        k, v = (re.match(r"[^0-9]*", m["key"]).group(0), items), (natural(m["key"]), m["key"])
+        k, v = frozenset((x["cat"]["id"], fl["id"]) for x, fl, _ in pairs(m)), (natural(m["key"]), m["key"])
         if k not in best or v < best[k]:
             best[k] = v
     return {v[1] for v in best.values()}
@@ -134,7 +133,7 @@ def build_model_pages(conf, catalogs, write, updated: str) -> list[str]:
     """型番ごとのページ（/kaden/model/<型番>/）を書き、検索に載せるページのパスを返す。has_page に当たる型番だけ作る。
 
     値段の取れた消耗品が 1 つだけの型番は、同じ消耗品を使う型番どうしで中身がほぼ同じになるので、noindex にして sitemap に入れない。
-    同じシリーズの型番どうしも同じ理由で、代表 1 つだけを検索に載せる（representatives）。ページと URL はすべて残す
+    使える消耗品の組がまったく同じ型番どうしも同じ理由で、代表 1 つだけを検索に載せる（representatives）。ページと URL はすべて残す
     """
     from .capsules import SHIP, _mlabel, _pc, body_anchor, source_html
     from .common import shop_html
