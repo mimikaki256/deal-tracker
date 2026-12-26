@@ -933,7 +933,7 @@ def detail_pages(conf, data, write, updated, items: dict | None = None, con=None
         if descs[desc] > 1 or len(desc) < 50:  # 題名が短いリコールも、対応開始日・理由・対応方法まで書く
             desc = _desc_same(r, days[(desc, r.get("start_date"))] > 1)
         write(f"{path}index.html", page(conf, tt, body, depth, desc, updated,
-                                        [("リコール情報", f"{TOP}/"), (label[sl], f"{TOP}/{sl}/"), (t, path)]))
+                                        [("リコール情報", f"{TOP}/"), (label[sl], f"{TOP}/{sl}/"), (t, path)], noindex=True))  # 個別ページは noindex,follow（BACKLOG 0ads (1)）
         out.append(path)
     return out
 
@@ -1097,7 +1097,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
         if f.exists():
             shutil.copy2(f, SITE_DIR / TOP / "img" / f.name)
     write(f"{TOP}/data.json", json.dumps(search_data(rs, made, paths, label), ensure_ascii=False, separators=(",", ":")))
+    # 個別ページは noindex,follow なのでサイトマップ（urls）に入れない（BACKLOG 0ads (1)）
     for path in detail_pages(conf, data, write, updated, items, con):
-        urls.append(path)
         mod[path] = got
     return {"urls": urls, "mod": mod, "search": search}

@@ -159,6 +159,7 @@ def _crumbs(conf, trail, r) -> tuple[str, str]:
     return vis, f'<script type="application/ld+json">{js}</script>\n'
 
 
+ITEM_NOINDEX = True  # 商品ページ（/item/）はすべて noindex,follow にし、サイトマップに入れない（BACKLOG 0ads (1)。ページ・リンクは残す）
 THIN_DAYS = 3  # 価格の記録がこの日数未満の商品ページは noindex（BACKLOG 9）
 
 
@@ -211,6 +212,8 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 def item_list(conf, name: str, xs, n: int = 10):
     """一覧ページの ItemList（JSON-LD）：単価の安い順の商品ページ n 件（URL と名前だけ。評価・レビューは付けない。BACKLOG 0aim）。
     noindex の商品ページ（記録が少ない・同じ出品の重複）は入れない"""
+    if ITEM_NOINDEX:  # 商品ページはすべて noindex（BACKLOG 0ads (1)）。noindex のページを ItemList に入れない
+        return None
     base = conf["site"].get("base_url", "").rstrip("/")
     ys = sorted([x for x in xs if x["up"] and not x.get("thin")], key=lambda x: x["up"])[:n]
     if not base or len(ys) < 2:
@@ -417,7 +420,7 @@ def build(con, conf, today: str, updated: str) -> int:
                    _item_desc(x, st, len(rows), today, titles[it["item_code"]]), updated,
                    [*group_trail(conf, cat), (cat["name"], f"{cat['id']}/"),
                     *[(k["short"], f"{cat['id']}/{k['id']}/") for k in cat.get("kinds", []) if k["id"] == x["kind"]],
-                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=x["thin"],
+                    (shorten_name(it["name"], 40), f"item/{slug(it['item_code'])}/")], noindex=ITEM_NOINDEX or x["thin"],
                    ld={"@context": "https://schema.org", "@type": "Product", "name": shorten_name(it["name"], 80),
                        **({"image": it["image_url"]} if it["image_url"] else {}),
                        "description": _item_desc(x, st, len(rows), today, titles[it["item_code"]]),
@@ -1091,7 +1094,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if base:
         urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + maker_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "policy/", "operator/", "privacy/", "disclaimer/"] + (["contact/"] if s.get("contact_endpoint") else []) + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
-               [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")] + (recall_made["urls"] if recall_made else [])
+               ([] if ITEM_NOINDEX else [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")]) + (recall_made["urls"] if recall_made else [])
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
         # 変わった日がわからないページには書かない。SEO_BASE はページの作り（リンク・構造化データ）を大きく変えた日
         mod = {f"item/{slug(x['it']['item_code'])}/": x["changed"] for x in enriched}
