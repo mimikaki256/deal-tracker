@@ -201,7 +201,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <p>価格・在庫は取得時点のものです（このページの更新：{e(updated)}）。購入前に必ず販売ページで最新の価格・送料をご確認ください。<a href="{r}about/data/index.html">価格の取り方とデータの決まり</a></p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
-<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}about/data/index.html">価格の取り方</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
+<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}about/data/index.html">価格の取り方</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ {f'<a href="{r}contact/index.html">お問い合わせ</a> ・ ' if site.get("contact_endpoint") else ""}<a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}{rakuten_impression(conf, body)}
 {SWIPE_JS}{TOC_JS}<script src="{r}assets/menu.js?v={design.MENU_VER}" defer></script>
@@ -1005,6 +1005,8 @@ def build(con, conf, today: str, updated: str) -> int:
     # 運営者情報・プライバシーポリシー
     op = e(s.get("operator_name", "運営者"))
     contact = s.get("contact_html", "")
+    if s.get("contact_endpoint"):  # お問い合わせフォームを先に出す
+        contact = '<a href="../contact/index.html">お問い合わせフォーム</a>' + (f"、または{contact}" if contact else "")
     operator = f"""<h1>運営者情報</h1>
 <table class="spec"><tr><th>サイト名</th><td>{e(s['title'])}</td></tr>
 <tr><th>運営者</th><td>{op}（個人）</td></tr>
@@ -1064,13 +1066,19 @@ def build(con, conf, today: str, updated: str) -> int:
 <li>Google が広告 Cookie を使用することにより、Google とそのパートナーは、当サイトやほかのサイトへのアクセス情報に基づいて、利用者に適した広告を表示できます。</li>
 <li>利用者は、Google の<a href="https://adssettings.google.com/" target="_blank" rel="noopener">広告設定</a>で、パーソナライズド広告を無効にできます。Google 以外の第三者配信事業者の Cookie によるパーソナライズド広告は、<a href="https://www.aboutads.info/" target="_blank" rel="noopener">www.aboutads.info</a>（英語）で無効にできます。</li>
 <li>Google による情報の取扱いは、<a href="https://policies.google.com/technologies/ads?hl=ja" target="_blank" rel="noopener">Google の広告に関する説明</a>をご覧ください。</li></ul>"""
+    form_note = ("<p>当サイトには、会員登録・コメントなど、個人情報を入力いただく機能はありません。"
+                 "<a href=\"../contact/index.html\">お問い合わせフォーム</a>でいただいたお名前・メールアドレス・お問い合わせ内容は、お問い合わせへの返信と、掲載内容の確認・訂正にだけ使い、ほかの目的には使いません。"
+                 "送信された内容は、Cloudflare, Inc. のサービスを通じて受け取り、GitHub, Inc. のサービス上の非公開の場所に保存します。法令にもとづく場合を除き、第三者に提供しません。</p>") if s.get("contact_endpoint") else \
+        "<p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>"
     privacy = f"""<h1>プライバシーポリシー</h1>
-<h2>個人情報の取得</h2><p>当サイトには、会員登録・コメント・問い合わせフォームなど、個人情報を入力いただく機能はありません。</p>
+<h2>個人情報の取得</h2>{form_note}
 <h2>アクセス解析・Cookie</h2><p>当サイトは、Google Search Console によるサイト管理を行っています。文字の表示に Google Fonts（Google LLC が提供）を使用しており、ページを開くと、フォントを読み込むためにブラウザから Google のサーバーへ IP アドレス等が送信されます。また、アフィリエイトプログラム（バリューコマース{"、Amazonアソシエイト・プログラム" if s.get("amazon_tag") else ""}{"、もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等）の広告配信・成果計測のため、広告配信事業者が Cookie 等を使用することがあります。Cookie は、ブラウザの設定で無効にできます。Cookie には個人を特定する情報は含まれません。</p>
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>{ads_note}
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
     write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, "プライスログでの個人情報の取得、アクセス解析、Google Fonts・アフィリエイト・広告配信での Cookie の利用と無効にする方法についての説明です。", updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
+
+    _contact(conf, write, updated)
 
     _search(conf, glist, enriched, catalogs, guides, uses, write, updated, cross, bundle, sub_pages_made, recall_made["search"] if recall_made else ())
 
@@ -1080,7 +1088,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if s.get("adsense_client"):  # 広告枠の販売者の宣言。番号は公開情報
         _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + maker_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "operator/", "privacy/"] + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + maker_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "operator/", "privacy/"] + (["contact/"] if s.get("contact_endpoint") else []) + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")] + (recall_made["urls"] if recall_made else [])
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
@@ -2869,6 +2877,64 @@ def _patch_late() -> None:
 
 _DIRS: set = set()  # 作ったフォルダ（ページごとに mkdir しない。build() が空にする）
 
+
+_CONTACT_KINDS = ("記事・データの誤り", "価格・商品の掲載について", "広告・取材のご依頼", "その他")  # 受け口（pricelog-contact の worker/index.js）の KINDS と同じにする
+_CONTACT_MSGS = {"ok": "お問い合わせを受け付けました。ありがとうございます。内容を確認のうえ、メールでご返信します。",
+                 "invalid": "お名前・メールアドレス・お問い合わせ内容を確認してください。",
+                 "busy": "短い時間に何度も送信されています。1分ほど待ってから、もう一度お試しください。",
+                 "unavailable": "申し訳ありません。ただいまフォームを利用できません。時間をおいてお試しください。",
+                 "fail": "送信できませんでした。通信状態を確認して、もう一度お試しください。",
+                 "sending": "送信しています…", "send": "送信する"}
+
+
+def _contact(conf, write, updated):
+    """お問い合わせのページ（はまスタナビの /contact/ と同じ作り）。送信先は非公開リポジトリ pricelog-contact の Cloudflare Worker で、
+    届いた内容はそのリポジトリの Issue になる。site.contact_endpoint（Worker のアドレス）が入るまでは作らない（動かないフォームを出さない）"""
+    s = conf["site"]
+    ep = (s.get("contact_endpoint") or "").rstrip("/")
+    if not ep:
+        return
+    msgs = dict(_CONTACT_MSGS, spam=_CONTACT_MSGS["ok"])
+    opts = "".join(f'<option value="{e(k)}">{e(k)}</option>' for k in _CONTACT_KINDS)
+    css = (".cf{display:grid;gap:16px;max-width:640px;margin:18px 0 28px}.cf .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}"
+           ".cf label{display:grid;gap:6px}.cf label>span{font-weight:700}.cf em{font-style:normal;font-size:.75rem;font-weight:700;color:#fff;background:#B3261E;border-radius:4px;padding:1px 6px;margin-left:8px;vertical-align:2px}"
+           ".cf input,.cf select,.cf textarea{font:inherit;font-size:16px;width:100%;box-sizing:border-box;padding:10px 12px;border:1px solid var(--iline);border-radius:10px;background:var(--card);color:var(--ink)}"
+           ".cf input,.cf select{min-height:48px}.cf small{color:var(--sub);font-size:.85rem}.cf .agree{margin:0;font-size:.9rem;color:var(--sub)}"
+           ".cf button{font:inherit;font-weight:700;min-height:52px;border:0;border-radius:12px;background:var(--acc);color:#fff;cursor:pointer}.cf button:disabled{opacity:.6;cursor:wait}"
+           ".cf .st{margin:0;padding:12px 14px;border-radius:10px;font-weight:700}.cf .st.ok{background:#E7F3EF;color:#0E4F4B}.cf .st.err{background:#FBEAE9;color:#8C1D18}")
+    js = """<script>document.querySelectorAll('form[data-contact]').forEach(function(f){var m=JSON.parse(f.dataset.msgs),t=f.querySelector('input[name="t"]'),st=f.querySelector('.st'),b=f.querySelector('button[type="submit"]');t.value=String(Date.now());
+function show(c,ok){st.hidden=false;st.textContent=m[c]||m.fail;st.className='st '+(ok?'ok':'err');}
+var er=new URLSearchParams(location.search).get('error');if(er)show(er);
+f.addEventListener('submit',function(ev){ev.preventDefault();b.disabled=true;b.textContent=m.sending;
+fetch(f.action,{method:'POST',body:new FormData(f),headers:{Accept:'application/json'}}).then(function(r){return r.json().catch(function(){return{ok:false,code:'fail'}})}).then(function(d){
+if(d.ok){f.querySelectorAll(':scope>label,.agree,button').forEach(function(x){x.hidden=true});show('ok',true);return;}show(d.code);b.disabled=false;b.textContent=m.send;
+}).catch(function(){show('fail');b.disabled=false;b.textContent=m.send;});});});</script>"""
+    body = f"""<style>{css}</style><h1>お問い合わせ</h1>
+<p>価格・入り数・対応機種などデータの誤りのご指摘、掲載内容に関するご連絡、そのほかのお問い合わせは、下のフォームからお送りください。</p>
+<form class="cf" method="post" action="{e(ep)}/api/contact" data-contact data-msgs="{e(json.dumps(msgs, ensure_ascii=False))}">
+<input type="hidden" name="t" value="">
+<p class="hp" aria-hidden="true"><label>Website <input type="text" name="website" tabindex="-1" autocomplete="off"></label></p>
+<label><span>お名前<em>必須</em></span><input type="text" name="name" required maxlength="80" autocomplete="name"><small>ニックネームでもかまいません</small></label>
+<label><span>メールアドレス<em>必須</em></span><input type="email" name="email" required maxlength="200" autocomplete="email" inputmode="email"><small>返信にだけ使います</small></label>
+<label><span>お問い合わせの種類<em>必須</em></span><select name="kind" required>{opts}</select></label>
+<label><span>対象のページのURL（わかれば）</span><input type="url" name="url" maxlength="300" placeholder="https://pricelog.jp/…"><small>価格やデータの誤りのときは、そのページのURL</small></label>
+<label><span>お問い合わせ内容<em>必須</em></span><textarea name="message" required minlength="5" maxlength="4000" rows="7"></textarea></label>
+<p class="agree">送信すると、<a href="../privacy/index.html">プライバシーポリシー</a>に同意したものとみなします。</p>
+<p class="st" role="status" aria-live="polite" hidden></p>
+<button type="submit">送信する</button>
+</form>
+<h2>お問い合わせの前に</h2>
+<ul><li>商品の在庫・配送・返品など、ご購入に関するお問い合わせには、当サイトではお答えできません。購入したショップにお問い合わせください。</li>
+<li>リコールの対象かどうかは、各ページの「公式の案内」（メーカー・消費者庁）でご確認ください。</li>
+<li>返信には数日いただくことがあります。内容によってはお返事できない場合もあります。</li>
+<li>いただいた個人情報の取り扱いは、<a href="../privacy/index.html">プライバシーポリシー</a>をご覧ください。</li></ul>{js}"""
+    write("contact/index.html", page(conf, "お問い合わせ", body, 1, "プライスログへのお問い合わせフォームです。価格・入り数などデータの誤りのご指摘、掲載内容に関するご連絡を受け付けています。",
+                                     updated=updated, crumbs=[("お問い合わせ", "contact/")]))
+    thanks = """<h1>お問い合わせを受け付けました</h1>
+<p>ありがとうございます。内容を確認のうえ、メールでご返信します。返信には数日いただくことがあります。</p>
+<p><a href="../../index.html">トップページへ戻る</a></p>"""
+    write("contact/thanks/index.html", page(conf, "お問い合わせを受け付けました", thanks, 2, "お問い合わせありがとうございました", updated=updated,
+                                            crumbs=[("お問い合わせ", "contact/"), ("受け付けました", "contact/thanks/")], noindex=True))
 
 def _write(rel: str, text: str) -> None:
     p = SITE_DIR / rel
