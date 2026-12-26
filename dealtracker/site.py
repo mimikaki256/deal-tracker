@@ -201,7 +201,7 @@ def page(conf, title, body, depth, desc=None, updated="", crumbs=None, noindex=F
 <p>価格・在庫は取得時点のものです（このページの更新：{e(updated)}）。購入前に必ず販売ページで最新の価格・送料をご確認ください。<a href="{r}about/data/index.html">価格の取り方とデータの決まり</a></p>
 <p>当サイトは商品を実際に購入・使用したレビューではなく、公開されている価格・スペック情報を自動で集計しています。</p>
 {f'<p><b>Amazonのアソシエイトとして、{e(site.get("name", site["title"]))}は適格販売により収入を得ています。</b></p>' if site.get("amazon_tag") else ""}
-<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}about/data/index.html">価格の取り方</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ {f'<a href="{r}contact/index.html">お問い合わせ</a> ・ ' if site.get("contact_endpoint") else ""}<a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
+<p><a href="{r}about/index.html">このサイトについて</a> ・ <a href="{r}about/data/index.html">価格の取り方</a> ・ <a href="{r}policy/index.html">運営方針</a> ・ <a href="{r}operator/index.html">運営者情報</a> ・ <a href="{r}privacy/index.html">プライバシーポリシー</a> ・ <a href="{r}disclaimer/index.html">免責事項</a> ・ {f'<a href="{r}contact/index.html">お問い合わせ</a> ・ ' if site.get("contact_endpoint") else ""}<a href="https://webservice.rakuten.co.jp/" target="_blank" rel="noopener">Supported by Rakuten Developers</a> ・ <a href="https://developer.yahoo.co.jp/sitemap/" target="_blank" rel="noopener">Webサービス by Yahoo! JAPAN</a></p>
 </div></footer>
 {site.get('footer_html', '')}{rakuten_impression(conf, body)}
 {SWIPE_JS}{TOC_JS}<script src="{r}assets/menu.js?v={design.MENU_VER}" defer></script>
@@ -1014,9 +1014,10 @@ def build(con, conf, today: str, updated: str) -> int:
 <tr><th>サイトの目的</th><td>ガジェット・日用品の価格推移と値下がり情報、容量あたり・1杯あたりの価格比較の提供</td></tr></table>
 <h2>広告・アフィリエイトについて</h2>
 <p>当サイトは、バリューコマース{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
-<h2>免責事項</h2>
-<p>掲載情報は自動取得したもので（取り方は<a href="../about/data/index.html">価格の取り方とデータの決まり</a>）、正確性・最新性を保証しません。購入前に必ず販売ページでご確認ください。当サイトの情報により生じた損害について、責任を負いかねます。</p>"""
-    write("operator/index.html", page(conf, "運営者情報", operator, 1, "プライスログの運営者、お問い合わせ先、サイトの目的、広告・アフィリエイトの利用、免責事項を載せています。", updated=updated, crumbs=[("運営者情報", "operator/")]))
+<h2>運営方針・免責事項</h2>
+<p>情報の出どころ・更新のしかた・掲載の決まりは<a href="../policy/index.html">運営方針</a>に、掲載情報の扱いと責任の範囲は<a href="../disclaimer/index.html">免責事項</a>にまとめています。</p>"""
+    write("operator/index.html", page(conf, "運営者情報", operator, 1, "プライスログの運営者、お問い合わせ先、サイトの目的、広告・アフィリエイトの利用を載せています。運営方針・免責事項へのリンクもあります。", updated=updated, crumbs=[("運営者情報", "operator/")]))
+    _policy_pages(conf, write, updated, catalogs, n_jan)
     # 価格の取り方とデータの決まり（BACKLOG 0next (6)）。数値・語はコードと config から引く（capsules.py の除外の規則・catalog_fetch・quality）。
     # 「このサイトについて」（判定の仕組み・広告）と「運営者情報」（連絡先・免責）に書いてあることは、ここでは繰り返さずリンクする
     fc, qc = conf.get("catalog_fetch", {}), conf.get("quality", {})
@@ -1055,7 +1056,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <tr><th>別の商品</th><td>JAN コードが違う出品、ほかの味の名前がある出品、シリーズごとに決めた除外語（詰め合わせなど）がある出品</td></tr></table></div>
 <p><b>取り寄せ</b>（「お取り寄せ」「[取寄]」「納期目安1-2週間」など）は買える出品なので外さず、店名の横に「取り寄せ」の印を付けています。届くまで日数がかかることがあります。</p>
 <h2>誤りを見つけたら</h2>
-<p>入り数・価格・対応機種などの誤りは、{s.get("contact_html", "")}どの商品ページかを書いていただけると確かめやすくなります。掲載情報は自動で取得したもので、購入前に販売ページで最新の価格・送料・在庫をご確認ください（<a href="../../operator/index.html">運営者情報・免責事項</a>）。</p>"""
+<p>入り数・価格・対応機種などの誤りは、{'<a href="../../contact/index.html">お問い合わせフォーム</a>から' if s.get("contact_endpoint") else s.get("contact_html", "")}どの商品ページかを書いていただけると確かめやすくなります。掲載情報は自動で取得したもので、購入前に販売ページで最新の価格・送料・在庫をご確認ください（<a href="../../disclaimer/index.html">免責事項</a>）。</p>"""
     write("about/data/index.html", page(conf, "価格の取り方とデータの決まり｜送料・セット品・比較から外す出品", data, 2,
                                         "価格はYahoo!ショッピングから自動で取得。取得の間隔、送料の扱い、セット品の1個あたりへの直し方、比較から外す出品（法人限定・訳あり・予約など）、日時の見方の説明です。",
                                         updated=updated, crumbs=[("このサイトについて", "about/"), ("価格の取り方とデータの決まり", "about/data/")]))
@@ -1088,7 +1089,7 @@ def build(con, conf, today: str, updated: str) -> int:
     if s.get("adsense_client"):  # 広告枠の販売者の宣言。番号は公開情報
         _write("ads.txt", f'google.com, {s["adsense_client"].removeprefix("ca-")}, DIRECT, f08c47fec0942fa0\n')
     if base:
-        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + maker_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "operator/", "privacy/"] + (["contact/"] if s.get("contact_endpoint") else []) + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
+        urls = [""] + [f"{g['id']}/" for g in glist] + sec_urls + ["menu/"] + (["taiou/"] if taiou else []) + model_urls + ([netsuper.PATH] if bundle else []) + maker_urls + [f"{x['id']}/" for x in cross] + (["ranking/"] if ranking else []) + (["calc/"] if calcs else []) + ["deals/", "about/", "about/data/", "policy/", "operator/", "privacy/", "disclaimer/"] + (["contact/"] if s.get("contact_endpoint") else []) + (["guide/"] + [f"guide/{g['slug']}/" for g in guides] if guides else []) + (["weekly/"] + [f"weekly/{x['slug']}/" for x in weekly]) + (["use/"] + [f"use/{u['id']}/" for u in uses]) + [f"{c['id']}/" for c in conf["categories"]] + [f"{c['id']}/{k['id']}/" for c in conf["categories"] for k in c.get("kinds", [])] + \
                [u for cg, caps in catalogs for u in [f"{cg['dir']}/"] + [f"{cg['dir']}/{s['fl']['id']}/" for s in caps if s['n'] > capsules.THIN_OFFERS] + ([f"{cg['dir']}/{cg['compat']['dir']}/"] if cg.get("compat") else [])] + \
                [f"item/{slug(x['it']['item_code'])}/" for x in enriched if not x.get("thin")] + (recall_made["urls"] if recall_made else [])
         # lastmod は、正確なときだけ Google に使われる（公式の説明）。商品・カタログは最安値が最後に変わった日、毎日中身が変わる一覧は今日、
@@ -2876,6 +2877,56 @@ def _patch_late() -> None:
 
 
 _DIRS: set = set()  # 作ったフォルダ（ページごとに mkdir しない。build() が空にする）
+
+
+def _policy_pages(conf, write, updated, catalogs, n_jan):
+    """運営方針（/policy/）と免責事項（/disclaimer/）。はまスタナビの2ページにならう（ユーザーの決定 2026-12-26）。
+    免責事項は、もと運営者情報の中にあった文を落とさずに独立させたもの。"""
+    s = conf["site"]
+    name = e(s.get("name", s["title"]))
+    ask = ('<a href="../contact/index.html">お問い合わせフォーム</a>から' if s.get("contact_endpoint")
+           else (s.get("contact_html", "") + "から" if s.get("contact_html") else ""))
+    progs = "・".join(["バリューコマース"] + (["Amazonアソシエイト・プログラム"] if s.get("amazon_tag") else [])
+                     + (["もしもアフィリエイト"] if s.get("moshimo_rakuten_id") else []))
+    rc = _SITE.get("recall_on")
+    policy = f"""<h1>運営方針（情報の集め方と掲載の決まり）</h1>
+<p>{name}は、日用品・消耗品・ガジェットを「どう買うと安いか」を、単位あたりの価格で比べるサイトです。個人が運営しています。</p>
+<h2>情報の出どころ</h2><ul>
+<li><b>価格・在庫・送料</b>：Yahoo!ショッピングの公開 API から自動で取得しています。Amazon の価格は規約に沿って記録・比較せず、Amazon・楽天市場へのボタンは商品名で探す検索リンクです。</li>
+<li><b>入り数・容量・対応機種</b>：JAN コードで決めた商品（{len(catalogs)} シリーズ・{n_jan:,} 品番）は、メーカー公式の製品情報で確かめた値を使っています。公式の一覧に無いものは、多くの販売ページで一致する表記で確かめています。</li>
+{"<li><b>リコール情報</b>：消費者庁リコール情報サイトの公表内容をもとに、プライスログが整理しています。後継の機種は、メーカーが公式に名前を出しているものだけ「後継機種」と書いています。</li>" if rc else ""}
+<li><b>選び方ガイド</b>：メーカー公式の情報と、当サイトが集めた価格の記録をもとに書いています。出典は各記事に載せています。</li></ul>
+<p>取得の間隔・送料の扱い・セット品の読み方・比較から外す出品は、<a href="../about/data/index.html">価格の取り方とデータの決まり</a>に詳しく書いています。</p>
+<h2>更新のしかた</h2>
+<p>価格は自動で 1 時間に 1 回ほど取得し（混雑で抜けることがあります）、ページを作り直しています。品番ごとに取得した時刻が違うため、各ページに取得時点を書いています。</p>
+<h2>掲載の決まり</h2><ul>
+<li>商品を実際に買って使ったレビューではありません。使った感想・効き目・健康への効果は書きません。</li>
+<li>並び順と「30日最安値」「普段より安い」などの判定は、記録した価格の数字だけで決めています。判定のしかたは<a href="../about/index.html">このサイトについて</a>にあります。</li>
+<li>「おすすめ」「人気」のような、数字の裏づけのない言い方はしません。</li></ul>
+<h2>誤りを見つけたら</h2>
+<p>入り数・価格・対応機種などの誤りにお気づきの場合は、{ask}どの商品ページかを添えてお知らせください。確かめたうえで、速やかに直します。</p>
+<h2>広告・アフィリエイトについて</h2>
+<p>運営費をまかなうため、{progs}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わらず、広告主の依頼で内容を変えることもありません。</p>"""
+    write("policy/index.html", page(conf, "運営方針（情報の集め方と掲載の決まり）", policy, 1,
+                                    "プライスログが価格・入り数・リコール情報をどこから集め、どう更新し、どんな決まりで載せているか。誤りを見つけたときの連絡先と、広告の扱いも載せています。",
+                                    updated=updated, crumbs=[("運営方針", "policy/")]))
+    disclaimer = f"""<h1>免責事項</h1>
+<h2>掲載情報について</h2>
+<p>掲載している価格・在庫・送料などは自動で取得したもので（取り方は<a href="../about/data/index.html">価格の取り方とデータの決まり</a>）、正確性・最新性・完全性を保証しません。価格・在庫・送料・ポイントは変わることがあるため、購入前に必ず販売ページでご確認ください。ガジェットの容量などは商品名から自動で読み取っているため、誤りを含むことがあります。</p>
+<p>当サイトの情報を利用したことにより生じた損害について、当サイトは責任を負いかねます。</p>
+{f"<h2>リコール情報について</h2><p>リコール情報は消費者庁リコール情報サイトの公表内容をもとにしています。当サイトに載っていないことは、リコールの対象でないことを意味しません。お持ちの製品が対象かどうか、回収・交換の方法は、必ずメーカーの案内でご確認ください。</p>" if rc else ""}
+<h2>レビューではないこと</h2>
+<p>当サイトは、商品を実際に購入・使用したレビューではありません。公開されている価格・スペック情報を自動で集計しています。</p>
+<h2>リンク先について</h2>
+<p>当サイトからリンクしている販売サイトなど外部サイトの内容、そこで提供される商品・サービスについて、当サイトは責任を負いません。購入や契約は、リンク先の条件をご確認のうえ、ご自身の判断で行ってください。</p>
+<h2>著作権・商標について</h2>
+<p>当サイトの文章・表の無断転載を禁止します。引用の際は、出典として当サイトへのリンクを明記してください。商品名・社名・ブランド名などの名称や商標は、それぞれの権利者に帰属し、当サイトは事実の説明のために記載しています。商品の画像は、Yahoo!ショッピングの API が提供する販売ページの画像を表示しています。{"リコール情報の画像は、消費者庁リコール情報サイトのもので、各ページに出典を記載しています。" if rc else ""}</p>
+<p>権利者の方で、掲載内容に問題がある場合は、{ask}ご連絡ください。確かめたうえで、速やかに対応します。</p>
+<h2>リンクについて</h2>
+<p>当サイトへのリンクは自由です。ご連絡は不要です。</p>"""
+    write("disclaimer/index.html", page(conf, "免責事項", disclaimer, 1,
+                                        "プライスログの掲載情報（価格・在庫・送料・リコール情報）の扱いと責任の範囲、リンク先、著作権・商標、当サイトへのリンクについて。",
+                                        updated=updated, crumbs=[("免責事項", "disclaimer/")]))
 
 
 _CONTACT_KINDS = ("記事・データの誤り", "価格・商品の掲載について", "広告・取材のご依頼", "その他")  # 受け口（pricelog-contact の worker/index.js）の KINDS と同じにする
