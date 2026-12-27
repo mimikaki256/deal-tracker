@@ -1799,6 +1799,11 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
     # 商品ページどうしのリンク：見出し（味・サイズなど）の順に並べ、次の 8 つを出す
     gorder = {g["id"]: i for i, g in enumerate(cat["groups"])}
     sibs = sorted([f for f in cat["items"] if cur.get(f["id"])], key=lambda f: gorder.get(f["group"], 99))
+    # 同じメーカーのページ（/maker/）へのリンク。一覧ページの「〇〇の商品をすべて見る」と同じ判定（0seo (1)：同じメーカーへのリンク）
+    from .makers import path_of  # makers が capsules を読み込むので、ここで読み込む
+    _mk = _maker_of(cat)
+    _mp = path_of(conf, _mk) if _mk else ""
+    mk_link = f'<p class="kall"><a href="../../{_mp}index.html">{e(_mk)}の商品をすべて見る ›</a></p>' if _mp else ""
 
     def sib_html(fid):
         # リンク先は検索に出す商品ページだけ（出品が THIN_OFFERS 件以下の noindex のページは一覧からたどれるので、ここには出さない）
@@ -1806,14 +1811,14 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
         i = next(i for i, f in enumerate(pool) if f["id"] == fid)
         xs = _sib_pick(pool, i)
         if not xs:
-            return ""
+            return mk_link
 
         def per(f):
             os_ = cur[f["id"]]
             return _pc(next((o for o in os_ if o["boxes"] == 1), os_[0])["per_unit"])
         return (f'<h2>{e(cat["hub_name"])}のほかの商品</h2><ul class="mxs sibs">'
                 + "".join(f'<li><a href="../{f["id"]}/index.html">{e(f["name"])}<span>{per(f)}円/{pu}</span></a></li>' for f in xs)
-                + f'</ul><p class="small"><a href="../index.html">{e(cat["hub_name"])}をすべて比べる ›</a></p>')
+                + f'</ul><p class="small"><a href="../index.html">{e(cat["hub_name"])}をすべて比べる ›</a></p>' + mk_link)
 
     for fid, offers in cur.items():
         fl = fmap.get(fid)
