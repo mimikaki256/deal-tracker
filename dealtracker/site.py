@@ -278,6 +278,13 @@ def thumb(item, depth, size=72, main=False):
 
 
 # ---------------------------------------------------------------- build
+def page_writer(conf, heads=None):
+    """build() がページを書く関数（上のほうに、該当する選び方ガイドと目次を出す）。scripts/build_catalogs.py からも使う"""
+    heads = _guide_heads() if heads is None else heads
+    kin, skin = _form_kin(conf), _sub_kin(conf)
+    return lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_, kin, skin), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))
+
+
 def build(con, conf, today: str, updated: str) -> int:
     from . import models
     _LATE.clear()
@@ -319,8 +326,7 @@ def build(con, conf, today: str, updated: str) -> int:
         })
 
     heads = _guide_heads()
-    kin, skin = _form_kin(conf), _sub_kin(conf)
-    write = lambda rel, html_: _write(rel, _with_toc(rel, _with_guides(heads, rel, html_, kin, skin), {c["id"] for c in conf["categories"]}).replace(design.LEAD, ""))  # 上のほうに、該当する選び方ガイドと目次を出す
+    write = page_writer(conf, heads)
     count = 0
 
     # リコール情報（/recall/。BACKLOG 0recall）。data/recalls.json が無い・壊れているときはページを作らず、フッターのリンクも出さない。
