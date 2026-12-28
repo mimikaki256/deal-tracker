@@ -1665,8 +1665,38 @@ def _same_qty(name: str, amount: str) -> bool:
     return len(qs) == 2 and qs[0] == qs[1]
 
 
-def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
-    """商品ページの説明文。検索結果に出るので、カタログの「今日は○円/100gから。」を、日付・値段・量・送料のわかる文に置き換える"""
+SHOP_DESC_MAX = 23  # description に書く店名の字数の上限（_shop_short）
+
+
+def _shop_short(name: str) -> str:
+    """description に書く店名。長いときだけ、括弧書き（【公式】・(直送品グループ1) など）→ 末尾の「Yahoo!店」「ヤフーショッピング店」「Online-Y-store」の順に外す。
+    それでも SHOP_DESC_MAX 字を超える店名は、途中で切ると別の店に読めるので空を返す（店名の文を出さない）"""
+    s = re.sub(r"\s+\S*休業$", "", re.sub(r"\s+", " ", name).strip()) or name  # 「A1ショップ 土日・祝日…休業」の休業日の案内は、店名ではない
+    if len(s) > SHOP_DESC_MAX:
+        s = re.sub(r"[【［\[(（～〜][^】］\])）～〜]*[】］\])）～〜]", "", s).strip() or s
+    if len(s) > SHOP_DESC_MAX:
+        s = re.sub(r"[\s\-－]*(?:Yahoo!?|ヤフー|Y!)\s*(?:ショッピング)?\s*(?:店|支店|ストア|ショップ)?$", "", s, flags=re.I).strip() or s
+        s = re.sub(r"[\s\-]*(?:Online[\s\-]*)?Y[\s\-]*store$", "", s, flags=re.I).strip() or s
+    return s if len(s) <= SHOP_DESC_MAX else ""
+
+
+def _desc_sizes(cat: dict, fl: dict, offers: list[dict]) -> list[tuple[str, dict]]:
+    """中身の量が複数ある商品の、量ごとの「1個で買う最安」（量の小さい順）。量が 1 つ、または 1 個売りが 2 つの量で取れていなければ空"""
+    sizes: dict = {}
+    for s in fl["skus"]:
+        if not s.get("loose"):
+            sizes.setdefault(float(s["units"]), s["count"])
+    out = []
+    for units, count in sorted(sizes.items()):
+        o = next((o for o in offers if o["boxes"] == 1 and abs(float(o["cups"]) - units) < 1e-6), None)
+        if o:
+            out.append((_qty(count, cat["count_word"]), o))
+    return out if len(out) >= 2 else []
+
+
+def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str, offers: list[dict] | None = None) -> str:
+    """商品ページの説明文。検索結果に出るので、カタログの「今日は○円/100gから。」を、日付・値段・量・送料・いちばん安い店のわかる文に置き換える。
+    中身の量が複数ある商品（80g・120g など）は、量ごとの 1 個の最安を並べる（検索は「120g 最安値」のように量まで書かれる）"""
     per, amount = _pc(box["per_unit"]), _qty(box["cups"], cat["unit"]) + "分"
     price = f'{box["price"]:,}'
     # 商品名に同じ量（「24本」など）が 1 つだけ書いてあれば、括弧の中の「24本分」は重複なので外す。
@@ -1678,7 +1708,17 @@ def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
         if qs == [m[1]] and re.search(r"(?<![\d.])" + re.escape(m[1] + m[2]), fl["name"], re.I):
             amount = ""
     inner = "・".join([*([amount] if amount else []), *([f'{per}円/{cat["price_unit"]}'] if per != price else []), SHIP.get(box["shipping"], SHIP[1])[0]])
-    s = f'{int(today[5:7])}月{int(today[8:10])}日の最安は{price}円（{inner}）。'
+    day = f'{int(today[5:7])}月{int(today[8:10])}日'
+    sn = _shop_short(box.get("shop") or "")
+    shop = f'いちばん安い店は{sn}。' if sn else ""
+    sizes = _desc_sizes(cat, fl, offers or []) if box["boxes"] == 1 else []
+    if sizes:
+        ships = {o["shipping"] for _, o in sizes}
+        tail = f'1{pk}' + (f'・{SHIP.get(ships.pop(), SHIP[1])[0]}' if len(ships) == 1 else "")
+        s = f'{day}の最安は' + "・".join(f'{q} {o["price"]:,}円' for q, o in sizes) + f'（{tail}）。'
+    else:
+        s = f'{day}の最安は{price}円（{inner}）。'
+    s += shop
     tpl = _DESC_PRICE.sub(lambda m: s.replace("{", "{{").replace("}", "}}"), cat["text"]["item_desc"], count=1)
     if per != price and tpl != cat["text"]["item_desc"]:
         # 同じ文に単価が出るので、テンプレートの「…の最安値を1本あたりで比較。」は「…の最安値。」で足りる
@@ -1698,6 +1738,14 @@ def _item_desc(cat: dict, fl: dict, box: dict, pk: str, today: str) -> str:
         d = d.replace(f"円（{amount}・", "円（", 1)
     if len(d) > ITEM_DESC_MAX:
         d = re.sub(r"(?<=。)1\D{1,2}と([^。、]+)の比較、送料無料の最安も掲載。$", r"\1・送料無料の最安も比較。", d)
+    # 店名の文を足したぶん、まだ長ければ：末尾の「送料無料の最安…」の文を「まとめ買い・送料無料の最安も比較。」に、それでも長ければ末尾の文を外し、
+    # 最後に店名の文を外す（日付・量ごとの値段は残す）
+    if len(d) > ITEM_DESC_MAX:
+        d = re.sub(r"(?<=。)[^。]*送料無料の最安[^。]*。$", "まとめ買い・送料無料の最安も比較。", d)
+    if len(d) > ITEM_DESC_MAX:
+        d = re.sub(r"(?<=。)[^。]*送料無料の最安[^。]*。$", "", d)
+    if len(d) > ITEM_DESC_MAX:
+        d = re.sub(r"いちばん安い店は[^。]*。", "", d, count=1)
     return d
 
 
@@ -1927,9 +1975,9 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {notes}{alc_bottom}"""
         write(f"{d}/{fid}/index.html",
               page(conf, _item_title(cat, fl), body, 2,
-                   _item_desc(cat, fl, box, pk, today), updated,
+                   _item_desc(cat, fl, box, pk, today, offers), updated,
                    [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (fl["name"], f"{d}/{fid}/")],
-                   noindex=len(offers) <= THIN_OFFERS, ld=_product_ld(cat, fl, offers, box, img, _item_desc(cat, fl, box, pk, today))))
+                   noindex=len(offers) <= THIN_OFFERS, ld=_product_ld(cat, fl, offers, box, img, _item_desc(cat, fl, box, pk, today, offers))))
 
     # 一覧ページ
     sections = ""
