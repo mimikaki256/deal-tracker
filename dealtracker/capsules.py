@@ -1234,6 +1234,7 @@ def _title_name(cat: dict, fl: dict) -> str:
 
 
 ITEM_DESC_MAX = 120  # 商品ページの description がこの字数を超えるときだけ縮める（_item_desc）
+ITEM_TITLE_MIN = 25  # 商品ページの title がこれより短いときだけ、カタログの title_kind を足す（site_check の TITLE_MIN と同じ）
 ITEM_TITLE_MAX = 48  # 商品ページの title（サイト名を除く）がこの字数を超えるときだけ、下の順に縮める（BACKLOG 0aim）
 
 
@@ -1241,10 +1242,15 @@ def _item_title(cat: dict, fl: dict) -> str:
     """商品ページの title。長いときは、意味の変わらない所から縮める：
     1. 「Épure（エピュア）」のような、英字の名前の読みがなの括弧を外す（同じ名前の言い直し）
     2. 「最安値・100mLあたりの価格」の「の価格」を外す（検索の言い方「最安値」「100mLあたり」は残す）
-    容量・入り数・香り・つめかえ用など、同じカタログの別商品と区別する語は消さない"""
+    容量・入り数・香り・つめかえ用など、同じカタログの別商品と区別する語は消さない。
+    短いとき（site_check の TITLE_MIN 25 字未満）は、カタログの title_kind（その商品の一般的な呼び名。例「乾電池」）を
+    名前の後ろに足す（名前に入っていないときだけ。BACKLOG 0seo）"""
     tpl = cat["text"]["item_title"]
     name = _title_name(cat, fl)
     t = tpl.format(name=name)
+    kind = cat.get("title_kind")
+    if len(t) < ITEM_TITLE_MIN and kind and kind not in name:
+        t = tpl.format(name=f"{name} {kind}")
     if len(t) > ITEM_TITLE_MAX:
         name = re.sub(r"(?<=[A-Za-z0-9À-ÿ:.!])[（(][ァ-ヴー・ｰ　 ]+[）)] ?", " ", name).strip()
         t = tpl.format(name=name)

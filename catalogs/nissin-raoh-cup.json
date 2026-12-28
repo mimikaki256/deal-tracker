@@ -9,6 +9,7 @@
   "nav_label": "カップ麺（日清ラ王）",
   "hub_name": "日清ラ王（カップ麺）",
   "card_title": "カップ麺（日清ラ王）",
+  "title_kind": "カップ麺",
   "unit": "食",
   "calc": {
     "label": "1日に食べる食数",
