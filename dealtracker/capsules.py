@@ -1128,6 +1128,20 @@ def _verdict(hist: list[dict], unit: str, scale: float = 1) -> tuple[str, str]:
     return f"普段どおり（{span}の中央値 {_pc(med * scale)}円/{unit}）", ""
 
 
+def _floor_note(hist: list[dict], unit: str, days: int = 90) -> str:
+    """「今日の価格」の後ろに足す「・記録した底値 9.0円/g（12月20日）」。hist は表示の単位に換算済みのもの。
+    7 日分たまるまでと、今日が底値（判定が「○日の最安値」）のときは足さない。底値が何日もあるときは一番新しい日。
+    記録が days 日に満たないうちは、_verdict と同じく実際の日数を書く（「記録した14日の底値」）"""
+    if len(hist) < 7:
+        return ""
+    low = min(h["min_price"] for h in hist[:-1])
+    if hist[-1]["min_price"] < low:
+        return ""
+    d = max(h["date"] for h in hist[:-1] if h["min_price"] == low)
+    span = "記録した" if len(hist) >= days else f"記録した{len(hist)}日の"
+    return f"・{span}底値 {_pc(low)}円/{unit}（{int(d[5:7])}月{int(d[8:10])}日）"
+
+
 def _qty(v, unit: str) -> str:
     """0.55L は 550ml、0.5kg は 500g、2L は 2L と書く（1L・1kg 未満は ml・g）"""
     if unit == "L" and v < 1:
@@ -1866,7 +1880,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
                   + (f'<li><b>{e(cat["month_label"])}</b>：約{box["per_cup"] / fl["months"]:,.0f}円/月'
                      f'（1{u}で約{_mlabel(fl)}使える目安で、1{pk}で買う最安 {_pc(box["per_cup"])}円/{u} を月数で割った値）</li>'
                      if one and fl.get("months") and cat.get("month_label") else "")
-                  + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span></li></ul></div>')
+                  + f'<li><b>今日の価格</b>：<span class="badge {vcls}">{e(vlabel)}</span>{e(_floor_note(hist, pu))}</li></ul></div>')
         amz = _amazon_cta(conf, cat, fl, e)
         rows_total = "".join(
             f'<tr><td class="num"><b>{_amt(c, u)}分</b><div class="muted small">{o["boxes"]}{pk}</div></td><td class="num">{yen(o["price"])}</td>'
