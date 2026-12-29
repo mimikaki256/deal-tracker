@@ -2709,6 +2709,11 @@ def _rank_groups(g, blocks) -> list[tuple]:
     return out
 
 
+def _drop_name(d, paged) -> str:
+    nm = e(shorten_name(d["name"], 60))
+    return f'<a href="../item/{slug(d["item_code"])}/index.html">{nm}</a>' if d["item_code"] in paged else nm
+
+
 def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write, updated) -> bool:
     """ランキングページ（/ranking/）：今週の値下げ額の大きい順（値下がり検知と同じ基準の検知だけ）と、
     カテゴリの容量ごとの単価1位・カタログの1単位あたりが安い順。データから毎回作る"""
@@ -2722,8 +2727,9 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
             if not o or (d["price"], d["price"] - d["ref_price"]) < (o["price"], o["price"] - o["ref_price"]):
                 seen[k] = d
     drops = sorted(seen.values(), key=lambda d: d["ref_price"] - d["price"], reverse=True)[:20]
+    paged = {x["it"]["item_code"] for x in enriched}  # 商品ページがある出品だけリンクする（値下げを検知したあと出品が消えたものはページが無い）
     drop_html = "".join(
-        f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td class="nm"><a href="../item/{slug(d["item_code"])}/index.html">{e(shorten_name(d["name"], 60))}</a>'
+        f'<tr><td class="rank r{min(i, 4)}">{i}</td><td class="thumb">{thumb(d, 1, 48)}</td><td class="nm">{_drop_name(d, paged)}'
         f'<div class="muted small">{e(_cat_label(cats, d))} {e(capacity_label(d["capacity_gb"], d["mah"], cats.get(d["category"], {}).get("metric", "")))}・{e(d["date"])}</div>{_amz_kw(conf, amazon_kw(d["name"]))}</td>'
         f'<td class="num" data-l="値下げ額"><b class="down">-{yen(d["ref_price"] - d["price"])}</b><div class="muted small">-{d["drop_pct"]}%</div></td>'
         f'<td class="num" data-l="検知時の価格">{yen(d["price"])}<div class="muted small">中央値 {yen(d["ref_price"])}</div></td></tr>' for i, d in enumerate(drops, 1))
