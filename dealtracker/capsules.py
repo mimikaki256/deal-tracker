@@ -634,6 +634,9 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         if not ok and caps == 1 and flavor.get("sets_are_packs"):
             boxes = _set_total(n) or _pack_multiple(n, cups, qty_re, cat.get("pack_regex"))
             ok = 1 <= boxes <= cat.get("max_packs", 24)
+        # 入り数＝数量の品番（ナプキン 26枚）でも、「26枚×2」を qty_rewrite で「52枚」にした出品を 2 パックと読む
+        if not ok and caps == cups and flavor.get("sets_are_packs") and (k := _pack_multiple(n, cups, qty_re, cat.get("pack_regex"))):
+            boxes, ok = k, k <= cat.get("max_packs", 24)
         if not ok and boxes == 1 and cat.get("case_total"):
             boxes = _case_total(n, sku, cat)
             ok = 1 < boxes <= cat.get("max_packs", 24)
