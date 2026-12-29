@@ -1012,7 +1012,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <li><b>30日最安値</b>: 過去30日間の日ごとの最安値をすべて下回った場合。記録が30日分たまるまでは「記録した○日の最安値」と、実際の日数で書きます。値段が一度も動いていない出品は「値動きなし」とします</li>
 <li><b>普段より安い / 高い</b>: 過去30日の日ごとの最安値の中央値（普段の価格）との比較。3%を超えて下回ると「普段より安い」、5%を超えて上回ると「普段より高い」、その間は「普段どおりの価格」</li></ul>
 <h2>ご注意</h2><p>スペックは商品名から自動抽出しているため、誤りを含む場合があります。価格・在庫・送料・ポイントは変動しますので、購入前に販売ページでご確認ください。商品の実使用レビューではありません。</p>"""
-    write("about/index.html", page(conf, "このサイトについて", about, 1, "プライスログの運営の目的、価格の集め方と更新の頻度、単位あたりの価格への直し方、「30日最安値」などの判定の仕組み、誤りを見つけたときの連絡先、扱っている商品の種類、広告についての説明です。", updated=updated, crumbs=[("このサイトについて", "about/")]))
+    write("about/index.html", page(conf, "このサイトについて：単位あたりの価格の比べ方と30日最安値の判定", about, 1, "プライスログの運営の目的、価格の集め方と更新の頻度、単位あたりの価格への直し方、「30日最安値」などの判定の仕組み、誤りを見つけたときの連絡先、扱っている商品の種類、広告についての説明です。", updated=updated, crumbs=[("このサイトについて", "about/")]))
 
     # 運営者情報・プライバシーポリシー
     op = e(s.get("operator_name", "運営者"))
@@ -1028,7 +1028,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <p>当サイトは、バリューコマース{"・もしもアフィリエイト" if s.get("moshimo_rakuten_id") else ""}等のアフィリエイトプログラムを利用しており、Yahoo!ショッピング・楽天市場の商品を紹介しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わりません。</p>{amz_note}
 <h2>運営方針・免責事項</h2>
 <p>情報の出どころ・更新のしかた・掲載の決まりは<a href="../policy/index.html">運営方針</a>に、掲載情報の扱いと責任の範囲は<a href="../disclaimer/index.html">免責事項</a>にまとめています。</p>"""
-    write("operator/index.html", page(conf, "運営者情報", operator, 1, "プライスログの運営者、お問い合わせ先、サイトの目的、広告・アフィリエイトの利用を載せています。運営方針・免責事項へのリンクもあります。", updated=updated, crumbs=[("運営者情報", "operator/")]))
+    write("operator/index.html", page(conf, "運営者情報：運営者・お問い合わせ先・サイトの目的・広告の利用", operator, 1, "プライスログの運営者、お問い合わせ先、サイトの目的、広告・アフィリエイトの利用を載せています。運営方針・免責事項へのリンクもあります。", updated=updated, crumbs=[("運営者情報", "operator/")]))
     _policy_pages(conf, write, updated, catalogs, n_jan)
     # 価格の取り方とデータの決まり（BACKLOG 0next (6)）。数値・語はコードと config から引く（capsules.py の除外の規則・catalog_fetch・quality）。
     # 「このサイトについて」（判定の仕組み・広告）と「運営者情報」（連絡先・免責）に書いてあることは、ここでは繰り返さずリンクする
@@ -1089,7 +1089,7 @@ def build(con, conf, today: str, updated: str) -> int:
 <h2>広告の配信について</h2><p>当サイトは、第三者配信の広告サービスを利用することがあります。広告配信事業者は、利用者の興味に応じた広告を表示するため、Cookie を使用する場合があります。</p>{ads_note}
 <h2>外部リンク</h2><p>当サイトから移動した先のサイトでの情報の取扱いについて、責任を負いかねます。</p>
 <h2>改定</h2><p>本ポリシーは、予告なく改定することがあります。</p>"""
-    write("privacy/index.html", page(conf, "プライバシーポリシー", privacy, 1, "プライスログでの個人情報の取得、アクセス解析、Google Fonts・アフィリエイト・広告配信での Cookie の利用と無効にする方法についての説明です。", updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
+    write("privacy/index.html", page(conf, "プライバシーポリシー：個人情報・アクセス解析・Cookieの扱い", privacy, 1, "プライスログでの個人情報の取得、アクセス解析、Google Fonts・アフィリエイト・広告配信での Cookie の利用と無効にする方法についての説明です。", updated=updated, crumbs=[("プライバシーポリシー", "privacy/")]))
 
     _contact(conf, write, updated)
 
@@ -2919,7 +2919,7 @@ def _policy_pages(conf, write, updated, catalogs, n_jan):
 <p>入り数・価格・対応機種などの誤りにお気づきの場合は、{ask}どの商品ページかを添えてお知らせください。確かめたうえで、速やかに直します。</p>
 <h2>広告・アフィリエイトについて</h2>
 <p>運営費をまかなうため、{progs}等のアフィリエイトプログラムを利用しています。リンク経由で商品が購入されると、当サイトに紹介料が支払われることがあります。掲載順位や判定は広告料によって変わらず、広告主の依頼で内容を変えることもありません。</p>"""
-    write("policy/index.html", page(conf, "運営方針（情報の集め方と掲載の決まり）", policy, 1,
+    write("policy/index.html", page(conf, "運営方針：価格・入り数の情報の出どころと掲載の決まり", policy, 1,
                                     "プライスログが価格・入り数・リコール情報をどこから集め、どう更新し、どんな決まりで載せているか。誤りを見つけたときの連絡先と、広告の扱いも載せています。",
                                     updated=updated, crumbs=[("運営方針", "policy/")]))
     disclaimer = f"""<h1>免責事項</h1>
@@ -2936,7 +2936,7 @@ def _policy_pages(conf, write, updated, catalogs, n_jan):
 <p>権利者の方で、掲載内容に問題がある場合は、{ask}ご連絡ください。確かめたうえで、速やかに対応します。</p>
 <h2>リンクについて</h2>
 <p>当サイトへのリンクは自由です。ご連絡は不要です。</p>"""
-    write("disclaimer/index.html", page(conf, "免責事項", disclaimer, 1,
+    write("disclaimer/index.html", page(conf, "免責事項：掲載している価格・在庫・送料の扱いと責任の範囲", disclaimer, 1,
                                         "プライスログの掲載情報（価格・在庫・送料・リコール情報）の扱いと責任の範囲、リンク先、著作権・商標、当サイトへのリンクについて。",
                                         updated=updated, crumbs=[("免責事項", "disclaimer/")]))
 
@@ -2991,7 +2991,7 @@ if(d.ok){f.querySelectorAll(':scope>label,.agree,button').forEach(function(x){x.
 <li>リコールの対象かどうかは、各ページの「公式の案内」（メーカー・消費者庁）でご確認ください。</li>
 <li>返信には数日いただくことがあります。内容によってはお返事できない場合もあります。</li>
 <li>いただいた個人情報の取り扱いは、<a href="../privacy/index.html">プライバシーポリシー</a>をご覧ください。</li></ul>{js}"""
-    write("contact/index.html", page(conf, "お問い合わせ", body, 1, "プライスログへのお問い合わせフォームです。価格・入り数などデータの誤りのご指摘、掲載内容に関するご連絡を受け付けています。",
+    write("contact/index.html", page(conf, "お問い合わせ：価格・入り数などデータの誤りと掲載内容のご連絡", body, 1, "プライスログへのお問い合わせフォームです。価格・入り数などデータの誤りのご指摘、掲載内容に関するご連絡を受け付けています。",
                                      updated=updated, crumbs=[("お問い合わせ", "contact/")]))
     thanks = """<h1>お問い合わせを受け付けました</h1>
 <p>ありがとうございます。内容を確認のうえ、メールでご返信します。返信には数日いただくことがあります。</p>
