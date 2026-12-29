@@ -331,6 +331,20 @@ def _set_total(n: str) -> int:
     return total if {int(x) for x in _COUNT_RE.findall(n)} <= parts else 0
 
 
+def _pack_multiple(n: str, cups: float, qty_re: str, pack_re: list[str] | None) -> int:
+    """1個入りの品番（sets_are_packs）で、合計の数量だけを書いた出品のパック数（読めなければ 0）。「72枚入りX20パック」を
+    qty_rewrite で「1440枚」にしたものを 20 パックと読む。数量の表記が合計（と 1 パックの数量）だけで、合計が 1 パックの数量の
+    2 倍以上の倍数、個数・セットの表記がほかに無いときだけ。1 パックの数量が 1（インク・取替えボトル）の品番では、合計と
+    個数の区別がつかない（「4色セット」）ので読まない"""
+    if cups < 2 or parse_boxes(n, pack_re) != 1 or re.search(r"\d(?:個|コ|袋|パック|P|点|セット|箱|ケース|組)", n):
+        return 0
+    big = {float(x) for x in re.findall(qty_re, n)} - {float(cups)}
+    if len(big) != 1:
+        return 0
+    k, rest = divmod(big.pop(), cups)
+    return int(k) if not rest and k >= 2 else 0
+
+
 def _outer(n: str, pos: int) -> int:
     """箱数の表記の直後に外側のまとめ数が続けば、その数（掛け算で読む）。なければ1"""
     m = OUTER_RE.match(n, pos)
@@ -618,7 +632,7 @@ def match_offer(cat: dict, flavor: dict, sku: dict, raw: dict, today: str | None
         inner = _box_match(n, cat.get("pack_regex"), outer=False)[0] if caps == 1 else boxes
         ok = 1 <= boxes <= cat.get("max_packs", 24) and consistent(n, caps, cups, boxes, qty_re, inner)
         if not ok and caps == 1 and flavor.get("sets_are_packs"):
-            boxes = _set_total(n)
+            boxes = _set_total(n) or _pack_multiple(n, cups, qty_re, cat.get("pack_regex"))
             ok = 1 <= boxes <= cat.get("max_packs", 24)
         if not ok and boxes == 1 and cat.get("case_total"):
             boxes = _case_total(n, sku, cat)
