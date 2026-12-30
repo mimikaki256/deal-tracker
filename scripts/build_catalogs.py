@@ -76,6 +76,9 @@ def build(con, conf, cats: list[dict], today: str, updated: str, out: Path) -> i
         x["_off"] = sum(c in live for c in x["catalogs"]) < 2
     for cg in cats:
         shutil.rmtree(out / cg["dir"], ignore_errors=True)
+    # 375px の確認でページを開いたとき、本番と同じ CSS で見えるように（無いと表が素のままで横にはみ出して見える）
+    (out / "assets").mkdir(parents=True, exist_ok=True)
+    (out / "assets" / "style.css").write_text(site.CSS, encoding="utf-8")
     n = 0
     base = site.page_writer(conf, heads)
 
