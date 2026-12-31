@@ -35,7 +35,12 @@ SLUG = {"小林製薬": "kobayashi", "花王": "kao", "ライオン": "lion", "P
         "辰馬本家酒造": "hakushika", "三和酒類": "sanwa-shurui", "眞露": "jinro", "菊正宗酒造": "kikumasamune",
         "霧島酒造": "kirishima", "黄桜": "kizakura", "メルシャン": "mercian", "日本盛": "nihonsakari",
         "オリオンビール": "orion", "沢の鶴": "sawanotsuru", "雲海酒造": "unkai", "ヤッホーブルーイング": "yoho",
-        "日本ペットフード": "npf", "味の素AGF": "agf"}
+        "日本ペットフード": "npf", "味の素AGF": "agf", "サンヨー食品": "sanyo-foods", "ライオンペット": "lion-pet"}
+# MIN_CATALOGS より少なくてもページを残すメーカー（サッポロ一番をサンヨー食品に分けて 2 シリーズになったサッポロ。
+# URL /maker/sapporo/ を消さないため。ほかのメーカーには広げない）
+KEEP_MIN = {"サッポロ": 2}
+# 親会社のページの下に置く、グループ会社のページへのリンク（親会社 → [グループ会社]）
+GROUP = {"ライオン": ["ライオンペット"]}
 
 NOTE = "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{}）。単位あたりの値段に、送料・ポイントは含みません。"
 
@@ -49,7 +54,7 @@ def by_maker(conf) -> dict:
         mk = capsules._maker_of(c)
         if mk in SLUG and c["id"] in live:
             out.setdefault(mk, []).append(c)
-    return {mk: cs for mk, cs in out.items() if len(cs) >= MIN_CATALOGS}
+    return {mk: cs for mk, cs in out.items() if len(cs) >= KEEP_MIN.get(mk, MIN_CATALOGS)}
 
 
 def path_of(conf, mk: str) -> str:
@@ -293,7 +298,9 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         # シリーズが TOP_N 以下のメーカー（マルコメ・P&G など）は上のカードを出さないので、説明と目次をカードの後ろに回して、
         # スマホの最初の画面に 1 枚目のカード（最安の値段と日時）が入るようにする。ページが短いので目次は出さない
         head = f'{tops}<p>{e(lead)}</p>{toc}{parts}' if top else f'{parts}<p>{e(lead)}</p>'
-        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{head}{cross}{guides}{peer}'
+        grp = "".join(f'<p class="kall"><a href="../{SLUG[g]}/index.html">グループ会社の{e(g)}の商品（ペット用品）を見る ›</a></p>'
+                      for g in GROUP.get(mk, []) if g in makers)
+        body = (f'<h1>{e(mk)}の商品の最安値</h1>{capsules.ALCOHOL_TOP if alc else ""}{head}{cross}{guides}{peer}{grp}'
                 + f'<p class="kall"><a href="../index.html">ほかのメーカーを見る ›</a></p>{capsules.ALCOHOL_BOTTOM if alc else ""}'
                 + f'<p class="muted small">{e(NOTE.format(updated))}</p>')
         # 検索向け：title・description に、商品数の多いシリーズの名前（銘柄）を入れる（「花王 アタック 最安値」などで探す人向け）
