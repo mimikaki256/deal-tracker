@@ -1816,6 +1816,19 @@ def _product_ld(cat: dict, fl: dict, offers: list[dict], box: dict, img: str, de
             "offers": {"@type": "AggregateOffer", "lowPrice": min(prices), "highPrice": max(prices), "offerCount": len(same), "priceCurrency": "JPY"}}
 
 
+def _hub_item_list(conf, cat: dict, summary: list[dict], n: int = 10) -> dict | None:
+    """カタログの一覧ページの ItemList（JSON-LD）：単位あたりの安い順の商品ページ n 件（URL と名前だけ。評価・レビューは付けない）。
+    noindex の商品ページ（出品が THIN_OFFERS 件以下）は入れない。お酒は商品ページの Product と同じく付けない"""
+    base = conf["site"].get("base_url", "").rstrip("/")
+    ys = sorted([s for s in summary if s.get("box") and s["n"] > THIN_OFFERS], key=lambda s: s["box"]["per_cup"])[:n]
+    if cat.get("alcohol") or not base or len(ys) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": f'{cat["hub_name"]}（単位あたりの安い順）',
+            "itemListOrder": "https://schema.org/ItemListOrderAscending", "numberOfItems": len(ys),
+            "itemListElement": [{"@type": "ListItem", "position": i, "url": f'{base}/{cat["dir"]}/{s["fl"]["id"]}/', "name": s["fl"]["name"]}
+                                for i, s in enumerate(ys, 1)]}
+
+
 THIN_OFFERS = 2  # 出品がこの件数以下の商品ページは noindex・サイトマップから外す（URL は変えない。3 件以上に戻れば自動で戻る。BACKLOG 0aim）
 
 
@@ -2167,7 +2180,7 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 {"".join(f'<p class="muted small">{n}</p>' for n in shared_notes if n.removeprefix("※").strip() not in hub_note)}
 {alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
     write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
-                                  [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")]))
+                                  [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")], ld=_hub_item_list(conf, cat, summary)))
     return summary
 
 
