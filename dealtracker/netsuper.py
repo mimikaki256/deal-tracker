@@ -77,17 +77,17 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
             return f'{x["boxes"]}{e(s["pk"])}・{x["cups"]}{e(cg["unit"])}分 {yen(x["price"])}'
         same = best["per_cup"] >= o["per_cup"]
         total = ('<span class="badge good">サイト全体の最安と同じ</span>' if same else
-                 f'<span class="small">サイト全体の最安 <b style="font-size:1rem">{_pc(best["per_unit"])}円/{pu}</b></span>'
-                 f'<span class="muted small">{qty(best)}</span>')
+                 f'<span class="small">サイト全体の最安 <b>{_pc(best["per_unit"])}円/{pu}</b></span>'
+                 f'<span class="ms">{qty(best)}</span>')
         more = f'（この店の{r["n"]}商品の中で最安）' if r["n"] > 1 else ""
         return (f'<div class="card crow" data-shop="{shops.index(r["shop"])}">{_pic(s["img"], 80)}'
                 f'<div class="cmain"><h3><a href="../{cg["dir"]}/{s["fl"]["id"]}/index.html">{e(s["fl"]["name"])}</a></h3>'
-                f'<p class="muted small"><a style="display:inline-block;padding:5px 0" href="../{cg["dir"]}/index.html#s-{e(r["gid"])}">{e(cg["hub_name"])}：{e(short(r["label"]))}</a>{more}</p>'
+                f'<p class="muted small"><a href="../{cg["dir"]}/index.html#s-{e(r["gid"])}">{e(cg["hub_name"])}：{e(short(r["label"]))}</a>{more}</p>'
                 f'<p class="small">{e(r["shop"])} <span class="badge {cls}">{lab}</span></p>'
                 # 商品ページの表は安い順に 25 件までで、この店の出品が載らないことがあるため、販売ページへのリンクをここに置く
                 f'<a class="buy sm" href="{e(o["url"])}" target="_blank" rel="sponsored noopener">この店の販売ページへ ›</a></div>'
-                f'<div class="cprice"><span class="muted small">この店の最安</span><b>{_pc(o["per_unit"])}円/{pu}</b>'
-                f'<span class="muted small">{qty(o)}</span>{total}</div></div>')
+                f'<div class="cprice"><span class="ms">この店の最安</span><b>{_pc(o["per_unit"])}円/{pu}</b>'
+                f'<span class="ms">{qty(o)}</span>{total}</div></div>')
 
     # まとまり：先頭に重い物・かさばる物、続けて config の中分類（sections）の小さなまとまり（subs）の順
     g = next(x for x in conf["groups"] if x["id"] == GROUP)
@@ -120,7 +120,8 @@ def build(conf, catalogs, write, updated: str) -> list[str]:
               + "".join(f'<tr><td>{e(sh)}</td><td>{many[sh]}</td><td>{same[sh]}（{same[sh] * 100 // many[sh]}%）</td></tr>' for sh in shops) + '</tbody></table></div>')
     opts = "".join(f'<option value="{i}">{e(sh)}（{sum(r["shop"] == sh for r in rows)}件）</option>' for i, sh in enumerate(shops))
     names = "・".join(shops)
-    body = f"""<h1>まとめて届く店で買えるものと、1個・1本・100mLあたりなどの最安</h1>
+    # カードごとに繰り返していたインラインスタイルは、このページだけの <style> 1 か所にまとめ、値段の欄の補足の class は同じ見た目の「ms」に縮める（/netsuper/ を軽くする。BACKLOG 0seo）
+    body = f"""<style>.cmain>p.muted a{{display:inline-block;padding:5px 0}}.cprice .small b{{font-size:1rem}}</style><h1>まとめて届く店で買えるものと、1個・1本・100mLあたりなどの最安</h1>
 <p>日用品や食品をまとめて注文できる店（{e(names)}）の出品を種類ごとに並べ、その店の最安の単価をサイト全体の最安と比べます（価格は<a href="../about/data/index.html">{e(updated)} 時点</a>）。</p>
 {lead}{sumtab}
 <div class="summary"><b>見かた</b><ul>
