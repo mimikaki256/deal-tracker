@@ -2816,10 +2816,39 @@ def _ranking(conf, glist, cats, enriched, catalogs, deal_rows, today: str, write
               f'Amazonの価格は記録・比較していません。</p>')
     # 表の中の小さな補足（約 1,000 個）は class を「ms」（.muted.small と同じ見た目）に縮める（/ranking/ を軽くする。BACKLOG 0aim）
     body = body.replace('<div class="muted small">', '<div class="ms">')
+    # 各マスの data-l（約 2,800 個・120KB）は、列ごとに同じなら見出しの組ごとの class にして <style> に 1 回だけ書く（見た目は同じ。/ranking/ を軽くする。BACKLOG 0seo）
+    body = _hoist_labels(body)
     write("ranking/index.html", page(conf, "ランキング（今週の値下げ額・1GB・1杯・1本あたりが安い順）", body, 1,
                                      "今週の値下げ額が大きい商品と、SSD・HDDの1GBあたり、コーヒーカプセルの1杯あたり、ちゅ～るの1本あたりなどが安い商品のランキング。毎日自動更新。",
                                      updated, [("ランキング", "ranking/")]))
     return True
+
+
+def _hoist_labels(html: str) -> str:
+    """table.list.hubt の各マスの data-l（狭い画面のカードの見出し）が、列ごとにどの行でも同じなら、
+    マスからは外し、見出しの組ごとに 1 つの class（L0・L1…）にして、ページ先頭の <style> に --l1〜--l8 として 1 回だけ書く
+    （design.py の CSS が列の位置でそれを使う）。
+    同じでない列や、num でないマスに data-l がある表、引用符を含む見出しの表はそのまま（/ranking/ を軽くする。BACKLOG 0seo）"""
+    def one(m):
+        t = m.group(0)
+        labels = {}
+        for row in re.findall(r"<tr[^>]*>(.*?)</tr>", t, re.S):
+            if "<th" in row:
+                continue
+            for n, td in enumerate(re.findall(r"<td[^>]*>", row), 1):
+                dl = re.search(r' data-l="([^"]*)"', td)
+                num = re.search(r'class="[^"]*\bnum\b', td)
+                if bool(dl) != bool(num) or n > 8:
+                    return t
+                if dl and labels.setdefault(n, dl.group(1)) != dl.group(1):
+                    return t
+        if not labels or any(c in v for v in labels.values() for c in "'\\&<>"):
+            return t
+        cls = sets.setdefault(";".join(f"--l{n}:'{v}'" for n, v in sorted(labels.items())), f"L{len(sets)}")
+        return re.sub(r' data-l="[^"]*"', "", t).replace('<table class="list hubt">', f'<table class="list hubt {cls}">', 1)
+    sets: dict[str, str] = {}
+    out = re.sub(r'<table class="list hubt">.*?</table>', one, html, flags=re.S)
+    return ("<style>" + "".join(f".{c}{{{v}}}" for v, c in sets.items()) + "</style>" if sets else "") + out
 
 
 def _cat_label(cats, d) -> str:
