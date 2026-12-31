@@ -35,7 +35,7 @@ SLUG = {"小林製薬": "kobayashi", "花王": "kao", "ライオン": "lion", "P
         "辰馬本家酒造": "hakushika", "三和酒類": "sanwa-shurui", "眞露": "jinro", "菊正宗酒造": "kikumasamune",
         "霧島酒造": "kirishima", "黄桜": "kizakura", "メルシャン": "mercian", "日本盛": "nihonsakari",
         "オリオンビール": "orion", "沢の鶴": "sawanotsuru", "雲海酒造": "unkai", "ヤッホーブルーイング": "yoho",
-        "日本ペットフード": "npf"}
+        "日本ペットフード": "npf", "味の素AGF": "agf"}
 
 NOTE = "※ 価格はYahoo!ショッピングの公開情報から自動で取得しています（商品ごとに順に取得。このページの更新：{}）。単位あたりの値段に、送料・ポイントは含みません。"
 
