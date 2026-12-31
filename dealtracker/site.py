@@ -2285,12 +2285,15 @@ def _weekly(con, conf, cats, deal_rows, write, updated, paged: set) -> list:
         body = (f'<article class="guide"><h1>{e(label)} 値下がりまとめ</h1>{note}'
                 f'<div class="summary"><b>今週のポイント</b><ul>{summary}</ul></div>{sections}'
                 f'<p class="muted small">価格は楽天市場・Yahoo!ショッピングの公開情報から自動で記録したものです。購入前に販売ページで最新の価格をご確認ください。</p></article>')
-        slug_ = f"{y}-w{w:02d}"
-        write(f"weekly/{slug_}/index.html",
-              page(conf, f"{label} 値下がりまとめ", body, 2,
-                   f"{label}のSSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
-                   [("週次まとめ", "weekly/"), (f"{label} 値下がりまとめ", f"weekly/{slug_}/")]))
-        out.append({"slug": slug_, "label": label, "summary": summary})
+        out.append({"slug": f"{y}-w{w:02d}", "label": label, "summary": summary, "body": body})
+    for i, x in enumerate(out):  # 前後の週へのリンク（週のページどうしをつなぐ。一覧からの 1 本だけのページを無くす）
+        nav = " ／ ".join(f'<a href="../{z["slug"]}/index.html">{t}{e(z["label"])}</a>'
+                      for t, z in (("← 前の週：", out[i - 1] if i else None), ("次の週：", out[i + 1] if i + 1 < len(out) else None)) if z)
+        body = x.pop("body").replace("</article>", f'<p class="weeknav">{nav}</p></article>' if nav else "</article>")
+        write(f"weekly/{x['slug']}/index.html",
+              page(conf, f"{x['label']} 値下がりまとめ", body, 2,
+                   f"{x['label']}のSSD・HDD・USBメモリ・microSD・SDカード・モバイルバッテリー・ポータブル電源・USB充電器・録画用ブルーレイの最安単価の推移と、値下がり幅の大きかった商品をまとめました。", updated,
+                   [("週次まとめ", "weekly/"), (f"{x['label']} 値下がりまとめ", f"weekly/{x['slug']}/")]))
     out.reverse()
     lis = "".join(f'<li><a href="{x["slug"]}/index.html"><b>{e(x["label"])} 値下がりまとめ</b></a></li>' for x in out)
     lis = lis or '<li class="muted">データが貯まり次第、毎週ここに掲載されます。</li>'
