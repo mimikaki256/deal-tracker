@@ -199,24 +199,26 @@ def row(r: dict, cat_link: str = "", detail: str = "", rel: str | None = None) -
     lines.append(f'<a href="{e(r["url"])}" target="_blank" rel="noopener">公式の案内（消費者庁リコール情報サイト）›</a>')
     if detail:
         lines.append(f'<a href="{detail}">このリコールのページ ›</a>')
-    more = _more(r)
-    more = f'<details><summary class="small r7">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
+    more = _more(r, False)
+    more = f'<details class="rd"><summary>対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
     meta = f'対応開始日 {e(r.get("start_date", ""))}' + (f' ・ {cat_link}' if cat_link else "")
     thumb = img_tag(r, rel, 72) if rel is not None else ""
     return f'<div class="deal" id="r{e(r["rcl"])}">{thumb}<span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '<div class="clr"></div></div>'
 
 
-def _more(r: dict) -> str:
-    """対象の特定情報・対応方法の詳細・参照情報（連絡先は省く）"""
+def _more(r: dict, cls: bool = True) -> str:
+    """対象の特定情報・対応方法の詳細・参照情報（連絡先は省く）。
+    cls=False は一覧の開閉（details.rd）の中の版：小さい字を class="small" でなく design.py の .rd p>b 等で付ける（1 ページ約 12KB 軽く。見た目は同じ。BACKLOG 0seo）"""
+    s = ' class="small"' if cls else ""
     more = ""
     if r.get("target_info"):
-        more += f'<p><b class="small">対象の特定情報</b><br><span class="small">{_text(r["target_info"])}</span></p>'
+        more += f'<p><b{s}>対象の特定情報</b><br><span{s}>{_text(r["target_info"])}</span></p>'
     if r.get("action_detail"):
-        more += f'<p><b class="small">対応方法の詳細</b><br><span class="small">{_text(r["action_detail"])}</span></p>'
+        more += f'<p><b{s}>対応方法の詳細</b><br><span{s}>{_text(r["action_detail"])}</span></p>'
     refs = [u for u in r.get("references", []) if re.match(r"https?://", str(u))]
     if refs:
-        more += ('<p><b class="small">参照情報</b><br>' + "<br>".join(
-            f'<a class="small" href="{e(u)}" target="_blank" rel="noopener">{e(u)}</a>' for u in refs) + '</p>')
+        more += (f'<p><b{s}>参照情報</b><br>' + "<br>".join(
+            f'<a{s} href="{e(u)}" target="_blank" rel="noopener">{e(u)}</a>' for u in refs) + '</p>')
     return more
 
 
@@ -1061,7 +1063,7 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
 
     # /recall/
     # モバイルバッテリーは家電製品の中から探しにくいので先頭に出す（2 列のとき「モバイルバッテ／リー」と切れないよう、語の切れ目でだけ折り返す）
-    cards = "".join(f'<a class="card subtile" href="{sl}/index.html"><h3 style="word-break:keep-all">{e(label[sl]).replace("モバイル", "モバイル<wbr>")}</h3><p class="muted small">{len(groups[sl])}件</p></a>'
+    cards = "".join(f'<a class="card subtile" href="{sl}/index.html"><h3>{e(label[sl]).replace("モバイル", "モバイル<wbr>")}</h3><p class="muted small">{len(groups[sl])}件</p></a>'
                     for sl in ([BATTERY[0]] if bat else []) + order)
     dates = [str(r.get("start_date", "")) for r in rs if r.get("start_date")]
     span = f"（対応開始日 {e(min(dates))}〜{e(max(dates))}）" if dates else ""
@@ -1070,9 +1072,9 @@ def build(conf, write, updated: str, data: dict | None = None, con=None) -> dict
             f'<p class="muted small">いまは{len(rs)}件{span}を載せています。</p>'
             + search_box("../", chips(rs), n_bat=len(bat)) +
             # 狭い画面では区分のカードを 2 列に（1 列だと 9 枚で約 950px あり、新着が 3 画面目まで下がる）。広い画面は .cards の既定（240px 以上）のまま
-            f'<h2>区分から探す</h2><div class="cards" style="grid-template-columns:repeat(auto-fit,minmax(min(240px,calc(50% - 6px)),1fr))">{cards}</div>'
+            f'<h2>区分から探す</h2><div class="cards rcards">{cards}</div>'
             f'<h2>新着（対応開始日の新しい順）</h2>'
-            + "".join(row(r, f'<a href="{slug_of(r)}/index.html" style="display:inline-block;padding:7px 0">{e(label[slug_of(r)])}</a>', dl(r, "../"), "../") for r in rs[:NEW_ROWS])
+            + "".join(row(r, f'<a href="{slug_of(r)}/index.html" class="r7">{e(label[slug_of(r)])}</a>', dl(r, "../"), "../") for r in rs[:NEW_ROWS])
             + (f'<p class="small">それより前のものは、上の区分のページに載せています。</p>' if len(rs) > NEW_ROWS else "")
             + src)
     desc = (f"消費者庁リコール情報サイトから毎日集めたリコール情報{len(rs)}件を、食料品・家電製品・車両など区分ごとと新着順に掲載。"
