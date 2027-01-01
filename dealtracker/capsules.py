@@ -1829,6 +1829,19 @@ def _hub_item_list(conf, cat: dict, summary: list[dict], n: int = 10) -> dict | 
                                 for i, s in enumerate(ys, 1)]}
 
 
+def _compat_item_list(conf, cat: dict, summary: list[dict]) -> dict | None:
+    """品番の対応表ページ（build_compat）の ItemList（JSON-LD）：表に出てくる交換品の商品ページを、表に出てくる順に重複なく（URL と名前だけ。
+    評価・レビューは付けない）。_hub_item_list と同じく、noindex の商品ページ（出品が THIN_OFFERS 件以下）・今日の出品が無い商品とお酒は入れない"""
+    base = conf["site"].get("base_url", "").rstrip("/")
+    best = {s["fl"]["id"]: s for s in summary if s.get("box") and s["n"] > THIN_OFFERS}
+    ids = [f for f in dict.fromkeys(f for sec in cat["compat"]["sections"] for r in sec["rows"] for f in r["items"]) if f in best]
+    if cat.get("alcohol") or not base or len(ids) < 2:
+        return None
+    return {"@context": "https://schema.org", "@type": "ItemList", "name": cat["compat"]["h1"], "numberOfItems": len(ids),
+            "itemListElement": [{"@type": "ListItem", "position": i, "url": f'{base}/{cat["dir"]}/{f}/', "name": best[f]["fl"]["name"]}
+                                for i, f in enumerate(ids, 1)]}
+
+
 THIN_OFFERS = 2  # 出品がこの件数以下の商品ページは noindex・サイトマップから外す（URL は変えない。3 件以上に戻れば自動で戻る。BACKLOG 0aim）
 
 
@@ -2232,7 +2245,7 @@ def build_compat(conf, cat: dict, summary: list[dict], updated: str, write) -> N
 {notes}"""
     write(f"{d}/{cp['dir']}/index.html",
           page(conf, cp["title"], body, 2, cp["desc"], updated,
-               [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")]))
+               [*group_trail(conf, cat), (cat["hub_name"], f"{d}/"), (cp["crumb"], f"{d}/{cp['dir']}/")], ld=_compat_item_list(conf, cat, summary)))
 
 
 def source_html(row: dict) -> str:
