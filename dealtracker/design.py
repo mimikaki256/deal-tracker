@@ -392,4 +392,6 @@ header .wrap{flex-wrap:wrap;gap:10px;padding:10px 16px 12px;justify-content:spac
 @media(max-width:600px){.summary li>a:not([class]),main.wrap>p:not([class])>a:not([class]){padding:4px 0}.recall .note>a:not([class]){padding:7px 0}.amzcta p.small a{display:inline-block;padding:6px 0}}
 /* 続けて新しいカタログ 50 ページを 375px で測ったもの：型番の新旧の比較の文（一覧の section.ser と商品ページの冒頭の段落、/nanocare-iron/・/panasonic-kashitsu/）の型番リンク（24px）と「出典（メーカー公式）」（19px）も同じく上下の余白で 32px 以上に */
 @media(max-width:600px){section.ser>p>a:not([class]){padding:4px 0}section.ser>p>span.small>a:not([class]),main.wrap>p:not([class])>span.small>a:not([class]){padding:7px 0}}
+/* リコールの一覧・1 件のページの写真と、一覧の「詳細」の開閉・回り込みの解除。以前は各所に style で書いていたのを class にした（見た目は同じ。一覧のページを約 15KB 軽くする。BACKLOG 0seo） */
+img.rim{object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px}img.rim.rf{float:right;margin:0 0 8px 12px}.deal details>summary.small.r7{padding:7px 0}.clr{clear:both}
 """

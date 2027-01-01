@@ -173,9 +173,10 @@ def img_tag(r: dict, rel: str, size: int, float_right: bool = True) -> str:
     一覧では右に小さく、1 件のページでは見出しの横に出す"""
     if not (IMG_DIR / f'{r["rcl"]}.jpg').exists():
         return ""
-    style = "object-fit:contain;background:#fff;border:1px solid var(--line);border-radius:8px" + (";float:right;margin:0 0 8px 12px" if float_right else "")
+    # 見た目は design.py の img.rim（枠・白地）と img.rim.rf（右に回り込み）。以前は毎回 style を書いていた（一覧 1 ページに約 100 回・12KB。BACKLOG 0seo）
+    cls = "rim rf" if float_right else "rim"
     return (f'<img src="{rel}{TOP}/img/{e(r["rcl"])}.jpg" alt="{e(_main_title(r)[:60])}の写真" width="{size}" height="{size}"'
-            f'{" loading=\"lazy\"" if float_right else ""} style="{style}">')
+            f'{" loading=\"lazy\"" if float_right else ""} class="{cls}">')
 
 
 def row(r: dict, cat_link: str = "", detail: str = "", rel: str | None = None) -> str:
@@ -199,10 +200,10 @@ def row(r: dict, cat_link: str = "", detail: str = "", rel: str | None = None) -
     if detail:
         lines.append(f'<a href="{detail}">このリコールのページ ›</a>')
     more = _more(r)
-    more = f'<details><summary class="small" style="padding:7px 0">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
+    more = f'<details><summary class="small r7">対象の特定情報・対応方法の詳細</summary>{more}</details>' if more else ""
     meta = f'対応開始日 {e(r.get("start_date", ""))}' + (f' ・ {cat_link}' if cat_link else "")
     thumb = img_tag(r, rel, 72) if rel is not None else ""
-    return f'<div class="deal" id="r{e(r["rcl"])}">{thumb}<span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '<div style="clear:both"></div></div>'
+    return f'<div class="deal" id="r{e(r["rcl"])}">{thumb}<span class="muted small">{meta}</span><br>' + "<br>".join(lines) + more + '<div class="clr"></div></div>'
 
 
 def _more(r: dict) -> str:
