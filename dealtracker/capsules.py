@@ -1874,7 +1874,7 @@ def _got(offers: list[dict], updated: str) -> str:
 
 def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[dict]:
     from . import design, models
-    from .site import TORI_RE, _tori, changed_on, keep_tori, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
+    from .site import TORI_RE, _hoist_labels, _tori, changed_on, keep_tori, chart_svg, e, group_trail, page, yen  # _tori：出品名に取り寄せとあれば店名の横に小さな印（家電側と同じ判定・文言）
     cid, d, u, pk, cw, tx = cat["id"], cat["dir"], cat["unit"], cat["pack_word"], cat["count_word"], cat["text"]
     pu, pl = cat["price_unit"], cat["per_label"]
     alc_top, alc_bottom = (ALCOHOL_TOP, ALCOHOL_BOTTOM) if cat.get("alcohol") else ("", "")
@@ -2179,7 +2179,8 @@ def build_pages(con, conf, cat: dict, today: str, updated: str, write) -> list[d
 <p class="muted small">{hub_note} <a href="../about/data/index.html">価格の取り方とデータの決まり</a></p>
 {"".join(f'<p class="muted small">{n}</p>' for n in shared_notes if n.removeprefix("※").strip() not in hub_note)}
 {alc_bottom}{FINDER_JS if sum(t[2] for t in toc) >= FINDER_MIN else ""}"""
-    write(f"{d}/index.html", page(conf, tx["hub_title"], hub, 1, tx["hub_desc"], updated,
+    # 表の各マスの狭い画面用の見出し（data-l）は見出しの組ごとの class にしてページ内の <style> に 1 回だけ書く（/ocha/・/churu/ を軽くする。/ranking/ と同じ）
+    write(f"{d}/index.html", page(conf, tx["hub_title"], _hoist_labels(hub), 1, tx["hub_desc"], updated,
                                   [*group_trail(conf, cat), (cat["hub_name"], f"{d}/")], ld=_hub_item_list(conf, cat, summary)))
     return summary
 

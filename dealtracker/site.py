@@ -2828,7 +2828,7 @@ def _hoist_labels(html: str) -> str:
     """table.list.hubt の各マスの data-l（狭い画面のカードの見出し）が、列ごとにどの行でも同じなら、
     マスからは外し、見出しの組ごとに 1 つの class（L0・L1…）にして、ページ先頭の <style> に --l1〜--l8 として 1 回だけ書く
     （design.py の CSS が列の位置でそれを使う）。
-    同じでない列や、num でないマスに data-l がある表、引用符を含む見出しの表はそのまま（/ranking/ を軽くする。BACKLOG 0seo）"""
+    同じでない列や、num でないマスに data-l がある表、引用符を含む見出しの表はそのまま（/ranking/ と、カタログの一覧（capsules.build_pages）を軽くする。BACKLOG 0seo）"""
     def one(m):
         t = m.group(0)
         labels = {}
