@@ -317,9 +317,10 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
         mid = f"{n}シリーズを{kinds + 'の種類ごとに' if kinds else ''}比較。"
         db = _fit(brands, 120 - len(f"{mk}の{mid}{tail}"))
         desc = f"{mk}の{db}{'' if not db or db.endswith('など') else 'の'}{mid}{tail}"
-        # 構造化データ：ページに並べた順のシリーズの一覧（カードと同じリンク先・名前）
+        # 構造化データ：ページに並べた順のシリーズの一覧（カードと同じリンク先・名前）。お酒のシリーズは入れない
+        # （お酒は注意書きのあるお酒のページだけで見せる。ニッカのようにお酒だけのメーカーは 2 つ未満になり ItemList を付けない）
         ld = _item_list(conf, f"{mk}の商品のシリーズ", [(f'{c["dir"]}/', c["card_title"])
-                                                    for g, s, subs in secs for *_, got in subs for c in got])
+                                                    for g, s, subs in secs for *_, got in subs for c in got if not c.get("alcohol")])
         write(f"{DIR}/{slug}/index.html", page(conf, title, body, 2, desc, updated,
                                                [("メーカー別", f"{DIR}/"), (mk, f"{DIR}/{slug}/")], ld=ld))
         rows.append((mk, slug, n, names))

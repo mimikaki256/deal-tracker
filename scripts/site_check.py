@@ -34,6 +34,11 @@
       --before（例 C:/tools/deal-tracker/site）を付けると、同じページで title・description が変わったものを並べる。
       --tsv で全ページの一覧（種類・パス・字数・title・description）を書き出す
 
+  python scripts/site_check.py ld [<dir>] [--show 40]
+      全 HTML の構造化データ（JSON-LD）だけを点検し、誤りを種類ごとに数える：読めない JSON・ItemList のリンク先が無い／
+      noindex／正規の形でない・順位の飛びや重複・件数の不一致・BreadcrumbList の最後の段がそのページでない・表示のパンくずとの違い・
+      評価／レビュー付き・お酒のページへのリンクやお酒のページの ItemList（お酒は注意書きのあるお酒のページだけで見せる）
+
   links（--pages なし）と diff のときは、検索向けの確認（HTML が 1.8MB 以下・canonical・構造化データの書式と中身・title の重なり）もする
 
 終了コード：リンク切れ・お酒のカタログの誤り・検索向けの誤りがあれば 1、無ければ 0。
@@ -562,7 +567,8 @@ def check_maker(site: Path, base_url: str) -> int:
         for k in found:
             kinds[k] = kinds.get(k, 0) + 1
         for k in ("BreadcrumbList", "ItemList"):
-            if k not in found:
+            # お酒の注意書きのあるメーカー（ニッカなど）は、お酒のシリーズを ItemList に入れないので、2 つ未満だと ItemList が無い
+            if k not in found and not (k == "ItemList" and all(n in _visible_text(text) for n in SAKE_NOTES)):
                 errs.append(f"/{rel}：{k} が無い")
         if p != root / "index.html":
             if not re.search(r'href="\.\./(?:index\.html)?"', text):
@@ -584,6 +590,57 @@ def check_maker(site: Path, base_url: str) -> int:
           + f"。同じ種類のメーカーへのリンク 計 {sum(len(v) for v in peers.values())} 本（1 社 {min(len(v) for v in peers.values())}〜{max(len(v) for v in peers.values())} 本）")
     print(f"/maker/ の誤り {len(errs)} 件" if errs else "/maker/ の誤り 0")
     for x in errs[:40]:
+        print("  ", x)
+    return 1 if errs else 0
+
+_LD_KINDS = [("読めない JSON", "構造化データが読めない"), ("@context の誤り", "@context"), ("評価・レビュー付き", "評価・レビュー"),
+             ("順位・名前の誤り", "順位・名前"), ("件数の不一致・URL の重複", "件数が合わない"), ("リンク先が無い", "ページが無い"),
+             ("正規の形でない URL", "正規の形でない"), ("サイト外の URL", "サイト外の URL"), ("noindex へのリンク", "noindex のページ"),
+             ("パンくずの不一致", "パンくず"), ("お酒", "お酒")]
+
+
+def check_ld(site: Path, base_url: str, show: int = 40, catalogs: Path = ROOT / "catalogs") -> int:
+    """構造化データ（JSON-LD）の全ページ点検（_ld_errors に、BreadcrumbList の最後の段と、お酒のページとの関わりを足して種類ごとに数える）"""
+    pages = [p for p in _html_pages(site) if p.name != "404.html" and not p.name.startswith("google")]
+    noindex = {f"{base_url}/" + re.sub(r"index\.html$", "", p.relative_to(site).as_posix()) for p, ni in zip(pages, _pmap(_is_noindex, pages))
+               if ni}
+    alc_dirs = [f"daily/{SAKE_SECTION}/"] + [json.loads(f.read_text(encoding="utf-8"))["dir"].strip("/") + "/"
+                                             for f in sorted(catalogs.glob("*.json"))
+                                             if json.loads(f.read_text(encoding="utf-8")).get("alcohol")]
+    is_alc = lambda path: any(path.startswith(d) for d in alc_dirs)
+    errs, kinds, nld, nblocks, nitems = [], {}, 0, 0, 0
+    for p, raw in _read_ahead(pages):
+        rel = p.relative_to(site).as_posix()
+        text = raw.decode("utf-8")
+        blocks = re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S)
+        if not blocks:
+            continue
+        nld += 1
+        nblocks += len(blocks)
+        e_, found = _ld_errors(site, base_url, rel, text, noindex)
+        errs += e_
+        for t in found:
+            kinds[t] = kinds.get(t, 0) + 1
+        here = f"{base_url}/" + re.sub(r"index\.html$", "", rel)
+        for m in blocks:
+            try:
+                d = json.loads(m)
+            except ValueError:
+                continue
+            t, els = d.get("@type"), d.get("itemListElement", [])
+            if t == "BreadcrumbList" and els and els[-1].get("item") != here:
+                errs.append(f"/{rel}：BreadcrumbList の最後の段 {els[-1].get('item')} がこのページでない")
+            if t == "ItemList":
+                nitems += len(els)
+                if is_alc(rel):
+                    errs.append(f"/{rel}：お酒のページに ItemList がある")
+                errs += [f"/{rel}：ItemList にお酒のページ {x.get('url')}" for x in els
+                         if str(x.get("url", "")).startswith(f"{base_url}/") and is_alc(x["url"][len(base_url) + 1:])]
+    count = {name: sum(1 for x in errs if key in x) for name, key in _LD_KINDS}
+    print(f"\n== 構造化データの点検：{len(pages)} ページのうち JSON-LD のあるページ {nld}・ブロック {nblocks}・ItemList の項目 計 {nitems}")
+    print("種類（ページ数）：" + "、".join(f"{t} {n}" for t, n in sorted(kinds.items())))
+    print(f"誤り {len(errs)} 件" + ("：" + "、".join(f"{k} {n}" for k, n in count.items() if n) if errs else ""))
+    for x in errs[:show]:
         print("  ", x)
     return 1 if errs else 0
 
@@ -617,6 +674,9 @@ def main():
     il.add_argument("--tsv")
     mk = sub.add_parser("maker", help="/maker/ のページの title・description・h1・構造化データ・相互リンクを確かめる")
     mk.add_argument("dir", nargs="?", default=str(ROOT / "site"))
+    ld = sub.add_parser("ld", help="構造化データ（JSON-LD）の全ページ点検")
+    ld.add_argument("dir", nargs="?", default=str(ROOT / "site"))
+    ld.add_argument("--show", type=int, default=40)
     al = sub.add_parser("alcohol")
     al.add_argument("dir", nargs="?", default=str(ROOT / "site"))
     a = ap.parse_args()
@@ -626,6 +686,8 @@ def main():
     if a.cmd == "alcohol":
         raise SystemExit(check_alcohol(Path(a.dir)))
     base_url = _base_url()
+    if a.cmd == "ld":
+        raise SystemExit(check_ld(Path(a.dir), base_url, a.show))
     if a.cmd == "maker":
         raise SystemExit(check_maker(Path(a.dir), base_url))
     if a.cmd == "inlinks":
