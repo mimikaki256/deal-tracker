@@ -222,24 +222,38 @@ def _peers(conf, makers: dict) -> dict:
     return out
 
 
-def _others(conf, cs: list, caps_by_id: dict, makers: dict) -> list:
-    """[(メーカー, 種類の名前, カタログ)]：cs と同じ種類（_peers と同じ数え方）の、メーカーのページが無いメーカーのシリーズ（データがあるもの）。
-    お酒かどうかが cs と違うシリーズは入れない。種類の順（ページの並び）→メーカー名の順"""
-    alc = any(c.get("alcohol") for c in cs)
+def _kinds(conf, cs: list) -> dict:
+    """{種類のキー: 種類の名前}（_peers と同じ数え方。まとまりに入らないものは中分類か大分類）。ページの並び順"""
     kinds = {}
     for g, s, subs in _sections(conf, cs):
         for sid, name, _ in subs:
             k = sid[:-5] if sid.endswith("-rest") else sid
             kinds.setdefault(k, name if not sid.endswith("-rest") else (s or g)["name"])
+    return kinds
+
+
+def _others(conf, cs: list, caps_by_id: dict, makers: dict, skip=(), cap: int = 0) -> list:
+    """[(メーカー, 種類の名前, カタログ)]：cs と同じ種類（_peers と同じ数え方）の、メーカーのページが無いメーカーのシリーズ（データがあるもの）。
+    お酒かどうかが cs と違うシリーズは入れない。skip の種類は入れない。cap があれば種類ごとに出品の多い cap 個まで。種類の順（ページの並び）→メーカー名の順"""
+    alc = any(c.get("alcohol") for c in cs)
+    kinds = {k: v for k, v in _kinds(conf, cs).items() if k not in skip}
     rest = [c for c in capsules.load_catalogs(conf) if c["id"] in caps_by_id and bool(c.get("alcohol")) == alc
             and (mk := capsules._maker_of(c)) and mk not in makers]
-    out = []
+    got_by = {}
     for g, s, subs in _sections(conf, rest):
         for sid, name, got in subs:
             k = sid[:-5] if sid.endswith("-rest") else sid
             if k in kinds:
-                out += [(list(kinds).index(k), capsules._maker_of(c), c["id"], kinds[k], c) for c in got]
+                got_by.setdefault(k, []).extend(got)
+    out = []
+    for k, got in got_by.items():
+        if cap:
+            got = sorted(got, key=lambda c: (-sum(x["n"] for x in caps_by_id[c["id"]]), c["id"]))[:cap]
+        out += [(list(kinds).index(k), capsules._maker_of(c), c["id"], kinds[k], c) for c in got]
     return [(mk, name, c) for _, mk, _, name, c in sorted(out, key=lambda x: x[:3])]
+
+
+OTHERS_CAP = 3  # ページのあるメーカーと重ならない種類に足す、ページの無いメーカーのシリーズの数（種類ごと）
 
 
 def _item_list(conf, name: str, rows: list):
@@ -264,6 +278,7 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
     pre = "../../"
     rows = []
     peers = _peers(conf, makers)
+    kinds_of = {mk: _kinds(conf, cs) for mk, cs in makers.items()}
     for mk, cs in sorted(makers.items(), key=lambda x: -len(x[1])):
         slug = SLUG[mk]
         secs = _sections(conf, cs)
@@ -297,10 +312,13 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
                   + "".join(f'<li><a href="{pre}guide/{e(g)}/index.html">{e(t)}</a></li>' for g, t in gds) + '</ul>') if gds else ""
         # 同じ種類（まとまり）のシリーズがあるほかのメーカーのページ（一覧と同じ並べ方。重なる種類を 2 つまで添える）
         pr = peers.get(mk, [])
+        # ページのあるほかのメーカーと重ならない種類（パナソニックの電気シェーバーなど）は、ページの無いメーカーのシリーズを種類ごとに OTHERS_CAP まで足す
+        oth = _others(conf, cs, caps_by_id, makers, {k for b in makers if b != mk for k in kinds_of[b]}, OTHERS_CAP) if pr else []
         peer = ('<h2 id="peers">同じ種類の商品があるメーカー</h2><ul class="mxs sibs peers">'
                 + "".join(f'<li><a href="../{SLUG[b]}/index.html">{e(b)}<span style="white-space:normal">'
                           f'{e("、".join(ks[:2]) + ("など" if len(ks) > 2 else ""))}</span></a></li>' for b, ks in pr)
-                + '</ul>') if pr else ""
+                + "".join(f'<li><a href="{pre}{e(c["dir"])}/index.html">{e(b)}<span style="white-space:normal">{e(k)}</span></a></li>'
+                          for b, k, c in oth) + '</ul>') if pr else ""
         if not pr:  # ページのあるメーカーに同じ種類が無いとき（象印の電気ケトル）は、ページの無いメーカーの同じ種類のシリーズのページを並べる
             oth = _others(conf, cs, caps_by_id, makers)
             peer = ('<h2 id="peers">同じ種類の商品があるメーカー</h2><ul class="mxs sibs peers">'
