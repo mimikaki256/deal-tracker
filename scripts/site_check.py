@@ -391,6 +391,7 @@ def _ld_errors(site: Path, base_url: str, rel: str, text: str, noindex: set) -> 
 def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
     """検索向けの確認（BACKLOG 0seo）：ページの重さ・canonical・title の重なり・構造化データの書式"""
     errors, titles, heavy, kinds = [], {}, [], {}
+    is_alc, nld_err = _alc_test(), 0
     pages = [p for p in _html_pages(site) if p.name != "404.html" and not p.name.startswith("google")]
     noindex = {f"{base_url}/" + re.sub(r"index\.html$", "", p.relative_to(site).as_posix()) for p, ni in zip(pages, _pmap(_is_noindex, pages))
                if ni}
@@ -407,6 +408,10 @@ def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
         text = raw.decode("utf-8")
         ld_errs, found = _ld_errors(site, base_url, rel, text, noindex)
         errors += ld_errs
+        # ld（check_ld）と同じ点検：本文は読んだものを使い回す（links で ld の誤り件数も出す）
+        e2, _ = _ld_extra(base_url, rel, re.findall(r'<script type="application/ld\+json">(.*?)</script>', text, flags=re.S), is_alc)
+        errors += e2
+        nld_err += len(ld_errs) + len(e2)
         for t in found:
             kinds[t] = kinds.get(t, 0) + 1
         if 'name="robots" content="noindex' not in head:
@@ -415,6 +420,7 @@ def check_seo(site: Path, base_url: str, show_dups: int = 40) -> int:
     print(f"\n== 検索向けの確認：{len(pages)} ページ。重い順：" + "、".join(f"/{r}（{n / 1e6:.2f}MB）" for n, r in sorted(heavy, reverse=True)[:3]))
     print(f"title が同じページの組 {len(dup)}（お知らせだけ。誤りには数えない）" + "".join(f"\n   {t} ← {', '.join(v[:3])}" for t, v in list(dup.items())[:show_dups]))
     print("構造化データ（ページ数）：" + "、".join(f"{t} {n}" for t, n in sorted(kinds.items())))
+    print(f"構造化データの誤り（ld と同じ点検） {nld_err} 件")
     print(f"検索向けの誤り {len(errors)} 件" if errors else "検索向けの誤り 0")
     for x in errors[:20]:
         print("  ", x)
@@ -599,15 +605,41 @@ _LD_KINDS = [("読めない JSON", "構造化データが読めない"), ("@cont
              ("パンくずの不一致", "パンくず"), ("お酒", "お酒")]
 
 
+def _alc_test(catalogs: Path = ROOT / "catalogs"):
+    """ページのパス（サイトからの相対）→ お酒のページか"""
+    alc_dirs = [f"daily/{SAKE_SECTION}/"] + [json.loads(f.read_text(encoding="utf-8"))["dir"].strip("/") + "/"
+                                             for f in sorted(catalogs.glob("*.json"))
+                                             if json.loads(f.read_text(encoding="utf-8")).get("alcohol")]
+    return lambda path: any(path.startswith(d) for d in alc_dirs)
+
+
+def _ld_extra(base_url: str, rel: str, blocks: list, is_alc) -> tuple[list, int]:
+    """_ld_errors に無い ld の点検（BreadcrumbList の最後の段・お酒のページとの関わり）。(誤り, ItemList の項目数)"""
+    errs, nitems = [], 0
+    here = f"{base_url}/" + re.sub(r"index\.html$", "", rel)
+    for m in blocks:
+        try:
+            d = json.loads(m)
+        except ValueError:
+            continue
+        t, els = d.get("@type"), d.get("itemListElement", [])
+        if t == "BreadcrumbList" and els and els[-1].get("item") != here:
+            errs.append(f"/{rel}：BreadcrumbList の最後の段 {els[-1].get('item')} がこのページでない")
+        if t == "ItemList":
+            nitems += len(els)
+            if is_alc(rel):
+                errs.append(f"/{rel}：お酒のページに ItemList がある")
+            errs += [f"/{rel}：ItemList にお酒のページ {x.get('url')}" for x in els
+                     if str(x.get("url", "")).startswith(f"{base_url}/") and is_alc(x["url"][len(base_url) + 1:])]
+    return errs, nitems
+
+
 def check_ld(site: Path, base_url: str, show: int = 40, catalogs: Path = ROOT / "catalogs") -> int:
     """構造化データ（JSON-LD）の全ページ点検（_ld_errors に、BreadcrumbList の最後の段と、お酒のページとの関わりを足して種類ごとに数える）"""
     pages = [p for p in _html_pages(site) if p.name != "404.html" and not p.name.startswith("google")]
     noindex = {f"{base_url}/" + re.sub(r"index\.html$", "", p.relative_to(site).as_posix()) for p, ni in zip(pages, _pmap(_is_noindex, pages))
                if ni}
-    alc_dirs = [f"daily/{SAKE_SECTION}/"] + [json.loads(f.read_text(encoding="utf-8"))["dir"].strip("/") + "/"
-                                             for f in sorted(catalogs.glob("*.json"))
-                                             if json.loads(f.read_text(encoding="utf-8")).get("alcohol")]
-    is_alc = lambda path: any(path.startswith(d) for d in alc_dirs)
+    is_alc = _alc_test(catalogs)
     errs, kinds, nld, nblocks, nitems = [], {}, 0, 0, 0
     for p, raw in _read_ahead(pages):
         rel = p.relative_to(site).as_posix()
@@ -621,21 +653,9 @@ def check_ld(site: Path, base_url: str, show: int = 40, catalogs: Path = ROOT / 
         errs += e_
         for t in found:
             kinds[t] = kinds.get(t, 0) + 1
-        here = f"{base_url}/" + re.sub(r"index\.html$", "", rel)
-        for m in blocks:
-            try:
-                d = json.loads(m)
-            except ValueError:
-                continue
-            t, els = d.get("@type"), d.get("itemListElement", [])
-            if t == "BreadcrumbList" and els and els[-1].get("item") != here:
-                errs.append(f"/{rel}：BreadcrumbList の最後の段 {els[-1].get('item')} がこのページでない")
-            if t == "ItemList":
-                nitems += len(els)
-                if is_alc(rel):
-                    errs.append(f"/{rel}：お酒のページに ItemList がある")
-                errs += [f"/{rel}：ItemList にお酒のページ {x.get('url')}" for x in els
-                         if str(x.get("url", "")).startswith(f"{base_url}/") and is_alc(x["url"][len(base_url) + 1:])]
+        e2, ni = _ld_extra(base_url, rel, blocks, is_alc)
+        errs += e2
+        nitems += ni
     count = {name: sum(1 for x in errs if key in x) for name, key in _LD_KINDS}
     print(f"\n== 構造化データの点検：{len(pages)} ページのうち JSON-LD のあるページ {nld}・ブロック {nblocks}・ItemList の項目 計 {nitems}")
     print("種類（ページ数）：" + "、".join(f"{t} {n}" for t, n in sorted(kinds.items())))
