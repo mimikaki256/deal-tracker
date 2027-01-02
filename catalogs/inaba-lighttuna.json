@@ -147,7 +147,9 @@
     "はごろも",
     "シーチキン"
   ],
-  "name_strip": [],
+  "name_strip": [
+    "フレークタイプ"
+  ],
   "flavor_words": [],
   "items": [
     {
