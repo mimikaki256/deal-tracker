@@ -222,6 +222,26 @@ def _peers(conf, makers: dict) -> dict:
     return out
 
 
+def _others(conf, cs: list, caps_by_id: dict, makers: dict) -> list:
+    """[(メーカー, 種類の名前, カタログ)]：cs と同じ種類（_peers と同じ数え方）の、メーカーのページが無いメーカーのシリーズ（データがあるもの）。
+    お酒かどうかが cs と違うシリーズは入れない。種類の順（ページの並び）→メーカー名の順"""
+    alc = any(c.get("alcohol") for c in cs)
+    kinds = {}
+    for g, s, subs in _sections(conf, cs):
+        for sid, name, _ in subs:
+            k = sid[:-5] if sid.endswith("-rest") else sid
+            kinds.setdefault(k, name if not sid.endswith("-rest") else (s or g)["name"])
+    rest = [c for c in capsules.load_catalogs(conf) if c["id"] in caps_by_id and bool(c.get("alcohol")) == alc
+            and (mk := capsules._maker_of(c)) and mk not in makers]
+    out = []
+    for g, s, subs in _sections(conf, rest):
+        for sid, name, got in subs:
+            k = sid[:-5] if sid.endswith("-rest") else sid
+            if k in kinds:
+                out += [(list(kinds).index(k), capsules._maker_of(c), c["id"], kinds[k], c) for c in got]
+    return [(mk, name, c) for _, mk, _, name, c in sorted(out, key=lambda x: x[:3])]
+
+
 def _item_list(conf, name: str, rows: list):
     """ページに並べた順の ItemList（JSON-LD）。rows は [(ルートからのパス "kao/" など, 名前)]。URL と名前だけ（価格・評価は付けない）。2 つ未満なら付けない"""
     base = conf["site"].get("base_url", "").rstrip("/")
@@ -281,6 +301,11 @@ def build(conf, catalogs: list, write, updated: str) -> list[str]:
                 + "".join(f'<li><a href="../{SLUG[b]}/index.html">{e(b)}<span style="white-space:normal">'
                           f'{e("、".join(ks[:2]) + ("など" if len(ks) > 2 else ""))}</span></a></li>' for b, ks in pr)
                 + '</ul>') if pr else ""
+        if not pr:  # ページのあるメーカーに同じ種類が無いとき（象印の電気ケトル）は、ページの無いメーカーの同じ種類のシリーズのページを並べる
+            oth = _others(conf, cs, caps_by_id, makers)
+            peer = ('<h2 id="peers">同じ種類の商品があるメーカー</h2><ul class="mxs sibs peers">'
+                    + "".join(f'<li><a href="{pre}{e(c["dir"])}/index.html">{e(b)}<span style="white-space:normal">{e(k)}</span></a></li>'
+                              for b, k, c in oth) + '</ul>') if oth else ""
         # ページの下のほうの節も目次の最後に並べる（シリーズが多いメーカーは、カードの下まで送らないと見えないため）
         ends = [(a, name, []) for a, name, html_ in (("cross", "ほかのメーカーと比べる", cross), ("guides", "選び方ガイド", guides),
                                                     ("peers", "同じ種類の商品があるメーカー", peer)) if html_]
