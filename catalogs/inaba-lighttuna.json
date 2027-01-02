@@ -321,6 +321,20 @@
       ],
       "skus": [
         {
+          "jan": "4901133064142",
+          "count": 1,
+          "units": 1,
+          "official": false,
+          "loose": true,
+          "case_sizes": [
+            3,
+            4,
+            12,
+            24,
+            48
+          ]
+        },
+        {
           "jan": "4901133685033",
           "count": 3,
           "units": 3,
